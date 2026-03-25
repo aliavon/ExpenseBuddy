@@ -18,6 +18,8 @@ const {
   createFamilyIncomesSchema,
   updateFamilyIncomesSchema,
   deleteFamilyIncomesSchema,
+  upsertInventoryStockSchema,
+  adjustInventoryQuantitySchema,
   withValidationCurried,
 } = require("../validation");
 
@@ -43,6 +45,8 @@ const deleteUser = require("./deleteUser");
 const createFamilyIncomes = require("./createFamilyIncomes");
 const updateFamilyIncomes = require("./updateFamilyIncomes");
 const deleteFamilyIncomes = require("./deleteFamilyIncomes");
+const upsertInventoryStock = require("./upsertInventoryStock");
+const adjustInventoryQuantity = require("./adjustInventoryQuantity");
 
 // Helper function to compose wrappers.
 // Applies withValidationCurried first, then withErrorHandlingCurried.
@@ -145,5 +149,16 @@ module.exports = {
     defaultHandlerArgs.deleteFamilyIncomes,
     deleteFamilyIncomesSchema,
     deleteFamilyIncomes
+  ),
+
+  upsertInventoryStock: withCompose(
+    defaultHandlerArgs.upsertInventoryStock,
+    upsertInventoryStockSchema,
+    upsertInventoryStock
+  ),
+  adjustInventoryQuantity: withCompose(
+    defaultHandlerArgs.adjustInventoryQuantity,
+    adjustInventoryQuantitySchema,
+    adjustInventoryQuantity
   ),
 };

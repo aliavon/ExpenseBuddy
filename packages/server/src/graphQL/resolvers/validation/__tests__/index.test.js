@@ -40,6 +40,13 @@ describe("Validation index exports", () => {
     expect(validationExports.getUsersSchema).toBeDefined();
   });
 
+  it("should export inventory schemas", () => {
+    expect(validationExports.getInventoryStocksSchema).toBeDefined();
+    expect(validationExports.getInventoryMovementsSchema).toBeDefined();
+    expect(validationExports.upsertInventoryStockSchema).toBeDefined();
+    expect(validationExports.adjustInventoryQuantitySchema).toBeDefined();
+  });
+
   it("should export validation helpers", () => {
     expect(validationExports.withValidation).toBeDefined();
     expect(validationExports.withValidationCurried).toBeDefined();
@@ -47,7 +54,7 @@ describe("Validation index exports", () => {
 
   it("should export the correct number of schemas", () => {
     const exportKeys = Object.keys(validationExports);
-    expect(exportKeys).toHaveLength(38);
+    expect(exportKeys).toHaveLength(42);
   });
 
   it("should have all exports as functions or objects", () => {

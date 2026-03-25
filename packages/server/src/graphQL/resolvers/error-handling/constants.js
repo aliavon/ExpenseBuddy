@@ -117,4 +117,25 @@ module.exports = {
     defaultErrorMessage:
       "Failed to delete family income records. Please try again later.",
   },
+
+  getInventoryStocks: {
+    defaultErrorCode: ERROR_CODES.GET_INVENTORY_STOCKS_ERROR,
+    defaultErrorMessage:
+      "Failed to retrieve inventory stocks. Please try again later.",
+  },
+  getInventoryMovements: {
+    defaultErrorCode: ERROR_CODES.GET_INVENTORY_MOVEMENTS_ERROR,
+    defaultErrorMessage:
+      "Failed to retrieve inventory movements. Please try again later.",
+  },
+  upsertInventoryStock: {
+    defaultErrorCode: ERROR_CODES.UPSERT_INVENTORY_STOCK_ERROR,
+    defaultErrorMessage:
+      "Failed to update inventory stock. Please try again later.",
+  },
+  adjustInventoryQuantity: {
+    defaultErrorCode: ERROR_CODES.ADJUST_INVENTORY_QUANTITY_ERROR,
+    defaultErrorMessage:
+      "Failed to adjust inventory quantity. Please try again later.",
+  },
 };
