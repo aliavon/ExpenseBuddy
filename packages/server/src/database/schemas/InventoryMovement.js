@@ -28,17 +28,17 @@ const inventoryMovementSchema = new mongoose.Schema({
   purchaseId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.Purchase,
-    default: null,
+    required: false,
   },
   shoppingListId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.ShoppingList,
-    default: null,
+    required: false,
   },
   shoppingListItemId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.ShoppingListItem,
-    default: null,
+    required: false,
   },
   createdByUserId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -54,7 +54,10 @@ inventoryMovementSchema.index({ familyId: 1, createdAt: -1 });
 inventoryMovementSchema.index({ familyId: 1, itemId: 1, createdAt: -1 });
 inventoryMovementSchema.index(
   { purchaseId: 1, reason: 1 },
-  { unique: true, sparse: true }
+  {
+    unique: true,
+    partialFilterExpression: { purchaseId: { $type: "objectId" } },
+  }
 );
 
 module.exports = mongoose.model(

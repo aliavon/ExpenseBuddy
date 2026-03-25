@@ -1,0 +1,278 @@
+const Currency = require("../../database/schemas/Currency");
+const Family = require("../../database/schemas/Family");
+const User = require("../../database/schemas/User");
+const Item = require("../../database/schemas/Item");
+const Purchase = require("../../database/schemas/Purchase");
+const InventoryStock = require("../../database/schemas/InventoryStock");
+const InventoryMovement = require("../../database/schemas/InventoryMovement");
+const { INVENTORY_MOVEMENT_REASON } = require("../../constants/inventoryEnums");
+const {
+  upsertStockForFamily,
+  adjustQuantity,
+  applyPurchaseToInventory,
+  listLowStock,
+} = require("../inventoryService");
+
+describe("inventoryService", () => {
+  let familyId;
+  let userId;
+  let itemId;
+
+  beforeEach(async () => {
+    const currency = await Currency.create({
+      name: "US Dollar",
+      code: "USD",
+      symbol: "$",
+    });
+    const user = await User.create({
+      firstName: "John",
+      lastName: "Doe",
+      email: "john.doe@example.com",
+      password: "securePassword123",
+    });
+    const family = await Family.create({
+      name: "Test Family",
+      ownerId: user._id,
+      currency: currency._id,
+    });
+    const item = await Item.create({
+      familyId: family._id,
+      name: "Sugar",
+      category: "Pantry",
+    });
+    familyId = family._id;
+    userId = user._id;
+    itemId = item._id;
+  });
+
+  describe("upsertStockForFamily", () => {
+    it("creates stock and INITIAL movement", async () => {
+      const stock = await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 2,
+        currentQuantity: 5,
+      });
+
+      expect(stock.currentQuantity).toBe(5);
+      const movements = await InventoryMovement.find({
+        itemId,
+        reason: INVENTORY_MOVEMENT_REASON.INITIAL,
+      });
+      expect(movements).toHaveLength(1);
+      expect(movements[0].delta).toBe(5);
+      expect(movements[0].resultingQuantity).toBe(5);
+    });
+
+    it("updates quantity and writes MANUAL_ADJUST when quantity changes", async () => {
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 1,
+        currentQuantity: 4,
+      });
+
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 3,
+        currentQuantity: 10,
+      });
+
+      const stock = await InventoryStock.findOne({ familyId, itemId });
+      expect(stock.minThreshold).toBe(3);
+      expect(stock.currentQuantity).toBe(10);
+
+      const adjust = await InventoryMovement.find({
+        reason: INVENTORY_MOVEMENT_REASON.MANUAL_ADJUST,
+      });
+      expect(adjust).toHaveLength(1);
+      expect(adjust[0].delta).toBe(6);
+    });
+
+    it("rejects item from another family", async () => {
+      const otherCurrency = await Currency.create({
+        name: "Euro",
+        code: "EUR",
+        symbol: "€",
+      });
+      const otherUser = await User.create({
+        firstName: "Jane",
+        lastName: "Doe",
+        email: "jane@example.com",
+        password: "securePassword123",
+      });
+      const otherFamily = await Family.create({
+        name: "Other",
+        ownerId: otherUser._id,
+        currency: otherCurrency._id,
+      });
+      const alienItem = await Item.create({
+        familyId: otherFamily._id,
+        name: "Alien",
+        category: "X",
+      });
+
+      await expect(
+        upsertStockForFamily({
+          familyId,
+          userId,
+          itemId: alienItem._id,
+          unit: "kg",
+          minThreshold: 0,
+          currentQuantity: 1,
+        })
+      ).rejects.toThrow("Item does not belong to this family");
+    });
+  });
+
+  describe("adjustQuantity", () => {
+    beforeEach(async () => {
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 0,
+        currentQuantity: 5,
+      });
+    });
+
+    it("applies delta and records movement", async () => {
+      const stock = await adjustQuantity({
+        familyId,
+        userId,
+        itemId,
+        delta: -2,
+        reason: INVENTORY_MOVEMENT_REASON.CONSUMPTION,
+        note: "baked",
+      });
+
+      expect(stock.currentQuantity).toBe(3);
+      const m = await InventoryMovement.findOne({
+        reason: INVENTORY_MOVEMENT_REASON.CONSUMPTION,
+      });
+      expect(m.delta).toBe(-2);
+      expect(m.resultingQuantity).toBe(3);
+      expect(m.note).toBe("baked");
+    });
+
+    it("rejects negative resulting quantity", async () => {
+      await expect(
+        adjustQuantity({
+          familyId,
+          userId,
+          itemId,
+          delta: -10,
+          reason: INVENTORY_MOVEMENT_REASON.CONSUMPTION,
+          note: "",
+        })
+      ).rejects.toThrow("Inventory quantity cannot be negative");
+    });
+  });
+
+  describe("applyPurchaseToInventory", () => {
+    it("is idempotent for the same purchase", async () => {
+      const purchase = await Purchase.create({
+        familyId,
+        createdByUserId: userId,
+        itemId,
+        quantity: 3,
+        unit: "kg",
+        price: 9,
+        date: new Date(),
+      });
+
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 0,
+        currentQuantity: 1,
+      });
+
+      const first = await applyPurchaseToInventory(
+        purchase._id,
+        familyId,
+        userId
+      );
+      const second = await applyPurchaseToInventory(
+        purchase._id,
+        familyId,
+        userId
+      );
+
+      expect(first.currentQuantity).toBe(4);
+      expect(second.currentQuantity).toBe(4);
+
+      const movements = await InventoryMovement.find({
+        purchaseId: purchase._id,
+        reason: INVENTORY_MOVEMENT_REASON.PURCHASE,
+      });
+      expect(movements).toHaveLength(1);
+    });
+
+    it("throws on unit mismatch with existing stock", async () => {
+      const purchase = await Purchase.create({
+        familyId,
+        createdByUserId: userId,
+        itemId,
+        quantity: 1,
+        unit: "L",
+        price: 2,
+        date: new Date(),
+      });
+
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 0,
+        currentQuantity: 1,
+      });
+
+      await expect(
+        applyPurchaseToInventory(purchase._id, familyId, userId)
+      ).rejects.toThrow(/Unit mismatch/);
+    });
+  });
+
+  describe("listLowStock", () => {
+    it("returns stocks at or below threshold", async () => {
+      const item2 = await Item.create({
+        familyId,
+        name: "Salt",
+        category: "Pantry",
+      });
+
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 5,
+        currentQuantity: 5,
+      });
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId: item2._id,
+        unit: "g",
+        minThreshold: 100,
+        currentQuantity: 200,
+      });
+
+      const low = await listLowStock(familyId);
+      expect(low).toHaveLength(1);
+      expect(low[0].itemId.toString()).toBe(itemId.toString());
+    });
+  });
+});
