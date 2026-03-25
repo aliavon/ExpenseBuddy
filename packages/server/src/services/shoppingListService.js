@@ -129,8 +129,78 @@ async function populateFromLowStock({
   return ShoppingList.findById(listOid);
 }
 
+async function updateList({ familyId, id, name, isArchived }) {
+  const famOid = toObjectId(familyId);
+  const list = await assertShoppingListInFamily(id, famOid);
+  if (name !== undefined) {
+    list.name = String(name).trim();
+  }
+  if (isArchived !== undefined) {
+    list.isArchived = Boolean(isArchived);
+  }
+  await list.save();
+  return list;
+}
+
+async function deleteList({ familyId, id }) {
+  const famOid = toObjectId(familyId);
+  await assertShoppingListInFamily(id, famOid);
+  const listOid = toObjectId(id);
+  await ShoppingListItem.deleteMany({ shoppingListId: listOid });
+  await ShoppingList.deleteOne({ _id: listOid });
+  return true;
+}
+
+async function updateItems({ familyId, updates }) {
+  const famOid = toObjectId(familyId);
+  const results = [];
+  for (const u of updates) {
+    const line = await ShoppingListItem.findById(u.id);
+    if (!line) {
+      throw new Error("Shopping list item not found");
+    }
+    await assertShoppingListInFamily(line.shoppingListId, famOid);
+    if (u.quantity !== undefined) {
+      line.quantity = u.quantity;
+    }
+    if (u.unit !== undefined) {
+      line.unit = String(u.unit).trim();
+    }
+    if (u.priority !== undefined) {
+      line.priority = u.priority;
+    }
+    if (u.note !== undefined) {
+      line.note = u.note;
+    }
+    if (u.checked !== undefined) {
+      line.checked = u.checked;
+    }
+    await line.save();
+    results.push(line);
+  }
+  return results;
+}
+
+async function deleteItems({ familyId, ids }) {
+  const famOid = toObjectId(familyId);
+  const oids = ids.map((x) => toObjectId(x));
+  const lines = await ShoppingListItem.find({ _id: { $in: oids } });
+  if (lines.length !== oids.length) {
+    throw new Error("One or more shopping list items not found");
+  }
+  for (const line of lines) {
+    await assertShoppingListInFamily(line.shoppingListId, famOid);
+  }
+  await ShoppingListItem.deleteMany({ _id: { $in: oids } });
+  return true;
+}
+
 module.exports = {
   createList,
   addItems,
   populateFromLowStock,
+  updateList,
+  deleteList,
+  updateItems,
+  deleteItems,
 };

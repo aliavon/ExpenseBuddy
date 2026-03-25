@@ -35,6 +35,15 @@ const getInventoryMovementsSchema = require("./getInventoryMovementsSchema");
 const upsertInventoryStockSchema = require("./upsertInventoryStockSchema");
 const adjustInventoryQuantitySchema = require("./adjustInventoryQuantitySchema");
 
+const getShoppingListSchema = require("./getShoppingListSchema");
+const createShoppingListSchema = require("./createShoppingListSchema");
+const updateShoppingListSchema = require("./updateShoppingListSchema");
+const deleteShoppingListSchema = require("./deleteShoppingListSchema");
+const addShoppingListItemsSchema = require("./addShoppingListItemsSchema");
+const updateShoppingListItemsSchema = require("./updateShoppingListItemsSchema");
+const deleteShoppingListItemsSchema = require("./deleteShoppingListItemsSchema");
+const populateShoppingListFromLowStockSchema = require("./populateShoppingListFromLowStockSchema");
+
 // Authentication
 const registerSchema = require("./registerSchema");
 const loginSchema = require("./loginSchema");
@@ -89,6 +98,15 @@ module.exports = {
   getInventoryMovementsSchema,
   upsertInventoryStockSchema,
   adjustInventoryQuantitySchema,
+
+  getShoppingListSchema,
+  createShoppingListSchema,
+  updateShoppingListSchema,
+  deleteShoppingListSchema,
+  addShoppingListItemsSchema,
+  updateShoppingListItemsSchema,
+  deleteShoppingListItemsSchema,
+  populateShoppingListFromLowStockSchema,
 
   // Authentication schemas
   registerSchema,

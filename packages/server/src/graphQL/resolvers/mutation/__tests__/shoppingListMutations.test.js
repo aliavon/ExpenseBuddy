@@ -1,0 +1,260 @@
+const createShoppingList = require("../createShoppingList");
+const updateShoppingList = require("../updateShoppingList");
+const addShoppingListItems = require("../addShoppingListItems");
+const updateShoppingListItems = require("../updateShoppingListItems");
+const deleteShoppingListItems = require("../deleteShoppingListItems");
+const deleteShoppingList = require("../deleteShoppingList");
+const populateShoppingListFromLowStock = require("../populateShoppingListFromLowStock");
+const {
+  ShoppingList,
+  ShoppingListItem,
+  Item,
+  Currency,
+  User,
+  Family,
+  InventoryStock,
+  InventoryMovement,
+} = require("../../../../database/schemas");
+const { upsertStockForFamily } = require("../../../../services/inventoryService");
+
+describe("shopping list mutations", () => {
+  beforeEach(async () => {
+    await ShoppingListItem.deleteMany({});
+    await ShoppingList.deleteMany({});
+    await Item.deleteMany({});
+    await InventoryStock.deleteMany({});
+    await InventoryMovement.deleteMany({});
+  });
+
+  it("updateShoppingList changes name and archive flag", async () => {
+    const context = global.createMockContext();
+    const list = await createShoppingList(
+      null,
+      { input: { name: "Old" } },
+      context
+    );
+    const renamed = await updateShoppingList(
+      null,
+      { input: { id: list._id.toString(), name: "New" } },
+      context
+    );
+    expect(renamed.name).toBe("New");
+    const archived = await updateShoppingList(
+      null,
+      { input: { id: list._id.toString(), isArchived: true } },
+      context
+    );
+    expect(archived.isArchived).toBe(true);
+  });
+
+  it("createShoppingList and addShoppingListItems", async () => {
+    const context = global.createMockContext();
+    const list = await createShoppingList(
+      null,
+      { input: { name: "Groceries" } },
+      context
+    );
+    expect(list.name).toBe("Groceries");
+
+    const item = await Item.create({
+      familyId: context.auth.user.familyId,
+      name: "Eggs",
+      category: "Dairy",
+    });
+
+    const rows = await addShoppingListItems(
+      null,
+      {
+        items: [
+          {
+            shoppingListId: list._id.toString(),
+            itemId: item._id.toString(),
+            nameSnapshot: "Eggs",
+            quantity: 6,
+            unit: "pcs",
+          },
+        ],
+      },
+      context
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].quantity).toBe(6);
+  });
+
+  it("addShoppingListItems rejects alien list", async () => {
+    const currency = await Currency.create({
+      name: "EUR",
+      code: "EUR",
+      symbol: "€",
+    });
+    const owner = await User.create({
+      firstName: "X",
+      lastName: "Y",
+      email: "xy@example.com",
+      password: "password123",
+    });
+    const otherFamily = await Family.create({
+      name: "F2",
+      ownerId: owner._id,
+      currency: currency._id,
+    });
+    const alienList = await ShoppingList.create({
+      familyId: otherFamily._id,
+      name: "A",
+      createdByUserId: owner._id,
+    });
+
+    const context = global.createMockContext();
+    const item = await Item.create({
+      familyId: context.auth.user.familyId,
+      name: "Local",
+      category: "C",
+    });
+
+    await expect(
+      addShoppingListItems(
+        null,
+        {
+          items: [
+            {
+              shoppingListId: alienList._id.toString(),
+              itemId: item._id.toString(),
+              nameSnapshot: "Local",
+              quantity: 1,
+              unit: "u",
+            },
+          ],
+        },
+        context
+      )
+    ).rejects.toThrow("Shopping list does not belong to this family");
+  });
+
+  it("updateShoppingListItems and deleteShoppingListItems", async () => {
+    const context = global.createMockContext();
+    const list = await createShoppingList(
+      null,
+      { input: { name: "L" } },
+      context
+    );
+    const [row] = await addShoppingListItems(
+      null,
+      {
+        items: [
+          {
+            shoppingListId: list._id.toString(),
+            nameSnapshot: "Bread",
+            quantity: 1,
+            unit: "loaf",
+          },
+        ],
+      },
+      context
+    );
+
+    const [updated] = await updateShoppingListItems(
+      null,
+      {
+        updates: [
+          {
+            id: row._id.toString(),
+            checked: true,
+            quantity: 2,
+          },
+        ],
+      },
+      context
+    );
+    expect(updated.checked).toBe(true);
+    expect(updated.quantity).toBe(2);
+
+    const ok = await deleteShoppingListItems(
+      null,
+      { ids: [row._id.toString()] },
+      context
+    );
+    expect(ok).toBe(true);
+    const left = await ShoppingListItem.findById(row._id);
+    expect(left).toBeNull();
+  });
+
+  it("deleteShoppingList removes items", async () => {
+    const context = global.createMockContext();
+    const list = await createShoppingList(
+      null,
+      { input: { name: "X" } },
+      context
+    );
+    await addShoppingListItems(
+      null,
+      {
+        items: [
+          {
+            shoppingListId: list._id.toString(),
+            nameSnapshot: "Z",
+            quantity: 1,
+            unit: "u",
+          },
+        ],
+      },
+      context
+    );
+
+    await deleteShoppingList(null, { id: list._id.toString() }, context);
+    const items = await ShoppingListItem.find({
+      shoppingListId: list._id,
+    });
+    expect(items).toHaveLength(0);
+    expect(await ShoppingList.findById(list._id)).toBeNull();
+  });
+
+  it("populateShoppingListFromLowStock with mergeExisting", async () => {
+    const context = global.createMockContext();
+    const famId = context.auth.user.familyId;
+    const item = await Item.create({
+      familyId: famId,
+      name: "Sugar",
+      category: "P",
+    });
+    await upsertStockForFamily({
+      familyId: famId,
+      userId: context.auth.user.id,
+      itemId: item._id,
+      unit: "kg",
+      minThreshold: 5,
+      currentQuantity: 1,
+    });
+
+    const list = await createShoppingList(
+      null,
+      { input: { name: "Low" } },
+      context
+    );
+
+    await populateShoppingListFromLowStock(
+      null,
+      {
+        input: {
+          shoppingListId: list._id.toString(),
+          mergeExisting: false,
+        },
+      },
+      context
+    );
+    await populateShoppingListFromLowStock(
+      null,
+      {
+        input: {
+          shoppingListId: list._id.toString(),
+          mergeExisting: true,
+        },
+      },
+      context
+    );
+
+    const lines = await ShoppingListItem.find({ shoppingListId: list._id });
+    expect(lines).toHaveLength(1);
+    const once = Math.max(1, 5 - 1);
+    expect(lines[0].quantity).toBe(once * 2);
+  });
+});

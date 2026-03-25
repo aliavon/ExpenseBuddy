@@ -8,6 +8,7 @@ const {
   getUsersSchema,
   getInventoryStocksSchema,
   getInventoryMovementsSchema,
+  getShoppingListSchema,
   withValidationCurried,
 } = require("../validation");
 
@@ -37,6 +38,8 @@ const incomingJoinRequests = require("./incomingJoinRequests");
 const familyMembers = require("./familyMembers");
 const getInventoryStocks = require("./getInventoryStocks");
 const getInventoryMovements = require("./getInventoryMovements");
+const getShoppingLists = require("./getShoppingLists");
+const getShoppingList = require("./getShoppingList");
 
 // Helper function to compose both validation and error handling wrappers.
 // It applies withValidationCurried first, then withErrorHandlingCurried.
@@ -138,6 +141,18 @@ const inventoryResolvers = {
   ),
 };
 
+const shoppingListResolvers = {
+  getShoppingLists: withErrorHandling(
+    getShoppingLists,
+    defaultHandlerArgs.getShoppingLists
+  ),
+  getShoppingList: withCompose(
+    defaultHandlerArgs.getShoppingList,
+    getShoppingListSchema,
+    getShoppingList
+  ),
+};
+
 // Export all grouped Query resolvers
 module.exports = {
   ...purchasesResolvers,
@@ -148,4 +163,5 @@ module.exports = {
   ...userResolvers,
   ...familyResolvers,
   ...inventoryResolvers,
+  ...shoppingListResolvers,
 };

@@ -47,6 +47,17 @@ describe("Validation index exports", () => {
     expect(validationExports.adjustInventoryQuantitySchema).toBeDefined();
   });
 
+  it("should export shopping list schemas", () => {
+    expect(validationExports.getShoppingListSchema).toBeDefined();
+    expect(validationExports.createShoppingListSchema).toBeDefined();
+    expect(validationExports.updateShoppingListSchema).toBeDefined();
+    expect(validationExports.deleteShoppingListSchema).toBeDefined();
+    expect(validationExports.addShoppingListItemsSchema).toBeDefined();
+    expect(validationExports.updateShoppingListItemsSchema).toBeDefined();
+    expect(validationExports.deleteShoppingListItemsSchema).toBeDefined();
+    expect(validationExports.populateShoppingListFromLowStockSchema).toBeDefined();
+  });
+
   it("should export validation helpers", () => {
     expect(validationExports.withValidation).toBeDefined();
     expect(validationExports.withValidationCurried).toBeDefined();
@@ -54,7 +65,7 @@ describe("Validation index exports", () => {
 
   it("should export the correct number of schemas", () => {
     const exportKeys = Object.keys(validationExports);
-    expect(exportKeys).toHaveLength(42);
+    expect(exportKeys).toHaveLength(50);
   });
 
   it("should have all exports as functions or objects", () => {

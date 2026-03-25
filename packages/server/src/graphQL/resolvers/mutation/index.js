@@ -20,6 +20,13 @@ const {
   deleteFamilyIncomesSchema,
   upsertInventoryStockSchema,
   adjustInventoryQuantitySchema,
+  createShoppingListSchema,
+  updateShoppingListSchema,
+  deleteShoppingListSchema,
+  addShoppingListItemsSchema,
+  updateShoppingListItemsSchema,
+  deleteShoppingListItemsSchema,
+  populateShoppingListFromLowStockSchema,
   withValidationCurried,
 } = require("../validation");
 
@@ -47,6 +54,13 @@ const updateFamilyIncomes = require("./updateFamilyIncomes");
 const deleteFamilyIncomes = require("./deleteFamilyIncomes");
 const upsertInventoryStock = require("./upsertInventoryStock");
 const adjustInventoryQuantity = require("./adjustInventoryQuantity");
+const createShoppingList = require("./createShoppingList");
+const updateShoppingList = require("./updateShoppingList");
+const deleteShoppingList = require("./deleteShoppingList");
+const addShoppingListItems = require("./addShoppingListItems");
+const updateShoppingListItems = require("./updateShoppingListItems");
+const deleteShoppingListItems = require("./deleteShoppingListItems");
+const populateShoppingListFromLowStock = require("./populateShoppingListFromLowStock");
 
 // Helper function to compose wrappers.
 // Applies withValidationCurried first, then withErrorHandlingCurried.
@@ -160,5 +174,41 @@ module.exports = {
     defaultHandlerArgs.adjustInventoryQuantity,
     adjustInventoryQuantitySchema,
     adjustInventoryQuantity
+  ),
+
+  createShoppingList: withCompose(
+    defaultHandlerArgs.createShoppingList,
+    createShoppingListSchema,
+    createShoppingList
+  ),
+  updateShoppingList: withCompose(
+    defaultHandlerArgs.updateShoppingList,
+    updateShoppingListSchema,
+    updateShoppingList
+  ),
+  deleteShoppingList: withCompose(
+    defaultHandlerArgs.deleteShoppingList,
+    deleteShoppingListSchema,
+    deleteShoppingList
+  ),
+  addShoppingListItems: withCompose(
+    defaultHandlerArgs.addShoppingListItems,
+    addShoppingListItemsSchema,
+    addShoppingListItems
+  ),
+  updateShoppingListItems: withCompose(
+    defaultHandlerArgs.updateShoppingListItems,
+    updateShoppingListItemsSchema,
+    updateShoppingListItems
+  ),
+  deleteShoppingListItems: withCompose(
+    defaultHandlerArgs.deleteShoppingListItems,
+    deleteShoppingListItemsSchema,
+    deleteShoppingListItems
+  ),
+  populateShoppingListFromLowStock: withCompose(
+    defaultHandlerArgs.populateShoppingListFromLowStock,
+    populateShoppingListFromLowStockSchema,
+    populateShoppingListFromLowStock
   ),
 };

@@ -138,4 +138,50 @@ module.exports = {
     defaultErrorMessage:
       "Failed to adjust inventory quantity. Please try again later.",
   },
+
+  getShoppingLists: {
+    defaultErrorCode: ERROR_CODES.GET_SHOPPING_LISTS_ERROR,
+    defaultErrorMessage:
+      "Failed to retrieve shopping lists. Please try again later.",
+  },
+  getShoppingList: {
+    defaultErrorCode: ERROR_CODES.GET_SHOPPING_LIST_ERROR,
+    defaultErrorMessage:
+      "Failed to retrieve shopping list. Please try again later.",
+  },
+  createShoppingList: {
+    defaultErrorCode: ERROR_CODES.CREATE_SHOPPING_LIST_ERROR,
+    defaultErrorMessage:
+      "Failed to create shopping list. Please try again later.",
+  },
+  updateShoppingList: {
+    defaultErrorCode: ERROR_CODES.UPDATE_SHOPPING_LIST_ERROR,
+    defaultErrorMessage:
+      "Failed to update shopping list. Please try again later.",
+  },
+  deleteShoppingList: {
+    defaultErrorCode: ERROR_CODES.DELETE_SHOPPING_LIST_ERROR,
+    defaultErrorMessage:
+      "Failed to delete shopping list. Please try again later.",
+  },
+  addShoppingListItems: {
+    defaultErrorCode: ERROR_CODES.ADD_SHOPPING_LIST_ITEMS_ERROR,
+    defaultErrorMessage:
+      "Failed to add shopping list items. Please try again later.",
+  },
+  updateShoppingListItems: {
+    defaultErrorCode: ERROR_CODES.UPDATE_SHOPPING_LIST_ITEMS_ERROR,
+    defaultErrorMessage:
+      "Failed to update shopping list items. Please try again later.",
+  },
+  deleteShoppingListItems: {
+    defaultErrorCode: ERROR_CODES.DELETE_SHOPPING_LIST_ITEMS_ERROR,
+    defaultErrorMessage:
+      "Failed to delete shopping list items. Please try again later.",
+  },
+  populateShoppingListFromLowStock: {
+    defaultErrorCode: ERROR_CODES.POPULATE_SHOPPING_LIST_FROM_LOW_STOCK_ERROR,
+    defaultErrorMessage:
+      "Failed to populate shopping list from low stock. Please try again later.",
+  },
 };
