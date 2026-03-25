@@ -55,14 +55,31 @@ class GoogleDriveManager {
   }
 
   async downloadFile(drive, fileId, outputPath) {
-    const file = await drive.files.get({ fileId, alt: 'media' }, { responseType: 'stream' });
-    const writeStream = fs.createWriteStream(outputPath);
-    
     return new Promise((resolve, reject) => {
-      file.data
-        .on('end', () => resolve(outputPath))
-        .on('error', reject)
-        .pipe(writeStream);
+      const writeStream = fs.createWriteStream(outputPath);
+      let hasError = false;
+
+      const handleError = (err) => {
+        if (hasError) return;
+        hasError = true;
+        writeStream.destroy();
+        reject(err);
+      };
+
+      drive.files.get({ fileId, alt: 'media' }, { responseType: 'stream' })
+        .then((response) => {
+          response.data
+            .on('error', handleError)
+            .pipe(writeStream);
+        })
+        .catch(handleError);
+      
+      writeStream.on('error', handleError);
+      writeStream.on('finish', () => {
+        if (!hasError) {
+          resolve(outputPath);
+        }
+      });
     });
   }
 }

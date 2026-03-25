@@ -11,10 +11,13 @@ async function restore(backupFileName) {
     process.exit(1);
   }
 
+  const tempFilePath = path.join(__dirname, 'temp-restore.json');
+  let tempFileExists = false;
+
   try {
     const googleDriveManager = new GoogleDriveManager();
     const databaseManager = new DatabaseManager();
-    
+
     const drive = google.drive({ version: "v3", auth: await googleDriveManager.authenticate() });
     const folderId = await googleDriveManager.getFolderId(drive, 'backups');
 
@@ -25,7 +28,7 @@ async function restore(backupFileName) {
 
     // Find file by name
     const fileData = await googleDriveManager.getFileData(drive, backupFileName, folderId);
-    
+
     if (!fileData) {
       console.error(`Backup file "${backupFileName}" not found!`);
       console.log('Use "node list-backups.js" to see available backups.');
@@ -36,22 +39,38 @@ async function restore(backupFileName) {
     console.log(`Downloading...`);
 
     // Download file
-    const tempFilePath = path.join(__dirname, 'temp-restore.json');
     await googleDriveManager.downloadFile(drive, fileData.id, tempFilePath);
+    tempFileExists = true;
     console.log('Downloaded to temporary file');
 
     // Read and restore
     const backupData = fs.readFileSync(tempFilePath, 'utf8');
     console.log('Restoring to database...');
-    
+
     await databaseManager.restoreFromBackup(backupData);
 
     // Cleanup
-    fs.unlinkSync(tempFilePath);
-    console.log('Temporary file removed');
+    if (tempFileExists && fs.existsSync(tempFilePath)) {
+      fs.unlinkSync(tempFilePath);
+      console.log('Temporary file removed');
+    }
     console.log('Restore completed successfully!');
   } catch (error) {
     console.error("Error:", error.message);
+    if (error.stack) {
+      console.error(error.stack);
+    }
+
+    // Cleanup on error
+    if (tempFileExists && fs.existsSync(tempFilePath)) {
+      try {
+        fs.unlinkSync(tempFilePath);
+        console.log('Temporary file removed');
+      } catch (cleanupError) {
+        console.error('Failed to remove temporary file:', cleanupError.message);
+      }
+    }
+
     process.exit(1);
   }
 }
