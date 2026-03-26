@@ -17,7 +17,7 @@ describe('GQL Index', () => {
     expect(exportCounts).toEqual({
       purchaseExports: 2,
       categoryExports: 1,
-      itemExports: 4,
+      itemExports: 5,
       inventoryExports: 5,
       shoppingListExports: 9,
     });
@@ -36,6 +36,7 @@ describe('GQL Index', () => {
 
   it('should re-export from item module', () => {
     // This should cover the export * from './item' line
+    expect(gqlIndex).toHaveProperty('GET_ITEMS_QUERY');
     expect(gqlIndex).toHaveProperty('GET_ITEMS_BY_CATEGORY_QUERY');
     expect(gqlIndex).toHaveProperty('GET_ITEMS_BY_NAMES_QUERY');
     expect(gqlIndex).toHaveProperty('ADD_ITEMS_MUTATION');

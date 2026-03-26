@@ -6,6 +6,7 @@ export { GET_CATEGORIES } from './categories';
 
 // Re-export from item
 export {
+  GET_ITEMS_QUERY,
   GET_ITEMS_BY_CATEGORY_QUERY,
   GET_ITEMS_BY_NAMES_QUERY,
   ADD_ITEMS_MUTATION,
@@ -37,7 +38,7 @@ export {
 export const verifyExports = () => ({
   purchaseExports: 2, // ADD_PURCHASES_QUERY, UPDATE_PURCHASE_DATA
   categoryExports: 1, // GET_CATEGORIES
-  itemExports: 4, // GET_ITEMS_BY_CATEGORY_QUERY, GET_ITEMS_BY_NAMES_QUERY, ADD_ITEMS_MUTATION, EDIT_ITEMS_CATEGORY_MUTATION
+  itemExports: 5, // GET_ITEMS_QUERY + category/names queries + add + edit category
   inventoryExports: 5,
   shoppingListExports: 9,
 });
