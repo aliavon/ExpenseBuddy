@@ -5,6 +5,7 @@ import { Button, SIZE, SHAPE } from 'baseui/button';
 import { FileUploader } from 'baseui/file-uploader';
 import { Block } from 'baseui/block';
 import { LabelMedium, LabelLarge, ParagraphSmall } from 'baseui/typography';
+import { Checkbox } from 'baseui/checkbox';
 import { toaster } from 'baseui/toast';
 
 import CategorySelect from '../form/category-select';
@@ -169,7 +170,7 @@ const AddPurchasesComponent = () => {
 
       <Block
         display="grid"
-        gridTemplateColumns="0.3fr 1fr 1.5fr 0.5fr 0.5fr 0.7fr 0.7fr 1fr 1fr auto"
+        gridTemplateColumns="0.3fr 1fr 1.5fr 0.5fr 0.5fr 0.7fr 0.7fr 1fr 1fr 0.55fr auto"
         gridColumnGap="4px"
         gridRowGap="2px"
         marginTop="10px"
@@ -185,6 +186,7 @@ const AddPurchasesComponent = () => {
         <LabelMedium>Discount(%)</LabelMedium>
         <LabelMedium>Date*</LabelMedium>
         <LabelMedium>Note</LabelMedium>
+        <LabelMedium>Stock</LabelMedium>
         <div />
 
         {!isFileParsing && purchases.map((p, index) => (
@@ -242,6 +244,12 @@ const AddPurchasesComponent = () => {
               value={p.note}
               onChange={e => handleInputChange('note', e.target.value, index)}
             />
+            <Checkbox
+              checked={Boolean(p.applyToInventory)}
+              onChange={e => handleInputChange('applyToInventory', e.target.checked, index)}
+            >
+              Add to inventory
+            </Checkbox>
             <Button
               onClick={getHandleRemoveRow(index)}
               size={SIZE.mini}
@@ -261,6 +269,10 @@ const AddPurchasesComponent = () => {
           add
         </Button>
       </Block>
+      <ParagraphSmall marginTop="scale300" color="contentSecondary">
+        Add to inventory: posts this line to family stock for that item. Unit must match the stock
+        unit or the server rejects the line.
+      </ParagraphSmall>
     </Block>
   );
 };

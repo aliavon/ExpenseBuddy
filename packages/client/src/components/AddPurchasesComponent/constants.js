@@ -9,6 +9,7 @@ export const getEmptyPurchase = () => ({
   date: new Date().toISOString()
     .split('T')[0],
   note: '',
+  applyToInventory: false,
 });
 
 export const FILE_UPLOAD_TYPE = {
