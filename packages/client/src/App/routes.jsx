@@ -13,7 +13,11 @@ import VerifyEmailPage from '../pages/auth/VerifyEmailPage';
 import ConfirmEmailChangePage from '../pages/auth/ConfirmEmailChangePage';
 import FamilySetupPage from '../pages/family/FamilySetupPage';
 import FamilyDashboard from '../pages/family/FamilyDashboard';
+import InventoryPage from '../pages/inventory/InventoryPage';
+import ShoppingListsPage from '../pages/shoppingLists/ShoppingListsPage';
+import ShoppingListDetailPage from '../pages/shoppingLists/ShoppingListDetailPage';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
+import routes from '../constants/routes';
 import { useAuth } from '../contexts/AuthContext';
 
 const RootRoutes = () => {
@@ -113,6 +117,30 @@ const RootRoutes = () => {
           element={(
             <ProtectedRoute>
               <FamilyDashboard />
+            </ProtectedRoute>
+          )}
+        />
+        <Route
+          path={routes.inventory}
+          element={(
+            <ProtectedRoute>
+              <InventoryPage />
+            </ProtectedRoute>
+          )}
+        />
+        <Route
+          path={routes.shoppingLists}
+          element={(
+            <ProtectedRoute>
+              <ShoppingListsPage />
+            </ProtectedRoute>
+          )}
+        />
+        <Route
+          path={routes.shoppingListDetail}
+          element={(
+            <ProtectedRoute>
+              <ShoppingListDetailPage />
             </ProtectedRoute>
           )}
         />
