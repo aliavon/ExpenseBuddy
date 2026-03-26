@@ -1,5 +1,21 @@
 import { gql } from '@apollo/client';
 
+export const GET_SHOPPING_LISTS_OVERVIEW_QUERY = gql`
+  query GetShoppingListsOverview {
+    getShoppingLists {
+      id
+      name
+      familyId
+      isArchived
+      updatedAt
+      createdBy {
+        id
+        fullName
+      }
+    }
+  }
+`;
+
 export const GET_SHOPPING_LISTS_QUERY = gql`
   query GetShoppingLists {
     getShoppingLists {

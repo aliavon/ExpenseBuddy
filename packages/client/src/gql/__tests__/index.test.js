@@ -19,7 +19,7 @@ describe('GQL Index', () => {
       categoryExports: 1,
       itemExports: 5,
       inventoryExports: 5,
-      shoppingListExports: 9,
+      shoppingListExports: 10,
     });
   });
 
@@ -54,6 +54,7 @@ describe('GQL Index', () => {
   it('should re-export Phase 5 inventory and shopping list operations', () => {
     expect(gqlIndex).toHaveProperty('GET_INVENTORY_STOCKS_QUERY');
     expect(gqlIndex).toHaveProperty('APPLY_PURCHASE_TO_INVENTORY_MUTATION');
+    expect(gqlIndex).toHaveProperty('GET_SHOPPING_LISTS_OVERVIEW_QUERY');
     expect(gqlIndex).toHaveProperty('GET_SHOPPING_LISTS_QUERY');
     expect(gqlIndex).toHaveProperty('POPULATE_SHOPPING_LIST_FROM_LOW_STOCK_MUTATION');
   });

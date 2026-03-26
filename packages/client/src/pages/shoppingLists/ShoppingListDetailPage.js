@@ -1,22 +1,196 @@
-import React from 'react';
-import { useParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useQuery, useMutation } from '@apollo/client';
 import { Block } from 'baseui/block';
-import { HeadingLarge, ParagraphMedium } from 'baseui/typography';
+import { Button, SIZE } from 'baseui/button';
+import { Checkbox } from 'baseui/checkbox';
+import { Spinner } from 'baseui/spinner';
+import { LabelLarge, ParagraphSmall } from 'baseui/typography';
+import { toaster } from 'baseui/toast';
+
+import {
+  AddShoppingListItemModal,
+  PopulateFromLowStockModal,
+  DeleteShoppingListDialog,
+  DeleteShoppingListLineDialog,
+} from '../../components/ShoppingList';
+import routes from '../../constants/routes';
+import {
+  GET_SHOPPING_LIST_QUERY,
+  UPDATE_SHOPPING_LIST_ITEMS_MUTATION,
+} from '../../gql/shoppingLists';
 
 const ShoppingListDetailPage = () => {
   const { listId } = useParams();
+  const navigate = useNavigate();
+  const [addOpen, setAddOpen] = useState(false);
+  const [populateOpen, setPopulateOpen] = useState(false);
+  const [deleteListOpen, setDeleteListOpen] = useState(false);
+  const [lineToDelete, setLineToDelete] = useState(null);
+
+  const { data, loading, error, refetch } = useQuery(GET_SHOPPING_LIST_QUERY, {
+    variables: { id: listId },
+    skip: !listId,
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const [updateItems] = useMutation(UPDATE_SHOPPING_LIST_ITEMS_MUTATION, {
+    onError: err => {
+      toaster.negative(err.message, {});
+    },
+  });
+
+  const list = data?.getShoppingList;
+
+  const toggleChecked = item => {
+    updateItems({
+      variables: {
+        updates: [{ id: item.id, checked: !item.checked }],
+      },
+      refetchQueries: [{ query: GET_SHOPPING_LIST_QUERY, variables: { id: listId } }],
+    });
+  };
+
+  if (loading && !data) {
+    return (
+      <Block
+        display="flex"
+        justifyContent="center"
+        padding="scale800"
+        testid="shopping-list-detail-loading"
+      >
+        <Spinner />
+      </Block>
+    );
+  }
+
+  if (error) {
+    return (
+      <Block padding="scale800" testid="shopping-list-detail-error">
+        <ParagraphSmall color="negative">
+          {error.message}
+        </ParagraphSmall>
+      </Block>
+    );
+  }
+
+  if (!list) {
+    return (
+      <Block padding="scale800" testid="shopping-list-detail-missing">
+        <ParagraphSmall>List not found.</ParagraphSmall>
+        <Block marginTop="scale400">
+          <Link to={routes.shoppingLists}>Back to all lists</Link>
+        </Block>
+      </Block>
+    );
+  }
+
+  const items = list.items || [];
 
   return (
     <Block padding="scale800" testid="shopping-list-detail-page">
-      <HeadingLarge marginBottom="scale500">Shopping list</HeadingLarge>
-      <ParagraphMedium color="contentSecondary">
-        List ID:
-        {' '}
-        {listId}
-      </ParagraphMedium>
-      <ParagraphMedium color="contentSecondary">
-        Line items and actions will appear here (Phase 5).
-      </ParagraphMedium>
+      <Block marginBottom="scale500">
+        <Link to={routes.shoppingLists}>← All lists</Link>
+      </Block>
+
+      <Block
+        display="flex"
+        justifyContent="space-between"
+        alignItems="flex-start"
+        flexWrap
+        marginBottom="scale600"
+      >
+        <LabelLarge>{list.name}</LabelLarge>
+        <Block
+          display="flex" gridGap="scale300"
+          flexWrap>
+          <Button size={SIZE.compact} onClick={() => setAddOpen(true)}>
+            Add line
+          </Button>
+          <Button
+            size={SIZE.compact}
+            kind="secondary"
+            onClick={() => setPopulateOpen(true)}
+          >
+            Fill from low stock
+          </Button>
+          <Button
+            size={SIZE.compact}
+            kind="tertiary"
+            onClick={() => setDeleteListOpen(true)}
+          >
+            Delete list
+          </Button>
+        </Block>
+      </Block>
+
+      <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+        {items.map(item => (
+          <li
+            key={item.id}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+              padding: '12px 0',
+              borderBottom: '1px solid #eee',
+            }}
+          >
+            <Checkbox
+              checked={item.checked}
+              onChange={() => toggleChecked(item)}
+            >
+              <strong>{item.nameSnapshot}</strong>
+              {' · '}
+              {item.quantity}
+              {' '}
+              {item.unit}
+              {' · '}
+              {item.priority}
+              {item.note ? ` — ${item.note}` : ''}
+            </Checkbox>
+            <Button
+              size={SIZE.mini}
+              kind="tertiary"
+              onClick={() => setLineToDelete(item)}
+            >
+              Remove
+            </Button>
+          </li>
+        ))}
+      </ul>
+
+      {items.length === 0 && (
+        <ParagraphSmall color="contentSecondary">
+          No lines yet. Add manually or use “Fill from low stock”.
+        </ParagraphSmall>
+      )}
+
+      <AddShoppingListItemModal
+        isOpen={addOpen}
+        onClose={() => setAddOpen(false)}
+        refetch={refetch}
+        shoppingListId={list.id}
+      />
+      <PopulateFromLowStockModal
+        isOpen={populateOpen}
+        onClose={() => setPopulateOpen(false)}
+        refetch={refetch}
+        shoppingListId={list.id}
+      />
+      <DeleteShoppingListDialog
+        list={deleteListOpen ? list : null}
+        isOpen={deleteListOpen}
+        onClose={() => setDeleteListOpen(false)}
+        refetch={() => {}}
+        onDeleted={() => navigate(routes.shoppingLists)}
+      />
+      <DeleteShoppingListLineDialog
+        item={lineToDelete}
+        isOpen={Boolean(lineToDelete)}
+        onClose={() => setLineToDelete(null)}
+        refetch={refetch}
+      />
     </Block>
   );
 };

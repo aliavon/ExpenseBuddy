@@ -1,4 +1,5 @@
 import {
+  GET_SHOPPING_LISTS_OVERVIEW_QUERY,
   GET_SHOPPING_LISTS_QUERY,
   GET_SHOPPING_LIST_QUERY,
   CREATE_SHOPPING_LIST_MUTATION,
@@ -12,6 +13,7 @@ import {
 
 describe('shoppingLists gql documents', () => {
   const docs = [
+    GET_SHOPPING_LISTS_OVERVIEW_QUERY,
     GET_SHOPPING_LISTS_QUERY,
     GET_SHOPPING_LIST_QUERY,
     CREATE_SHOPPING_LIST_MUTATION,
@@ -23,8 +25,8 @@ describe('shoppingLists gql documents', () => {
     POPULATE_SHOPPING_LIST_FROM_LOW_STOCK_MUTATION,
   ];
 
-  it('exports nine operations', () => {
-    expect(docs).toHaveLength(9);
+  it('exports ten operations', () => {
+    expect(docs).toHaveLength(10);
   });
 
   it('each document parses as GraphQL', () => {

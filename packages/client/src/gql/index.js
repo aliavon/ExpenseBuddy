@@ -23,6 +23,7 @@ export {
 } from './inventory';
 
 export {
+  GET_SHOPPING_LISTS_OVERVIEW_QUERY,
   GET_SHOPPING_LISTS_QUERY,
   GET_SHOPPING_LIST_QUERY,
   CREATE_SHOPPING_LIST_MUTATION,
@@ -40,5 +41,5 @@ export const verifyExports = () => ({
   categoryExports: 1, // GET_CATEGORIES
   itemExports: 5, // GET_ITEMS_QUERY + category/names queries + add + edit category
   inventoryExports: 5,
-  shoppingListExports: 9,
+  shoppingListExports: 10,
 });
