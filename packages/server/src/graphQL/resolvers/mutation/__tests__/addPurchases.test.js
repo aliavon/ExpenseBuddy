@@ -1,9 +1,24 @@
+const mongoose = require("mongoose");
 const addPurchases = require("../addPurchases");
-const { Purchase } = require("../../../../database/schemas");
+const {
+  Purchase,
+  Item,
+  InventoryStock,
+  InventoryMovement,
+  Currency,
+  User,
+  Family,
+} = require("../../../../database/schemas");
+const {
+  INVENTORY_MOVEMENT_REASON,
+} = require("../../../../constants/inventoryEnums");
 
 describe("addPurchases mutation", () => {
   beforeEach(async () => {
     await Purchase.deleteMany({});
+    await Item.deleteMany({});
+    await InventoryStock.deleteMany({});
+    await InventoryMovement.deleteMany({});
   });
 
   const createPurchaseData = (overrides = {}) => ({
@@ -296,5 +311,110 @@ describe("addPurchases mutation", () => {
     );
 
     expect(result[0].quantity).toBe(0.001);
+  });
+
+  it("applies purchase to inventory when applyToInventory is true", async () => {
+    const context = global.createMockContext();
+    const famId = context.auth.user.familyId;
+    const item = await Item.create({
+      familyId: famId,
+      name: "Apple",
+      category: "Fruit",
+    });
+    const purchaseData = createPurchaseData({
+      itemId: item._id.toString(),
+      quantity: 4,
+      unit: "kg",
+      applyToInventory: true,
+    });
+
+    const result = await addPurchases(
+      null,
+      { purchases: [purchaseData] },
+      context
+    );
+
+    expect(result).toHaveLength(1);
+    const stock = await InventoryStock.findOne({
+      familyId: famId,
+      itemId: item._id,
+    });
+    expect(stock).not.toBeNull();
+    expect(stock.currentQuantity).toBe(4);
+    expect(stock.unit).toBe("kg");
+    const movement = await InventoryMovement.findOne({
+      familyId: famId,
+      itemId: item._id,
+      reason: INVENTORY_MOVEMENT_REASON.PURCHASE,
+    });
+    expect(movement).not.toBeNull();
+    expect(movement.purchaseId.toString()).toBe(result[0]._id.toString());
+  });
+
+  it("does not touch inventory when applyToInventory is false or omitted", async () => {
+    const context = global.createMockContext();
+    const famId = context.auth.user.familyId;
+    const item = await Item.create({
+      familyId: famId,
+      name: "Pear",
+      category: "Fruit",
+    });
+    await addPurchases(
+      null,
+      {
+        purchases: [
+          createPurchaseData({
+            itemId: item._id.toString(),
+            applyToInventory: false,
+          }),
+          createPurchaseData({ itemId: item._id.toString() }),
+        ],
+      },
+      context
+    );
+    const count = await InventoryStock.countDocuments({
+      familyId: famId,
+      itemId: item._id,
+    });
+    expect(count).toBe(0);
+  });
+
+  it("rejects applyToInventory when item belongs to another family", async () => {
+    const currency = await Currency.create({
+      name: "USD",
+      code: "USD",
+      symbol: "$",
+    });
+    const owner = await User.create({
+      firstName: "O",
+      lastName: "W",
+      email: "other@example.com",
+      password: "password123",
+    });
+    const otherFamily = await Family.create({
+      name: "Other",
+      ownerId: owner._id,
+      currency: currency._id,
+    });
+    const alienItem = await Item.create({
+      familyId: otherFamily._id,
+      name: "Alien",
+      category: "X",
+    });
+
+    const context = global.createMockContext();
+    const purchaseData = createPurchaseData({
+      itemId: alienItem._id.toString(),
+      applyToInventory: true,
+    });
+
+    await expect(
+      addPurchases(null, { purchases: [purchaseData] }, context)
+    ).rejects.toThrow("Item does not belong to this family");
+
+    const purchases = await Purchase.find({
+      familyId: new mongoose.Types.ObjectId(context.auth.user.familyId),
+    });
+    expect(purchases).toHaveLength(1);
   });
 });

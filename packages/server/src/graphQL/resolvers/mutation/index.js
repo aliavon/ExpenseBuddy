@@ -27,6 +27,7 @@ const {
   updateShoppingListItemsSchema,
   deleteShoppingListItemsSchema,
   populateShoppingListFromLowStockSchema,
+  applyPurchaseToInventorySchema,
   withValidationCurried,
 } = require("../validation");
 
@@ -61,6 +62,7 @@ const addShoppingListItems = require("./addShoppingListItems");
 const updateShoppingListItems = require("./updateShoppingListItems");
 const deleteShoppingListItems = require("./deleteShoppingListItems");
 const populateShoppingListFromLowStock = require("./populateShoppingListFromLowStock");
+const applyPurchaseToInventory = require("./applyPurchaseToInventory");
 
 // Helper function to compose wrappers.
 // Applies withValidationCurried first, then withErrorHandlingCurried.
@@ -210,5 +212,11 @@ module.exports = {
     defaultHandlerArgs.populateShoppingListFromLowStock,
     populateShoppingListFromLowStockSchema,
     populateShoppingListFromLowStock
+  ),
+
+  applyPurchaseToInventory: withCompose(
+    defaultHandlerArgs.applyPurchaseToInventory,
+    applyPurchaseToInventorySchema,
+    applyPurchaseToInventory
   ),
 };

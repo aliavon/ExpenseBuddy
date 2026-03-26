@@ -43,6 +43,7 @@ const addShoppingListItemsSchema = require("./addShoppingListItemsSchema");
 const updateShoppingListItemsSchema = require("./updateShoppingListItemsSchema");
 const deleteShoppingListItemsSchema = require("./deleteShoppingListItemsSchema");
 const populateShoppingListFromLowStockSchema = require("./populateShoppingListFromLowStockSchema");
+const applyPurchaseToInventorySchema = require("./applyPurchaseToInventorySchema");
 
 // Authentication
 const registerSchema = require("./registerSchema");
@@ -107,6 +108,7 @@ module.exports = {
   updateShoppingListItemsSchema,
   deleteShoppingListItemsSchema,
   populateShoppingListFromLowStockSchema,
+  applyPurchaseToInventorySchema,
 
   // Authentication schemas
   registerSchema,

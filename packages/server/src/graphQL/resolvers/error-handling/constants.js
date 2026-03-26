@@ -184,4 +184,10 @@ module.exports = {
     defaultErrorMessage:
       "Failed to populate shopping list from low stock. Please try again later.",
   },
+
+  applyPurchaseToInventory: {
+    defaultErrorCode: ERROR_CODES.APPLY_PURCHASE_TO_INVENTORY_ERROR,
+    defaultErrorMessage:
+      "Failed to apply purchase to inventory. Please try again later.",
+  },
 };

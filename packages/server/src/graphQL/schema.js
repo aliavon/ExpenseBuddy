@@ -457,6 +457,7 @@ module.exports = `
     discount: Float
     date: String!
     note: String
+    applyToInventory: Boolean
   }
 
   input UpdatePurchaseInput {

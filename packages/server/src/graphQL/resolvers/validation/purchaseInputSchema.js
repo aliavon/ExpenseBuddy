@@ -8,6 +8,7 @@ const purchaseInputSchema = Joi.object({
   discount: Joi.number().min(0).default(0),
   date: Joi.string().isoDate().required(),
   note: Joi.string().allow("").optional(),
+  applyToInventory: Joi.boolean().optional(),
 });
 
 module.exports = purchaseInputSchema;
