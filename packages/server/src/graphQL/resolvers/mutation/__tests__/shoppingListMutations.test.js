@@ -26,6 +26,23 @@ describe("shopping list mutations", () => {
     await InventoryMovement.deleteMany({});
   });
 
+  it("createShoppingList sets createdByUserId from lean user (_id only, no id virtual)", async () => {
+    const base = global.createMockContext();
+    const { _id, familyId, ...rest } = base.auth.user;
+    const context = global.createMockContext({
+      auth: {
+        ...base.auth,
+        user: { ...rest, _id, familyId, id: undefined },
+      },
+    });
+    const list = await createShoppingList(
+      null,
+      { input: { name: "Lean author" } },
+      context
+    );
+    expect(list.createdByUserId.toString()).toBe(_id.toString());
+  });
+
   it("updateShoppingList changes name and archive flag", async () => {
     const context = global.createMockContext();
     const list = await createShoppingList(

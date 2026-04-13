@@ -535,7 +535,7 @@ module.exports = `
     id: ID!
     name: String!
     familyId: ID!
-    createdBy: User!
+    createdBy: User
     isArchived: Boolean!
     updatedAt: String!
     items: [ShoppingListItem!]!

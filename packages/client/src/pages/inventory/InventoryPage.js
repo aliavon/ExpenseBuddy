@@ -95,6 +95,8 @@ const InventoryPage = () => {
 
   return (
     <Block
+      display="flex"
+      flexDirection="column"
       width="100%" margin="scale800"
       testid="inventory-page">
       <Block
@@ -142,7 +144,7 @@ const InventoryPage = () => {
         )}
       </Block>
 
-      <Block marginBottom="scale600">
+      <Block marginBottom="scale600" height="100%">
         <InventoryStocksTable
           data={items}
           onEdit={openEdit}

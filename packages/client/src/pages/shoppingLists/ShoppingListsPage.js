@@ -74,7 +74,8 @@ const ShoppingListsPage = () => {
       </Block>
 
       <ParagraphSmall marginBottom="scale600" color="contentSecondary">
-        Create a list, add lines manually or from low-stock items on the Inventory page flow.
+        Create a list, add lines manually, or open a list and use Fill from low stock (uses inventory
+        below min threshold).
       </ParagraphSmall>
 
       <Block
