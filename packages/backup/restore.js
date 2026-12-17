@@ -40,10 +40,16 @@ async function restore(backupFileName) {
     await googleDriveManager.downloadFile(drive, fileData.id, tempFilePath);
     console.log('Downloaded to temporary file');
 
-    // Read and restore
+    // Read and restore (wait until file is fully on disk)
+    const stats = fs.statSync(tempFilePath);
+    if (!stats.size) {
+      throw new Error('Downloaded backup file is empty');
+    }
+    console.log(`Downloaded ${stats.size} bytes`);
+
     const backupData = fs.readFileSync(tempFilePath, 'utf8');
     console.log('Restoring to database...');
-    
+
     await databaseManager.restoreFromBackup(backupData);
 
     // Cleanup
