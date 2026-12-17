@@ -201,6 +201,14 @@ Add `credentials.json` file to the `packages/backup` folder to work with Google 
 - 🔒 **Data isolation** between families
 - 📝 **Double email verification** for email changes
 
+## Inventory and shopping lists
+
+Stock is tracked per catalog `Item` (`unit`, `minThreshold`, movements). Shopping lists support manual lines, low-stock population, and marking items bought.
+
+**Purchases → inventory:** When saving purchases, each line can opt in with **Add to inventory**. The server calls `applyPurchaseToInventory` for those rows after insert. Applying the same purchase twice is a no-op (idempotent via movement records). If stock already exists for that item, the purchase line **unit must match** the stock unit or the mutation fails; new stock rows inherit the purchase line unit.
+
+**Manual QA (smoke):** Create or pick an item → set stock / threshold → confirm low-stock view → create a shopping list → populate from low-stock → mark a line purchased → save a purchase with **Add to inventory** checked and verify quantity increased.
+
 ## Troubleshooting
 
 ### Common Issues

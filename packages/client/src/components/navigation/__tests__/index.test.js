@@ -94,14 +94,6 @@ jest.mock('../../profile/UserProfile', () =>
   })
 );
 
-// Mock navItems with only one item for edge case testing
-const originalNavItems = [
-  { title: 'Add Purchases', itemId: '/add' },
-  { title: 'View Purchases', itemId: '/view' },
-  { title: 'Family Income', itemId: '/income' },
-  { title: 'Family Dashboard', itemId: '/family' },
-];
-
 describe('SideNav Component', () => {
   const mockNavigate = jest.fn();
   const mockUseLocation = useLocation;
@@ -133,6 +125,8 @@ describe('SideNav Component', () => {
     
     expect(screen.getByText('Add Purchases')).toBeInTheDocument();
     expect(screen.getByText('View Purchases')).toBeInTheDocument();
+    expect(screen.getByText('Inventory')).toBeInTheDocument();
+    expect(screen.getByText('Shopping lists')).toBeInTheDocument();
     expect(screen.getByText('Family Income')).toBeInTheDocument();
     expect(screen.getByText('Family Dashboard')).toBeInTheDocument();
   });
@@ -210,6 +204,16 @@ describe('SideNav Component', () => {
     const props = lastCall[0];
     
     expect(props.activeItemId).toBe('/income');
+  });
+
+  it('highlights Shopping lists when pathname is a list detail route', () => {
+    mockUseLocation.mockReturnValue({ pathname: '/shopping-lists/507f1f77bcf86cd799439011' });
+    
+    render(<SideNav />);
+    
+    const Navigation = require('baseui/side-navigation').Navigation;
+    const lastCall = Navigation.mock.calls[Navigation.mock.calls.length - 1];
+    expect(lastCall[0].activeItemId).toBe('/shopping-lists');
   });
 
   it('opens user profile when user info is clicked', () => {

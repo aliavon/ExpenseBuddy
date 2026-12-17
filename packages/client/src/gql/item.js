@@ -1,5 +1,15 @@
 import { gql } from '@apollo/client';
 
+export const GET_ITEMS_QUERY = gql`
+  query GetItems($names: [String!], $category: String) {
+    items: getItems(names: $names, category: $category) {
+      id
+      name
+      category
+    }
+  }
+`;
+
 export const GET_ITEMS_BY_CATEGORY_QUERY = gql`
   query GetItemsByCategory($category: String!) {
     items: getItems(category: $category) {

@@ -2,14 +2,24 @@ import React, { useState } from 'react';
 import { Navigation } from 'baseui/side-navigation';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Block } from 'baseui/block';
-import { Button, SIZE } from 'baseui/button';
 import { LabelMedium, ParagraphSmall } from 'baseui/typography';
 import { Avatar } from 'baseui/avatar';
 import { toaster } from 'baseui/toast';
 
 import { useAuth } from '../../contexts/AuthContext';
+import routes from '../../constants/routes';
 import UserProfile from '../profile/UserProfile';
 import { navItems } from './constants';
+
+function resolveActiveNavItemId(pathname) {
+  if (
+    pathname === routes.shoppingLists ||
+    pathname.startsWith(`${routes.shoppingLists}/`)
+  ) {
+    return routes.shoppingLists;
+  }
+  return pathname;
+}
 
 const SideNav = () => {
   const location = useLocation();
@@ -93,7 +103,7 @@ const SideNav = () => {
       <Block flex="1">
         <Navigation
           items={navItems}
-          activeItemId={location.pathname}
+          activeItemId={resolveActiveNavItemId(location.pathname)}
           onChange={handleNavChange}
         />
       </Block>

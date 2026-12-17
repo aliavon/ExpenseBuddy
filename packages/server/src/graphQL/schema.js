@@ -91,6 +91,22 @@ module.exports = `
     
     # Analytics: Get income trends by month
     getIncomeTrends(dateFrom: String!, dateTo: String!): [IncomeTrend!]!
+
+    # ----- Inventory and shopping list queries -----
+    getInventoryStocks(
+      filters: InventoryStockFiltersInput
+      pagination: PaginationInput!
+      sort: SortInput
+    ): InventoryStocksResponse!
+
+    getInventoryMovements(
+      filters: InventoryMovementsFiltersInput
+      pagination: PaginationInput!
+      sort: SortInput
+    ): InventoryMovementsResponse!
+
+    getShoppingLists: [ShoppingList!]!
+    getShoppingList(id: ID!): ShoppingList
   }
 
   type Mutation {
@@ -173,6 +189,23 @@ module.exports = `
     createFamilyIncomes(familyIncomes: [FamilyIncomeInput!]!): [FamilyIncome!]!
     updateFamilyIncomes(updates: [UpdateFamilyIncomeInput!]!): [FamilyIncome!]!
     deleteFamilyIncomes(ids: [ID!]!): [ID!]!
+
+    # ----- Inventory and shopping list mutations -----
+    upsertInventoryStock(input: UpsertInventoryStockInput!): InventoryStock!
+    adjustInventoryQuantity(input: AdjustInventoryQuantityInput!): InventoryStock!
+
+    createShoppingList(input: CreateShoppingListInput!): ShoppingList!
+    updateShoppingList(input: UpdateShoppingListInput!): ShoppingList!
+    deleteShoppingList(id: ID!): Boolean!
+
+    addShoppingListItems(items: [AddShoppingListItemInput!]!): [ShoppingListItem!]!
+    updateShoppingListItems(updates: [UpdateShoppingListItemInput!]!): [ShoppingListItem!]!
+    deleteShoppingListItems(ids: [ID!]!): Boolean!
+    populateShoppingListFromLowStock(
+      input: PopulateShoppingListFromLowStockInput!
+    ): ShoppingList!
+
+    applyPurchaseToInventory(purchaseId: ID!): InventoryStock!
   }
 
   # ----- IncomeType-related inputs and types -----
@@ -441,6 +474,7 @@ module.exports = `
     discount: Float
     date: String!
     note: String
+    applyToInventory: Boolean
   }
 
   input UpdatePurchaseInput {
@@ -466,6 +500,146 @@ module.exports = `
   input ItemInput {
     name: String!
     category: String
+  }
+
+  # ----- Inventory and shopping list types and inputs -----
+
+  enum InventoryMovementReason {
+    PURCHASE
+    MANUAL_ADJUST
+    CONSUMPTION
+    LIST_CHECKOUT
+    INITIAL
+  }
+
+  enum ShoppingListItemSource {
+    MANUAL
+    LOW_STOCK
+  }
+
+  enum ShoppingListItemPriority {
+    LOW
+    MEDIUM
+    HIGH
+  }
+
+  type InventoryStock {
+    id: ID!
+    item: Item!
+    currentQuantity: Float!
+    unit: String!
+    minThreshold: Float!
+    isLowStock: Boolean!
+    familyId: ID!
+    updatedAt: String!
+    lastAdjustedBy: User
+  }
+
+  type InventoryMovement {
+    id: ID!
+    item: Item!
+    delta: Float!
+    resultingQuantity: Float
+    reason: InventoryMovementReason!
+    note: String
+    purchase: Purchase
+    shoppingList: ShoppingList
+    createdBy: User
+    createdAt: String!
+  }
+
+  type ShoppingList {
+    id: ID!
+    name: String!
+    familyId: ID!
+    createdBy: User
+    isArchived: Boolean!
+    updatedAt: String!
+    items: [ShoppingListItem!]!
+  }
+
+  type ShoppingListItem {
+    id: ID!
+    shoppingListId: ID!
+    item: Item
+    nameSnapshot: String!
+    quantity: Float!
+    unit: String!
+    priority: ShoppingListItemPriority!
+    note: String
+    checked: Boolean!
+    source: ShoppingListItemSource!
+  }
+
+  input InventoryStockFiltersInput {
+    lowStockOnly: Boolean
+    itemId: ID
+    category: String
+  }
+
+  input UpsertInventoryStockInput {
+    itemId: ID!
+    currentQuantity: Float
+    unit: String!
+    minThreshold: Float!
+  }
+
+  input AdjustInventoryQuantityInput {
+    itemId: ID!
+    delta: Float!
+    reason: InventoryMovementReason!
+    note: String
+  }
+
+  input InventoryMovementsFiltersInput {
+    itemId: ID
+    dateFrom: String
+    dateTo: String
+  }
+
+  input CreateShoppingListInput {
+    name: String!
+  }
+
+  input UpdateShoppingListInput {
+    id: ID!
+    name: String
+    isArchived: Boolean
+  }
+
+  input AddShoppingListItemInput {
+    shoppingListId: ID!
+    itemId: ID
+    nameSnapshot: String!
+    quantity: Float!
+    unit: String!
+    priority: ShoppingListItemPriority
+    note: String
+    source: ShoppingListItemSource
+  }
+
+  input UpdateShoppingListItemInput {
+    id: ID!
+    quantity: Float
+    unit: String
+    priority: ShoppingListItemPriority
+    note: String
+    checked: Boolean
+  }
+
+  input PopulateShoppingListFromLowStockInput {
+    shoppingListId: ID!
+    mergeExisting: Boolean
+  }
+
+  type InventoryStocksResponse {
+    items: [InventoryStock!]!
+    pagination: PaginationMetadata!
+  }
+
+  type InventoryMovementsResponse {
+    items: [InventoryMovement!]!
+    pagination: PaginationMetadata!
   }
 
   # ----- Other types -----

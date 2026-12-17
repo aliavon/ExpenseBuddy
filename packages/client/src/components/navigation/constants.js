@@ -1,3 +1,5 @@
+import routes from '../../constants/routes';
+
 export const navItems = [
   {
     title: 'Add Purchases',
@@ -6,6 +8,14 @@ export const navItems = [
   {
     title: 'View Purchases',
     itemId: '/view',
+  },
+  {
+    title: 'Inventory',
+    itemId: routes.inventory,
+  },
+  {
+    title: 'Shopping lists',
+    itemId: routes.shoppingLists,
   },
   {
     title: 'Family Income',
