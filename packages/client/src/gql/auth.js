@@ -65,3 +65,31 @@ export const CONFIRM_EMAIL_CHANGE_MUTATION = gql`
     confirmEmailChange(token: $token)
   }
 `;
+
+export const REQUEST_TELEGRAM_LINK_MUTATION = gql`
+  mutation RequestTelegramLink {
+    requestTelegramLink {
+      deepLink
+      expiresAt
+    }
+  }
+`;
+
+export const CANCEL_TELEGRAM_LINK_MUTATION = gql`
+  mutation CancelTelegramLink {
+    cancelTelegramLink
+  }
+`;
+
+export const UNLINK_TELEGRAM_MUTATION = gql`
+  mutation UnlinkTelegram {
+    unlinkTelegram {
+      id
+      telegram {
+        isLinked
+        username
+        linkedAt
+      }
+    }
+  }
+`;

@@ -21,6 +21,11 @@ const ME_QUERY = gql`
       roleInFamily
       lastLoginAt
       createdAt
+      telegram {
+        isLinked
+        username
+        linkedAt
+      }
     }
   }
 `;

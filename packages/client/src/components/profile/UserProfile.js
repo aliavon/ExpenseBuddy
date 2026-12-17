@@ -17,6 +17,7 @@ import LogoutConfirmModal from './LogoutConfirmModal';
 import EditProfileModal from './EditProfileModal';
 import ChangePasswordModal from './ChangePasswordModal';
 import ChangeEmailModal from './ChangeEmailModal';
+import TelegramLinkSection from './TelegramLinkSection';
 
 const UserProfile = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
@@ -247,6 +248,8 @@ const UserProfile = ({ isOpen, onClose }) => {
             onChangePasswordClick={() => setShowChangePassword(true)}
             onChangeEmailClick={() => setShowChangeEmail(true)}
           />
+
+          <TelegramLinkSection />
         </Block>
       </Drawer>
 
