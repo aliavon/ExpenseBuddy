@@ -150,6 +150,86 @@ describe("User Schema", () => {
     );
   });
 
+  it("should leave telegram fields unset by default", async () => {
+    const savedUser = await User.create({
+      firstName: "John",
+      lastName: "Doe",
+      email: "john.telegram@example.com",
+      password: "securePassword123",
+    });
+
+    expect(savedUser.telegramChatId).toBeUndefined();
+    expect(savedUser.telegramUsername).toBeUndefined();
+    expect(savedUser.telegramLinkedAt).toBeUndefined();
+  });
+
+  it("should store telegram identity fields", async () => {
+    const linkedAt = new Date("2026-08-19T12:00:00.000Z");
+    const savedUser = await User.create({
+      firstName: "John",
+      lastName: "Doe",
+      email: "john.telegram.linked@example.com",
+      password: "securePassword123",
+      telegramChatId: "123456",
+      telegramUsername: "john_doe",
+      telegramLinkedAt: linkedAt,
+    });
+
+    expect(savedUser.telegramChatId).toBe("123456");
+    expect(savedUser.telegramUsername).toBe("john_doe");
+    expect(savedUser.telegramLinkedAt).toEqual(linkedAt);
+  });
+
+  it("should allow multiple users without a telegram chat id", async () => {
+    await User.create({
+      firstName: "John",
+      lastName: "Doe",
+      email: "john.unlinked@example.com",
+      password: "password123",
+    });
+    await User.create({
+      firstName: "Jane",
+      lastName: "Smith",
+      email: "jane.unlinked@example.com",
+      password: "password123",
+    });
+
+    const count = await User.countDocuments({
+      telegramChatId: { $exists: false },
+    });
+    expect(count).toBe(2);
+  });
+
+  it("should enforce unique telegramChatId", async () => {
+    await User.init();
+
+    await User.create({
+      firstName: "John",
+      lastName: "Doe",
+      email: "john.unique.tg@example.com",
+      password: "password123",
+      telegramChatId: "999001",
+    });
+
+    const duplicate = new User({
+      firstName: "Jane",
+      lastName: "Smith",
+      email: "jane.unique.tg@example.com",
+      password: "password123",
+      telegramChatId: "999001",
+    });
+
+    let error;
+    try {
+      await duplicate.save();
+    } catch (err) {
+      error = err;
+    }
+
+    expect(error).toBeDefined();
+    expect(error.code).toBe(11000);
+  });
+
   // Authentication-related tests
   it("should fail validation without email", async () => {
     const user = new User({

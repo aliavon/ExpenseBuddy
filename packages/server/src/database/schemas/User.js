@@ -80,6 +80,19 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
 
+    // Telegram identity (chatId is the stable id; username is display-only)
+    telegramChatId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    telegramUsername: {
+      type: String,
+    },
+    telegramLinkedAt: {
+      type: Date,
+    },
+
     // Legacy field (renamed from isVerified)
     isVerified: {
       type: Boolean,
