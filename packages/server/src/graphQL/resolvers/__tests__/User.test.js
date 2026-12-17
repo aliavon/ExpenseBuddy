@@ -233,6 +233,47 @@ describe("User Resolver", () => {
     });
   });
 
+  describe("telegram resolver", () => {
+    it("returns unlinked status when chat id is missing", () => {
+      expect(UserResolver.telegram({})).toEqual({
+        isLinked: false,
+        username: null,
+        linkedAt: null,
+      });
+    });
+
+    it("returns public telegram fields without exposing chat id", () => {
+      const linkedAt = new Date("2026-08-19T12:00:00.000Z");
+      const result = UserResolver.telegram({
+        telegramChatId: "123456",
+        telegramUsername: "anna_k",
+        telegramLinkedAt: linkedAt,
+        email: "anna@example.com",
+      });
+
+      expect(result).toEqual({
+        isLinked: true,
+        username: "anna_k",
+        linkedAt,
+      });
+      expect(result).not.toHaveProperty("telegramChatId");
+      expect(result).not.toHaveProperty("email");
+    });
+
+    it("hides username and linkedAt when not linked even if leftover fields exist", () => {
+      const result = UserResolver.telegram({
+        telegramUsername: "stale_name",
+        telegramLinkedAt: new Date(),
+      });
+
+      expect(result).toEqual({
+        isLinked: false,
+        username: null,
+        linkedAt: null,
+      });
+    });
+  });
+
   describe("edge cases", () => {
     it("should handle empty user object", () => {
       const user = {};

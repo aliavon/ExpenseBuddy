@@ -138,6 +138,11 @@ module.exports = `
     # Remove family member (OWNER only)
     removeFamilyMember(userId: ID!): Boolean!
 
+    # Telegram account linking (deep-link + confirmation in the bot)
+    requestTelegramLink: TelegramLinkRequest!
+    cancelTelegramLink: Boolean!
+    unlinkTelegram: User!
+
     # ----- Existing Mutations -----
     
     # Mutations for Purchase-related operations.
@@ -337,6 +342,18 @@ module.exports = `
     lastLoginAt: String     # Last login timestamp
     createdAt: String!      # Account creation timestamp
     updatedAt: String!      # Last update timestamp
+    telegram: TelegramAccount! # Linked Telegram status (chat id is never exposed)
+  }
+
+  type TelegramAccount {
+    isLinked: Boolean!
+    username: String
+    linkedAt: String
+  }
+
+  type TelegramLinkRequest {
+    deepLink: String!
+    expiresAt: String!
   }
 
   input UserInput {

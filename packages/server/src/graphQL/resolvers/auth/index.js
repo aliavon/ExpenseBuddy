@@ -17,6 +17,9 @@ const inviteToFamily = require("./inviteToFamily");
 const requestJoinFamily = require("./requestJoinFamily");
 const respondToJoinRequest = require("./respondToJoinRequest");
 const removeFamilyMember = require("./removeFamilyMember");
+const requestTelegramLink = require("./requestTelegramLink");
+const cancelTelegramLink = require("./cancelTelegramLink");
+const unlinkTelegram = require("./unlinkTelegram");
 
 module.exports = {
   register,
@@ -38,4 +41,7 @@ module.exports = {
   requestJoinFamily,
   respondToJoinRequest,
   removeFamilyMember,
+  requestTelegramLink,
+  cancelTelegramLink,
+  unlinkTelegram,
 };

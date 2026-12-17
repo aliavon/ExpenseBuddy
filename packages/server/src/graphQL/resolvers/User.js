@@ -35,6 +35,18 @@ const UserResolver = {
     // If it's already an ID, return as is
     return user.familyId;
   },
+
+  /**
+   * Public Telegram status. chatId stays internal.
+   */
+  telegram: (user) => {
+    const isLinked = Boolean(user.telegramChatId);
+    return {
+      isLinked,
+      username: isLinked ? user.telegramUsername || null : null,
+      linkedAt: isLinked && user.telegramLinkedAt ? user.telegramLinkedAt : null,
+    };
+  },
 };
 
 module.exports = UserResolver;

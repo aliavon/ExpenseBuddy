@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 const { createServer } = require("node:http");
 
 const yoga = require("./src/server");
+const {
+  handleInternalTelegramRequest,
+  isTelegramInternalPath,
+} = require("./src/telegram/internalHandler");
+const { connectRedis } = require("./src/auth/redisClient");
 
 const {
   APP_SERVER_PORT,
@@ -13,7 +18,16 @@ mongoose.set("strictQuery", true);
 
 mongoose.connect(DATABASE_URL, mongooseConfig).catch((e) => console.error(e));
 
-const server = createServer(yoga);
+connectRedis().catch((error) => {
+  console.error("Failed to connect to Redis:", error);
+});
+
+const server = createServer((req, res) => {
+  if (isTelegramInternalPath(req.url)) {
+    return handleInternalTelegramRequest(req, res);
+  }
+  return yoga(req, res);
+});
 
 server.listen(APP_SERVER_PORT, () => {
   console.info(
