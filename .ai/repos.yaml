@@ -1,0 +1,4 @@
+repos:
+  - name: ExpenseBuddy
+    path: .
+knowledge_repo: ExpenseBuddy
