@@ -41,6 +41,9 @@ services:
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
       - JWT_EMAIL_SECRET=${JWT_EMAIL_SECRET}
+      - TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME}
+      - TELEGRAM_BOT_SECRET=${TELEGRAM_BOT_SECRET}
+      - TELEGRAM_LINK_TTL_SECONDS=${TELEGRAM_LINK_TTL_SECONDS}
     ports:
       - ${APP_SERVER_PORT}:${APP_SERVER_PORT}
     depends_on:
@@ -49,6 +52,19 @@ services:
       - mongo
     volumes:
       - ./packages/server/src:/home/app/src
+    networks:
+      - app_network
+
+  expense-buddy-telegram-bot:
+    container_name: expense-buddy-telegram-bot
+    build: ./packages/telegram-bot
+    depends_on:
+      - server
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_BOT_SECRET=${TELEGRAM_BOT_SECRET}
+      - TELEGRAM_API_BASE_URL=http://server:${APP_SERVER_PORT}
+    restart: unless-stopped
     networks:
       - app_network
 
