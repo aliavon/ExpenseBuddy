@@ -11,29 +11,16 @@ const DISCOUNT_NAMES = [
 const ITEM_PRICE_RE = /([0-9]{1,2}(?:[,.][0-9]{1,3})?k?g?)\s*[x*]\s*([0-9]{1,3}[,.][0-9]{1,2})\s+([0-9]{1,3}[,.][0-9]{1,2})/;
 
 const lidlParse = async file => {
-  const logs = [];
-  const log = (...args) => {
-    logs.push(args.map(a => (typeof a === 'string' ? a : JSON.stringify(a))).join(' '));
-  };
-
-  log('start', { fileName: file?.name, fileType: file?.type, fileSize: file?.size });
-
   const worker = await Tesseract.createWorker(Tesseract.languages.POL);
   await worker.setParameters({ preserve_interword_spaces: '1' });
   const { data: { text } } = await worker.recognize(file);
   await worker.terminate();
 
-  log('OCR text length:', text?.length);
-  log(`OCR full text:\n${text}`);
-
   let [date] = new Date().toISOString()
     .split('T');
   const match = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
-  log('date match:', match);
 
   if (!match) {
-    log('WARN: NO DATE FOUND');
-    console.log(`[lidl-parser] FULL LOG\n${logs.join('\n')}`);
     return [];
   }
 
@@ -44,7 +31,6 @@ const lidlParse = async file => {
     day,
   ] = match;
   date = `${year}-${month}-${day}`;
-  log('parsed date:', date);
 
   const headerIdx = text.indexOf(fullMatch);
   const croppedFromHeader = text.slice(headerIdx);
@@ -52,7 +38,6 @@ const lidlParse = async file => {
   const croppedText = footerIdx === -1
     ? croppedFromHeader
     : croppedFromHeader.slice(0, footerIdx);
-  log(`cropped text:\n${croppedText}`);
 
   const lines = croppedText
     .split('\n')
@@ -61,14 +46,11 @@ const lidlParse = async file => {
     // skip date header line
     .filter((line, i) => !(i === 0 && line === fullMatch));
 
-  log('lines count:', lines.length);
-
   const parsedData = [];
   let pendingName = '';
 
-  const applyDiscount = (rawAmount, lineIndex) => {
+  const applyDiscount = rawAmount => {
     if (parsedData.length === 0) {
-      log(`WARN: line[${lineIndex}] discount skipped — no previous item`);
       return;
     }
     const prev = parsedData.at(-1);
@@ -76,19 +58,14 @@ const lidlParse = async file => {
     const discountPct = parseFloat((discountPrice * 100 / prev.price).toFixed(0));
     prev.price = parseFloat((prev.price - discountPrice).toFixed(2));
     prev.discount = parseFloat((prev.discount + discountPct).toFixed(0));
-    log(`line[${lineIndex}] discount applied`, {
-      discountPrice,
-      discountPct,
-      newPrice: prev.price,
-    });
   };
 
-  const pushItem = (name, quantityStr, priceStr, lineIndex) => {
+  const pushItem = (name, quantityStr, priceStr) => {
     let unit = 'pcs';
     if (name.includes('Luz') || name.includes('luz')) {
       unit = 'g';
     }
-    const item = {
+    parsedData.push({
       name: name.trim(),
       quantity: parseFloat(quantityStr.replace(',', '.')),
       unit,
@@ -97,12 +74,10 @@ const lidlParse = async file => {
       discount: 0,
       date,
       note: 'Lidl',
-    };
-    log(`line[${lineIndex}] PUSH item`, item);
-    parsedData.push(item);
+    });
   };
 
-  lines.forEach((line, index) => {
+  lines.forEach(line => {
     const parts = line.split(/ {2,}/).filter(Boolean);
     const [nameCandidate] = parts;
     const [lastPart] = parts.slice(-1);
@@ -114,8 +89,7 @@ const lidlParse = async file => {
       && parseFloat(lastPart.replace(',', '.')) < 0;
 
     if (isDiscountName || isNegativeAmount) {
-      log(`line[${index}] DISCOUNT`, { nameCandidate, lastPart });
-      applyDiscount(lastPart, index);
+      applyDiscount(lastPart);
       pendingName = '';
       return;
     }
@@ -138,22 +112,18 @@ const lidlParse = async file => {
         .trim();
 
       if (!name) {
-        log(`WARN: line[${index}] price without name`, line);
         return;
       }
 
-      pushItem(name, quantity, price, index);
+      pushItem(name, quantity, price);
       pendingName = '';
       return;
     }
 
     // Name-only line (new receipt style)
     pendingName = pendingName ? `${pendingName} ${line}` : line;
-    log(`line[${index}] pending name:`, pendingName);
   });
 
-  log('done, parsed items:', parsedData.length, parsedData);
-  console.log(`[lidl-parser] FULL LOG\n${logs.join('\n')}`);
   return parsedData;
 };
 
