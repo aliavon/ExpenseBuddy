@@ -73,6 +73,7 @@ const AddPurchasesComponent = () => {
         setPurchases(parsedPurchases);
         toaster.positive(`File loaded and parsed in ${(new Date().getTime() - beforeLoadTime) / 1000} seconds`);
       } catch (error) {
+        console.error('[AddPurchases] parse failed:', error);
         toaster.negative(error.message);
       }
       setIsFileParsing(false);
