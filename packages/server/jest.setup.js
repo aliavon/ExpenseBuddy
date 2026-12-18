@@ -1,4 +1,4 @@
-const { MongoMemoryServer } = require("mongodb-memory-server");
+const { MongoMemoryReplSet } = require("mongodb-memory-server");
 const mongoose = require("mongoose");
 
 // Suppress MongoDB deprecation warnings
@@ -6,21 +6,33 @@ mongoose.set('strictQuery', false);
 
 let mongod;
 
+// On Windows the random free port can fall into a reserved range and the library
+// fails with EACCES instead of picking another port, so start again on that error.
+async function startReplSet() {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      // A one-member replica set: multi-document transactions do not run on a standalone mongod.
+      return await MongoMemoryReplSet.create({
+        replSet: { count: 1, storageEngine: 'wiredTiger' },
+        binary: {
+          version: '6.0.4',
+        },
+      });
+    } catch (error) {
+      if (attempt >= 10 || !String(error.message).includes('EACCES')) {
+        throw error;
+      }
+    }
+  }
+}
+
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create({
-    instance: {
-      port: undefined, // Allow random port
-      storageEngine: 'wiredTiger',
-    },
-    binary: {
-      version: '6.0.4',
-    },
-  });
+  mongod = await startReplSet();
   const uri = mongod.getUri();
   await mongoose.connect(uri, {
     maxPoolSize: 1, // Limit connection pool size for tests
   });
-}, 30000); // Increase timeout to 30 seconds
+}, 120000); // a replica set starts slower than a standalone mongod under parallel workers
 
 afterAll(async () => {
   try {
