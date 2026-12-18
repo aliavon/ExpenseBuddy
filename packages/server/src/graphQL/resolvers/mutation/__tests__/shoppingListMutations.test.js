@@ -144,7 +144,7 @@ describe("shopping list mutations", () => {
         },
         context
       )
-    ).rejects.toThrow("Shopping list does not belong to this family");
+    ).rejects.toMatchObject({ code: "RESOURCE_WRONG_FAMILY" });
   });
 
   it("updateShoppingListItems and deleteShoppingListItems", async () => {
