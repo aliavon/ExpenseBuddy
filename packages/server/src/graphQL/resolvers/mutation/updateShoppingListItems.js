@@ -7,6 +7,8 @@ module.exports = async (_, { updates }, context) => {
 
   const rows = await updateItems({
     familyId: auth.user.familyId,
+    // .lean() users from the auth context can lack `id`; stock movements need a real user id
+    userId: auth.user.id || auth.user._id,
     updates,
   });
 

@@ -3,10 +3,15 @@ const Family = require("../../database/schemas/Family");
 const User = require("../../database/schemas/User");
 const Item = require("../../database/schemas/Item");
 const ShoppingListItem = require("../../database/schemas/ShoppingListItem");
-const { SHOPPING_LIST_ITEM_SOURCE } = require("../../constants/inventoryEnums");
+const {
+  SHOPPING_LIST_ITEM_SOURCE,
+  INVENTORY_MOVEMENT_REASON,
+} = require("../../constants/inventoryEnums");
 const ShoppingList = require("../../database/schemas/ShoppingList");
+const InventoryStock = require("../../database/schemas/InventoryStock");
+const InventoryMovement = require("../../database/schemas/InventoryMovement");
 const ERROR_CODES = require("../../constants/errorCodes");
-const { upsertStockForFamily } = require("../inventoryService");
+const { upsertStockForFamily, adjustQuantity } = require("../inventoryService");
 const {
   createList,
   addItems,
@@ -278,6 +283,148 @@ describe("shoppingListService", () => {
       ).rejects.toMatchObject({
         code: ERROR_CODES.SHOPPING_LIST_ITEM_NOT_FOUND,
       });
+    });
+  });
+  describe("check-off books stock", () => {
+    let list;
+    let line;
+
+    const stockQty = async () =>
+      (await InventoryStock.findOne({ familyId, itemId })).currentQuantity;
+    const checkoutMovements = () =>
+      InventoryMovement.find({
+        reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
+      }).sort({ createdAt: 1, _id: 1 });
+    const setChecked = (checked, id = line._id) =>
+      updateItems({ familyId, userId, updates: [{ id, checked }] });
+
+    beforeEach(async () => {
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "L",
+        minThreshold: 5,
+        currentQuantity: 2,
+      });
+      list = await createList({ familyId, userId, name: "Run" });
+      [line] = await addItems({
+        familyId,
+        items: [
+          {
+            shoppingListId: list._id,
+            itemId,
+            nameSnapshot: "Milk",
+            quantity: 3,
+            unit: "L",
+          },
+        ],
+      });
+    });
+
+    it("checking a line raises stock and records LIST_CHECKOUT with list ids", async () => {
+      const [checked] = await setChecked(true);
+
+      expect(checked.checked).toBe(true);
+      expect(await stockQty()).toBe(5);
+      const movements = await checkoutMovements();
+      expect(movements).toHaveLength(1);
+      expect(movements[0].delta).toBe(3);
+      expect(movements[0].resultingQuantity).toBe(5);
+      expect(movements[0].shoppingListId.toString()).toBe(list._id.toString());
+      expect(movements[0].shoppingListItemId.toString()).toBe(
+        line._id.toString()
+      );
+    });
+
+    it("sending checked=true twice changes stock and ledger once", async () => {
+      await setChecked(true);
+      await setChecked(true);
+
+      expect(await stockQty()).toBe(5);
+      expect(await checkoutMovements()).toHaveLength(1);
+    });
+
+    it("unchecking restores stock with a -3 movement", async () => {
+      await setChecked(true);
+      await setChecked(false);
+
+      expect(await stockQty()).toBe(2);
+      const movements = await checkoutMovements();
+      expect(movements.map((m) => m.delta)).toEqual([3, -3]);
+      const stored = await ShoppingListItem.findById(line._id);
+      expect(stored.checked).toBe(false);
+
+      await setChecked(false);
+      expect(await checkoutMovements()).toHaveLength(2);
+    });
+
+    it("unchecking reverses what was booked even if the quantity was edited meanwhile", async () => {
+      await setChecked(true);
+      await updateItems({
+        familyId,
+        userId,
+        updates: [{ id: line._id, quantity: 9 }],
+      });
+      await setChecked(false);
+
+      expect(await stockQty()).toBe(2);
+    });
+
+    it("an uncheck that would take stock below zero fails and changes nothing", async () => {
+      await setChecked(true);
+      await adjustQuantity({
+        familyId,
+        userId,
+        itemId,
+        delta: -4,
+        reason: INVENTORY_MOVEMENT_REASON.CONSUMPTION,
+      });
+
+      await expect(setChecked(false)).rejects.toMatchObject({
+        code: ERROR_CODES.INVENTORY_NEGATIVE_QUANTITY,
+      });
+
+      expect(await stockQty()).toBe(1);
+      const stored = await ShoppingListItem.findById(line._id);
+      expect(stored.checked).toBe(true);
+    });
+
+    it("a unit mismatch fails with its code and the line stays unchecked", async () => {
+      await updateItems({
+        familyId,
+        userId,
+        updates: [{ id: line._id, unit: "kg" }],
+      });
+
+      await expect(setChecked(true)).rejects.toMatchObject({
+        code: ERROR_CODES.INVENTORY_UNIT_MISMATCH,
+      });
+
+      const stored = await ShoppingListItem.findById(line._id);
+      expect(stored.checked).toBe(false);
+      expect(await stockQty()).toBe(2);
+      expect(await checkoutMovements()).toHaveLength(0);
+    });
+
+    it("a free-text line without an item only toggles the flag", async () => {
+      const [free] = await addItems({
+        familyId,
+        items: [
+          {
+            shoppingListId: list._id,
+            nameSnapshot: "Batteries",
+            quantity: 1,
+            unit: "pcs",
+          },
+        ],
+      });
+
+      const [checked] = await setChecked(true, free._id);
+
+      expect(checked.checked).toBe(true);
+      expect(await checkoutMovements()).toHaveLength(0);
+      expect(await stockQty()).toBe(2);
     });
   });
 });

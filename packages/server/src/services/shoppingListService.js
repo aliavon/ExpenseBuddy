@@ -1,14 +1,20 @@
 const mongoose = require("mongoose");
-const { ShoppingList, ShoppingListItem, Item } = require("../database/schemas");
+const {
+  ShoppingList,
+  ShoppingListItem,
+  Item,
+  InventoryMovement,
+} = require("../database/schemas");
 const {
   SHOPPING_LIST_ITEM_SOURCE,
   SHOPPING_LIST_ITEM_PRIORITY,
+  INVENTORY_MOVEMENT_REASON,
 } = require("../constants/inventoryEnums");
 const ERROR_CODES = require("../constants/errorCodes");
 const DomainError = require("../utils/DomainError");
 const withTransaction = require("../database/withTransaction");
 const { suggestedQuantityFromLowStock } = require("../utils/inventoryUtils");
-const { listLowStock } = require("./inventoryService");
+const { listLowStock, applyListCheckout } = require("./inventoryService");
 
 function toObjectId(id) {
   if (id instanceof mongoose.Types.ObjectId) {
@@ -194,7 +200,22 @@ async function deleteList({ familyId, id }) {
   });
 }
 
-async function updateItems({ familyId, updates }) {
+// Net quantity this line has booked into stock: unchecking reverses exactly
+// that, even when the line quantity was edited while it was checked.
+async function bookedQuantity(lineId, session) {
+  const [row] = await InventoryMovement.aggregate([
+    {
+      $match: {
+        shoppingListItemId: lineId,
+        reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
+      },
+    },
+    { $group: { _id: null, total: { $sum: "$delta" } } },
+  ]).session(session);
+  return row ? row.total : 0;
+}
+
+async function updateItems({ familyId, userId, updates }) {
   const famOid = toObjectId(familyId);
 
   return withTransaction(async (session) => {
@@ -208,6 +229,7 @@ async function updateItems({ familyId, updates }) {
         );
       }
       await assertShoppingListInFamily(line.shoppingListId, famOid, session);
+      const wasChecked = line.checked;
       if (u.quantity !== undefined) {
         line.quantity = u.quantity;
       }
@@ -222,6 +244,37 @@ async function updateItems({ familyId, updates }) {
       }
       if (u.checked !== undefined) {
         line.checked = u.checked;
+      }
+
+      // Only a real false -> true or true -> false change touches stock, so a
+      // repeated call with the same value is a no-op.
+      if (line.itemId && u.checked !== undefined && u.checked !== wasChecked) {
+        if (u.checked) {
+          await applyListCheckout({
+            familyId: famOid,
+            userId,
+            line,
+            direction: 1,
+            session,
+          });
+        } else {
+          const booked = await bookedQuantity(line._id, session);
+          if (booked > 0) {
+            await applyListCheckout({
+              familyId: famOid,
+              userId,
+              line: {
+                _id: line._id,
+                shoppingListId: line.shoppingListId,
+                itemId: line.itemId,
+                unit: line.unit,
+                quantity: booked,
+              },
+              direction: -1,
+              session,
+            });
+          }
+        }
       }
       await line.save({ session });
       results.push(line);
