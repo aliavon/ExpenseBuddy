@@ -13,6 +13,44 @@ const {
   INVENTORY_MOVEMENT_REASON,
 } = require("../../../../constants/inventoryEnums");
 
+jest.mock("../../../../auth/jwtUtils", () => ({
+  ...jest.requireActual("../../../../auth/jwtUtils"),
+  verifyAccessToken: jest.fn(),
+  extractTokenFromHeader: jest.fn(() => "t"),
+}));
+jest.mock("../../../../auth/redisClient", () => ({
+  ...jest.requireActual("../../../../auth/redisClient"),
+  isTokenBlacklisted: jest.fn().mockResolvedValue(false),
+}));
+const { enhanceContextWithAuth } = require("../../../../auth/authContext");
+const { verifyAccessToken } = require("../../../../auth/jwtUtils");
+
+// Builds the context through the real auth path: a lean user from the database, no mock `id`.
+async function realAuthContext() {
+  const currency = await Currency.create({ name: "USD", code: "USD", symbol: "$" });
+  const user = await User.create({
+    firstName: "Real",
+    lastName: "User",
+    email: "real@example.com",
+    password: "password123",
+    roleInFamily: "OWNER",
+  });
+  const family = await Family.create({
+    name: "Real",
+    ownerId: user._id,
+    currency: currency._id,
+  });
+  await User.updateOne({ _id: user._id }, { familyId: family._id });
+  verifyAccessToken.mockReturnValue({ userId: user._id.toString() });
+  const base = global.createMockContext();
+  const { auth: _mockAuth, ...rest } = base;
+  const context = await enhanceContextWithAuth(
+    { request: { headers: { authorization: "Bearer t" } } },
+    rest
+  );
+  return { context, user, family };
+}
+
 describe("addPurchases mutation", () => {
   beforeEach(async () => {
     await Purchase.deleteMany({});
@@ -28,6 +66,19 @@ describe("addPurchases mutation", () => {
     price: 15.99,
     date: new Date("2024-01-15"),
     ...overrides,
+  });
+
+  it("stores the real user id as createdByUserId for a lean authenticated user", async () => {
+    const { context, user } = await realAuthContext();
+    expect(context.auth.user.id).toBe(user._id.toString());
+
+    const [row] = await addPurchases(
+      null,
+      { purchases: [createPurchaseData()] },
+      context
+    );
+
+    expect(row.createdByUserId.toString()).toBe(user._id.toString());
   });
 
   it("should add single purchase successfully", async () => {

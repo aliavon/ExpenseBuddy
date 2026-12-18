@@ -140,7 +140,10 @@ describe("Auth Integration Tests", () => {
       const enhancedContext = await auth.enhanceContextWithAuth(context);
 
       expect(enhancedContext.auth.isAuthenticated).toBe(true);
-      expect(enhancedContext.auth.user).toEqual(testUser);
+      expect(enhancedContext.auth.user).toEqual({
+        ...testUser,
+        id: String(testUser._id),
+      });
       expect(enhancedContext.auth.family).toEqual(testFamily);
       expect(enhancedContext.auth.permissions.canViewFamily).toBe(true);
     });

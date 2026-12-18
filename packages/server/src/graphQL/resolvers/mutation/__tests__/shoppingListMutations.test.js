@@ -17,6 +17,44 @@ const {
 } = require("../../../../database/schemas");
 const { upsertStockForFamily } = require("../../../../services/inventoryService");
 
+jest.mock("../../../../auth/jwtUtils", () => ({
+  ...jest.requireActual("../../../../auth/jwtUtils"),
+  verifyAccessToken: jest.fn(),
+  extractTokenFromHeader: jest.fn(() => "t"),
+}));
+jest.mock("../../../../auth/redisClient", () => ({
+  ...jest.requireActual("../../../../auth/redisClient"),
+  isTokenBlacklisted: jest.fn().mockResolvedValue(false),
+}));
+const { enhanceContextWithAuth } = require("../../../../auth/authContext");
+const { verifyAccessToken } = require("../../../../auth/jwtUtils");
+
+// Builds the context through the real auth path: a lean user from the database, no mock `id`.
+async function realAuthContext() {
+  const currency = await Currency.create({ name: "USD", code: "USD", symbol: "$" });
+  const user = await User.create({
+    firstName: "Real",
+    lastName: "User",
+    email: "real@example.com",
+    password: "password123",
+    roleInFamily: "OWNER",
+  });
+  const family = await Family.create({
+    name: "Real",
+    ownerId: user._id,
+    currency: currency._id,
+  });
+  await User.updateOne({ _id: user._id }, { familyId: family._id });
+  verifyAccessToken.mockReturnValue({ userId: user._id.toString() });
+  const base = global.createMockContext();
+  const { auth: _mockAuth, ...rest } = base;
+  const context = await enhanceContextWithAuth(
+    { request: { headers: { authorization: "Bearer t" } } },
+    rest
+  );
+  return { context, user, family };
+}
+
 describe("shopping list mutations", () => {
   beforeEach(async () => {
     await ShoppingListItem.deleteMany({});
@@ -193,6 +231,46 @@ describe("shopping list mutations", () => {
     expect(ok).toBe(true);
     const left = await ShoppingListItem.findById(row._id);
     expect(left).toBeNull();
+  });
+
+  it("updateShoppingListItems books stock under the real user id for a lean authenticated user", async () => {
+    const { context, user, family } = await realAuthContext();
+    expect(context.auth.user.id).toBe(user._id.toString());
+    const item = await Item.create({
+      familyId: family._id,
+      name: "Milk",
+      category: "Dairy",
+    });
+    const list = await createShoppingList(
+      null,
+      { input: { name: "Real" } },
+      context
+    );
+    const [row] = await addShoppingListItems(
+      null,
+      {
+        items: [
+          {
+            shoppingListId: list._id.toString(),
+            itemId: item._id.toString(),
+            nameSnapshot: "Milk",
+            quantity: 3,
+            unit: "l",
+          },
+        ],
+      },
+      context
+    );
+
+    await updateShoppingListItems(
+      null,
+      { updates: [{ id: row._id.toString(), checked: true }] },
+      context
+    );
+
+    const movement = await InventoryMovement.findOne({ itemId: item._id });
+    expect(movement).not.toBeNull();
+    expect(movement.createdByUserId.toString()).toBe(user._id.toString());
   });
 
   it("deleteShoppingList removes items", async () => {
