@@ -4,7 +4,12 @@ const mongoose = require("mongoose");
 
 const typeDefs = require("../schema");
 const resolvers = require("../resolvers");
-const { Item, User } = require("../../database/schemas");
+const {
+  Item,
+  User,
+  InventoryStock,
+  InventoryMovement,
+} = require("../../database/schemas");
 const createItemLoader = require("../../loaders/itemLoader");
 const createIncomeTypeLoader = require("../../loaders/incomeTypeLoader");
 const createUserLoader = require("../../loaders/userLoader");
@@ -24,7 +29,7 @@ function buildContext() {
 }
 
 describe("Inventory → shopping list GraphQL flow (execute)", () => {
-  it("upserts low stock, creates list, populate adds line", async () => {
+  it("upserts low stock, creates list, populate adds line, check-off books stock", async () => {
     const context = buildContext();
     const famId = context.auth.user.familyId;
     const userId = context.auth.user.id;
@@ -122,5 +127,47 @@ describe("Inventory → shopping list GraphQL flow (execute)", () => {
     );
     expect(getResult.data.getShoppingList.items[0].quantity).toBe(8);
     expect(getResult.data.getShoppingList.items[0].unit).toBe("kg");
+
+    const lineRows = await graphql({
+      schema,
+      source: `
+        query ($id: ID!) {
+          getShoppingList(id: $id) {
+            items {
+              id
+            }
+          }
+        }
+      `,
+      contextValue: context,
+      variableValues: { id: listId },
+    });
+    const lineId = lineRows.data.getShoppingList.items[0].id;
+
+    const checkResult = await graphql({
+      schema,
+      source: `
+        mutation ($updates: [UpdateShoppingListItemInput!]!) {
+          updateShoppingListItems(updates: $updates) {
+            id
+            checked
+          }
+        }
+      `,
+      contextValue: context,
+      variableValues: { updates: [{ id: lineId, checked: true }] },
+    });
+
+    expect(checkResult.errors).toBeUndefined();
+    expect(checkResult.data.updateShoppingListItems[0].checked).toBe(true);
+    const stock = await InventoryStock.findOne({ itemId: item._id });
+    expect(stock.currentQuantity).toBe(10);
+    const checkout = await InventoryMovement.find({
+      itemId: item._id,
+      reason: "LIST_CHECKOUT",
+    });
+    expect(checkout).toHaveLength(1);
+    expect(checkout[0].delta).toBe(8);
+    expect(checkout[0].shoppingListItemId.toString()).toBe(lineId);
   });
 });

@@ -27,7 +27,7 @@ services:
     environment:
       - API_HOST=${API_HOST}
       - APP_SERVER_PORT=${APP_SERVER_PORT}
-      - DATABASE_HOST=mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server
+      - DATABASE_HOST=mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server?replicaSet=rs0
       # Email Configuration
       - SMTP_HOST=${SMTP_HOST}
       - SMTP_PORT=${SMTP_PORT}
@@ -47,7 +47,8 @@ services:
     ports:
       - ${APP_SERVER_PORT}:${APP_SERVER_PORT}
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     links:
       - mongo
     volumes:
@@ -71,6 +72,24 @@ services:
   mongo:
     container_name: expenseBuddyMongoDB
     image: mongo:4.2
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    # Initiates the single-node replica set on first start and reports healthy
+    # only once this node is PRIMARY, so dependents wait for transactions to work.
+    # The 4.2 shell returns {ok: 0, code: 94} from rs.status() before initiation, it does not throw.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongo --quiet --port ${DATABASE_PORT} --eval
+          "var s = rs.status();
+          if (s.ok !== 1) {
+          if (s.code === 94) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'expenseBuddyMongoDB:${DATABASE_PORT}'}]}); }
+          quit(1); }
+          quit(s.myState === 1 ? 0 : 1);"
+      interval: 5s
+      timeout: 10s
+      retries: 12
+      start_period: 10s
     ports:
       - ${DATABASE_PORT}:${DATABASE_PORT}
     volumes:
@@ -82,9 +101,10 @@ services:
     container_name: expense-buddy-backup
     build: ./packages/backup
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     environment:
-      - MONGO_URI=mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server
+      - MONGO_URI=mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server?replicaSet=rs0
 
 volumes:
   mongo:

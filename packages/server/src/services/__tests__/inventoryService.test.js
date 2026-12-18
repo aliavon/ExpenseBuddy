@@ -6,12 +6,24 @@ const Purchase = require("../../database/schemas/Purchase");
 const InventoryStock = require("../../database/schemas/InventoryStock");
 const InventoryMovement = require("../../database/schemas/InventoryMovement");
 const { INVENTORY_MOVEMENT_REASON } = require("../../constants/inventoryEnums");
+const ERROR_CODES = require("../../constants/errorCodes");
+const withTransaction = require("../../database/withTransaction");
 const {
   upsertStockForFamily,
   adjustQuantity,
   applyPurchaseToInventory,
+  applyListCheckout,
   listLowStock,
 } = require("../inventoryService");
+
+const rejectsWithCode = async (promise, code) => {
+  const err = await promise.then(
+    () => null,
+    (e) => e
+  );
+  expect(err).not.toBeNull();
+  expect(err.code).toBe(code);
+};
 
 describe("inventoryService", () => {
   let familyId;
@@ -128,7 +140,7 @@ describe("inventoryService", () => {
           minThreshold: 0,
           currentQuantity: 1,
         })
-      ).rejects.toThrow("Item does not belong to this family");
+      ).rejects.toMatchObject({ code: ERROR_CODES.RESOURCE_WRONG_FAMILY });
     });
   });
 
@@ -173,7 +185,7 @@ describe("inventoryService", () => {
           reason: INVENTORY_MOVEMENT_REASON.CONSUMPTION,
           note: "",
         })
-      ).rejects.toThrow("Inventory quantity cannot be negative");
+      ).rejects.toMatchObject({ code: ERROR_CODES.INVENTORY_NEGATIVE_QUANTITY });
     });
   });
 
@@ -241,7 +253,7 @@ describe("inventoryService", () => {
 
       await expect(
         applyPurchaseToInventory(purchase._id, familyId, userId)
-      ).rejects.toThrow(/Unit mismatch/);
+      ).rejects.toMatchObject({ code: ERROR_CODES.INVENTORY_UNIT_MISMATCH });
     });
   });
 
@@ -273,6 +285,177 @@ describe("inventoryService", () => {
       const low = await listLowStock(familyId);
       expect(low).toHaveLength(1);
       expect(low[0].itemId.toString()).toBe(itemId.toString());
+    });
+  });
+  describe("atomicity", () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it("adjustQuantity leaves stock unchanged when the movement insert fails", async () => {
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 1,
+        currentQuantity: 5,
+      });
+      jest
+        .spyOn(InventoryMovement, "create")
+        .mockRejectedValueOnce(new Error("insert failed"));
+
+      await expect(
+        adjustQuantity({
+          familyId,
+          userId,
+          itemId,
+          delta: 3,
+          reason: INVENTORY_MOVEMENT_REASON.MANUAL_ADJUST,
+        })
+      ).rejects.toThrow("insert failed");
+
+      const stock = await InventoryStock.findOne({ familyId, itemId });
+      expect(stock.currentQuantity).toBe(5);
+      expect(await InventoryMovement.countDocuments({ itemId })).toBe(1);
+    });
+
+    it("applyPurchaseToInventory writes neither stock nor movement when the movement insert fails", async () => {
+      const purchase = await Purchase.create({
+        familyId,
+        createdByUserId: userId,
+        itemId,
+        quantity: 2,
+        unit: "kg",
+        price: 10,
+        date: new Date(),
+      });
+      jest
+        .spyOn(InventoryMovement, "create")
+        .mockRejectedValueOnce(new Error("insert failed"));
+
+      await expect(
+        applyPurchaseToInventory(purchase._id, familyId, userId)
+      ).rejects.toThrow("insert failed");
+
+      expect(await InventoryStock.countDocuments({ familyId, itemId })).toBe(0);
+      expect(await InventoryMovement.countDocuments({ itemId })).toBe(0);
+    });
+  });
+
+  describe("applyListCheckout", () => {
+    const line = (overrides = {}) => ({
+      _id: new (require("mongoose").Types.ObjectId)(),
+      shoppingListId: new (require("mongoose").Types.ObjectId)(),
+      itemId,
+      quantity: 3,
+      unit: "kg",
+      ...overrides,
+    });
+
+    beforeEach(async () => {
+      await upsertStockForFamily({
+        familyId,
+        userId,
+        itemId,
+        unit: "kg",
+        minThreshold: 5,
+        currentQuantity: 2,
+      });
+    });
+
+    it("books a checked line into stock and records LIST_CHECKOUT with list ids", async () => {
+      const l = line();
+      const stock = await withTransaction((session) =>
+        applyListCheckout({ familyId, userId, line: l, direction: 1, session })
+      );
+
+      expect(stock.currentQuantity).toBe(5);
+      const movement = await InventoryMovement.findOne({
+        reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
+      });
+      expect(movement.delta).toBe(3);
+      expect(movement.resultingQuantity).toBe(5);
+      expect(movement.shoppingListId.toString()).toBe(
+        l.shoppingListId.toString()
+      );
+      expect(movement.shoppingListItemId.toString()).toBe(l._id.toString());
+    });
+
+    it("reverses with direction -1 and rejects a reversal that would go negative", async () => {
+      const l = line();
+      await withTransaction((session) =>
+        applyListCheckout({ familyId, userId, line: l, direction: 1, session })
+      );
+      const back = await withTransaction((session) =>
+        applyListCheckout({ familyId, userId, line: l, direction: -1, session })
+      );
+      expect(back.currentQuantity).toBe(2);
+
+      await rejectsWithCode(
+        withTransaction((session) =>
+          applyListCheckout({
+            familyId,
+            userId,
+            line: line({ quantity: 10 }),
+            direction: -1,
+            session,
+          })
+        ),
+        ERROR_CODES.INVENTORY_NEGATIVE_QUANTITY
+      );
+      const stock = await InventoryStock.findOne({ familyId, itemId });
+      expect(stock.currentQuantity).toBe(2);
+    });
+
+    it("fails with the unit mismatch code and writes nothing", async () => {
+      await rejectsWithCode(
+        withTransaction((session) =>
+          applyListCheckout({
+            familyId,
+            userId,
+            line: line({ unit: "lb" }),
+            direction: 1,
+            session,
+          })
+        ),
+        ERROR_CODES.INVENTORY_UNIT_MISMATCH
+      );
+      expect(
+        await InventoryMovement.countDocuments({
+          reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
+        })
+      ).toBe(0);
+    });
+
+    it("creates stock for a line whose item has none, and ignores a free-text line", async () => {
+      const other = await Item.create({
+        familyId,
+        name: "Salt",
+        category: "Pantry",
+      });
+      const created = await withTransaction((session) =>
+        applyListCheckout({
+          familyId,
+          userId,
+          line: line({ itemId: other._id, quantity: 1, unit: "pcs" }),
+          direction: 1,
+          session,
+        })
+      );
+      expect(created.currentQuantity).toBe(1);
+      expect(created.minThreshold).toBe(0);
+
+      const none = await withTransaction((session) =>
+        applyListCheckout({
+          familyId,
+          userId,
+          line: line({ itemId: null }),
+          direction: 1,
+          session,
+        })
+      );
+      expect(none).toBeNull();
     });
   });
 });
