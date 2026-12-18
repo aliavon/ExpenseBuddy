@@ -62,6 +62,10 @@ chmod +x start.sh
 # Start MongoDB and Redis
 docker-compose up -d mongo redis
 
+# MongoDB runs as a single-node replica set whose member host is the container
+# name, which a server running on the host cannot resolve. Connect with
+# DATABASE_HOST=mongodb://localhost:27017/server?directConnection=true
+
 # Start server (in one terminal)
 cd packages/server && yarn dev
 
