@@ -6,7 +6,6 @@ import { Button, SIZE } from 'baseui/button';
 import { Checkbox } from 'baseui/checkbox';
 import { Spinner } from 'baseui/spinner';
 import { LabelLarge, ParagraphSmall } from 'baseui/typography';
-import { toaster } from 'baseui/toast';
 
 import {
   AddShoppingListItemModal,
@@ -35,9 +34,9 @@ const ShoppingListDetailPage = () => {
   });
 
   const [updateItems] = useMutation(UPDATE_SHOPPING_LIST_ITEMS_MUTATION, {
-    onError: err => {
-      toaster.negative(err.message, {});
-    },
+    // The global error link already toasts a rejected mutation; a handler here
+    // only keeps the mutate() promise from rejecting unhandled.
+    onError: () => {},
   });
 
   const list = data?.getShoppingList;
