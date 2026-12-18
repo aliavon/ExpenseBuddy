@@ -6,9 +6,11 @@ mongoose.set('strictQuery', false);
 
 let mongod;
 
-// On Windows the random free port can fall into a reserved range and the library
-// fails with EACCES instead of picking another port, so start again on that error.
+// mongod can fail to come up on the port the library picked: another worker took it between the
+// library's free-port probe and mongod's bind (exit code 48), or on Windows the port falls into a
+// reserved range (EACCES). create() rejects and every test in the file fails, so start again.
 async function startReplSet() {
+  const maxAttempts = 5;
   for (let attempt = 1; ; attempt += 1) {
     try {
       // A one-member replica set: multi-document transactions do not run on a standalone mongod.
@@ -19,7 +21,7 @@ async function startReplSet() {
         },
       });
     } catch (error) {
-      if (attempt >= 10 || !String(error.message).includes('EACCES')) {
+      if (attempt >= maxAttempts) {
         throw error;
       }
     }
@@ -53,13 +55,14 @@ afterAll(async () => {
   }
 }, 10000); // Increase timeout to 10 seconds
 
+// The default 5s hook timeout is too short for deleteMany on a busy machine with parallel workers.
 beforeEach(async () => {
   const collections = mongoose.connection.collections;
   for (const key in collections) {
     const collection = collections[key];
     await collection.deleteMany({});
   }
-});
+}, 30000);
 
 // Mock logger
 const mockLogger = {
