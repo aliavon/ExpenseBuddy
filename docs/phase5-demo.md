@@ -1,7 +1,7 @@
 # Phase 5 demo: shopping list to stock on a replica set
 
 Browser run on the dev stack (`docker-compose.dev.yml`, MongoDB as single-node replica set `rs0`), driven with playwright-cli. Seeded user: a verified owner of one family with one item, Milk (stock 2 L, min threshold 5).
-Evidence: `.ai/verify/playwright-stand/INV5-08R/` (screenshots `01`-`08`, trace in `.playwright-cli/traces/`, state log `state.log`, replayable flow `check-off-flow.js` and `verify-flow.sh`).
+Evidence: `.ai/verify/playwright-stand/INV5-08R/` (screenshots `01`-`08`, trace in `.playwright-cli/traces/`, state log `state.log`, replayable flow in `e2e/phase5/` (`check-off-flow.js`, `verify-flow.sh`, `seed-demo.js`)).
 
 ## Steps and observed values
 
@@ -20,7 +20,7 @@ Ledger after the run, from MongoDB: `LIST_CHECKOUT` deltas `[3, -3, 3, -3]` (the
 
 ## Replay
 
-`verify-flow.sh` replays steps 1-8 in a fresh browser and then checks MongoDB: stock back at 2, last two `LIST_CHECKOUT` deltas are `+N` and `-N`. Result of the recorded run: `before 2, afterCheck 5, afterUncheck 2, archived error shown, afterArchivedAttempt 2`.
+`e2e/phase5/verify-flow.sh` replays steps 1-8 in a fresh browser and then checks MongoDB: stock back at 2, last two `LIST_CHECKOUT` deltas are `+N` and `-N`. Result of the recorded run: `before 2, afterCheck 5, afterUncheck 2, archived error shown, afterArchivedAttempt 2`.
 
 ## API-level run on the same stack
 
