@@ -154,7 +154,7 @@ describe("Auth Context", () => {
       const result = await enhanceContextWithAuth(mockContext);
 
       expect(result.auth.isAuthenticated).toBe(true);
-      expect(result.auth.user).toEqual(mockUser);
+      expect(result.auth.user).toEqual({ ...mockUser, id: mockUser._id });
       expect(result.auth.family).toEqual(mockFamily);
       expect(result.auth.token).toBe(token);
     });
@@ -297,7 +297,10 @@ describe("Auth Context", () => {
       const result = await enhanceContextWithAuth(mockContext);
 
       expect(result.auth.isAuthenticated).toBe(true);
-      expect(result.auth.user).toEqual(userWithoutFamily);
+      expect(result.auth.user).toEqual({
+        ...userWithoutFamily,
+        id: userWithoutFamily._id,
+      });
       expect(result.auth.family).toBeNull();
     });
 
@@ -320,7 +323,7 @@ describe("Auth Context", () => {
       const result = await enhanceContextWithAuth(mockContext);
 
       expect(result.auth.isAuthenticated).toBe(true);
-      expect(result.auth.user).toEqual(mockUser);
+      expect(result.auth.user).toEqual({ ...mockUser, id: mockUser._id });
       expect(result.auth.family).toBeNull();
     });
 
@@ -370,7 +373,7 @@ describe("Auth Context", () => {
 
       expect(result.auth.isAuthenticated).toBe(true);
       expect(mockHeaders.get).toHaveBeenCalledWith("authorization");
-      expect(result.auth.user).toEqual(mockUser);
+      expect(result.auth.user).toEqual({ ...mockUser, id: mockUser._id });
     });
   });
 
