@@ -8,7 +8,8 @@
 # once inside the server container (a verified owner, a family, the item Milk),
 # then Milk gets stock 2 L with min threshold 5 (see docs/phase5-demo.md).
 # playwright-cli writes its traces under $EVIDENCE_DIR.
-SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd) || exit 2
+# pwd -W gives a Windows path under Git Bash, which playwright-cli needs; plain pwd elsewhere
+SCRIPT_DIR=$(cd "$(dirname "$0")" && { pwd -W 2>/dev/null || pwd; }) || exit 2
 MONGO_CONTAINER=${MONGO_CONTAINER:-p5-mongo}
 EVIDENCE_DIR=${EVIDENCE_DIR:-$(mktemp -d)}
 cd "$EVIDENCE_DIR" || exit 2
