@@ -17,6 +17,7 @@ import routes from '../../constants/routes';
 import {
   GET_SHOPPING_LIST_QUERY,
   UPDATE_SHOPPING_LIST_ITEMS_MUTATION,
+  UPDATE_SHOPPING_LIST_MUTATION,
 } from '../../gql/shoppingLists';
 
 const ShoppingListDetailPage = () => {
@@ -39,7 +40,20 @@ const ShoppingListDetailPage = () => {
     onError: () => {},
   });
 
+  const [updateList, { loading: archiving }] = useMutation(
+    UPDATE_SHOPPING_LIST_MUTATION,
+    { onError: () => {} }
+  );
+
   const list = data?.getShoppingList;
+
+  const setArchived = isArchived => {
+    updateList({
+      variables: { input: { id: list.id, isArchived } },
+      refetchQueries: [{ query: GET_SHOPPING_LIST_QUERY, variables: { id: listId } }],
+      awaitRefetchQueries: true,
+    });
+  };
 
   const toggleChecked = item => {
     updateItems({
@@ -85,6 +99,7 @@ const ShoppingListDetailPage = () => {
   }
 
   const items = list.items || [];
+  const archived = Boolean(list.isArchived);
 
   return (
     <Block padding="scale800" testid="shopping-list-detail-page">
@@ -103,15 +118,28 @@ const ShoppingListDetailPage = () => {
         <Block
           display="flex" gridGap="scale300"
           flexWrap>
-          <Button size={SIZE.compact} onClick={() => setAddOpen(true)}>
+          <Button
+            size={SIZE.compact}
+            disabled={archived}
+            onClick={() => setAddOpen(true)}
+          >
             Add line
           </Button>
           <Button
             size={SIZE.compact}
             kind="secondary"
+            disabled={archived}
             onClick={() => setPopulateOpen(true)}
           >
             Fill from low stock
+          </Button>
+          <Button
+            size={SIZE.compact}
+            kind="secondary"
+            isLoading={archiving}
+            onClick={() => setArchived(!archived)}
+          >
+            {archived ? 'Restore' : 'Archive'}
           </Button>
           <Button
             size={SIZE.compact}
@@ -122,6 +150,14 @@ const ShoppingListDetailPage = () => {
           </Button>
         </Block>
       </Block>
+
+      {archived && (
+        <Block marginBottom="scale400" testid="shopping-list-archived-notice">
+          <ParagraphSmall color="contentSecondary">
+            This list is archived and read-only. Restore it to make changes.
+          </ParagraphSmall>
+        </Block>
+      )}
 
       <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
         {items.map(item => (
@@ -137,6 +173,7 @@ const ShoppingListDetailPage = () => {
           >
             <Checkbox
               checked={item.checked}
+              disabled={archived}
               onChange={() => toggleChecked(item)}
             >
               <strong>{item.nameSnapshot}</strong>
