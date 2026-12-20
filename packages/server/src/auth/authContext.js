@@ -82,7 +82,9 @@ async function enhanceContextWithAuth(params, baseContext) {
     }
 
     authContext.isAuthenticated = true;
-    authContext.user = user;
+    // a lean document has no `id` virtual; resolvers read auth.user.id and
+    // new ObjectId(undefined) silently yields a random id
+    authContext.user = { ...user, id: user._id.toString() };
     authContext.token = token;
 
     // Load family if user has one
