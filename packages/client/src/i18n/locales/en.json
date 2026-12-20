@@ -1,0 +1,12 @@
+{
+  "common": { "save": "Save", "cancel": "Cancel", "language": "Language" },
+  "nav": { "purchases": "Purchases", "income": "Income", "inventory": "Inventory", "shoppingLists": "Shopping lists" },
+  "auth": { "login": "Log in", "logout": "Log out" },
+  "purchases": { "title": "Purchases" },
+  "income": { "title": "Family income" },
+  "inventory": { "title": "Inventory" },
+  "shoppingLists": { "title": "Shopping lists" },
+  "family": { "title": "Family" },
+  "profile": { "title": "Profile" },
+  "errors": { "generic": "Something went wrong" }
+}

@@ -13,6 +13,7 @@ import App from './App';
 import authLink from './apollo/authLink';
 import { AuthProvider } from './contexts/AuthContext';
 import 'reset-css';
+import './i18n';
 
 import * as serviceWorker from './serviceWorker';
 

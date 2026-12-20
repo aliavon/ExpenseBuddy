@@ -1,0 +1,12 @@
+{
+  "common": { "save": "Zapisz", "cancel": "Anuluj", "language": "Język" },
+  "nav": { "purchases": "Zakupy", "income": "Dochody", "inventory": "Zapasy", "shoppingLists": "Listy zakupów" },
+  "auth": { "login": "Zaloguj się", "logout": "Wyloguj się" },
+  "purchases": { "title": "Zakupy" },
+  "income": { "title": "Dochody rodziny" },
+  "inventory": { "title": "Zapasy" },
+  "shoppingLists": { "title": "Listy zakupów" },
+  "family": { "title": "Rodzina" },
+  "profile": { "title": "Profil" },
+  "errors": { "generic": "Coś poszło nie tak" }
+}
