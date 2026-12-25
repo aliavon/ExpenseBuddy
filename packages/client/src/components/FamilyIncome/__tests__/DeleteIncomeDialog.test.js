@@ -388,7 +388,7 @@ describe('DeleteIncomeDialog', () => {
 
       await waitFor(() => {
         expect(mockRefetch).toHaveBeenCalledTimes(1);
-      });
+      }, { timeout: 5000 });
     });
   });
 

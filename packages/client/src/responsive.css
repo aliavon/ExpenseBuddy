@@ -1,0 +1,10 @@
+/* baseui modals have a fixed width; keep them inside narrow viewports */
+[role='dialog'] {
+  max-width: calc(100vw - 16px) !important;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}

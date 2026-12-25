@@ -9,6 +9,8 @@ import { Button } from 'baseui/button';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { toaster } from 'baseui/toast';
 import { useTranslation } from 'react-i18next';
+import useBreakpoint from '../../hooks/use-breakpoint';
+import { BREAKPOINT } from '../../constants/breakpoints';
 import { GET_INCOME_TYPES_QUERY, GET_CURRENCIES_QUERY } from '../../gql/income';
 import { FAMILY_MEMBERS_QUERY } from '../../gql/family';
 
@@ -35,6 +37,7 @@ const CREATE_CURRENCY_MUTATION = gql`
 
 const IncomeForm = ({ initialValues, onSubmit, loading }) => {
   const { t } = useTranslation();
+  const isMobile = useBreakpoint() === BREAKPOINT.MOBILE;
   const [values, setValues] = useState(
     initialValues || {
       date: new Date(),
@@ -178,7 +181,7 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
     <form onSubmit={handleSubmit}>
       <Block
         display="grid"
-        gridTemplateColumns="1fr 1fr"
+        gridTemplateColumns={isMobile ? '1fr' : '1fr 1fr'}
         gridGap="scale600"
         marginBottom="scale600"
       >

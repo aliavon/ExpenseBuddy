@@ -85,9 +85,11 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
   ];
 
   return (
-    <StatefulDataTable
-      columns={columns} rows={rows}
-      rowActions={rowActions} />
+    <Block height="100%" overrides={{ Block: { style: { overflowX: 'auto', maxWidth: '100%' } } }}>
+      <StatefulDataTable
+        columns={columns} rows={rows}
+        rowActions={rowActions} />
+    </Block>
   );
 };
 

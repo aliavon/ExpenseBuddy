@@ -5,8 +5,12 @@ import { Datepicker } from 'baseui/datepicker';
 import { Button } from 'baseui/button';
 import { useTranslation } from 'react-i18next';
 
+import useBreakpoint from '../../hooks/use-breakpoint';
+import { BREAKPOINT, MIN_TOUCH_TARGET } from '../../constants/breakpoints';
+
 const FamilyIncomeFilters = ({ initialFilters, onFilterChange }) => {
   const { t } = useTranslation();
+  const isMobile = useBreakpoint() === BREAKPOINT.MOBILE;
   // Initialize from parent's filters
   const [dateRange, setDateRange] = useState(() => {
     if (initialFilters?.dateFrom && initialFilters?.dateTo) {
@@ -31,7 +35,8 @@ const FamilyIncomeFilters = ({ initialFilters, onFilterChange }) => {
     <Block
       width="100%"
       display="flex"
-      alignItems="flex-end"
+      flexDirection={isMobile ? 'column' : 'row'}
+      alignItems={isMobile ? 'stretch' : 'flex-end'}
       gridGap="scale600"
     >
       <Block width="100%">
@@ -46,7 +51,12 @@ const FamilyIncomeFilters = ({ initialFilters, onFilterChange }) => {
         </FormControl>
       </Block>
 
-      <Button onClick={handleApply}>{t('income.filters.apply')}</Button>
+      <Button
+        onClick={handleApply}
+        overrides={{ BaseButton: { style: { minHeight: `${MIN_TOUCH_TARGET}px` } } }}
+      >
+        {t('income.filters.apply')}
+      </Button>
     </Block>
   );
 };

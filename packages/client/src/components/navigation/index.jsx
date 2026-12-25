@@ -149,8 +149,8 @@ const SideNav = () => {
           alignItems="center"
           backgroundColor="primary50"
           padding="scale300"
-          width="100%"
           testid="nav-topbar"
+          overrides={{ Block: { style: { boxSizing: 'border-box', maxWidth: '100%' } } }}
         >
           <button
             type="button"

@@ -167,7 +167,8 @@
       "parsed": "File loaded and parsed in {{seconds}} seconds",
       "saved": "Purchases saved successfully!",
       "categoriesPopulated": "Categories populated!",
-      "categoriesPopulatedCount": "{{found}} Categories populated!"
+      "categoriesPopulatedCount": "{{found}} Categories populated!",
+      "remove": "Remove row"
     },
     "view": {
       "title": "View Purchases",

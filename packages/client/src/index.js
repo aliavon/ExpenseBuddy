@@ -14,6 +14,7 @@ import authLink from './apollo/authLink';
 import { AuthProvider } from './contexts/AuthContext';
 import BaseuiLocale from './i18n/BaseuiLocale';
 import 'reset-css';
+import './responsive.css';
 import './i18n';
 
 import * as serviceWorker from './serviceWorker';

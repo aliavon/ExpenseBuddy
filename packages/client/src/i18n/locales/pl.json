@@ -167,7 +167,8 @@
       "parsed": "Plik wczytano i przetworzono w {{seconds}} s",
       "saved": "Zakupy zostały zapisane!",
       "categoriesPopulated": "Kategorie uzupełnione!",
-      "categoriesPopulatedCount": "Uzupełnione kategorie: {{found}}"
+      "categoriesPopulatedCount": "Uzupełnione kategorie: {{found}}",
+      "remove": "Usuń wiersz"
     },
     "view": {
       "title": "Przeglądaj zakupy",

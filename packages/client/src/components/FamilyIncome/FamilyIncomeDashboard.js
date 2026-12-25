@@ -89,7 +89,8 @@ const FamilyIncomeDashboard = () => {
 
   return (
     <Block
-      width="100%" margin="scale800"
+      margin="scale800" minWidth="0"
+      overrides={{ Block: { style: { flex: 1, maxWidth: '100%' } } }}
       display="grid" gridTemplateRows="auto 1fr">
       <FamilyIncomeFilters
         initialFilters={filters}
@@ -150,6 +151,8 @@ const FamilyIncomeDashboard = () => {
               position: 'fixed',
               bottom: '24px',
               right: '24px',
+              width: '48px',
+              height: '48px',
               zIndex: 1000,
               padding: '0',
               display: 'flex',

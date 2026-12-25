@@ -18,9 +18,12 @@ import { useTranslation } from 'react-i18next';
 // todo: refactor to use TableBuilder
 
 import useFormat from '../../hooks/use-format';
+import useBreakpoint from '../../hooks/use-breakpoint';
+import { BREAKPOINT } from '../../constants/breakpoints';
 import { Pencil, Tag } from '../../icons';
 import EditPurchase from './edit-purchase';
 import EditItemCategoryModal from './EditItemCategoryModal';
+import PurchaseCardList from './PurchaseCardList';
 
 export const buildColumns = t => [
   StringColumn({
@@ -83,6 +86,8 @@ const DELETE_PURCHASES = gql`
 export default function Table({ data }) {
   const { t } = useTranslation();
   const { formatMoney } = useFormat();
+  const breakpoint = useBreakpoint();
+  const isMobile = breakpoint === BREAKPOINT.MOBILE;
   const columns = useMemo(() => buildColumns(t), [t]);
   const ref = useRef();
   const [sum, setSum] = useState(0);
@@ -99,6 +104,9 @@ export default function Table({ data }) {
   }, [data]);
 
   useEffect(() => {
+    if (isMobile) {
+      return undefined;
+    }
     const calculateSum = () => {
       const rows = ref.current?.getRows ? ref.current.getRows() : [];
       const total = rows.reduce((acc, row) => acc + (row.data.price || 0), 0);
@@ -108,7 +116,9 @@ export default function Table({ data }) {
     const intervalId = setInterval(calculateSum, 1000);
 
     return () => clearInterval(intervalId);
-  }, []);
+  }, [isMobile]);
+
+  const mobileSum = useMemo(() => (data || []).reduce((acc, r) => acc + (r.price || 0), 0), [data]);
 
   const batchActions = [
     {
@@ -188,35 +198,47 @@ export default function Table({ data }) {
       {editItems && (
         <EditItemCategoryModal
           isOpen={Boolean(editItems)}
-          clearSelection={() => ref.current.clearSelection()}
+          clearSelection={() => ref.current?.clearSelection()}
           onClose={() => setEditItems(null)}
           items={editItems}
         />
       )}
 
-      <Block
-        height="100%"
-        width="100%"
-        display="flex"
-        alignItems="center"
-        gridColumnGap="20px"
-        flexWrap
-      >
-        <LabelMedium>
-          {t('purchases.view.sum')}
-          {` ${formatMoney(sum)} ${t('common.currencySymbol')}`}
-        </LabelMedium>
-        <StatefulDataTable
-          onSelectionChange={() => {}}
-          initialSortDirection="DESC"
-          initialSortIndex={6} // Date index
-          controlRef={ref}
-          batchActions={batchActions}
-          rowActions={rowActions}
-          columns={columns}
-          rows={rows}
-        />
-      </Block>
+      {isMobile ? (
+        <Block width="100%">
+          <PurchaseCardList
+            data={data || []}
+            onEditPurchase={({ __typename, ...purchase }) => setEditRow(purchase)}
+            onEditCategory={item => setEditItems([item])}
+          />
+        </Block>
+      ) : (
+        <Block
+          height="100%"
+          width="100%"
+          display="flex"
+          alignItems="center"
+          gridColumnGap="20px"
+          flexWrap
+          testid="purchases-table"
+          overrides={{ Block: { style: { overflowX: 'auto', maxWidth: '100%' } } }}
+        >
+          <LabelMedium>
+            {t('purchases.view.sum')}
+            {` ${formatMoney(sum)} ${t('common.currencySymbol')}`}
+          </LabelMedium>
+          <StatefulDataTable
+            onSelectionChange={() => {}}
+            initialSortDirection="DESC"
+            initialSortIndex={6} // Date index
+            controlRef={ref}
+            batchActions={batchActions}
+            rowActions={rowActions}
+            columns={columns}
+            rows={rows}
+          />
+        </Block>
+      )}
     </>
   );
 }

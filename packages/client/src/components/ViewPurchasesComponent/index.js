@@ -66,6 +66,7 @@ const ViewPurchasesComponent = () => {
       display="flex"
       flexDirection="column"
       alignItems="flex-start"
+      overrides={{ Block: { style: { minWidth: 0, maxWidth: '100%' } } }}
     >
       <LabelLarge>{t('purchases.view.title')}</LabelLarge>
       <FormControl label={t('purchases.view.dateRange')}>
@@ -78,6 +79,7 @@ const ViewPurchasesComponent = () => {
       <Block
         display="flex"
         gridColumnGap="20px"
+        flexWrap
       >
         <LabelMedium>
           {t('purchases.view.sum')}

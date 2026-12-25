@@ -10,6 +10,8 @@ import { toaster } from 'baseui/toast';
 import { useTranslation } from 'react-i18next';
 
 import useFormat from '../../hooks/use-format';
+import useBreakpoint from '../../hooks/use-breakpoint';
+import { BREAKPOINT, MIN_TOUCH_TARGET } from '../../constants/breakpoints';
 
 import CategorySelect from '../form/category-select';
 import NameSelect from '../form/name-select';
@@ -22,6 +24,9 @@ import { usePopulateCategories } from './use-populate-categories';
 const AddPurchasesComponent = () => {
   const { t } = useTranslation();
   const { formatMoney } = useFormat();
+  const breakpoint = useBreakpoint();
+  const isDesktop = breakpoint === BREAKPOINT.DESKTOP;
+  const isMobile = breakpoint === BREAKPOINT.MOBILE;
   const [purchases, setPurchases] = useState([getEmptyPurchase()]);
   const [csvType, setCsvType] = useState([fileUploadOptions[0]]);
   const [isFileParsing, setIsFileParsing] = useState(false);
@@ -115,12 +120,16 @@ const AddPurchasesComponent = () => {
       <Block
         marginTop="16px"
         display="flex"
+        flexDirection={isDesktop ? 'row' : 'column'}
         justifyContent="space-between"
+        gridRowGap="16px"
       >
         <Block
           display="flex"
+          flexDirection={isMobile ? 'column' : 'row'}
           gridColumnGap="14px"
-          alignItems="flex-start"
+          gridRowGap="12px"
+          alignItems={isMobile ? 'stretch' : 'flex-start'}
         >
           <Block>
             <LabelMedium
@@ -149,7 +158,9 @@ const AddPurchasesComponent = () => {
 
         <Block
           display="flex"
+          flexDirection={isMobile ? 'column' : 'row'}
           gridColumnGap="10px"
+          gridRowGap="10px"
         >
           <Button
             disabled={!isSomeCategoryEmpty || guessing}
@@ -173,107 +184,223 @@ const AddPurchasesComponent = () => {
         </Block>
       </Block>
 
-      <Block
-        display="grid"
-        gridTemplateColumns="0.3fr 1fr 1.5fr 0.5fr 0.5fr 0.7fr 0.7fr 1fr 1fr 0.55fr auto"
-        gridColumnGap="4px"
-        gridRowGap="2px"
-        marginTop="10px"
-        marginBottom="10px"
-        alignItems="center"
-      >
-        <div />
-        <LabelMedium>{t('purchases.add.columns.category')}</LabelMedium>
-        <LabelMedium>{t('purchases.add.columns.name')}</LabelMedium>
-        <LabelMedium>{t('purchases.add.columns.quantity')}</LabelMedium>
-        <LabelMedium>{t('purchases.add.columns.unit')}</LabelMedium>
-        <LabelMedium>{t('purchases.add.columns.price')}</LabelMedium>
-        <LabelMedium>{t('purchases.add.columns.discount')}</LabelMedium>
-        <LabelMedium>{t('purchases.add.columns.date')}</LabelMedium>
-        <LabelMedium>{t('purchases.add.columns.note')}</LabelMedium>
-        <LabelMedium>{t('purchases.add.columns.stock')}</LabelMedium>
-        <div />
-
-        {!isFileParsing && purchases.map((p, index) => (
-          <React.Fragment key={index}>
-            <Button
-              onClick={getHandleAddRow(p, index)}
-              size={SIZE.compact}
-            >
-              {t('purchases.add.copy')}
-            </Button>
-            <CategorySelect
-              size={INPUT_SIZE.mini}
-              placeholder=""
-              value={p.category}
-              onChange={value => handleInputChange('category', value, index)}
-            />
-            <NameSelect
-              size={INPUT_SIZE.mini}
-              placeholder=""
-              value={p.name}
-              category={p.category}
-              onChange={value => handleInputChange('name', value, index)}
-            />
-            <Input
-              size={INPUT_SIZE.mini}
-              value={p.quantity}
-              onChange={e => handleInputChange('quantity', parseFloat(e.target.value), index)}
-              type="number"
-            />
-            <Input
-              size={INPUT_SIZE.mini}
-              value={p.unit}
-              onChange={e => handleInputChange('unit', e.target.value, index)}
-            />
-            <Input
-              size={INPUT_SIZE.mini}
-              value={p.price}
-              onChange={e => handleInputChange('price', parseFloat(e.target.value), index)}
-              type="number"
-            />
-            <Input
-              size={INPUT_SIZE.mini}
-              value={p.discount}
-              onChange={e => handleInputChange('discount', parseFloat(e.target.value), index)}
-              type="number"
-            />
-            <Input
-              size={INPUT_SIZE.mini}
-              value={p.date}
-              onChange={e => handleInputChange('date', e.target.value, index)}
-              type="date"
-            />
-            <Input
-              size={INPUT_SIZE.mini}
-              value={p.note}
-              onChange={e => handleInputChange('note', e.target.value, index)}
-            />
-            <Checkbox
-              checked={Boolean(p.applyToInventory)}
-              onChange={e => handleInputChange('applyToInventory', e.target.checked, index)}
-            >
-              {t('purchases.add.addToInventory')}
-            </Checkbox>
-            <Button
-              onClick={getHandleRemoveRow(index)}
-              size={SIZE.mini}
-              shape={SHAPE.circle}
-            >
-              X
-            </Button>
-          </React.Fragment>
-        )
-        ) || null}
-        {isFileParsing && <Preloader rows={10} /> || null}
-        <Button
-          disabled={isFileParsing}
-          onClick={getHandleAddRow()}
-          size={SIZE.compact}
+      {isDesktop ? (
+        <Block
+          display="grid"
+          gridTemplateColumns="0.3fr 1fr 1.5fr 0.5fr 0.5fr 0.7fr 0.7fr 1fr 1fr 0.55fr auto"
+          gridColumnGap="4px"
+          gridRowGap="2px"
+          marginTop="10px"
+          marginBottom="10px"
+          alignItems="center"
         >
-          {t('purchases.add.add')}
-        </Button>
-      </Block>
+          <div />
+          <LabelMedium>{t('purchases.add.columns.category')}</LabelMedium>
+          <LabelMedium>{t('purchases.add.columns.name')}</LabelMedium>
+          <LabelMedium>{t('purchases.add.columns.quantity')}</LabelMedium>
+          <LabelMedium>{t('purchases.add.columns.unit')}</LabelMedium>
+          <LabelMedium>{t('purchases.add.columns.price')}</LabelMedium>
+          <LabelMedium>{t('purchases.add.columns.discount')}</LabelMedium>
+          <LabelMedium>{t('purchases.add.columns.date')}</LabelMedium>
+          <LabelMedium>{t('purchases.add.columns.note')}</LabelMedium>
+          <LabelMedium>{t('purchases.add.columns.stock')}</LabelMedium>
+          <div />
+
+          {!isFileParsing && purchases.map((p, index) => (
+            <React.Fragment key={index}>
+              <Button
+                onClick={getHandleAddRow(p, index)}
+                size={SIZE.compact}
+              >
+                {t('purchases.add.copy')}
+              </Button>
+              <CategorySelect
+                size={INPUT_SIZE.mini}
+                placeholder=""
+                value={p.category}
+                onChange={value => handleInputChange('category', value, index)}
+              />
+              <NameSelect
+                size={INPUT_SIZE.mini}
+                placeholder=""
+                value={p.name}
+                category={p.category}
+                onChange={value => handleInputChange('name', value, index)}
+              />
+              <Input
+                size={INPUT_SIZE.mini}
+                value={p.quantity}
+                onChange={e => handleInputChange('quantity', parseFloat(e.target.value), index)}
+                type="number"
+              />
+              <Input
+                size={INPUT_SIZE.mini}
+                value={p.unit}
+                onChange={e => handleInputChange('unit', e.target.value, index)}
+              />
+              <Input
+                size={INPUT_SIZE.mini}
+                value={p.price}
+                onChange={e => handleInputChange('price', parseFloat(e.target.value), index)}
+                type="number"
+              />
+              <Input
+                size={INPUT_SIZE.mini}
+                value={p.discount}
+                onChange={e => handleInputChange('discount', parseFloat(e.target.value), index)}
+                type="number"
+              />
+              <Input
+                size={INPUT_SIZE.mini}
+                value={p.date}
+                onChange={e => handleInputChange('date', e.target.value, index)}
+                type="date"
+              />
+              <Input
+                size={INPUT_SIZE.mini}
+                value={p.note}
+                onChange={e => handleInputChange('note', e.target.value, index)}
+              />
+              <Checkbox
+                checked={Boolean(p.applyToInventory)}
+                onChange={e => handleInputChange('applyToInventory', e.target.checked, index)}
+              >
+                {t('purchases.add.addToInventory')}
+              </Checkbox>
+              <Button
+                onClick={getHandleRemoveRow(index)}
+                size={SIZE.mini}
+                shape={SHAPE.circle}
+              >
+                X
+              </Button>
+            </React.Fragment>
+          )
+          ) || null}
+          {isFileParsing && <Preloader rows={10} /> || null}
+          <Button
+            disabled={isFileParsing}
+            onClick={getHandleAddRow()}
+            size={SIZE.compact}
+          >
+            {t('purchases.add.add')}
+          </Button>
+        </Block>
+      ) : (
+        <Block
+          marginTop="10px" marginBottom="10px"
+          testid="purchases-compact">
+          {isFileParsing ? <Preloader rows={10} /> : purchases.map((p, index) => (
+            <Block
+              key={index}
+              testid="purchase-form-card"
+              padding="scale500"
+              marginBottom="scale500"
+              backgroundColor="primary50"
+              display="grid"
+              gridTemplateColumns={isMobile ? '1fr' : '1fr 1fr'}
+              gridColumnGap="12px"
+              gridRowGap="8px"
+              overrides={{ Block: { style: { borderRadius: '8px', boxSizing: 'border-box', minWidth: 0 } } }}
+            >
+              <Block>
+                <LabelMedium>{t('purchases.add.columns.category')}</LabelMedium>
+                <CategorySelect
+                  placeholder=""
+                  value={p.category}
+                  onChange={value => handleInputChange('category', value, index)}
+                />
+              </Block>
+              <Block>
+                <LabelMedium>{t('purchases.add.columns.name')}</LabelMedium>
+                <NameSelect
+                  placeholder=""
+                  value={p.name}
+                  category={p.category}
+                  onChange={value => handleInputChange('name', value, index)}
+                />
+              </Block>
+              <Block>
+                <LabelMedium>{t('purchases.add.columns.quantity')}</LabelMedium>
+                <Input
+                  value={p.quantity}
+                  onChange={e => handleInputChange('quantity', parseFloat(e.target.value), index)}
+                  type="number"
+                />
+              </Block>
+              <Block>
+                <LabelMedium>{t('purchases.add.columns.unit')}</LabelMedium>
+                <Input
+                  value={p.unit}
+                  onChange={e => handleInputChange('unit', e.target.value, index)}
+                />
+              </Block>
+              <Block>
+                <LabelMedium>{t('purchases.add.columns.price')}</LabelMedium>
+                <Input
+                  value={p.price}
+                  onChange={e => handleInputChange('price', parseFloat(e.target.value), index)}
+                  type="number"
+                />
+              </Block>
+              <Block>
+                <LabelMedium>{t('purchases.add.columns.discount')}</LabelMedium>
+                <Input
+                  value={p.discount}
+                  onChange={e => handleInputChange('discount', parseFloat(e.target.value), index)}
+                  type="number"
+                />
+              </Block>
+              <Block>
+                <LabelMedium>{t('purchases.add.columns.date')}</LabelMedium>
+                <Input
+                  value={p.date}
+                  onChange={e => handleInputChange('date', e.target.value, index)}
+                  type="date"
+                />
+              </Block>
+              <Block>
+                <LabelMedium>{t('purchases.add.columns.note')}</LabelMedium>
+                <Input
+                  value={p.note}
+                  onChange={e => handleInputChange('note', e.target.value, index)}
+                />
+              </Block>
+              <Checkbox
+                checked={Boolean(p.applyToInventory)}
+                onChange={e => handleInputChange('applyToInventory', e.target.checked, index)}
+              >
+                {t('purchases.add.addToInventory')}
+              </Checkbox>
+              <Block
+                display="flex" gridColumnGap="10px"
+                alignItems="center">
+                <Button
+                  onClick={getHandleAddRow(p, index)}
+                  overrides={{ BaseButton: { style: { minHeight: `${MIN_TOUCH_TARGET}px` } } }}
+                >
+                  {t('purchases.add.copy')}
+                </Button>
+                <Button
+                  onClick={getHandleRemoveRow(index)}
+                  kind="secondary"
+                  aria-label={t('purchases.add.remove')}
+                  overrides={{ BaseButton: { style: { minHeight: `${MIN_TOUCH_TARGET}px`, minWidth: `${MIN_TOUCH_TARGET}px` } } }}
+                >
+                  X
+                </Button>
+              </Block>
+            </Block>
+          ))}
+          <Button
+            disabled={isFileParsing}
+            onClick={getHandleAddRow()}
+            overrides={{ BaseButton: { style: { minHeight: `${MIN_TOUCH_TARGET}px`, width: '100%' } } }}
+          >
+            {t('purchases.add.add')}
+          </Button>
+        </Block>
+      )}
       <ParagraphSmall marginTop="scale300" color="contentSecondary">
         {t('purchases.add.inventoryHint')}
       </ParagraphSmall>
