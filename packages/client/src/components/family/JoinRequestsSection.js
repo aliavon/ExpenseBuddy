@@ -6,6 +6,9 @@ import { Card, StyledBody } from 'baseui/card';
 import { Spinner, SIZE as SPINNER_SIZE } from 'baseui/spinner';
 import { Avatar } from 'baseui/avatar';
 import { Textarea } from 'baseui/textarea';
+import { useTranslation } from 'react-i18next';
+
+import useFormat from '../../hooks/use-format';
 
 const JoinRequestsSection = ({
   requests,
@@ -15,12 +18,9 @@ const JoinRequestsSection = ({
   onHandleRequest,
   respondLoading,
 }) => {
-  const formatDate = dateString => {
-    if (!dateString) {
-      return 'Unknown';
-    }
-    return new Date(dateString).toLocaleDateString();
-  };
+  const { t } = useTranslation();
+  const { formatDate: formatLocalDate } = useFormat();
+  const formatDate = dateString => formatLocalDate(dateString) || t('family.unknown');
 
   const getInitials = (firstName, lastName) =>
     `${firstName?.[0] || ''}${lastName?.[0] || ''}`.toUpperCase();
@@ -29,9 +29,7 @@ const JoinRequestsSection = ({
     <Card>
       <StyledBody>
         <HeadingMedium marginBottom="scale600">
-          Join Requests (
-          {requests?.length || 0}
-          )
+          {t('family.joinRequests.title', { total: requests?.length || 0 })}
         </HeadingMedium>
 
         {loading ? (
@@ -44,7 +42,7 @@ const JoinRequestsSection = ({
           </Block>
         ) : !requests || requests.length === 0 ? (
           <ParagraphSmall color="#666">
-            No pending join requests
+            {t('family.joinRequests.empty')}
           </ParagraphSmall>
         ) : (
           <Block>
@@ -89,7 +87,7 @@ const JoinRequestsSection = ({
 
                   {request.message && (
                     <Block marginBottom="scale400">
-                      <LabelMedium>Message:</LabelMedium>
+                      <LabelMedium>{t('family.joinRequests.message')}</LabelMedium>
                       <ParagraphSmall>
                         &quot;
                         {request.message}
@@ -102,7 +100,7 @@ const JoinRequestsSection = ({
                     <Textarea
                       value={responseMessages[request.id] || ''}
                       onChange={e => onResponseMessageChange(request.id, e.target.value)}
-                      placeholder="Optional response message..."
+                      placeholder={t('family.joinRequests.responsePlaceholder')}
                       rows={2}
                     />
                   </Block>
@@ -113,7 +111,7 @@ const JoinRequestsSection = ({
                       onClick={() => onHandleRequest(request.id, 'APPROVED')}
                       isLoading={respondLoading}
                     >
-                      Approve
+                      {t('family.joinRequests.approve')}
                     </Button>
                     <Button
                       size={SIZE.compact}
@@ -121,7 +119,7 @@ const JoinRequestsSection = ({
                       onClick={() => onHandleRequest(request.id, 'REJECTED')}
                       isLoading={respondLoading}
                     >
-                      Reject
+                      {t('family.joinRequests.reject')}
                     </Button>
                   </Block>
                 </Block>

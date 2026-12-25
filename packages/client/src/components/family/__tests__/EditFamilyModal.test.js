@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import EditFamilyModal from '../EditFamilyModal';
 
 describe('EditFamilyModal', () => {
@@ -20,7 +21,7 @@ describe('EditFamilyModal', () => {
   });
 
   it('renders modal when open', () => {
-    render(<EditFamilyModal {...defaultProps} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} />);
 
     expect(screen.getByText('Edit Family Information')).toBeInTheDocument();
     expect(screen.getByDisplayValue('Test Family')).toBeInTheDocument();
@@ -28,7 +29,7 @@ describe('EditFamilyModal', () => {
   });
 
   it('does not render modal when closed', () => {
-    render(<EditFamilyModal {...defaultProps} isOpen={false} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} isOpen={false} />);
 
     expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
   });
@@ -36,7 +37,7 @@ describe('EditFamilyModal', () => {
   it('calls onClose when Cancel button is clicked', () => {
     const mockOnClose = jest.fn();
     
-    render(<EditFamilyModal {...defaultProps} onClose={mockOnClose} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} onClose={mockOnClose} />);
 
     const cancelButton = screen.getByText('Cancel');
     fireEvent.click(cancelButton);
@@ -47,7 +48,7 @@ describe('EditFamilyModal', () => {
   it('calls onClose when modal close button is clicked', () => {
     const mockOnClose = jest.fn();
     
-    render(<EditFamilyModal {...defaultProps} onClose={mockOnClose} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} onClose={mockOnClose} />);
 
     const closeButton = screen.getByLabelText('Close');
     fireEvent.click(closeButton);
@@ -58,7 +59,7 @@ describe('EditFamilyModal', () => {
   it('calls onSave when Save button is clicked', () => {
     const mockOnSave = jest.fn();
     
-    render(<EditFamilyModal {...defaultProps} onSave={mockOnSave} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} onSave={mockOnSave} />);
 
     const saveButton = screen.getByText('Save Changes');
     fireEvent.click(saveButton);
@@ -69,7 +70,7 @@ describe('EditFamilyModal', () => {
   it('calls onFamilyInfoChange when name input changes', () => {
     const mockOnFamilyInfoChange = jest.fn();
     
-    render(
+    renderWithI18n(
       <EditFamilyModal 
         {...defaultProps} 
         onFamilyInfoChange={mockOnFamilyInfoChange} 
@@ -85,7 +86,7 @@ describe('EditFamilyModal', () => {
   it('calls onFamilyInfoChange when description textarea changes', () => {
     const mockOnFamilyInfoChange = jest.fn();
     
-    render(
+    renderWithI18n(
       <EditFamilyModal 
         {...defaultProps} 
         onFamilyInfoChange={mockOnFamilyInfoChange} 
@@ -99,7 +100,7 @@ describe('EditFamilyModal', () => {
   });
 
   it('disables buttons when loading', () => {
-    render(<EditFamilyModal {...defaultProps} loading={true} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} loading={true} />);
 
     const cancelButton = screen.getByText('Cancel');
     const saveButton = screen.getByRole('button', { name: /loading Save Changes/ });
@@ -109,13 +110,13 @@ describe('EditFamilyModal', () => {
   });
 
   it('shows Save Changes text when not loading', () => {
-    render(<EditFamilyModal {...defaultProps} loading={false} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} loading={false} />);
 
     expect(screen.getByText('Save Changes')).toBeInTheDocument();
   });
 
   it('shows loading spinner when loading', () => {
-    render(<EditFamilyModal {...defaultProps} loading={true} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} loading={true} />);
 
     const saveButton = screen.getByRole('button', { name: /loading Save Changes/ });
     expect(saveButton).toHaveAttribute('aria-busy', 'true');
@@ -123,7 +124,7 @@ describe('EditFamilyModal', () => {
   });
 
   it('renders input fields with correct placeholders', () => {
-    render(
+    renderWithI18n(
       <EditFamilyModal 
         {...defaultProps} 
         familyInfo={{ name: '', description: '' }} 
@@ -138,7 +139,7 @@ describe('EditFamilyModal', () => {
   });
 
   it('handles empty family info', () => {
-    render(
+    renderWithI18n(
       <EditFamilyModal 
         {...defaultProps} 
         familyInfo={{ name: '', description: '' }} 
@@ -153,7 +154,7 @@ describe('EditFamilyModal', () => {
   });
 
   it('handles undefined family info gracefully', () => {
-    render(
+    renderWithI18n(
       <EditFamilyModal 
         {...defaultProps} 
         familyInfo={{}} 
@@ -170,7 +171,7 @@ describe('EditFamilyModal', () => {
   it('allows multiple changes to inputs', () => {
     const mockOnFamilyInfoChange = jest.fn();
     
-    render(
+    renderWithI18n(
       <EditFamilyModal 
         {...defaultProps} 
         onFamilyInfoChange={mockOnFamilyInfoChange} 
@@ -188,7 +189,7 @@ describe('EditFamilyModal', () => {
   });
 
   it('renders with correct modal structure', () => {
-    render(<EditFamilyModal {...defaultProps} />);
+    renderWithI18n(<EditFamilyModal {...defaultProps} />);
 
     expect(screen.getByText('Edit Family Information')).toBeInTheDocument();
     expect(screen.getByText('Cancel')).toBeInTheDocument();

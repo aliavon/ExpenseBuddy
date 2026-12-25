@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import JoinRequestsSection from '../JoinRequestsSection';
 
 describe('JoinRequestsSection', () => {
@@ -42,7 +43,7 @@ describe('JoinRequestsSection', () => {
   });
 
   it('renders join requests correctly', () => {
-    render(<JoinRequestsSection {...defaultProps} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} />);
 
     expect(screen.getByText('Join Requests (2)')).toBeInTheDocument();
     expect(screen.getByText('John Smith')).toBeInTheDocument();
@@ -53,20 +54,20 @@ describe('JoinRequestsSection', () => {
   });
 
   it('shows loading spinner when loading', () => {
-    render(<JoinRequestsSection {...defaultProps} loading={true} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} loading={true} />);
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
   it('shows empty state when no requests', () => {
-    render(<JoinRequestsSection {...defaultProps} requests={[]} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={[]} />);
 
     expect(screen.getByText('Join Requests (0)')).toBeInTheDocument();
     expect(screen.getByText('No pending join requests')).toBeInTheDocument();
   });
 
   it('displays correct request dates', () => {
-    render(<JoinRequestsSection {...defaultProps} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} />);
 
     expect(screen.getByText(/1\/1\/2023/)).toBeInTheDocument();
     expect(screen.getByText(/1\/2\/2023/)).toBeInTheDocument();
@@ -87,7 +88,7 @@ describe('JoinRequestsSection', () => {
       },
     ];
 
-    render(<JoinRequestsSection {...defaultProps} requests={requestsWithMissingDate} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={requestsWithMissingDate} />);
 
     expect(screen.getByText(/Unknown/)).toBeInTheDocument();
   });
@@ -95,7 +96,7 @@ describe('JoinRequestsSection', () => {
   it('handles response message changes', () => {
     const mockOnResponseMessageChange = jest.fn();
     
-    render(
+    renderWithI18n(
       <JoinRequestsSection 
         {...defaultProps} 
         onResponseMessageChange={mockOnResponseMessageChange} 
@@ -111,7 +112,7 @@ describe('JoinRequestsSection', () => {
   it('calls onHandleRequest with APPROVED when approve button is clicked', () => {
     const mockOnHandleRequest = jest.fn();
     
-    render(
+    renderWithI18n(
       <JoinRequestsSection 
         {...defaultProps} 
         onHandleRequest={mockOnHandleRequest} 
@@ -127,7 +128,7 @@ describe('JoinRequestsSection', () => {
   it('calls onHandleRequest with REJECTED when reject button is clicked', () => {
     const mockOnHandleRequest = jest.fn();
     
-    render(
+    renderWithI18n(
       <JoinRequestsSection 
         {...defaultProps} 
         onHandleRequest={mockOnHandleRequest} 
@@ -146,7 +147,7 @@ describe('JoinRequestsSection', () => {
       'request-2': 'Thanks for your interest',
     };
 
-    render(
+    renderWithI18n(
       <JoinRequestsSection 
         {...defaultProps} 
         responseMessages={responseMessages} 
@@ -159,7 +160,7 @@ describe('JoinRequestsSection', () => {
   });
 
   it('disables buttons when respondLoading is true', () => {
-    render(<JoinRequestsSection {...defaultProps} respondLoading={true} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} respondLoading={true} />);
 
     const approveButtons = screen.getAllByText('Approve');
     const rejectButtons = screen.getAllByText('Reject');
@@ -169,7 +170,7 @@ describe('JoinRequestsSection', () => {
   });
 
   it('generates correct initials for avatars', () => {
-    render(<JoinRequestsSection {...defaultProps} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} />);
 
     expect(screen.getAllByLabelText('JS')).toHaveLength(1);
     expect(screen.getAllByLabelText('JD')).toHaveLength(1);
@@ -190,7 +191,7 @@ describe('JoinRequestsSection', () => {
       },
     ];
 
-    render(<JoinRequestsSection {...defaultProps} requests={incompleteRequests} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={incompleteRequests} />);
 
     expect(screen.getByText('Smith')).toBeInTheDocument();
     expect(screen.getByText(/test@email.com/)).toBeInTheDocument();
@@ -211,19 +212,19 @@ describe('JoinRequestsSection', () => {
       },
     ];
 
-    render(<JoinRequestsSection {...defaultProps} requests={longMessageRequests} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={longMessageRequests} />);
 
     expect(screen.getByText(/This is a very long message/)).toBeInTheDocument();
   });
 
   it('handles undefined requests gracefully', () => {
-    render(<JoinRequestsSection {...defaultProps} requests={undefined} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={undefined} />);
 
     expect(screen.getByText('Join Requests (0)')).toBeInTheDocument();
   });
 
   it('handles null requests gracefully - line 51', () => {
-    render(<JoinRequestsSection {...defaultProps} requests={null} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={null} />);
 
     expect(screen.getByText('Join Requests (0)')).toBeInTheDocument();
     expect(screen.getByText('No pending join requests')).toBeInTheDocument();
@@ -255,7 +256,7 @@ describe('JoinRequestsSection', () => {
       }
     ];
 
-    render(<JoinRequestsSection {...defaultProps} requests={requestsWithNullNames} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={requestsWithNullNames} />);
 
     // Should handle null/undefined firstName and lastName gracefully in getInitials function
     // This test covers the optional chaining and fallback logic in line 26
@@ -268,7 +269,7 @@ describe('JoinRequestsSection', () => {
 
   it('covers the || [] fallback with undefined requests - line 51', () => {
     // Test with undefined (falsy) requests to cover the || [] fallback
-    render(<JoinRequestsSection {...defaultProps} requests={undefined} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={undefined} />);
 
     expect(screen.getByText('Join Requests (0)')).toBeInTheDocument();
     expect(screen.getByText('No pending join requests')).toBeInTheDocument();
@@ -276,7 +277,7 @@ describe('JoinRequestsSection', () => {
 
   it('covers the || [] fallback with false requests - line 51', () => {
     // Test with false (falsy) requests to cover the || [] fallback
-    render(<JoinRequestsSection {...defaultProps} requests={false} />);
+    renderWithI18n(<JoinRequestsSection {...defaultProps} requests={false} />);
 
     expect(screen.getByText('Join Requests (0)')).toBeInTheDocument();
     expect(screen.getByText('No pending join requests')).toBeInTheDocument();

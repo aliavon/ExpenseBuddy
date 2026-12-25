@@ -136,7 +136,110 @@
     "title": "Listy zakupów"
   },
   "family": {
-    "title": "Rodzina"
+    "title": "Rodzina",
+    "unknown": "Nieznana",
+    "roles": {
+      "OWNER": "WŁAŚCICIEL",
+      "ADMIN": "ADMINISTRATOR",
+      "MEMBER": "CZŁONEK"
+    },
+    "editModal": {
+      "title": "Edytuj informacje o rodzinie",
+      "name": "Nazwa rodziny",
+      "namePlaceholder": "Wpisz nazwę rodziny...",
+      "description": "Opis",
+      "descriptionPlaceholder": "Wpisz opis rodziny...",
+      "save": "Zapisz zmiany"
+    },
+    "infoCard": {
+      "defaultName": "Twoja rodzina",
+      "edit": "Edytuj dane rodziny",
+      "description": "Opis",
+      "noDescription": "Brak opisu",
+      "members": "Członkowie",
+      "membersCount_one": "{{count}} członek",
+      "membersCount_few": "{{count}} członków",
+      "membersCount_many": "{{count}} członków",
+      "membersCount_other": "{{count}} członka",
+      "created": "Utworzono"
+    },
+    "membersList": {
+      "title": "Członkowie rodziny ({{total}})",
+      "details": "{{email}} • {{role}} • Dołączył(a): {{date}}",
+      "remove": "Usuń"
+    },
+    "joinRequests": {
+      "title": "Prośby o dołączenie ({{total}})",
+      "empty": "Brak oczekujących próśb o dołączenie",
+      "message": "Wiadomość:",
+      "responsePlaceholder": "Opcjonalna wiadomość zwrotna...",
+      "approve": "Zatwierdź",
+      "reject": "Odrzuć"
+    },
+    "removeModal": {
+      "title": "Potwierdź usunięcie członka",
+      "message": "Czy na pewno chcesz usunąć <bold>{{name}}</bold> ze swojej rodziny? Tej operacji nie można cofnąć.",
+      "confirm": "Usuń członka"
+    },
+    "dashboard": {
+      "title": "Panel rodziny",
+      "subtitle": "Zarządzaj rodziną i przeglądaj informacje o członkach",
+      "loadMembersFailed": "Nie udało się wczytać członków rodziny",
+      "loadRequestsFailed": "Nie udało się wczytać próśb o dołączenie",
+      "memberRemoved": "Członek został usunięty",
+      "removeFailed": "Nie udało się usunąć członka: {{message}}",
+      "responseSent": "Odpowiedź została wysłana",
+      "responseFailed": "Nie udało się wysłać odpowiedzi: {{message}}",
+      "familyUpdated": "Informacje o rodzinie zostały zaktualizowane",
+      "updateFailed": "Nie udało się zaktualizować rodziny: {{message}}"
+    },
+    "setup": {
+      "title": "Konfiguracja rodziny",
+      "welcome": "Witaj {{name}}! Aby zacząć, musisz utworzyć nową rodzinę lub dołączyć do istniejącej.",
+      "yourRequests": "Twoje prośby o dołączenie do rodziny:",
+      "owner": "Właściciel: {{name}}",
+      "requested": "Wysłano: {{date}}",
+      "status": {
+        "PENDING": "⏳ Oczekuje",
+        "APPROVED": "✅ Zatwierdzona",
+        "REJECTED": "❌ Odrzucona",
+        "CANCELLED": "🚫 Anulowana"
+      },
+      "response": "Odpowiedź:",
+      "loadingRequests": "Wczytywanie Twoich próśb...",
+      "chooseOption": "Wybierz opcję:",
+      "optionCreate": "Utwórz nową rodzinę",
+      "optionFind": "Znajdź istniejącą rodzinę i dołącz do niej",
+      "createTitle": "Utwórz swoją rodzinę",
+      "nameLabel": "Nazwa rodziny *",
+      "namePlaceholder": "Wpisz nazwę rodziny (np. Rodzina Kowalskich)",
+      "descriptionLabel": "Opis rodziny (opcjonalnie)",
+      "descriptionPlaceholder": "Krótki opis Twojej rodziny",
+      "createButton": "Utwórz rodzinę",
+      "findTitle": "Znajdź istniejącą rodzinę",
+      "searchLabel": "Szukaj rodziny",
+      "searchPlaceholder": "Wpisz nazwę rodziny do wyszukania",
+      "searchButton": "Szukaj rodzin",
+      "searching": "Wyszukiwanie rodzin...",
+      "results": "Wyniki wyszukiwania:",
+      "ownerMembers_one": "Właściciel: {{name}} • {{count}} członek",
+      "ownerMembers_few": "Właściciel: {{name}} • {{count}} członków",
+      "ownerMembers_many": "Właściciel: {{name}} • {{count}} członków",
+      "ownerMembers_other": "Właściciel: {{name}} • {{count}} członka",
+      "requestJoin": "Poproś o dołączenie",
+      "noResults": "Nie znaleziono rodzin o takiej nazwie. Spróbuj innej frazy.",
+      "validation": {
+        "nameRequired": "Nazwa rodziny jest wymagana",
+        "nameMin": "Minimalna liczba znaków: {{min}}",
+        "searchRequired": "Wpisz nazwę rodziny do wyszukania",
+        "searchMin": "Minimalna liczba znaków: {{min}}"
+      },
+      "created": "Rodzina została utworzona! Witaj w nowej rodzinie.",
+      "createFailed": "Nie udało się utworzyć rodziny. Spróbuj ponownie.",
+      "searchFailed": "Nie udało się wyszukać rodzin. Spróbuj ponownie.",
+      "joinSent": "Prośba o dołączenie została wysłana! Właściciel rodziny otrzyma powiadomienie e-mailem.",
+      "joinFailed": "Nie udało się wysłać prośby o dołączenie. Spróbuj ponownie."
+    }
   },
   "profile": {
     "title": "Profil",

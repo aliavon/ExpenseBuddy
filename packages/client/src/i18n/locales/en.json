@@ -136,7 +136,106 @@
     "title": "Shopping lists"
   },
   "family": {
-    "title": "Family"
+    "title": "Family",
+    "unknown": "Unknown",
+    "roles": {
+      "OWNER": "OWNER",
+      "ADMIN": "ADMIN",
+      "MEMBER": "MEMBER"
+    },
+    "editModal": {
+      "title": "Edit Family Information",
+      "name": "Family Name",
+      "namePlaceholder": "Enter family name...",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter family description...",
+      "save": "Save Changes"
+    },
+    "infoCard": {
+      "defaultName": "Your Family",
+      "edit": "Edit Family Info",
+      "description": "Description",
+      "noDescription": "No description provided",
+      "members": "Members",
+      "membersCount_one": "{{count}} member",
+      "membersCount_other": "{{count}} members",
+      "created": "Created"
+    },
+    "membersList": {
+      "title": "Family Members ({{total}})",
+      "details": "{{email}} • {{role}} • Joined {{date}}",
+      "remove": "Remove"
+    },
+    "joinRequests": {
+      "title": "Join Requests ({{total}})",
+      "empty": "No pending join requests",
+      "message": "Message:",
+      "responsePlaceholder": "Optional response message...",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "removeModal": {
+      "title": "Confirm Member Removal",
+      "message": "Are you sure you want to remove <bold>{{name}}</bold> from your family? This action cannot be undone.",
+      "confirm": "Remove Member"
+    },
+    "dashboard": {
+      "title": "Family Dashboard",
+      "subtitle": "Manage your family and view member information",
+      "loadMembersFailed": "Failed to load family members",
+      "loadRequestsFailed": "Failed to load join requests",
+      "memberRemoved": "Member removed successfully",
+      "removeFailed": "Failed to remove member: {{message}}",
+      "responseSent": "Response sent successfully",
+      "responseFailed": "Failed to send response: {{message}}",
+      "familyUpdated": "Family information updated successfully",
+      "updateFailed": "Failed to update family: {{message}}"
+    },
+    "setup": {
+      "title": "Family Setup",
+      "welcome": "Welcome {{name}}! To get started, you need to either create a new family or join an existing one.",
+      "yourRequests": "Your Family Join Requests:",
+      "owner": "Owner: {{name}}",
+      "requested": "Requested: {{date}}",
+      "status": {
+        "PENDING": "⏳ Pending",
+        "APPROVED": "✅ Approved",
+        "REJECTED": "❌ Rejected",
+        "CANCELLED": "🚫 Cancelled"
+      },
+      "response": "Response:",
+      "loadingRequests": "Loading your requests...",
+      "chooseOption": "Choose an option:",
+      "optionCreate": "Create a New Family",
+      "optionFind": "Find and Join an Existing Family",
+      "createTitle": "Create Your Family",
+      "nameLabel": "Family Name *",
+      "namePlaceholder": "Enter your family name (e.g., Smith Family)",
+      "descriptionLabel": "Family Description (Optional)",
+      "descriptionPlaceholder": "Brief description of your family",
+      "createButton": "Create Family",
+      "findTitle": "Find an Existing Family",
+      "searchLabel": "Search for Family",
+      "searchPlaceholder": "Enter family name to search",
+      "searchButton": "Search Families",
+      "searching": "Searching families...",
+      "results": "Search Results:",
+      "ownerMembers_one": "Owner: {{name}} • {{count}} member",
+      "ownerMembers_other": "Owner: {{name}} • {{count}} members",
+      "requestJoin": "Request to Join",
+      "noResults": "No families found with that name. Try a different search term.",
+      "validation": {
+        "nameRequired": "Family name is required",
+        "nameMin": "Minimum {{min}} characters",
+        "searchRequired": "Please enter family name to search",
+        "searchMin": "Minimum {{min}} characters"
+      },
+      "created": "Family created successfully! Welcome to your new family.",
+      "createFailed": "Failed to create family. Please try again.",
+      "searchFailed": "Failed to search families. Please try again.",
+      "joinSent": "Join request sent! The family owner will be notified via email.",
+      "joinFailed": "Failed to send join request. Please try again."
+    }
   },
   "profile": {
     "title": "Profile",
