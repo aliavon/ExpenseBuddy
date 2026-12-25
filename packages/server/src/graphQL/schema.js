@@ -372,6 +372,7 @@ module.exports = `
     isActive: Boolean!      # Whether user account is active
     familyId: ID            # Reference to family (nullable during registration)
     roleInFamily: FamilyRole # Role in family: OWNER, ADMIN, MEMBER
+    language: String!       # Preferred UI language: "en" or "pl"
     lastLoginAt: String     # Last login timestamp
     createdAt: String!      # Account creation timestamp
     updatedAt: String!      # Last update timestamp
@@ -400,6 +401,7 @@ module.exports = `
     firstName: String
     middleName: String
     lastName: String
+    language: String        # "en" or "pl"
     # Additional fields can be added in the future.
   }
 

@@ -6,10 +6,12 @@ import { Button, SIZE } from 'baseui/button';
 import { HeadingXLarge, ParagraphMedium } from 'baseui/typography';
 import { toaster } from 'baseui/toast';
 import { Spinner } from 'baseui/spinner';
+import { useTranslation } from 'react-i18next';
 
 import { VERIFY_EMAIL_MUTATION } from '../../gql/auth';
 
 const VerifyEmailPage = () => {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [verificationStatus, setVerificationStatus] = useState('verifying'); // verifying | success | error
@@ -20,10 +22,10 @@ const VerifyEmailPage = () => {
     onCompleted: data => {
       if (data.verifyEmail) {
         setVerificationStatus('success');
-        toaster.positive('Email verified successfully! You can now log in.');
+        toaster.positive(t('auth.verifyEmail.successToast'));
       } else {
         setVerificationStatus('error');
-        toaster.negative('Email verification failed. Please try again.');
+        toaster.negative(t('auth.verifyEmail.failedToast'));
       }
     },
     onError: error => {
@@ -31,9 +33,9 @@ const VerifyEmailPage = () => {
       setVerificationStatus('error');
 
       if (error.message.includes('Invalid or expired')) {
-        toaster.negative('Verification link is invalid or expired. Please request a new verification email.');
+        toaster.negative(t('auth.verifyEmail.expiredToast'));
       } else {
-        toaster.negative('Email verification failed. Please try again.');
+        toaster.negative(t('auth.verifyEmail.failedToast'));
       }
     },
   });
@@ -41,7 +43,7 @@ const VerifyEmailPage = () => {
   useEffect(() => {
     if (!token) {
       setVerificationStatus('error');
-      toaster.negative('Invalid verification link. Missing token.');
+      toaster.negative(i18n.t('auth.verifyEmail.missingToken'));
       return;
     }
 
@@ -49,7 +51,7 @@ const VerifyEmailPage = () => {
     verifyEmail({
       variables: { token },
     });
-  }, [token, verifyEmail]);
+  }, [token, verifyEmail, i18n]);
 
   const handleGoToLogin = () => {
     navigate('/auth/login');
@@ -62,10 +64,10 @@ const VerifyEmailPage = () => {
         <Block textAlign="center">
           <Spinner size={SIZE.medium} />
           <HeadingXLarge marginTop="scale600" marginBottom="scale400">
-            Verifying Your Email
+            {t('auth.verifyEmail.verifyingTitle')}
           </HeadingXLarge>
           <ParagraphMedium color="contentSecondary">
-            Please wait while we verify your email address...
+            {t('auth.verifyEmail.verifyingText')}
           </ParagraphMedium>
         </Block>
       );
@@ -81,17 +83,17 @@ const VerifyEmailPage = () => {
             ✅
           </Block>
           <HeadingXLarge marginBottom="scale400" color="positive">
-            Email Verified!
+            {t('auth.verifyEmail.successTitle')}
           </HeadingXLarge>
           <ParagraphMedium color="contentSecondary" marginBottom="scale600">
-            Your email has been successfully verified. You can now log in to your account.
+            {t('auth.verifyEmail.successText')}
           </ParagraphMedium>
           <Button
             size={SIZE.large}
             onClick={handleGoToLogin}
             overrides={{ Root: { style: { width: '200px' } } }}
           >
-            Go to Login
+            {t('auth.verifyEmail.goToLogin')}
           </Button>
         </Block>
       );
@@ -107,10 +109,10 @@ const VerifyEmailPage = () => {
             ❌
           </Block>
           <HeadingXLarge marginBottom="scale400" color="negative">
-            Verification Failed
+            {t('auth.verifyEmail.failTitle')}
           </HeadingXLarge>
           <ParagraphMedium color="contentSecondary" marginBottom="scale600">
-            The verification link is invalid or expired. Please check your email for a new verification link or contact support.
+            {t('auth.verifyEmail.failText')}
           </ParagraphMedium>
           <Block>
             <Button
@@ -118,7 +120,7 @@ const VerifyEmailPage = () => {
               onClick={handleGoToLogin}
               overrides={{ Root: { style: { width: '200px', marginRight: '12px' } } }}
             >
-              Go to Login
+              {t('auth.verifyEmail.goToLogin')}
             </Button>
             <Link to="/auth/register">
               <Button
@@ -126,7 +128,7 @@ const VerifyEmailPage = () => {
                 size={SIZE.large}
                 overrides={{ Root: { style: { width: '200px' } } }}
               >
-                Register Again
+                {t('auth.verifyEmail.registerAgain')}
               </Button>
             </Link>
           </Block>

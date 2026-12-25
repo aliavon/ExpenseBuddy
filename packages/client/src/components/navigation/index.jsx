@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Navigation } from 'baseui/side-navigation';
+import { Drawer, ANCHOR } from 'baseui/drawer';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Block } from 'baseui/block';
 import { LabelMedium, ParagraphSmall } from 'baseui/typography';
 import { Avatar } from 'baseui/avatar';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../contexts/AuthContext';
 import routes from '../../constants/routes';
+import { BREAKPOINT, MIN_TOUCH_TARGET } from '../../constants/breakpoints';
+import useBreakpoint from '../../hooks/use-breakpoint';
 import UserProfile from '../profile/UserProfile';
 import { navItems } from './constants';
 
@@ -22,32 +26,49 @@ function resolveActiveNavItemId(pathname) {
 }
 
 const SideNav = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const breakpoint = useBreakpoint();
+  const isDesktop = breakpoint === BREAKPOINT.DESKTOP;
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const items = useMemo(
+    () => navItems.map(({ titleKey, itemId }) => ({ title: t(titleKey), itemId })),
+    [t]
+  );
 
   const handleNavChange = ({ event, item }) => {
     event.preventDefault();
     navigate(item.itemId);
+    setIsMenuOpen(false);
   };
 
   const handleLogout = async () => {
     try {
       await logout();
-      toaster.positive('Successfully logged out');
+      toaster.positive(t('nav.loggedOut'));
       navigate('/login');
     } catch (error) {
       console.error('Logout error:', error);
-      toaster.negative('Logout error');
+      toaster.negative(t('nav.logoutError'));
     }
+  };
+
+  const openProfile = () => {
+    setIsMenuOpen(false);
+    setIsProfileOpen(true);
   };
 
   if (navItems.length === 1) {
     return null;
   }
 
-  return (
+  const fullName = user ? `${user.firstName} ${user.lastName}` : '';
+
+  const navContent = (
     <Block
       height="100%"
       backgroundColor="primary50"
@@ -64,9 +85,10 @@ const SideNav = () => {
           display="flex"
           alignItems="center"
           marginBottom="scale400"
-          onClick={() => setIsProfileOpen(true)}
+          onClick={openProfile}
           style={{
             cursor: 'pointer',
+            minHeight: `${MIN_TOUCH_TARGET}px`,
             ':hover': {
               backgroundColor: 'rgba(0, 0, 0, 0.05)',
             },
@@ -78,18 +100,20 @@ const SideNav = () => {
           }}
         >
           <Avatar
-            name={user ? `${user.firstName} ${user.lastName}` : 'User'}
+            name={user ? fullName : t('nav.userFallback')}
             size="scale1000"
           />
           <Block marginLeft="scale400" flex="1">
             <LabelMedium>
-              {user ? `${user.firstName} ${user.lastName}` : 'Loading...'}
+              {user ? fullName : t('common.loading')}
             </LabelMedium>
             <ParagraphSmall color="contentSecondary">
-              {user?.familyId ? 'In Family' : 'No Family'}
+              {user?.familyId ? t('nav.inFamily') : t('nav.noFamily')}
             </ParagraphSmall>
             <ParagraphSmall color="contentSecondary">
-              {user?.roleInFamily || ''}
+              {user?.roleInFamily
+                ? t(`profile.family.roles.${user.roleInFamily}`, { defaultValue: user.roleInFamily })
+                : ''}
             </ParagraphSmall>
           </Block>
           <ParagraphSmall color="contentSecondary">
@@ -100,13 +124,60 @@ const SideNav = () => {
       </Block>
 
       {/* Navigation */}
-      <Block flex="1">
+      <Block flex="1" overrides={{ Block: { style: { overflowY: 'auto' } } }}>
         <Navigation
-          items={navItems}
+          items={items}
           activeItemId={resolveActiveNavItemId(location.pathname)}
           onChange={handleNavChange}
+          overrides={{
+            NavItem: {
+              style: { minHeight: `${MIN_TOUCH_TARGET}px`, display: 'flex', alignItems: 'center' },
+            },
+          }}
         />
       </Block>
+    </Block>
+  );
+
+  return (
+    <>
+      {isDesktop ? (
+        navContent
+      ) : (
+        <Block
+          display="flex"
+          alignItems="center"
+          backgroundColor="primary50"
+          padding="scale300"
+          testid="nav-topbar"
+          overrides={{ Block: { style: { boxSizing: 'border-box', maxWidth: '100%' } } }}
+        >
+          <button
+            type="button"
+            aria-label={isMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+            aria-expanded={isMenuOpen}
+            onClick={() => setIsMenuOpen(open => !open)}
+            style={{
+              minWidth: `${MIN_TOUCH_TARGET}px`,
+              minHeight: `${MIN_TOUCH_TARGET}px`,
+              fontSize: '24px',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            ☰
+          </button>
+          <Drawer
+            isOpen={isMenuOpen}
+            onClose={() => setIsMenuOpen(false)}
+            anchor={ANCHOR.left}
+            autoFocus={false}
+          >
+            {navContent}
+          </Drawer>
+        </Block>
+      )}
 
       {/* User Profile Sidebar */}
       <UserProfile
@@ -114,7 +185,7 @@ const SideNav = () => {
         onClose={() => setIsProfileOpen(false)}
         onLogout={handleLogout}
       />
-    </Block>
+    </>
   );
 };
 export default SideNav;

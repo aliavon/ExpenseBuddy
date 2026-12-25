@@ -8,11 +8,13 @@ import {
 } from 'baseui/modal';
 import { useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { EDIT_ITEMS_CATEGORY_MUTATION } from '../../gql';
 import CategorySelect from '../form/category-select';
 
 const EditItemCategoryModal = ({ isOpen, onClose, items, clearSelection }) => {
+  const { t } = useTranslation();
   const [newCategory, setNewCategory] = useState(() => items && items.length === 1 ? items[0].category : '');
 
   useEffect(() => {
@@ -37,7 +39,7 @@ const EditItemCategoryModal = ({ isOpen, onClose, items, clearSelection }) => {
             ? data.editItemsCategory[0].category
             : '';
         toaster.positive(
-          `Category updated to ${updatedCategory}`,
+          t('purchases.view.categoryModal.updated', { category: updatedCategory }),
           { autoHideDuration: 3000 }
         );
         getHandleClose(false)();
@@ -68,12 +70,12 @@ const EditItemCategoryModal = ({ isOpen, onClose, items, clearSelection }) => {
     >
       <ModalHeader>
         {items && items.length === 1
-          ? `Edit Category for ${items[0].name}`
-          : `Edit Category for ${items.length} items`}
+          ? t('purchases.view.categoryModal.titleOne', { name: items[0].name })
+          : t('purchases.view.categoryModal.titleMany', { total: items.length })}
       </ModalHeader>
       <ModalBody>
         <CategorySelect
-          placeholder="Select or create a category"
+          placeholder={t('common.form.categoryPlaceholder')}
           value={newCategory}
           onChange={value => setNewCategory(value)}
         />
@@ -83,13 +85,13 @@ const EditItemCategoryModal = ({ isOpen, onClose, items, clearSelection }) => {
           kind="tertiary"
           onClick={getHandleClose(true)}
         >
-          Cancel
+          {t('common.cancel')}
         </ModalButton>
         <ModalButton
           onClick={handleSave}
           isLoading={loading}
         >
-          Save
+          {t('purchases.view.categoryModal.save')}
         </ModalButton>
       </ModalFooter>
     </Modal>

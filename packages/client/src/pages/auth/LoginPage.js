@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import { Block } from 'baseui/block';
 // Card replaced with styled Block
 import { FormControl } from 'baseui/form-control';
@@ -10,18 +11,20 @@ import { Button, SIZE } from 'baseui/button';
 import { HeadingXLarge, ParagraphMedium, LabelMedium } from 'baseui/typography';
 
 import { useAuth } from '../../contexts/AuthContext';
+import LanguageSelect from '../../components/profile/LanguageSelect';
 
-// Validation schema
-const validationSchema = Yup.object({
+const buildValidationSchema = t => Yup.object({
   email: Yup.string()
-    .email('Invalid email format')
-    .required('Email is required'),
+    .email(t('auth.validation.emailInvalid'))
+    .required(t('auth.validation.emailRequired')),
   password: Yup.string()
-    .min(6, 'Minimum 6 characters')
-    .required('Password is required'),
+    .min(6, t('auth.validation.passwordMin', { min: 6 }))
+    .required(t('auth.validation.passwordRequired')),
 });
 
 const LoginPage = () => {
+  const { t } = useTranslation();
+  const validationSchema = useMemo(() => buildValidationSchema(t), [t]);
   const navigate = useNavigate();
   const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
@@ -54,7 +57,7 @@ const LoginPage = () => {
       // Error toasts are now handled in AuthContext
       // Only set field errors for form validation
       if (error.message.includes('Invalid credentials') || error.message.includes('User not found')) {
-        setFieldError('password', 'Invalid email or password');
+        setFieldError('password', t('auth.signIn.invalidCredentials'));
       }
     } finally {
       setIsLoading(false);
@@ -79,16 +82,22 @@ const LoginPage = () => {
         boxShadow="0 4px 6px rgba(0, 0, 0, 0.1)"
       >
         <Block padding="scale800">
+          <Block
+            display="flex" justifyContent="flex-end"
+            marginBottom="scale400">
+            <LanguageSelect />
+          </Block>
+
           {/* Header */}
           <Block
             marginBottom="scale800"
             textAlign="center"
           >
             <HeadingXLarge marginBottom="scale400">
-              Sign In
+              {t('auth.signIn.title')}
             </HeadingXLarge>
             <ParagraphMedium color="contentSecondary">
-              Sign in to access your ExpenseBuddy data
+              {t('auth.signIn.subtitle')}
             </ParagraphMedium>
           </Block>
 
@@ -112,13 +121,13 @@ const LoginPage = () => {
             }) => (
               <form onSubmit={formikSubmit}>
                 <FormControl
-                  label="Email Address"
+                  label={t('auth.fields.email')}
                   error={touched.email && errors.email ? errors.email : null}
                 >
                   <Input
                     name="email"
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder={t('auth.fields.emailPlaceholder')}
                     value={values.email}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -129,13 +138,13 @@ const LoginPage = () => {
                 </FormControl>
 
                 <FormControl
-                  label="Password"
+                  label={t('auth.fields.password')}
                   error={touched.password && errors.password ? errors.password : null}
                 >
                   <Input
                     name="password"
                     type="password"
-                    placeholder="Enter password"
+                    placeholder={t('auth.fields.passwordPlaceholder')}
                     value={values.password}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -153,7 +162,7 @@ const LoginPage = () => {
                     disabled={isLoading || isSubmitting}
                     overrides={{ Root: { style: { width: '100%' } } }}
                   >
-                    {isLoading ? 'Signing In...' : 'Sign In'}
+                    {isLoading ? t('auth.signIn.buttonLoading') : t('auth.signIn.button')}
                   </Button>
                 </Block>
 
@@ -167,11 +176,11 @@ const LoginPage = () => {
                         fontSize: '14px',
                       }}
                     >
-                      Forgot your password?
+                      {t('auth.signIn.forgot')}
                     </Link>
                   </ParagraphMedium>
                   <ParagraphMedium marginTop="scale300">
-                    Don&apos;t have an account?
+                    {t('auth.signIn.noAccount')}
                     {' '}
                     <Link
                       to="/auth/register"
@@ -182,7 +191,7 @@ const LoginPage = () => {
                         fontWeight: 'bold',
                       }}
                     >
-                      Create Account
+                      {t('auth.signIn.createAccount')}
                     </Link>
                   </ParagraphMedium>
                 </Block>

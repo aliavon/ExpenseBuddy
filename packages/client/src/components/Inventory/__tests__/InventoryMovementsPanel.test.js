@@ -1,12 +1,13 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import InventoryMovementsPanel from '../InventoryMovementsPanel';
 import { GET_INVENTORY_MOVEMENTS_QUERY } from '../../../gql/inventory';
 
 describe('InventoryMovementsPanel', () => {
   it('shows empty hint when no item selected', () => {
-    render(
+    renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <InventoryMovementsPanel itemId={null} itemLabel="" onClear={jest.fn()} />
       </MockedProvider>
@@ -54,7 +55,7 @@ describe('InventoryMovementsPanel', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <InventoryMovementsPanel
           itemId="it1"
@@ -70,7 +71,7 @@ describe('InventoryMovementsPanel', () => {
     expect(screen.getByText(/movements/i)).toBeInTheDocument();
     expect(screen.getByText(/sugar/i)).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText(/CONSUMPTION/)).toBeInTheDocument();
+      expect(screen.getByText(/Consumption \/ use/)).toBeInTheDocument();
     });
   });
 });

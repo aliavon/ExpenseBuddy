@@ -3,8 +3,11 @@ import { Block } from 'baseui/block';
 import { Button, SIZE, KIND } from 'baseui/button';
 import { LabelLarge, ParagraphSmall } from 'baseui/typography';
 import { Avatar } from 'baseui/avatar';
+import { useTranslation } from 'react-i18next';
 
 const UserProfileHeader = ({ user, onLogoutClick }) => {
+  const { t } = useTranslation();
+
   const getInitials = () => {
     if (!user) {
       return 'U';
@@ -47,7 +50,7 @@ const UserProfileHeader = ({ user, onLogoutClick }) => {
             kind={KIND.secondary}
             onClick={onLogoutClick}
           >
-            Logout
+            {t('profile.header.logout')}
           </Button>
         </Block>
         <Block
@@ -63,7 +66,7 @@ const UserProfileHeader = ({ user, onLogoutClick }) => {
             marginLeft="scale200"
             fontSize="12px"
           >
-            {user?.isEmailVerified ? '✓ Verified' : '⚠️ Not verified'}
+            {user?.isEmailVerified ? t('profile.header.verified') : t('profile.header.notVerified')}
           </ParagraphSmall>
         </Block>
       </Block>

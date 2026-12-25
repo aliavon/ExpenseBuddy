@@ -4,6 +4,7 @@ import { Block } from 'baseui/block';
 import { Button, KIND, SIZE } from 'baseui/button';
 import { LabelMedium, ParagraphSmall } from 'baseui/typography';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 import { Modal, ModalHeader, ModalBody, ModalFooter, ModalButton, ROLE } from 'baseui/modal';
 
 import { useAuth } from '../../contexts/AuthContext';
@@ -16,6 +17,7 @@ import {
 const POLL_MS = 2500;
 
 const TelegramLinkSection = () => {
+  const { t, i18n } = useTranslation();
   const { user, refetchUser } = useAuth();
   const [pending, setPending] = useState(null);
   const [showUnlinkConfirm, setShowUnlinkConfirm] = useState(false);
@@ -32,17 +34,17 @@ const TelegramLinkSection = () => {
       }
     },
     onError: error => {
-      toaster.negative(`Could not start Telegram linking: ${error.message}`);
+      toaster.negative(t('profile.telegram.startFailed', { message: error.message }));
     },
   });
 
   const [cancelLink, { loading: cancelLoading }] = useMutation(CANCEL_TELEGRAM_LINK_MUTATION, {
     onCompleted: () => {
       setPending(null);
-      toaster.info('Telegram linking cancelled');
+      toaster.info(t('profile.telegram.cancelled'));
     },
     onError: error => {
-      toaster.negative(`Could not cancel Telegram linking: ${error.message}`);
+      toaster.negative(t('profile.telegram.cancelFailed', { message: error.message }));
     },
   });
 
@@ -52,10 +54,10 @@ const TelegramLinkSection = () => {
     onCompleted: () => {
       setShowUnlinkConfirm(false);
       setPending(null);
-      toaster.positive('Telegram unlinked');
+      toaster.positive(t('profile.telegram.unlinked'));
     },
     onError: error => {
-      toaster.negative(`Could not unlink Telegram: ${error.message}`);
+      toaster.negative(t('profile.telegram.unlinkFailed', { message: error.message }));
     },
   });
 
@@ -74,7 +76,7 @@ const TelegramLinkSection = () => {
     const poll = async () => {
       if (Date.now() >= expiresAt) {
         setPending(null);
-        toaster.info('Telegram link expired. You can request a new one.');
+        toaster.info(i18n.t('profile.telegram.expired'));
         return;
       }
       if (typeof refetchUser === 'function') {
@@ -88,7 +90,7 @@ const TelegramLinkSection = () => {
 
     const intervalId = setInterval(poll, POLL_MS);
     return () => clearInterval(intervalId);
-  }, [pending, refetchUser]);
+  }, [pending, refetchUser, i18n]);
 
   if (!user) {
     return null;
@@ -106,12 +108,14 @@ const TelegramLinkSection = () => {
 
   return (
     <Block marginTop="scale600">
-      <LabelMedium marginBottom="scale300">Telegram</LabelMedium>
+      <LabelMedium marginBottom="scale300">{t('profile.telegram.title')}</LabelMedium>
 
       {isLinked ? (
         <>
           <ParagraphSmall color="#666" marginBottom="scale400">
-            {telegram.username ? `Connected as @${telegram.username}` : 'Connected'}
+            {telegram.username
+              ? t('profile.telegram.connectedAs', { username: telegram.username })
+              : t('profile.telegram.connected')}
           </ParagraphSmall>
           <Button
             size={SIZE.default}
@@ -126,13 +130,13 @@ const TelegramLinkSection = () => {
               },
             }}
           >
-            Unlink Telegram
+            {t('profile.telegram.unlink')}
           </Button>
         </>
       ) : pending ? (
         <>
           <ParagraphSmall color="#666" marginBottom="scale400">
-            Confirm the link in Telegram. If this is not you, ignore the message.
+            {t('profile.telegram.confirmInTelegram')}
           </ParagraphSmall>
           <Block marginBottom="scale400">
             <Button
@@ -145,7 +149,7 @@ const TelegramLinkSection = () => {
                 },
               }}
             >
-              Open Telegram
+              {t('profile.telegram.open')}
             </Button>
           </Block>
           <Button
@@ -162,13 +166,13 @@ const TelegramLinkSection = () => {
               },
             }}
           >
-            Cancel linking
+            {t('profile.telegram.cancelLinking')}
           </Button>
         </>
       ) : (
         <>
           <ParagraphSmall color="#666" marginBottom="scale400">
-            Connect Telegram to confirm it is your account. The bot stays silent until you use the link from here.
+            {t('profile.telegram.intro')}
           </ParagraphSmall>
           <Button
             size={SIZE.default}
@@ -184,7 +188,7 @@ const TelegramLinkSection = () => {
               },
             }}
           >
-            Connect Telegram
+            {t('profile.telegram.connect')}
           </Button>
         </>
       )}
@@ -194,22 +198,22 @@ const TelegramLinkSection = () => {
         isOpen={showUnlinkConfirm}
         role={ROLE.dialog}
       >
-        <ModalHeader>Unlink Telegram</ModalHeader>
+        <ModalHeader>{t('profile.telegram.unlinkTitle')}</ModalHeader>
         <ModalBody>
-          This Telegram account will no longer be connected to your profile.
+          {t('profile.telegram.unlinkBody')}
         </ModalBody>
         <ModalFooter>
           <ModalButton
             kind={KIND.tertiary}
             onClick={() => setShowUnlinkConfirm(false)}
           >
-            Cancel
+            {t('common.cancel')}
           </ModalButton>
           <ModalButton
             isLoading={unlinkLoading}
             onClick={() => unlinkTelegram()}
           >
-            Unlink
+            {t('profile.telegram.unlinkButton')}
           </ModalButton>
         </ModalFooter>
       </Modal>

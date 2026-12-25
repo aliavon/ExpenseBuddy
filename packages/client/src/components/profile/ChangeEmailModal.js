@@ -4,6 +4,7 @@ import { LabelMedium, ParagraphSmall } from 'baseui/typography';
 import { Modal, ModalHeader, ModalBody, ModalFooter, ModalButton, ROLE } from 'baseui/modal';
 import { Input } from 'baseui/input';
 import { KIND } from 'baseui/button';
+import { useTranslation } from 'react-i18next';
 
 const ChangeEmailModal = ({
   isOpen,
@@ -14,6 +15,7 @@ const ChangeEmailModal = ({
   onSave,
   loading = false,
 }) => {
+  const { t } = useTranslation();
   const isValidEmail = emailData.newEmail.includes('@');
 
   return (
@@ -22,35 +24,36 @@ const ChangeEmailModal = ({
       isOpen={isOpen}
       role={ROLE.dialog}
     >
-      <ModalHeader>Change Email Address</ModalHeader>
+      <ModalHeader>{t('profile.emailModal.title')}</ModalHeader>
       <ModalBody>
         <Block marginBottom="scale600">
-          <LabelMedium marginBottom="scale300">Current Email</LabelMedium>
+          <LabelMedium marginBottom="scale300">{t('profile.emailModal.current')}</LabelMedium>
           <ParagraphSmall color="#666" marginBottom="scale400">
             {user?.email}
-            {user?.isEmailVerified ? ' ✓ Verified' : ' ⚠️ Not verified'}
+            {' '}
+            {user?.isEmailVerified ? t('profile.header.verified') : t('profile.header.notVerified')}
           </ParagraphSmall>
         </Block>
         <Block marginBottom="scale600">
-          <LabelMedium marginBottom="scale300">New Email Address</LabelMedium>
+          <LabelMedium marginBottom="scale300">{t('profile.emailModal.new')}</LabelMedium>
           <Input
             type="email"
             value={emailData.newEmail}
             onChange={e => onEmailChange('newEmail', e.target.value)}
-            placeholder="Enter new email address..."
+            placeholder={t('profile.emailModal.newPlaceholder')}
           />
         </Block>
         <Block marginBottom="scale600">
-          <LabelMedium marginBottom="scale300">Current Password</LabelMedium>
+          <LabelMedium marginBottom="scale300">{t('profile.emailModal.currentPassword')}</LabelMedium>
           <Input
             type="password"
             value={emailData.currentPassword}
             onChange={e => onEmailChange('currentPassword', e.target.value)}
-            placeholder="Enter current password to confirm..."
+            placeholder={t('profile.emailModal.currentPasswordPlaceholder')}
           />
         </Block>
         <ParagraphSmall color="#666" fontSize="12px">
-          We will send verification emails to both your current and new email addresses.
+          {t('profile.emailModal.notice')}
         </ParagraphSmall>
       </ModalBody>
       <ModalFooter>
@@ -58,7 +61,7 @@ const ChangeEmailModal = ({
           kind={KIND.tertiary}
           onClick={onClose}
         >
-          Cancel
+          {t('common.cancel')}
         </ModalButton>
         <ModalButton
           onClick={onSave}
@@ -70,7 +73,7 @@ const ChangeEmailModal = ({
           }
           isLoading={loading}
         >
-          {loading ? 'Processing...' : 'Change Email'}
+          {loading ? t('profile.emailModal.processing') : t('profile.emailModal.button')}
         </ModalButton>
       </ModalFooter>
     </Modal>

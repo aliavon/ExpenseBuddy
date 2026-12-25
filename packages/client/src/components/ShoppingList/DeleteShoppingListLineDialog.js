@@ -10,6 +10,7 @@ import {
 import { ParagraphSmall } from 'baseui/typography';
 import { useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { DELETE_SHOPPING_LIST_ITEMS_MUTATION } from '../../gql/shoppingLists';
 
@@ -19,11 +20,12 @@ const DeleteShoppingListLineDialog = ({
   onClose,
   refetch,
 }) => {
+  const { t } = useTranslation();
   const [deleteItems, { loading }] = useMutation(
     DELETE_SHOPPING_LIST_ITEMS_MUTATION,
     {
       onCompleted: () => {
-        toaster.positive('Line removed', {});
+        toaster.positive(t('shoppingLists.deleteLine.removed'), {});
         refetch();
         onClose();
       },
@@ -52,28 +54,24 @@ const DeleteShoppingListLineDialog = ({
       closeable
       animate
     >
-      <ModalHeader>Remove line?</ModalHeader>
+      <ModalHeader>{t('shoppingLists.deleteLine.title')}</ModalHeader>
       <ModalBody>
         <ParagraphSmall>
-          Remove
-          {' '}
-          <strong>{item.nameSnapshot}</strong>
-          {' '}
-          (
-          {item.quantity}
-          {' '}
-          {item.unit}
-          ) from this list?
+          <Trans
+            i18nKey="shoppingLists.deleteLine.message"
+            values={{ name: item.nameSnapshot, quantity: item.quantity, unit: item.unit }}
+            components={{ bold: <strong /> }}
+          />
         </ParagraphSmall>
       </ModalBody>
       <ModalFooter>
         <ModalButton
           kind="tertiary" onClick={onClose}
           disabled={loading}>
-          Cancel
+          {t('common.cancel')}
         </ModalButton>
         <ModalButton onClick={handleDelete} isLoading={loading}>
-          Remove
+          {t('shoppingLists.detail.remove')}
         </ModalButton>
       </ModalFooter>
     </Modal>

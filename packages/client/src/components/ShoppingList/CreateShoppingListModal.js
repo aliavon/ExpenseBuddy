@@ -11,6 +11,7 @@ import { Input } from 'baseui/input';
 import { FormControl } from 'baseui/form-control';
 import { useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { CREATE_SHOPPING_LIST_MUTATION } from '../../gql/shoppingLists';
 
@@ -20,6 +21,7 @@ const CreateShoppingListModal = ({
   refetch,
   onCreated,
 }) => {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
 
   useEffect(() => {
@@ -30,7 +32,7 @@ const CreateShoppingListModal = ({
 
   const [createList, { loading }] = useMutation(CREATE_SHOPPING_LIST_MUTATION, {
     onCompleted: data => {
-      toaster.positive('Shopping list created', {});
+      toaster.positive(t('shoppingLists.create.created'), {});
       refetch();
       if (onCreated && data?.createShoppingList?.id) {
         onCreated(data.createShoppingList.id);
@@ -45,7 +47,7 @@ const CreateShoppingListModal = ({
   const handleSubmit = () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      toaster.negative('Name is required', {});
+      toaster.negative(t('shoppingLists.create.nameRequired'), {});
       return;
     }
     createList({
@@ -62,13 +64,13 @@ const CreateShoppingListModal = ({
       autoFocus={false}
       animate
     >
-      <ModalHeader>New shopping list</ModalHeader>
+      <ModalHeader>{t('shoppingLists.create.title')}</ModalHeader>
       <ModalBody>
-        <FormControl label="Name">
+        <FormControl label={t('shoppingLists.create.name')}>
           <Input
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="e.g. Weekly groceries"
+            placeholder={t('shoppingLists.create.namePlaceholder')}
           />
         </FormControl>
       </ModalBody>
@@ -76,14 +78,14 @@ const CreateShoppingListModal = ({
         <Button
           kind="tertiary" onClick={onClose}
           size={BTN_SIZE.compact}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           onClick={handleSubmit}
           isLoading={loading}
           size={BTN_SIZE.compact}
         >
-          Create
+          {t('shoppingLists.create.create')}
         </Button>
       </ModalFooter>
     </Modal>

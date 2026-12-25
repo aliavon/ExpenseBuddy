@@ -6,6 +6,7 @@ import { Button, SIZE, SHAPE } from 'baseui/button';
 import { Card, StyledBody } from 'baseui/card';
 import { Spinner } from 'baseui/spinner';
 import { LabelLarge, ParagraphSmall } from 'baseui/typography';
+import { useTranslation } from 'react-i18next';
 
 import {
   CreateShoppingListModal,
@@ -16,6 +17,7 @@ import { shoppingListDetailPath } from '../../constants/routes';
 import { GET_SHOPPING_LISTS_OVERVIEW_QUERY } from '../../gql/shoppingLists';
 
 const ShoppingListsPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -45,9 +47,7 @@ const ShoppingListsPage = () => {
     return (
       <Block padding="scale800" testid="shopping-lists-error">
         <ParagraphSmall color="negative">
-          Failed to load lists:
-          {' '}
-          {error.message}
+          {t('shoppingLists.overview.loadFailed', { message: error.message })}
         </ParagraphSmall>
       </Block>
     );
@@ -62,20 +62,19 @@ const ShoppingListsPage = () => {
         marginBottom="scale600"
         flexWrap
       >
-        <LabelLarge>Shopping lists</LabelLarge>
+        <LabelLarge>{t('shoppingLists.title')}</LabelLarge>
         <Button
           size={SIZE.compact}
           shape={SHAPE.pill}
           onClick={() => setCreateOpen(true)}
           startEnhancer={() => <Plus size={18} />}
         >
-          New list
+          {t('shoppingLists.overview.new')}
         </Button>
       </Block>
 
       <ParagraphSmall marginBottom="scale600" color="contentSecondary">
-        Create a list, add lines manually, or open a list and use Fill from low stock (uses inventory
-        below min threshold).
+        {t('shoppingLists.overview.intro')}
       </ParagraphSmall>
 
       <Block
@@ -91,9 +90,7 @@ const ShoppingListsPage = () => {
                   <strong>{list.name}</strong>
                 </ParagraphSmall>
                 <ParagraphSmall color="contentSecondary">
-                  Updated
-                  {' '}
-                  {list.updatedAt}
+                  {t('shoppingLists.overview.updated', { date: list.updatedAt })}
                 </ParagraphSmall>
               </Block>
               <Block
@@ -103,14 +100,14 @@ const ShoppingListsPage = () => {
                   size={SIZE.compact}
                   onClick={() => navigate(shoppingListDetailPath(list.id))}
                 >
-                  Open
+                  {t('shoppingLists.overview.open')}
                 </Button>
                 <Button
                   size={SIZE.compact}
                   kind="secondary"
                   onClick={() => setDeleteTarget(list)}
                 >
-                  Delete
+                  {t('shoppingLists.overview.delete')}
                 </Button>
               </Block>
             </StyledBody>
@@ -120,7 +117,7 @@ const ShoppingListsPage = () => {
 
       {lists.length === 0 && (
         <ParagraphSmall color="contentSecondary">
-          No lists yet — create one to get started.
+          {t('shoppingLists.overview.empty')}
         </ParagraphSmall>
       )}
 

@@ -5,7 +5,9 @@ import { HeadingSmall, LabelMedium } from 'baseui/typography';
 import { Spinner } from 'baseui/spinner';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@apollo/client';
+import { useTranslation } from 'react-i18next';
 import { GET_INCOME_BY_TYPE_QUERY } from '../../../gql/income';
+import useFormat from '../../../hooks/use-format';
 
 const COLORS = [
   '#0088FE',
@@ -17,6 +19,8 @@ const COLORS = [
 ];
 
 const IncomeByTypeChart = ({ dateFrom, dateTo }) => {
+  const { t } = useTranslation();
+  const { formatMoney, formatNumber } = useFormat();
   const { data, loading, error } = useQuery(GET_INCOME_BY_TYPE_QUERY, {
     variables: { dateFrom, dateTo },
     skip: !dateFrom || !dateTo,
@@ -38,8 +42,7 @@ const IncomeByTypeChart = ({ dateFrom, dateTo }) => {
     return (
       <Card>
         <LabelMedium color="negative">
-          Failed to load chart:
-          {error.message}
+          {t('income.charts.loadFailed', { message: error.message })}
         </LabelMedium>
       </Card>
     );
@@ -51,9 +54,9 @@ const IncomeByTypeChart = ({ dateFrom, dateTo }) => {
     return (
       <Card>
         <HeadingSmall marginTop="0" marginBottom="scale300">
-          Income by Type
+          {t('income.charts.byType')}
         </HeadingSmall>
-        <LabelMedium color="contentSecondary">No data available for selected period</LabelMedium>
+        <LabelMedium color="contentSecondary">{t('income.charts.empty')}</LabelMedium>
       </Card>
     );
   }
@@ -64,12 +67,13 @@ const IncomeByTypeChart = ({ dateFrom, dateTo }) => {
     percentage: item.percentage,
   }));
 
-  const renderCustomLabel = ({ name, percentage }) => `${name} (${percentage.toFixed(1)}%)`;
+  const renderCustomLabel = ({ name, percentage }) =>
+    `${name} (${formatNumber(percentage, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%)`;
 
   return (
     <Card>
       <HeadingSmall marginTop="0" marginBottom="scale600">
-        Income by Type
+        {t('income.charts.byType')}
       </HeadingSmall>
       <ResponsiveContainer width="100%" height={300}>
         <PieChart>
@@ -90,7 +94,7 @@ const IncomeByTypeChart = ({ dateFrom, dateTo }) => {
               />
             ))}
           </Pie>
-          <Tooltip formatter={value => `$${value.toFixed(2)}`} />
+          <Tooltip formatter={value => `$${formatMoney(value)}`} />
           <Legend />
         </PieChart>
       </ResponsiveContainer>

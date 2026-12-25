@@ -4,18 +4,14 @@ import { FormControl } from 'baseui/form-control';
 import { DatePicker } from 'baseui/datepicker';
 import { Block } from 'baseui/block';
 import { LabelMedium, LabelLarge } from 'baseui/typography';
+import { useTranslation } from 'react-i18next';
+
+import useFormat from '../../hooks/use-format';
 
 import Table from './table-data';
 
-const getDate = value => {
-  let date = new Date(value).toLocaleDateString();
-
-  if (date === 'Invalid Date') {
-    date = new Date(+value).toLocaleDateString();
-  }
-
-  return date;
-};
+// The server sends dates as epoch milliseconds in a string, which `new Date(string)` rejects
+const getDate = (formatDate, value) => formatDate(value) || formatDate(+value);
 
 const GET_PURCHASES_BY_DATE = gql`
   query GetPurchasesByDate($startDate: String!, $endDate: String!) {
@@ -37,6 +33,8 @@ const GET_PURCHASES_BY_DATE = gql`
 `;
 
 const ViewPurchasesComponent = () => {
+  const { t } = useTranslation();
+  const { formatDate, formatMoney } = useFormat();
   const [dateRange, setDateRange] = useState(() => {
     let date = new Date();
     date.setDate(1);
@@ -59,7 +57,7 @@ const ViewPurchasesComponent = () => {
   const lastTransactionDate = useMemo(() => [...(data?.purchasesByDate || [])].sort((a, b) => b.date - a.date)[0]?.date, [data]);
 
   if (loading && networkStatus === NetworkStatus.loading) {
-    return 'Loading...';
+    return t('common.loading');
   }
 
   return (
@@ -68,9 +66,10 @@ const ViewPurchasesComponent = () => {
       display="flex"
       flexDirection="column"
       alignItems="flex-start"
+      overrides={{ Block: { style: { minWidth: 0, maxWidth: '100%' } } }}
     >
-      <LabelLarge>View Purchases</LabelLarge>
-      <FormControl label="Select Date Range">
+      <LabelLarge>{t('purchases.view.title')}</LabelLarge>
+      <FormControl label={t('purchases.view.dateRange')}>
         <DatePicker
           value={dateRange}
           onChange={({ date }) => setDateRange(Array.isArray(date) ? date : [date])}
@@ -80,15 +79,16 @@ const ViewPurchasesComponent = () => {
       <Block
         display="flex"
         gridColumnGap="20px"
+        flexWrap
       >
         <LabelMedium>
-          Sum:
-          {` ${totalSpending.toFixed(2)} zł`}
+          {t('purchases.view.sum')}
+          {` ${formatMoney(totalSpending)} ${t('common.currencySymbol')}`}
         </LabelMedium>
         {lastTransactionDate && (
           <LabelMedium color="accent600">
-            {'Last: '}
-            {getDate(lastTransactionDate)}
+            {t('purchases.view.last')}
+            {getDate(formatDate, lastTransactionDate)}
           </LabelMedium>
         ) || null}
       </Block>

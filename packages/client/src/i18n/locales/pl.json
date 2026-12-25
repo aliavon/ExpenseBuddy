@@ -1,0 +1,678 @@
+{
+  "common": {
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "language": "Język",
+    "loading": "Ładowanie...",
+    "languages": {
+      "en": "English",
+      "pl": "Polski"
+    },
+    "languageSaveFailed": "Nie udało się zapisać preferowanego języka",
+    "currencySymbol": "zł",
+    "form": {
+      "categoryPlaceholder": "Wybierz lub utwórz kategorię",
+      "namePlaceholder": "Wybierz lub dodaj nazwę"
+    },
+    "delete": "Usuń"
+  },
+  "nav": {
+    "purchases": "Zakupy",
+    "income": "Dochody",
+    "inventory": "Zapasy",
+    "shoppingLists": "Listy zakupów",
+    "addPurchases": "Dodaj zakupy",
+    "viewPurchases": "Przeglądaj zakupy",
+    "familyIncome": "Dochody rodziny",
+    "familyDashboard": "Panel rodziny",
+    "inFamily": "W rodzinie",
+    "noFamily": "Brak rodziny",
+    "userFallback": "Użytkownik",
+    "loggedOut": "Wylogowano pomyślnie",
+    "logoutError": "Błąd wylogowania",
+    "openMenu": "Otwórz menu",
+    "closeMenu": "Zamknij menu"
+  },
+  "auth": {
+    "login": "Zaloguj się",
+    "logout": "Wyloguj się",
+    "accessDenied": "Brak wystarczających uprawnień",
+    "fields": {
+      "email": "Adres e-mail",
+      "emailPlaceholder": "Wpisz swój adres e-mail",
+      "password": "Hasło",
+      "passwordPlaceholder": "Wpisz hasło",
+      "passwordPlaceholderMin6": "Wpisz hasło (min. 6 znaków)",
+      "confirmPassword": "Potwierdź hasło",
+      "confirmPasswordPlaceholder": "Potwierdź swoje hasło",
+      "firstName": "Imię",
+      "firstNamePlaceholder": "Wpisz swoje imię",
+      "lastName": "Nazwisko",
+      "lastNamePlaceholder": "Wpisz swoje nazwisko",
+      "middleName": "Drugie imię (opcjonalnie)",
+      "middleNamePlaceholder": "Wpisz swoje drugie imię",
+      "newPassword": "Nowe hasło",
+      "newPasswordPlaceholder": "Wpisz nowe hasło",
+      "confirmNewPasswordPlaceholder": "Potwierdź nowe hasło"
+    },
+    "validation": {
+      "emailInvalid": "Nieprawidłowy format adresu e-mail",
+      "emailRequired": "Adres e-mail jest wymagany",
+      "passwordMin": "Minimalna liczba znaków: {{min}}",
+      "passwordRequired": "Hasło jest wymagane",
+      "firstNameRequired": "Imię jest wymagane",
+      "lastNameRequired": "Nazwisko jest wymagane",
+      "nameMin": "Minimalna liczba znaków: {{min}}",
+      "passwordsMustMatch": "Hasła muszą być takie same",
+      "confirmRequired": "Potwierdź swoje hasło",
+      "newPasswordMin": "Hasło musi mieć co najmniej {{min}} znaków",
+      "newPasswordRequired": "Nowe hasło jest wymagane"
+    },
+    "signIn": {
+      "title": "Logowanie",
+      "subtitle": "Zaloguj się, aby uzyskać dostęp do swoich danych w ExpenseBuddy",
+      "button": "Zaloguj się",
+      "buttonLoading": "Logowanie...",
+      "invalidCredentials": "Nieprawidłowy adres e-mail lub hasło",
+      "forgot": "Nie pamiętasz hasła?",
+      "noAccount": "Nie masz konta?",
+      "createAccount": "Utwórz konto"
+    },
+    "register": {
+      "title": "Utwórz konto",
+      "subtitle": "Dołącz do ExpenseBuddy i zacznij zarządzać swoimi wydatkami",
+      "personalInfo": "Dane osobowe",
+      "accountInfo": "Dane konta",
+      "button": "Utwórz konto",
+      "buttonLoading": "Tworzenie konta...",
+      "haveAccount": "Masz już konto?",
+      "signIn": "Zaloguj się",
+      "success": "Rejestracja zakończona! Sprawdź swoją skrzynkę e-mail (także folder spam), aby aktywować konto.",
+      "toastExists": "Użytkownik z tym adresem e-mail już istnieje. Spróbuj się zalogować.",
+      "failed": "Rejestracja nie powiodła się. Spróbuj ponownie.",
+      "fieldExists": "Użytkownik z tym adresem e-mail już istnieje"
+    },
+    "requestReset": {
+      "title": "Resetowanie hasła",
+      "subtitle": "Podaj swój adres e-mail, a wyślemy Ci instrukcję resetowania hasła.",
+      "button": "Wyślij instrukcję resetowania",
+      "buttonLoading": "Wysyłanie...",
+      "remember": "Pamiętasz hasło?",
+      "back": "Wróć do logowania",
+      "sent": "Instrukcja resetowania hasła została wysłana! Sprawdź swoją skrzynkę e-mail (także folder spam).",
+      "failed": "Nie udało się wysłać instrukcji resetowania. Spróbuj ponownie później."
+    },
+    "resetPassword": {
+      "title": "Ustaw nowe hasło",
+      "subtitle": "Wpisz poniżej nowe hasło. Musi mieć co najmniej {{min}} znaków.",
+      "button": "Zmień hasło",
+      "buttonLoading": "Zmiana hasła...",
+      "back": "Wróć do logowania",
+      "invalidToken": "Nieprawidłowy lub brakujący token resetowania",
+      "success": "Hasło zostało zmienione! Możesz się teraz zalogować nowym hasłem.",
+      "expired": "Link do resetowania wygasł lub jest nieprawidłowy. Poproś o nowy.",
+      "failed": "Nie udało się zmienić hasła. Spróbuj ponownie."
+    },
+    "verifyEmail": {
+      "verifyingTitle": "Weryfikacja adresu e-mail",
+      "verifyingText": "Poczekaj, aż zweryfikujemy Twój adres e-mail...",
+      "successTitle": "Adres e-mail zweryfikowany!",
+      "successText": "Twój adres e-mail został pomyślnie zweryfikowany. Możesz się teraz zalogować na swoje konto.",
+      "failTitle": "Weryfikacja nie powiodła się",
+      "failText": "Link weryfikacyjny jest nieprawidłowy lub wygasł. Sprawdź skrzynkę e-mail, aby znaleźć nowy link, lub skontaktuj się z pomocą techniczną.",
+      "goToLogin": "Przejdź do logowania",
+      "registerAgain": "Zarejestruj się ponownie",
+      "successToast": "Adres e-mail został zweryfikowany! Możesz się teraz zalogować.",
+      "failedToast": "Weryfikacja adresu e-mail nie powiodła się. Spróbuj ponownie.",
+      "expiredToast": "Link weryfikacyjny jest nieprawidłowy lub wygasł. Poproś o nową wiadomość weryfikacyjną.",
+      "missingToken": "Nieprawidłowy link weryfikacyjny. Brak tokenu."
+    },
+    "confirmEmailChange": {
+      "loadingTitle": "Potwierdzanie zmiany adresu e-mail",
+      "loadingText": "Poczekaj, aż przetworzymy Twoją prośbę o zmianę adresu e-mail...",
+      "successTitle": "Adres e-mail został zmieniony!",
+      "successText": "Twój adres e-mail został pomyślnie zaktualizowany. Ze względów bezpieczeństwa zostałeś wylogowany i musisz zalogować się ponownie przy użyciu nowego adresu.",
+      "successToast": "Adres e-mail został zmieniony! Zaloguj się ponownie.",
+      "failTitle": "Zmiana adresu e-mail nie powiodła się",
+      "failText": "Wystąpił błąd podczas przetwarzania prośby o zmianę adresu e-mail.",
+      "failedToast": "Zmiana adresu e-mail nie powiodła się: {{message}}",
+      "missingToken": "Nieprawidłowy link zmiany adresu e-mail - brak tokenu",
+      "goToLogin": "Przejdź do logowania"
+    }
+  },
+  "purchases": {
+    "title": "Zakupy",
+    "add": {
+      "title": "Dodaj zakupy",
+      "intro": "Wgraj plik csv lub zdjęcie paragonu zgodnie z wybranym typem. Wgranie pliku zastąpi bieżące dane",
+      "fileType": "Wybierz typ pliku",
+      "fileTypePlaceholder": "Wybierz typ pliku",
+      "guessCategories": "Zgadnij kategorie",
+      "save": "Zapisz",
+      "columns": {
+        "category": "Kategoria",
+        "name": "Nazwa*",
+        "quantity": "Ilość*",
+        "unit": "Jednostka*",
+        "price": "Cena(zł)*",
+        "discount": "Rabat(%)",
+        "date": "Data*",
+        "note": "Notatka",
+        "stock": "Zapas"
+      },
+      "copy": "kopiuj",
+      "add": "dodaj",
+      "addToInventory": "Dodaj do zapasów",
+      "inventoryHint": "Dodaj do zapasów: księguje tę pozycję w rodzinnym zapasie danego produktu. Jednostka musi zgadzać się z jednostką zapasu, w przeciwnym razie serwer odrzuci pozycję.",
+      "parsed": "Plik wczytano i przetworzono w {{seconds}} s",
+      "saved": "Zakupy zostały zapisane!",
+      "categoriesPopulated": "Kategorie uzupełnione!",
+      "categoriesPopulatedCount": "Uzupełnione kategorie: {{found}}",
+      "remove": "Usuń wiersz"
+    },
+    "view": {
+      "title": "Przeglądaj zakupy",
+      "dateRange": "Wybierz zakres dat",
+      "sum": "Suma:",
+      "last": "Ostatni: ",
+      "dateFormat": "dd.MM.yyyy",
+      "columns": {
+        "name": "Nazwa",
+        "quantity": "Ilość",
+        "unit": "Jednostka",
+        "price": "Cena (zł)",
+        "category": "Kategoria",
+        "discount": "Rabat",
+        "date": "Data",
+        "note": "Notatka"
+      },
+      "batch": {
+        "deleteSelected": "Usuń zaznaczone",
+        "editCategory": "Edytuj kategorię",
+        "confirmDelete": "Potwierdź usunięcie elementów: {{total}}!",
+        "okay": "OK",
+        "deleted": "Zaznaczone zakupy zostały usunięte!"
+      },
+      "rowActions": {
+        "editPurchase": "Edytuj zakup",
+        "editCategory": "Edytuj kategorię"
+      },
+      "editPurchase": {
+        "title": "Edytuj zakup",
+        "quantity": "Ilość",
+        "unit": "Jednostka",
+        "price": "Cena",
+        "category": "Zmień kategorię przez funkcję zmiany kategorii",
+        "discount": "Rabat",
+        "note": "Notatka",
+        "save": "Zapisz",
+        "cancel": "Anuluj",
+        "updated": "Zakup został zaktualizowany!"
+      },
+      "categoryModal": {
+        "titleOne": "Edytuj kategorię dla: {{name}}",
+        "titleMany": "Edytuj kategorię (liczba elementów: {{total}})",
+        "updated": "Kategoria zmieniona na: {{category}}",
+        "save": "Zapisz"
+      }
+    }
+  },
+  "income": {
+    "title": "Dochody rodziny",
+    "tabs": {
+      "records": "Rekordy",
+      "analytics": "Analityka"
+    },
+    "dashboard": {
+      "loadFailed": "Nie udało się wczytać dochodów: {{message}}",
+      "selectRange": "Wybierz zakres dat, aby zobaczyć analitykę."
+    },
+    "filters": {
+      "dateRange": "Zakres dat",
+      "placeholder": "Wybierz zakres dat",
+      "apply": "Zastosuj filtry"
+    },
+    "table": {
+      "date": "Data",
+      "amount": "Kwota",
+      "currency": "Waluta",
+      "type": "Typ",
+      "contributor": "Wpłacający",
+      "periodicity": "Okresowość",
+      "note": "Notatka",
+      "edit": "Edytuj",
+      "delete": "Usuń",
+      "dateFormat": "dd.MM.yyyy"
+    },
+    "periodicity": {
+      "ONE_TIME": "Jednorazowo",
+      "WEEKLY": "Co tydzień",
+      "MONTHLY": "Co miesiąc",
+      "QUARTERLY": "Co kwartał",
+      "YEARLY": "Co rok"
+    },
+    "add": {
+      "title": "Dodaj dochód",
+      "added": "Dochód został dodany",
+      "failed": "Nie udało się dodać dochodu: {{message}}"
+    },
+    "edit": {
+      "title": "Edytuj dochód",
+      "updated": "Dochód został zaktualizowany",
+      "failed": "Nie udało się zaktualizować dochodu: {{message}}"
+    },
+    "delete": {
+      "title": "Usunąć dochód?",
+      "question": "Czy na pewno chcesz usunąć ten rekord dochodu?",
+      "details": "<bold>{{amount}}</bold>, data: {{date}}",
+      "undone": "Tej operacji nie można cofnąć.",
+      "deleted": "Dochód został usunięty",
+      "failed": "Nie udało się usunąć dochodu: {{message}}"
+    },
+    "form": {
+      "date": "Data *",
+      "datePlaceholder": "RRRR-MM-DD",
+      "amount": "Kwota *",
+      "amountPlaceholder": "0,00",
+      "currency": "Waluta *",
+      "currencyCaption": "Wpisz kod, np. USD ($), lub wybierz istniejącą",
+      "currencyPlaceholder": "Wybierz lub utwórz walutę",
+      "type": "Typ dochodu *",
+      "typeCaption": "Wpisz, aby utworzyć nowy, lub wybierz istniejący",
+      "typePlaceholder": "Wybierz lub utwórz typ",
+      "contributor": "Wpłacający *",
+      "contributorPlaceholder": "Wybierz wpłacającego",
+      "periodicity": "Okresowość",
+      "note": "Notatka (opcjonalnie)",
+      "notePlaceholder": "Dodaj notatkę...",
+      "validation": {
+        "amount": "Kwota musi być większa niż 0",
+        "date": "Data jest wymagana",
+        "type": "Typ dochodu jest wymagany",
+        "currency": "Waluta jest wymagana",
+        "contributor": "Wpłacający jest wymagany"
+      },
+      "submitFailed": "Nie udało się wysłać: {{message}}",
+      "typeCreated": "Utworzono typ dochodu „{{name}}”",
+      "typeFailed": "Nie udało się utworzyć typu: {{message}}",
+      "currencyCreated": "Utworzono walutę „{{name}}”",
+      "currencyFailed": "Nie udało się utworzyć waluty: {{message}}"
+    },
+    "stats": {
+      "total": "Łączny dochód",
+      "average": "Średni dochód",
+      "count": "Liczba dochodów",
+      "top": "Najwięcej wpłacił(a)",
+      "na": "brak",
+      "loadFailed": "Nie udało się wczytać statystyk: {{message}}"
+    },
+    "charts": {
+      "byType": "Dochód według typu",
+      "byContributor": "Dochód według wpłacającego",
+      "empty": "Brak danych dla wybranego okresu",
+      "loadFailed": "Nie udało się wczytać wykresu: {{message}}"
+    }
+  },
+  "inventory": {
+    "title": "Zapasy",
+    "page": {
+      "intro": "Śledź ilości dla każdej pozycji katalogu. Użyj „Koryguj ilość” przy zużyciu lub poprawkach.",
+      "addLine": "Dodaj pozycję",
+      "lowStockOnly": "Pokaż tylko niski stan",
+      "lowStockFilterOn": "Filtr niskiego stanu włączony",
+      "loadFailed": "Nie udało się wczytać zapasów: {{message}}",
+      "previous": "Poprzednia",
+      "next": "Następna",
+      "pageOf": "Strona {{page}} z {{total}}"
+    },
+    "table": {
+      "item": "Pozycja",
+      "category": "Kategoria",
+      "qty": "Ilość",
+      "unit": "Jednostka",
+      "min": "Min",
+      "status": "Stan",
+      "lowStock": "Niski stan",
+      "ok": "OK",
+      "movements": "Ruchy",
+      "adjust": "Koryguj ilość",
+      "edit": "Edytuj pozycję"
+    },
+    "movements": {
+      "empty": "Wybierz „Ruchy” przy wierszu, aby wczytać historię tej pozycji.",
+      "title": "Ruchy — {{item}}",
+      "clear": "Wyczyść",
+      "none": "Brak ruchów."
+    },
+    "reasons": {
+      "PURCHASE": "Zakup",
+      "MANUAL_ADJUST": "Korekta ręczna",
+      "CONSUMPTION": "Zużycie",
+      "LIST_CHECKOUT": "Odhaczenie na liście zakupów",
+      "INITIAL": "Stan początkowy"
+    },
+    "adjust": {
+      "title": "Koryguj ilość",
+      "current": "{{name}} · obecnie: {{quantity}} {{unit}}",
+      "delta": "Zmiana",
+      "deltaCaption": "Wartość dodatnia zwiększa zapas, ujemna zmniejsza (np. zużycie)",
+      "reason": "Powód",
+      "note": "Notatka (opcjonalnie)",
+      "apply": "Zastosuj",
+      "adjusted": "Ilość została skorygowana",
+      "deltaInvalid": "Wpisz zmianę różną od zera (np. -1 lub 2)",
+      "reasonRequired": "Wybierz powód"
+    },
+    "upsert": {
+      "titleEdit": "Edytuj pozycję zapasów",
+      "titleAdd": "Dodaj pozycję zapasów",
+      "item": "Pozycja",
+      "itemCaption": "Wybierz pozycję z katalogu dla tej rodziny",
+      "itemPlaceholder": "Wybierz pozycję",
+      "itemLabel": "Pozycja: <bold>{{name}}</bold> ({{category}})",
+      "unit": "Jednostka",
+      "unitPlaceholder": "np. kg, szt.",
+      "threshold": "Próg niskiego stanu (min)",
+      "quantity": "Obecna ilość (opcjonalnie)",
+      "quantityCaption": "Zostaw puste, aby zachować obecną wartość przy edycji, lub zacznij od 0 dla nowych pozycji",
+      "updated": "Zapasy zostały zaktualizowane",
+      "added": "Pozycja zapasów została dodana",
+      "itemRequired": "Wybierz pozycję",
+      "unitRequired": "Jednostka jest wymagana",
+      "thresholdInvalid": "Próg minimalny musi być liczbą ≥ 0",
+      "quantityInvalid": "Obecna ilość musi być liczbą"
+    }
+  },
+  "shoppingLists": {
+    "title": "Listy zakupów",
+    "priorities": {
+      "LOW": "Niski",
+      "MEDIUM": "Średni",
+      "HIGH": "Wysoki"
+    },
+    "overview": {
+      "loadFailed": "Nie udało się wczytać list: {{message}}",
+      "new": "Nowa lista",
+      "intro": "Utwórz listę, dodawaj pozycje ręcznie lub otwórz listę i użyj „Uzupełnij z niskiego stanu” (korzysta z zapasów poniżej progu minimalnego).",
+      "updated": "Zaktualizowano {{date}}",
+      "open": "Otwórz",
+      "delete": "Usuń",
+      "empty": "Brak list — utwórz pierwszą, aby zacząć."
+    },
+    "detail": {
+      "notFound": "Nie znaleziono listy.",
+      "backToAll": "Wróć do wszystkich list",
+      "allLists": "← Wszystkie listy",
+      "addLine": "Dodaj pozycję",
+      "fillLowStock": "Uzupełnij z niskiego stanu",
+      "archive": "Archiwizuj",
+      "restore": "Przywróć",
+      "deleteList": "Usuń listę",
+      "archivedNotice": "Ta lista jest zarchiwizowana i tylko do odczytu. Przywróć ją, aby wprowadzać zmiany.",
+      "remove": "Usuń",
+      "emptyLines": "Brak pozycji. Dodaj ręcznie lub użyj „Uzupełnij z niskiego stanu”."
+    },
+    "create": {
+      "title": "Nowa lista zakupów",
+      "name": "Nazwa",
+      "namePlaceholder": "np. Cotygodniowe zakupy",
+      "create": "Utwórz",
+      "created": "Lista zakupów została utworzona",
+      "nameRequired": "Nazwa jest wymagana"
+    },
+    "deleteList": {
+      "title": "Usunąć listę zakupów?",
+      "message": "Spowoduje to usunięcie listy <bold>{{name}}</bold> i wszystkich jej pozycji. Tej operacji nie można cofnąć.",
+      "deleted": "Lista została usunięta"
+    },
+    "deleteLine": {
+      "title": "Usunąć pozycję?",
+      "message": "Usunąć <bold>{{name}}</bold> ({{quantity}} {{unit}}) z tej listy?",
+      "removed": "Pozycja została usunięta"
+    },
+    "populate": {
+      "title": "Uzupełnij z niskiego stanu",
+      "description": "Dodaje sugerowane ilości dla pozycji na poziomie progu minimalnego lub poniżej.",
+      "merge": "Połącz z istniejącymi pozycjami (ta sama pozycja katalogu)",
+      "submit": "Uzupełnij",
+      "done": "Lista została uzupełniona z niskiego stanu"
+    },
+    "addLine": {
+      "title": "Dodaj pozycję",
+      "catalogItem": "Pozycja katalogu (opcjonalnie)",
+      "catalogCaption": "Jeśli wybrana, nazwa zostanie wzięta z pozycji",
+      "catalogPlaceholder": "Brak — nazwa ręcznie poniżej",
+      "name": "Nazwa na liście",
+      "namePlaceholder": "Nazwa produktu",
+      "quantity": "Ilość",
+      "unit": "Jednostka",
+      "priority": "Priorytet",
+      "submit": "Dodaj",
+      "added": "Pozycja została dodana",
+      "nameRequired": "Nazwa jest wymagana (wybierz pozycję lub wpisz nazwę)",
+      "quantityInvalid": "Ilość musi być liczbą dodatnią",
+      "unitRequired": "Jednostka jest wymagana"
+    }
+  },
+  "family": {
+    "title": "Rodzina",
+    "unknown": "Nieznana",
+    "roles": {
+      "OWNER": "WŁAŚCICIEL",
+      "ADMIN": "ADMINISTRATOR",
+      "MEMBER": "CZŁONEK"
+    },
+    "editModal": {
+      "title": "Edytuj informacje o rodzinie",
+      "name": "Nazwa rodziny",
+      "namePlaceholder": "Wpisz nazwę rodziny...",
+      "description": "Opis",
+      "descriptionPlaceholder": "Wpisz opis rodziny...",
+      "save": "Zapisz zmiany"
+    },
+    "infoCard": {
+      "defaultName": "Twoja rodzina",
+      "edit": "Edytuj dane rodziny",
+      "description": "Opis",
+      "noDescription": "Brak opisu",
+      "members": "Członkowie",
+      "membersCount_one": "{{count}} członek",
+      "membersCount_few": "{{count}} członków",
+      "membersCount_many": "{{count}} członków",
+      "membersCount_other": "{{count}} członka",
+      "created": "Utworzono"
+    },
+    "membersList": {
+      "title": "Członkowie rodziny ({{total}})",
+      "details": "{{email}} • {{role}} • Dołączył(a): {{date}}",
+      "remove": "Usuń"
+    },
+    "joinRequests": {
+      "title": "Prośby o dołączenie ({{total}})",
+      "empty": "Brak oczekujących próśb o dołączenie",
+      "message": "Wiadomość:",
+      "responsePlaceholder": "Opcjonalna wiadomość zwrotna...",
+      "approve": "Zatwierdź",
+      "reject": "Odrzuć"
+    },
+    "removeModal": {
+      "title": "Potwierdź usunięcie członka",
+      "message": "Czy na pewno chcesz usunąć <bold>{{name}}</bold> ze swojej rodziny? Tej operacji nie można cofnąć.",
+      "confirm": "Usuń członka"
+    },
+    "dashboard": {
+      "title": "Panel rodziny",
+      "subtitle": "Zarządzaj rodziną i przeglądaj informacje o członkach",
+      "loadMembersFailed": "Nie udało się wczytać członków rodziny",
+      "loadRequestsFailed": "Nie udało się wczytać próśb o dołączenie",
+      "memberRemoved": "Członek został usunięty",
+      "removeFailed": "Nie udało się usunąć członka: {{message}}",
+      "responseSent": "Odpowiedź została wysłana",
+      "responseFailed": "Nie udało się wysłać odpowiedzi: {{message}}",
+      "familyUpdated": "Informacje o rodzinie zostały zaktualizowane",
+      "updateFailed": "Nie udało się zaktualizować rodziny: {{message}}"
+    },
+    "setup": {
+      "title": "Konfiguracja rodziny",
+      "welcome": "Witaj {{name}}! Aby zacząć, musisz utworzyć nową rodzinę lub dołączyć do istniejącej.",
+      "yourRequests": "Twoje prośby o dołączenie do rodziny:",
+      "owner": "Właściciel: {{name}}",
+      "requested": "Wysłano: {{date}}",
+      "status": {
+        "PENDING": "⏳ Oczekuje",
+        "APPROVED": "✅ Zatwierdzona",
+        "REJECTED": "❌ Odrzucona",
+        "CANCELLED": "🚫 Anulowana"
+      },
+      "response": "Odpowiedź:",
+      "loadingRequests": "Wczytywanie Twoich próśb...",
+      "chooseOption": "Wybierz opcję:",
+      "optionCreate": "Utwórz nową rodzinę",
+      "optionFind": "Znajdź istniejącą rodzinę i dołącz do niej",
+      "createTitle": "Utwórz swoją rodzinę",
+      "nameLabel": "Nazwa rodziny *",
+      "namePlaceholder": "Wpisz nazwę rodziny (np. Rodzina Kowalskich)",
+      "descriptionLabel": "Opis rodziny (opcjonalnie)",
+      "descriptionPlaceholder": "Krótki opis Twojej rodziny",
+      "createButton": "Utwórz rodzinę",
+      "findTitle": "Znajdź istniejącą rodzinę",
+      "searchLabel": "Szukaj rodziny",
+      "searchPlaceholder": "Wpisz nazwę rodziny do wyszukania",
+      "searchButton": "Szukaj rodzin",
+      "searching": "Wyszukiwanie rodzin...",
+      "results": "Wyniki wyszukiwania:",
+      "ownerMembers_one": "Właściciel: {{name}} • {{count}} członek",
+      "ownerMembers_few": "Właściciel: {{name}} • {{count}} członków",
+      "ownerMembers_many": "Właściciel: {{name}} • {{count}} członków",
+      "ownerMembers_other": "Właściciel: {{name}} • {{count}} członka",
+      "requestJoin": "Poproś o dołączenie",
+      "noResults": "Nie znaleziono rodzin o takiej nazwie. Spróbuj innej frazy.",
+      "validation": {
+        "nameRequired": "Nazwa rodziny jest wymagana",
+        "nameMin": "Minimalna liczba znaków: {{min}}",
+        "searchRequired": "Wpisz nazwę rodziny do wyszukania",
+        "searchMin": "Minimalna liczba znaków: {{min}}"
+      },
+      "created": "Rodzina została utworzona! Witaj w nowej rodzinie.",
+      "createFailed": "Nie udało się utworzyć rodziny. Spróbuj ponownie.",
+      "searchFailed": "Nie udało się wyszukać rodzin. Spróbuj ponownie.",
+      "joinSent": "Prośba o dołączenie została wysłana! Właściciel rodziny otrzyma powiadomienie e-mailem.",
+      "joinFailed": "Nie udało się wysłać prośby o dołączenie. Spróbuj ponownie."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "header": {
+      "logout": "Wyloguj",
+      "verified": "✓ Zweryfikowany",
+      "notVerified": "⚠️ Niezweryfikowany"
+    },
+    "family": {
+      "current": "Obecna rodzina",
+      "member": "Członek rodziny",
+      "role": "Twoja rola:",
+      "dashboard": "Panel rodziny",
+      "roles": {
+        "OWNER": "Właściciel",
+        "ADMIN": "Administrator",
+        "MEMBER": "Członek"
+      }
+    },
+    "settings": {
+      "title": "Ustawienia osobiste",
+      "editInfo": "✏️ Edytuj dane osobowe",
+      "changePassword": "🔒 Zmień hasło",
+      "changeEmail": "📧 Zmień adres e-mail"
+    },
+    "logoutModal": {
+      "title": "Potwierdź wylogowanie",
+      "message": "Czy na pewno chcesz się wylogować? Aby uzyskać dostęp do konta, będziesz musiał zalogować się ponownie.",
+      "confirm": "Wyloguj"
+    },
+    "editModal": {
+      "title": "Edytuj dane osobowe",
+      "firstName": "Imię",
+      "firstNamePlaceholder": "Wpisz imię...",
+      "lastName": "Nazwisko",
+      "lastNamePlaceholder": "Wpisz nazwisko...",
+      "middleName": "Drugie imię (opcjonalnie)",
+      "middleNamePlaceholder": "Wpisz drugie imię...",
+      "save": "Zapisz zmiany",
+      "saving": "Zapisywanie..."
+    },
+    "passwordModal": {
+      "title": "Zmień hasło",
+      "current": "Obecne hasło",
+      "currentPlaceholder": "Wpisz obecne hasło...",
+      "new": "Nowe hasło",
+      "newPlaceholder": "Wpisz nowe hasło (min. {{min}} znaków)...",
+      "confirm": "Potwierdź nowe hasło",
+      "confirmPlaceholder": "Potwierdź nowe hasło...",
+      "mismatch": "Hasła nie są takie same",
+      "tooShort": "Hasło musi mieć co najmniej {{min}} znaków",
+      "button": "Zmień hasło",
+      "changing": "Zmiana..."
+    },
+    "emailModal": {
+      "title": "Zmień adres e-mail",
+      "current": "Obecny adres e-mail",
+      "new": "Nowy adres e-mail",
+      "newPlaceholder": "Wpisz nowy adres e-mail...",
+      "currentPassword": "Obecne hasło",
+      "currentPasswordPlaceholder": "Wpisz obecne hasło, aby potwierdzić...",
+      "notice": "Wyślemy wiadomości weryfikacyjne zarówno na Twój obecny, jak i na nowy adres e-mail.",
+      "button": "Zmień adres e-mail",
+      "processing": "Przetwarzanie..."
+    },
+    "telegram": {
+      "title": "Telegram",
+      "connectedAs": "Połączono jako @{{username}}",
+      "connected": "Połączono",
+      "unlink": "Odłącz Telegram",
+      "confirmInTelegram": "Potwierdź połączenie w Telegramie. Jeśli to nie Ty, zignoruj wiadomość.",
+      "open": "Otwórz Telegram",
+      "cancelLinking": "Anuluj łączenie",
+      "intro": "Połącz Telegram, aby potwierdzić, że to Twoje konto. Bot milczy, dopóki nie użyjesz stąd linku.",
+      "connect": "Połącz Telegram",
+      "unlinkTitle": "Odłącz Telegram",
+      "unlinkBody": "To konto Telegram nie będzie już połączone z Twoim profilem.",
+      "unlinkButton": "Odłącz",
+      "startFailed": "Nie udało się rozpocząć łączenia z Telegramem: {{message}}",
+      "cancelFailed": "Nie udało się anulować łączenia z Telegramem: {{message}}",
+      "unlinkFailed": "Nie udało się odłączyć Telegrama: {{message}}",
+      "cancelled": "Anulowano łączenie z Telegramem",
+      "unlinked": "Telegram został odłączony",
+      "expired": "Link do Telegrama wygasł. Możesz poprosić o nowy."
+    },
+    "toasts": {
+      "updated": "Profil został zaktualizowany!",
+      "updateFailed": "Aktualizacja profilu nie powiodła się: {{message}}",
+      "passwordChanged": "Hasło zostało zmienione!",
+      "passwordFailed": "Zmiana hasła nie powiodła się: {{message}}",
+      "emailRequested": "Prośba o zmianę adresu e-mail została wysłana! Sprawdź skrzynki obecnego i nowego adresu (także folder spam).",
+      "emailFailed": "Zmiana adresu e-mail nie powiodła się: {{message}}",
+      "loggedOut": "Wylogowano pomyślnie",
+      "logoutError": "Błąd wylogowania",
+      "invalidEmail": "Wpisz prawidłowy adres e-mail",
+      "sameEmail": "Nowy adres e-mail musi różnić się od obecnego",
+      "passwordRequired": "Obecne hasło jest wymagane"
+    }
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak",
+    "link": {
+      "authRequired": "Wymagane uwierzytelnienie. Zaloguj się ponownie.",
+      "forbidden": "Odmowa dostępu. Nie masz uprawnień do tej czynności.",
+      "validation": "Walidacja nie powiodła się: {{message}}",
+      "rateLimited": "Zbyt wiele żądań. Poczekaj chwilę i spróbuj ponownie.",
+      "authOperationFailed": "Operacja uwierzytelniania nie powiodła się. Spróbuj ponownie.",
+      "familyOperationFailed": "Operacja na rodzinie nie powiodła się. Spróbuj ponownie.",
+      "serverError": "Błąd serwera. Spróbuj ponownie później.",
+      "genericError": "Wystąpił błąd. Spróbuj ponownie.",
+      "sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
+      "serverErrorStatus": "Błąd serwera ({{status}}). Spróbuj ponownie później.",
+      "offline": "Utracono połączenie z siecią. Sprawdź połączenie z internetem.",
+      "connection": "Błąd połączenia. Spróbuj ponownie."
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import UpsertInventoryModal from '../UpsertInventoryModal';
 import { UPSERT_INVENTORY_STOCK_MUTATION } from '../../../gql/inventory';
@@ -58,7 +59,7 @@ describe('UpsertInventoryModal', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <UpsertInventoryModal
           isOpen

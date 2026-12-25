@@ -6,6 +6,7 @@ import { Button, SIZE, SHAPE } from 'baseui/button';
 import { useQuery } from '@apollo/client';
 import Plus from 'baseui/icon/plus';
 import { Tabs, Tab } from 'baseui/tabs-motion';
+import { useTranslation } from 'react-i18next';
 import FamilyIncomeFilters from './FamilyIncomeFilters';
 import FamilyIncomeTable from './FamilyIncomeTable';
 import AddIncomeModal from './AddIncomeModal';
@@ -26,6 +27,7 @@ export const getDefaultDateRange = () => {
 };
 
 const FamilyIncomeDashboard = () => {
+  const { t } = useTranslation();
   // State for tabs
   const [activeTab, setActiveTab] = useState('0');
 
@@ -77,9 +79,7 @@ const FamilyIncomeDashboard = () => {
     return (
       <Block margin="scale800">
         <Notification kind="negative" overrides={{ Body: { style: { width: '100%' } } }}>
-          Failed to load income records:
-          {' '}
-          {error.message}
+          {t('income.dashboard.loadFailed', { message: error.message })}
         </Notification>
       </Block>
     );
@@ -89,8 +89,10 @@ const FamilyIncomeDashboard = () => {
 
   return (
     <Block
-      width="100%" margin="scale800"
-      display="grid" gridTemplateRows="auto 1fr">
+      margin="scale800" minWidth="0"
+      overrides={{ Block: { style: { flex: 1, maxWidth: '100%' } } }}
+      display="grid" gridTemplateRows="auto 1fr"
+      gridTemplateColumns="minmax(0, 1fr)">
       <FamilyIncomeFilters
         initialFilters={filters}
         onFilterChange={handleFilterChange}
@@ -100,7 +102,7 @@ const FamilyIncomeDashboard = () => {
         activeKey={activeTab}
         onChange={({ activeKey }) => setActiveTab(activeKey)}
       >
-        <Tab title="Records" overrides={{ TabPanel: { style: { height: 'calc(100% - 96px)' } } }}>
+        <Tab title={t('income.tabs.records')} overrides={{ TabPanel: { style: { height: 'calc(100% - 96px)' } } }}>
           <FamilyIncomeTable
             data={records}
             onEdit={setEditingIncome}
@@ -108,7 +110,7 @@ const FamilyIncomeDashboard = () => {
           />
         </Tab>
 
-        <Tab title="Analytics">
+        <Tab title={t('income.tabs.analytics')}>
           {filters.dateFrom && filters.dateTo ? (
             <>
               <IncomeStatisticsCards
@@ -133,7 +135,7 @@ const FamilyIncomeDashboard = () => {
             </>
           ) : (
             <Notification kind="info">
-              Please select a date range to view analytics.
+              {t('income.dashboard.selectRange')}
             </Notification>
           )}
         </Tab>
@@ -150,6 +152,8 @@ const FamilyIncomeDashboard = () => {
               position: 'fixed',
               bottom: '24px',
               right: '24px',
+              width: '48px',
+              height: '48px',
               zIndex: 1000,
               padding: '0',
               display: 'flex',

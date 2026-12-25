@@ -341,6 +341,23 @@ describe("User Schema", () => {
     expect(jsonUser.emailVerificationToken).toBeUndefined();
   });
 
+  it("should default language to en and reject unsupported values", async () => {
+    const base = {
+      firstName: "Lang",
+      lastName: "User",
+      password: "password123",
+    };
+    const created = await User.create({ ...base, email: "lang@example.com" });
+    expect(created.language).toBe("en");
+
+    const invalid = new User({
+      ...base,
+      email: "lang2@example.com",
+      language: "de",
+    });
+    await expect(invalid.save()).rejects.toThrow(/language/);
+  });
+
   it("should enforce unique email", async () => {
     const email = "duplicate@example.com";
 

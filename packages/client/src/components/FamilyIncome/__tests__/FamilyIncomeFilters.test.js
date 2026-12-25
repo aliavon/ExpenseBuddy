@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import FamilyIncomeFilters from '../FamilyIncomeFilters';
 
 describe('FamilyIncomeFilters', () => {
@@ -12,12 +13,12 @@ describe('FamilyIncomeFilters', () => {
   describe('Component Rendering', () => {
     it('renders without errors', () => {
       expect(() => {
-        render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+        renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
       }).not.toThrow();
     });
 
     it('renders all required elements', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
       
       expect(screen.getByText('Apply Filters')).toBeInTheDocument();
       expect(screen.getByText('Date Range')).toBeInTheDocument();
@@ -25,7 +26,7 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('renders with correct structure', () => {
-      const { container } = render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      const { container } = renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
       
       // Check Block components exist
       expect(container.querySelector('[data-baseweb="block"]')).toBeInTheDocument();
@@ -45,7 +46,7 @@ describe('FamilyIncomeFilters', () => {
         dateTo: '2023-12-31T23:59:59.999Z',
       };
 
-      const { container } = render(
+      const { container } = renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={initialFilters} 
           onFilterChange={mockOnFilterChange} 
@@ -58,7 +59,7 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('initializes with default date range when no filters provided', () => {
-      const { container } = render(
+      const { container } = renderWithI18n(
         <FamilyIncomeFilters onFilterChange={mockOnFilterChange} />
       );
 
@@ -74,7 +75,7 @@ describe('FamilyIncomeFilters', () => {
       };
 
       expect(() => {
-        render(
+        renderWithI18n(
           <FamilyIncomeFilters 
             initialFilters={initialFilters} 
             onFilterChange={mockOnFilterChange} 
@@ -85,7 +86,7 @@ describe('FamilyIncomeFilters', () => {
 
     it('handles null initialFilters', () => {
       expect(() => {
-        render(
+        renderWithI18n(
           <FamilyIncomeFilters 
             initialFilters={null} 
             onFilterChange={mockOnFilterChange} 
@@ -96,7 +97,7 @@ describe('FamilyIncomeFilters', () => {
 
     it('handles undefined initialFilters', () => {
       expect(() => {
-        render(
+        renderWithI18n(
           <FamilyIncomeFilters 
             initialFilters={undefined} 
             onFilterChange={mockOnFilterChange} 
@@ -106,7 +107,7 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('uses default date range when initialFilters is empty object', () => {
-      const { container } = render(
+      const { container } = renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={{}} 
           onFilterChange={mockOnFilterChange} 
@@ -120,7 +121,7 @@ describe('FamilyIncomeFilters', () => {
 
   describe('Filter Application', () => {
     it('calls onFilterChange when apply button is clicked', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
 
       const applyButton = screen.getByText('Apply Filters');
       fireEvent.click(applyButton);
@@ -135,7 +136,7 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('calls onFilterChange with ISO string dates', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
 
       const applyButton = screen.getByText('Apply Filters');
       fireEvent.click(applyButton);
@@ -146,7 +147,7 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('handles multiple clicks on apply button', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
 
       const applyButton = screen.getByText('Apply Filters');
       
@@ -163,7 +164,7 @@ describe('FamilyIncomeFilters', () => {
         dateTo: '2023-06-30T23:59:59.999Z',
       };
 
-      render(
+      renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={initialFilters} 
           onFilterChange={mockOnFilterChange} 
@@ -183,12 +184,12 @@ describe('FamilyIncomeFilters', () => {
   describe('Props Handling', () => {
     it('handles missing onFilterChange prop gracefully', () => {
       expect(() => {
-        render(<FamilyIncomeFilters />);
+        renderWithI18n(<FamilyIncomeFilters />);
       }).not.toThrow();
     });
 
     it('passes additional props correctly', () => {
-      const { container } = render(
+      const { container } = renderWithI18n(
         <FamilyIncomeFilters 
           onFilterChange={mockOnFilterChange}
           data-testid="custom-filters"
@@ -201,7 +202,7 @@ describe('FamilyIncomeFilters', () => {
 
   describe('Edge Cases', () => {
     it('handles null date range values', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
       
       // This tests the fallback in handleApply when dates are null
       // In normal usage, dates should always be set
@@ -218,7 +219,7 @@ describe('FamilyIncomeFilters', () => {
       };
 
       expect(() => {
-        render(
+        renderWithI18n(
           <FamilyIncomeFilters 
             initialFilters={initialFilters} 
             onFilterChange={mockOnFilterChange} 
@@ -234,7 +235,7 @@ describe('FamilyIncomeFilters', () => {
       };
 
       expect(() => {
-        render(
+        renderWithI18n(
           <FamilyIncomeFilters 
             initialFilters={initialFilters} 
             onFilterChange={mockOnFilterChange} 
@@ -250,7 +251,7 @@ describe('FamilyIncomeFilters', () => {
       };
 
       expect(() => {
-        render(
+        renderWithI18n(
           <FamilyIncomeFilters 
             initialFilters={initialFilters} 
             onFilterChange={mockOnFilterChange} 
@@ -266,7 +267,7 @@ describe('FamilyIncomeFilters', () => {
       };
 
       expect(() => {
-        render(
+        renderWithI18n(
           <FamilyIncomeFilters 
             initialFilters={initialFilters} 
             onFilterChange={mockOnFilterChange} 
@@ -283,7 +284,7 @@ describe('FamilyIncomeFilters', () => {
         dateTo: '2023-03-31T23:59:59.999Z',
       };
 
-      const { container } = render(
+      const { container } = renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={initialFilters} 
           onFilterChange={mockOnFilterChange} 
@@ -296,7 +297,7 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('uses fallback date range when both dates are missing', () => {
-      const { container } = render(
+      const { container } = renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={{}}
           onFilterChange={mockOnFilterChange} 
@@ -314,7 +315,7 @@ describe('FamilyIncomeFilters', () => {
         dateTo: '2023-12-31T23:59:59.999Z',
       };
 
-      render(
+      renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={initialFilters} 
           onFilterChange={mockOnFilterChange} 
@@ -333,7 +334,7 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('covers lines 14-18: fallback when no initialFilters provided', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
 
       const applyButton = screen.getByText('Apply Filters');
       fireEvent.click(applyButton);
@@ -353,14 +354,14 @@ describe('FamilyIncomeFilters', () => {
 
   describe('Button Interaction', () => {
     it('button is clickable and not disabled', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
 
       const applyButton = screen.getByText('Apply Filters');
       expect(applyButton).not.toBeDisabled();
     });
 
     it('button triggers handleApply function', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
 
       const applyButton = screen.getByText('Apply Filters');
       fireEvent.click(applyButton);
@@ -376,7 +377,7 @@ describe('FamilyIncomeFilters', () => {
         dateTo: '2023-05-20T18:45:00.000Z',
       };
 
-      render(
+      renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={initialFilters} 
           onFilterChange={mockOnFilterChange} 
@@ -397,7 +398,7 @@ describe('FamilyIncomeFilters', () => {
         dateTo: '2023-05-20T18:45:00.000Z',
       };
 
-      render(
+      renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={initialFilters} 
           onFilterChange={mockOnFilterChange} 
@@ -413,7 +414,7 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('covers line 39: onChange callback with date parameter', () => {
-      render(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
+      renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
       
       // The Datepicker's onChange is covered when component renders and user interactions occur
       // This test ensures the component renders without errors, covering the onChange setup
@@ -427,7 +428,7 @@ describe('FamilyIncomeFilters', () => {
         dateTo: '2023-12-31T23:59:59.999Z',
       };
 
-      const { rerender } = render(
+      const { rerender } = renderWithI18n(
         <FamilyIncomeFilters 
           initialFilters={withDates} 
           onFilterChange={mockOnFilterChange} 

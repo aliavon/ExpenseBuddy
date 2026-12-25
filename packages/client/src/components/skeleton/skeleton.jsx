@@ -1,10 +1,10 @@
 
 import React from 'react';
-import {useStyletron} from 'baseui';
-import {Skeleton as BaseSkeleton} from 'baseui/skeleton';
-import {startCase} from 'lodash';
+import { useStyletron } from 'baseui';
+import { Skeleton as BaseSkeleton } from 'baseui/skeleton';
+import { startCase } from 'lodash';
 
-import {VIEW} from './constants';
+import { VIEW } from './constants';
 
 const getScale = (sizing, size) => (size && sizing[size]) || size;
 
@@ -18,10 +18,10 @@ export const Skeleton = ({
   width,
   height,
 }) => {
-  const [, {sizing}] = useStyletron();
+  const [, { sizing }] = useStyletron();
 
   const rowStyleOverride = React.useCallback(
-    ({$theme: {sizing}}) => {
+    ({ $theme: { sizing } }) => {
       let override = {};
       override.borderRadius = getScale(sizing, radius);
       override.marginBottom = '0px';
@@ -46,7 +46,7 @@ export const Skeleton = ({
   );
 
   const rootStyleOverride = React.useCallback(
-    ({$theme: {sizing}}) => {
+    ({ $theme: { sizing } }) => {
       let override = {};
 
       if (view === VIEW.grid) {
@@ -81,8 +81,8 @@ export const Skeleton = ({
     <BaseSkeleton
       animation
       overrides={{
-        Root: {style: rootStyleOverride},
-        Row: {style: rowStyleOverride},
+        Root: { style: rootStyleOverride },
+        Row: { style: rowStyleOverride },
       }}
       rows={items}
       width={getScale(sizing, width)}

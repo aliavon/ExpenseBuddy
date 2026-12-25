@@ -8,6 +8,9 @@ import { Textarea } from 'baseui/textarea';
 import { Button } from 'baseui/button';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
+import useBreakpoint from '../../hooks/use-breakpoint';
+import { BREAKPOINT } from '../../constants/breakpoints';
 import { GET_INCOME_TYPES_QUERY, GET_CURRENCIES_QUERY } from '../../gql/income';
 import { FAMILY_MEMBERS_QUERY } from '../../gql/family';
 
@@ -33,6 +36,8 @@ const CREATE_CURRENCY_MUTATION = gql`
 `;
 
 const IncomeForm = ({ initialValues, onSubmit, loading }) => {
+  const { t } = useTranslation();
+  const isMobile = useBreakpoint() === BREAKPOINT.MOBILE;
   const [values, setValues] = useState(
     initialValues || {
       date: new Date(),
@@ -59,30 +64,34 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
   const contributors = membersData?.familyMembers || [];
   const currencies = currenciesData?.getCurrencies || [];
 
+  // The ids are the enum values sent to the server; only the labels are translated
   const periodicities = [
-    { id: 'ONE_TIME', label: 'One-time' },
-    { id: 'WEEKLY', label: 'Weekly' },
-    { id: 'MONTHLY', label: 'Monthly' },
-    { id: 'QUARTERLY', label: 'Quarterly' },
-    { id: 'YEARLY', label: 'Yearly' },
-  ];
+    'ONE_TIME',
+    'WEEKLY',
+    'MONTHLY',
+    'QUARTERLY',
+    'YEARLY',
+  ].map(id => ({
+    id,
+    label: t(`income.periodicity.${id}`),
+  }));
 
   const validate = () => {
     const newErrors = {};
     if (!values.amount || parseFloat(values.amount) <= 0) {
-      newErrors.amount = 'Amount must be greater than 0';
+      newErrors.amount = t('income.form.validation.amount');
     }
     if (!values.date) {
-      newErrors.date = 'Date is required';
+      newErrors.date = t('income.form.validation.date');
     }
     if (!values.typeId) {
-      newErrors.typeId = 'Income type is required';
+      newErrors.typeId = t('income.form.validation.type');
     }
     if (!values.currencyId) {
-      newErrors.currencyId = 'Currency is required';
+      newErrors.currencyId = t('income.form.validation.currency');
     }
     if (!values.contributorId) {
-      newErrors.contributorId = 'Contributor is required';
+      newErrors.contributorId = t('income.form.validation.contributor');
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -125,7 +134,7 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
       };
       onSubmit(submitData);
     } catch (err) {
-      toaster.negative(`Failed to submit: ${err.message}`, {});
+      toaster.negative(t('income.form.submitFailed', { message: err.message }), {});
     }
   };
 
@@ -138,10 +147,10 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
       });
       const [newType] = result.data.createIncomeTypes;
       await refetchTypes();
-      toaster.positive(`Income type "${newLabel}" created`, {});
+      toaster.positive(t('income.form.typeCreated', { name: newLabel }), {});
       return newType;
     } catch (err) {
-      toaster.negative(`Failed to create type: ${err.message}`, {});
+      toaster.negative(t('income.form.typeFailed', { message: err.message }), {});
       return null;
     }
   };
@@ -160,10 +169,10 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
       });
       const [newCurrency] = result.data.createCurrencies;
       await refetchCurrencies();
-      toaster.positive(`Currency "${code}" created`, {});
+      toaster.positive(t('income.form.currencyCreated', { name: code }), {});
       return newCurrency;
     } catch (err) {
-      toaster.negative(`Failed to create currency: ${err.message}`, {});
+      toaster.negative(t('income.form.currencyFailed', { message: err.message }), {});
       return null;
     }
   };
@@ -172,33 +181,33 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
     <form onSubmit={handleSubmit}>
       <Block
         display="grid"
-        gridTemplateColumns="1fr 1fr"
+        gridTemplateColumns={isMobile ? '1fr' : '1fr 1fr'}
         gridGap="scale600"
         marginBottom="scale600"
       >
-        <FormControl label="Date *" error={errors.date}>
+        <FormControl label={t('income.form.date')} error={errors.date}>
           <Datepicker
             value={values.date}
             onChange={({ date }) => setValues({ ...values, date: date || new Date() })}
             formatString="yyyy-MM-dd"
-            placeholder="YYYY-MM-DD"
+            placeholder={t('income.form.datePlaceholder')}
           />
         </FormControl>
 
-        <FormControl label="Amount *" error={errors.amount}>
+        <FormControl label={t('income.form.amount')} error={errors.amount}>
           <Input
             type="number"
             value={values.amount}
             onChange={e => setValues({ ...values, amount: e.target.value })}
             min="0"
             step="0.01"
-            placeholder="0.00"
+            placeholder={t('income.form.amountPlaceholder')}
           />
         </FormControl>
 
         <FormControl
-          label="Currency *" error={errors.currencyId}
-          caption="Type code like USD ($) or select existing">
+          label={t('income.form.currency')} error={errors.currencyId}
+          caption={t('income.form.currencyCaption')}>
           <Select
             type={TYPE.search}
             creatable
@@ -223,13 +232,13 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
                 setValues({ ...values, currencyId: '' });
               }
             }}
-            placeholder="Select or create currency"
+            placeholder={t('income.form.currencyPlaceholder')}
           />
         </FormControl>
 
         <FormControl
-          label="Income Type *" error={errors.typeId}
-          caption="Type to create new or select existing">
+          label={t('income.form.type')} error={errors.typeId}
+          caption={t('income.form.typeCaption')}>
           <Select
             type={TYPE.search}
             creatable
@@ -254,11 +263,11 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
                 setValues({ ...values, typeId: '' });
               }
             }}
-            placeholder="Select or create type"
+            placeholder={t('income.form.typePlaceholder')}
           />
         </FormControl>
 
-        <FormControl label="Contributor *" error={errors.contributorId}>
+        <FormControl label={t('income.form.contributor')} error={errors.contributorId}>
           <Select
             options={contributors.map(c => ({
               id: c.id,
@@ -278,11 +287,11 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
                 : []
             }
             onChange={({ value }) => setValues({ ...values, contributorId: value[0]?.id || '' })}
-            placeholder="Select contributor"
+            placeholder={t('income.form.contributorPlaceholder')}
           />
         </FormControl>
 
-        <FormControl label="Periodicity">
+        <FormControl label={t('income.form.periodicity')}>
           <Select
             options={periodicities}
             value={[periodicities.find(p => p.id === values.periodicity) || periodicities[0]]}
@@ -291,11 +300,11 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
         </FormControl>
       </Block>
 
-      <FormControl label="Note (optional)">
+      <FormControl label={t('income.form.note')}>
         <Textarea
           value={values.note}
           onChange={e => setValues({ ...values, note: e.target.value })}
-          placeholder="Add a note..."
+          placeholder={t('income.form.notePlaceholder')}
           rows={3}
         />
       </FormControl>
@@ -304,7 +313,7 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
         <Button
           type="submit" isLoading={loading}
           overrides={{ BaseButton: { style: { width: '100%' } } }}>
-          Save
+          {t('common.save')}
         </Button>
       </Block>
     </form>

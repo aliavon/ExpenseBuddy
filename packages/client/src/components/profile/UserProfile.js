@@ -5,6 +5,8 @@ import { Block } from 'baseui/block';
 import { toaster } from 'baseui/toast';
 import { Drawer, ANCHOR } from 'baseui/drawer';
 import { StyledDivider } from 'baseui/divider';
+import { LabelMedium } from 'baseui/typography';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../contexts/AuthContext';
 import { UPDATE_PROFILE_MUTATION, CHANGE_PASSWORD_MUTATION, REQUEST_EMAIL_CHANGE_MUTATION } from '../../gql/auth';
@@ -18,8 +20,10 @@ import EditProfileModal from './EditProfileModal';
 import ChangePasswordModal from './ChangePasswordModal';
 import ChangeEmailModal from './ChangeEmailModal';
 import TelegramLinkSection from './TelegramLinkSection';
+import LanguageSelect from './LanguageSelect';
 
 const UserProfile = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
@@ -28,7 +32,7 @@ const UserProfile = ({ isOpen, onClose }) => {
     refetchQueries: ['Me'], // Refetch ME_QUERY to update user data everywhere (now reactive!)
     awaitRefetchQueries: true, // Wait for refetch to complete
     onCompleted: data => {
-      toaster.positive('Profile updated successfully!');
+      toaster.positive(t('profile.toasts.updated'));
       setShowEditProfile(false);
       // Reset form with updated data
       setEditedProfile({
@@ -39,13 +43,13 @@ const UserProfile = ({ isOpen, onClose }) => {
     },
     onError: error => {
       console.error('Profile update error:', error);
-      toaster.negative(`Profile update failed: ${error.message}`);
+      toaster.negative(t('profile.toasts.updateFailed', { message: error.message }));
     },
   });
 
   const [changePassword, { loading: changePasswordLoading }] = useMutation(CHANGE_PASSWORD_MUTATION, {
     onCompleted: () => {
-      toaster.positive('Password changed successfully!');
+      toaster.positive(t('profile.toasts.passwordChanged'));
       setShowChangePassword(false);
       // Reset form
       setPasswordForm({
@@ -56,13 +60,13 @@ const UserProfile = ({ isOpen, onClose }) => {
     },
     onError: error => {
       console.error('Password change error:', error);
-      toaster.negative(`Password change failed: ${error.message}`);
+      toaster.negative(t('profile.toasts.passwordFailed', { message: error.message }));
     },
   });
 
   const [requestEmailChange, { loading: emailChangeLoading }] = useMutation(REQUEST_EMAIL_CHANGE_MUTATION, {
     onCompleted: () => {
-      toaster.positive('Email change request sent! Check both your current and new email addresses (including spam folder).');
+      toaster.positive(t('profile.toasts.emailRequested'));
       setShowChangeEmail(false);
       // Reset form
       setEmailForm({
@@ -72,7 +76,7 @@ const UserProfile = ({ isOpen, onClose }) => {
     },
     onError: error => {
       console.error('Email change request error:', error);
-      toaster.negative(`Email change failed: ${error.message}`);
+      toaster.negative(t('profile.toasts.emailFailed', { message: error.message }));
     },
   });
 
@@ -104,13 +108,13 @@ const UserProfile = ({ isOpen, onClose }) => {
   const handleLogout = async () => {
     try {
       await logout();
-      toaster.positive('Successfully logged out');
+      toaster.positive(t('profile.toasts.loggedOut'));
       navigate('/login');
       onClose();
       setShowLogoutConfirm(false);
     } catch (error) {
       console.error('Logout error:', error);
-      toaster.negative('Logout error');
+      toaster.negative(t('profile.toasts.logoutError'));
     }
   };
 
@@ -152,18 +156,18 @@ const UserProfile = ({ isOpen, onClose }) => {
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(emailForm.newEmail)) {
-      toaster.negative('Please enter a valid email address');
+      toaster.negative(t('profile.toasts.invalidEmail'));
       return;
     }
 
     // Check if new email is different from current
     if (emailForm.newEmail.toLowerCase() === user?.email?.toLowerCase()) {
-      toaster.negative('New email must be different from current email');
+      toaster.negative(t('profile.toasts.sameEmail'));
       return;
     }
 
     if (!emailForm.currentPassword) {
-      toaster.negative('Current password is required');
+      toaster.negative(t('profile.toasts.passwordRequired'));
       return;
     }
 
@@ -248,6 +252,11 @@ const UserProfile = ({ isOpen, onClose }) => {
             onChangePasswordClick={() => setShowChangePassword(true)}
             onChangeEmailClick={() => setShowChangeEmail(true)}
           />
+
+          <Block marginTop="scale600">
+            <LabelMedium marginBottom="scale300">{t('common.language')}</LabelMedium>
+            <LanguageSelect />
+          </Block>
 
           <TelegramLinkSection />
         </Block>

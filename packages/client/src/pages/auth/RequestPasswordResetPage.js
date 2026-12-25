@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import { useMutation } from '@apollo/client';
 import { Block } from 'baseui/block';
 import { FormControl } from 'baseui/form-control';
@@ -12,26 +13,27 @@ import { toaster } from 'baseui/toast';
 
 import { REQUEST_PASSWORD_RESET } from '../../gql/auth';
 
-// Validation schema
-const validationSchema = Yup.object({
+const buildValidationSchema = t => Yup.object({
   email: Yup.string()
-    .email('Invalid email format')
-    .required('Email is required'),
+    .email(t('auth.validation.emailInvalid'))
+    .required(t('auth.validation.emailRequired')),
 });
 
 const RequestPasswordResetPage = () => {
+  const { t } = useTranslation();
+  const validationSchema = useMemo(() => buildValidationSchema(t), [t]);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
   const [requestPasswordReset] = useMutation(REQUEST_PASSWORD_RESET, {
     onCompleted: () => {
-      toaster.positive('Password reset instructions sent! Check your email (including spam folder).');
+      toaster.positive(t('auth.requestReset.sent'));
       // Redirect back to login after success
       setTimeout(() => navigate('/auth/login'), 2000);
     },
     onError: error => {
       console.error('Request password reset error:', error);
-      toaster.negative('Failed to send reset instructions. Try again later.');
+      toaster.negative(t('auth.requestReset.failed'));
     },
   });
 
@@ -75,10 +77,10 @@ const RequestPasswordResetPage = () => {
       >
         <Block marginBottom="scale800">
           <HeadingXLarge marginBottom="scale400">
-            Reset Password
+            {t('auth.requestReset.title')}
           </HeadingXLarge>
           <ParagraphMedium color="contentSecondary">
-            Enter your email address and we&apos;ll send you instructions to reset your password.
+            {t('auth.requestReset.subtitle')}
           </ParagraphMedium>
         </Block>
 
@@ -91,13 +93,13 @@ const RequestPasswordResetPage = () => {
             <form onSubmit={handleSubmit}>
               <Block marginBottom="scale600">
                 <FormControl
-                  label="Email Address"
+                  label={t('auth.fields.email')}
                   error={touched.email && errors.email ? errors.email : null}
                 >
                   <Input
                     name="email"
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder={t('auth.fields.emailPlaceholder')}
                     value={values.email}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -119,16 +121,16 @@ const RequestPasswordResetPage = () => {
                     },
                   }}
                 >
-                  {isLoading ? 'Sending...' : 'Send Reset Instructions'}
+                  {isLoading ? t('auth.requestReset.buttonLoading') : t('auth.requestReset.button')}
                 </Button>
               </Block>
 
               <Block textAlign="center">
                 <ParagraphMedium>
-                  Remember your password?
+                  {t('auth.requestReset.remember')}
                   {' '}
                   <Link to="/auth/login" style={{ color: '#0070f3', textDecoration: 'none' }}>
-                    Back to Sign In
+                    {t('auth.requestReset.back')}
                   </Link>
                 </ParagraphMedium>
               </Block>

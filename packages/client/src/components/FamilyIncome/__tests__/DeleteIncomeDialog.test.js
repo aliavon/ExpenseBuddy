@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import { toaster } from 'baseui/toast';
 import DeleteIncomeDialog from '../DeleteIncomeDialog';
@@ -11,6 +12,9 @@ jest.mock('baseui/toast', () => ({
     negative: jest.fn(),
   },
 }));
+
+// Intl separates the currency code from the digits with a non-breaking space
+const plain = text => text.replace(/ /g, ' ').trim();
 
 describe('DeleteIncomeDialog', () => {
   const mockIncome = {
@@ -32,7 +36,7 @@ describe('DeleteIncomeDialog', () => {
 
   describe('Rendering', () => {
     it('renders nothing when income is null', () => {
-      const { container } = render(
+      const { container } = renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={null}
@@ -47,7 +51,7 @@ describe('DeleteIncomeDialog', () => {
     });
 
     it('renders nothing when income is undefined', () => {
-      const { container } = render(
+      const { container } = renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={undefined}
@@ -62,7 +66,7 @@ describe('DeleteIncomeDialog', () => {
     });
 
     it('renders modal when income is provided', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -79,7 +83,7 @@ describe('DeleteIncomeDialog', () => {
     });
 
     it('displays income details correctly', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -91,13 +95,12 @@ describe('DeleteIncomeDialog', () => {
       );
 
       expect(screen.getByText((content, element) => {
-        return element.tagName.toLowerCase() === 'strong' && content.includes('5000');
+        return element.tagName.toLowerCase() === 'strong' && plain(content).includes('USD 5,000.00');
       })).toBeInTheDocument();
-      expect(screen.getByText(/\$/)).toBeInTheDocument();
     });
 
     it('displays formatted date correctly', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -108,7 +111,7 @@ describe('DeleteIncomeDialog', () => {
         </MockedProvider>
       );
 
-      const formattedDate = new Date('2023-06-15T10:00:00.000Z').toLocaleDateString();
+      const formattedDate = new Date('2023-06-15T10:00:00.000Z').toLocaleDateString('en-US');
       expect(screen.getByText(formattedDate, { exact: false })).toBeInTheDocument();
     });
 
@@ -118,7 +121,7 @@ describe('DeleteIncomeDialog', () => {
         currency: { code: 'USD' }, // No symbol
       };
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={incomeWithoutSymbol}
@@ -129,7 +132,7 @@ describe('DeleteIncomeDialog', () => {
         </MockedProvider>
       );
 
-      expect(screen.getByText('5000')).toBeInTheDocument();
+      expect(screen.getByText('USD 5,000.00', { normalizer: plain })).toBeInTheDocument();
     });
 
     it('handles income without currency at all', () => {
@@ -138,7 +141,7 @@ describe('DeleteIncomeDialog', () => {
         currency: null,
       };
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={incomeNoCurrency}
@@ -149,11 +152,11 @@ describe('DeleteIncomeDialog', () => {
         </MockedProvider>
       );
 
-      expect(screen.getByText('5000')).toBeInTheDocument();
+      expect(screen.getByText('5,000.00', { normalizer: plain })).toBeInTheDocument();
     });
 
     it('renders Cancel button', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -168,7 +171,7 @@ describe('DeleteIncomeDialog', () => {
     });
 
     it('renders Delete button', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -185,7 +188,7 @@ describe('DeleteIncomeDialog', () => {
 
   describe('Interactions', () => {
     it('calls onClose when Cancel button is clicked', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -219,7 +222,7 @@ describe('DeleteIncomeDialog', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -253,7 +256,7 @@ describe('DeleteIncomeDialog', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -297,7 +300,7 @@ describe('DeleteIncomeDialog', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -322,7 +325,7 @@ describe('DeleteIncomeDialog', () => {
 
   describe('Props validation', () => {
     it('uses isOpen prop correctly', () => {
-      const { rerender, container } = render(
+      const { rerender, container } = renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
@@ -370,13 +373,15 @@ describe('DeleteIncomeDialog', () => {
         },
       ];
 
-      render(
+      // A local spy: a mutation left over from an earlier test can still resolve into the shared mockRefetch
+      const refetch = jest.fn();
+      renderWithI18n(
         <MockedProvider mocks={mocks} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
             isOpen={true}
             onClose={mockOnClose}
-            refetch={mockRefetch}
+            refetch={refetch}
           />
         </MockedProvider>
       );
@@ -384,7 +389,7 @@ describe('DeleteIncomeDialog', () => {
       fireEvent.click(screen.getByText('Delete'));
 
       await waitFor(() => {
-        expect(mockRefetch).toHaveBeenCalledTimes(1);
+        expect(refetch).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -398,7 +403,7 @@ describe('DeleteIncomeDialog', () => {
       };
 
       expect(() => {
-        render(
+        renderWithI18n(
           <MockedProvider mocks={[]} addTypename={false}>
             <DeleteIncomeDialog
               income={minimalIncome}
@@ -417,7 +422,7 @@ describe('DeleteIncomeDialog', () => {
         amount: 999999999.99,
       };
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={largeIncome}
@@ -429,7 +434,7 @@ describe('DeleteIncomeDialog', () => {
       );
 
       expect(screen.getByText((content, element) => {
-        return element.tagName.toLowerCase() === 'strong' && content.includes('999999999.99');
+        return element.tagName.toLowerCase() === 'strong' && plain(content).includes('999,999,999.99');
       })).toBeInTheDocument();
     });
 
@@ -439,7 +444,7 @@ describe('DeleteIncomeDialog', () => {
         amount: -500,
       };
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={negativeIncome}
@@ -451,7 +456,7 @@ describe('DeleteIncomeDialog', () => {
       );
 
       expect(screen.getByText((content, element) => {
-        return element.tagName.toLowerCase() === 'strong' && content.includes('-500');
+        return element.tagName.toLowerCase() === 'strong' && plain(content).includes('500.00');
       })).toBeInTheDocument();
     });
 
@@ -461,7 +466,7 @@ describe('DeleteIncomeDialog', () => {
         amount: 0,
       };
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={[]} addTypename={false}>
           <DeleteIncomeDialog
             income={zeroIncome}

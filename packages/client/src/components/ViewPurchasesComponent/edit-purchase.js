@@ -7,14 +7,16 @@ import { useMutation } from '@apollo/client';
 import { LabelLarge } from 'baseui/typography';
 import { Block } from 'baseui/block';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { UPDATE_PURCHASE_DATA } from '../../gql';
 
 const EditPurchase = ({ initialData, onClose }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState(initialData);
   const [updatePurchase, { loading }] = useMutation(UPDATE_PURCHASE_DATA, {
     onCompleted: () => {
-      toaster.positive('Purchase updated successfully!');
+      toaster.positive(t('purchases.view.editPurchase.updated'));
       onClose?.();
     },
     onError: error => {
@@ -49,7 +51,7 @@ const EditPurchase = ({ initialData, onClose }) => {
       flexDirection="column"
       gridRowGap="14px"
     >
-      <LabelLarge paddingBottom="10px">Edit Purchase</LabelLarge>
+      <LabelLarge paddingBottom="10px">{t('purchases.view.editPurchase.title')}</LabelLarge>
       <LabelLarge paddingBottom="10px">{formData.item.name}</LabelLarge>
 
       {/* Quantity */}
@@ -57,14 +59,14 @@ const EditPurchase = ({ initialData, onClose }) => {
         value={formData.quantity}
         type="number"
         onChange={e => handleChange('quantity', parseInt(e.target.value, 10))}
-        placeholder="Quantity"
+        placeholder={t('purchases.view.editPurchase.quantity')}
       />
 
       {/* Unit */}
       <Input
         value={formData.unit}
         onChange={e => handleChange('unit', e.target.value)}
-        placeholder="Unit"
+        placeholder={t('purchases.view.editPurchase.unit')}
       />
 
       {/* Price */}
@@ -72,13 +74,13 @@ const EditPurchase = ({ initialData, onClose }) => {
         value={formData.price}
         type="number"
         onChange={e => handleChange('price', parseFloat(e.target.value))}
-        placeholder="Price"
+        placeholder={t('purchases.view.editPurchase.price')}
       />
 
       {/* Category */}
       <Input
         value={formData.item.category}
-        placeholder="Update category via update Category func"
+        placeholder={t('purchases.view.editPurchase.category')}
         disabled
       />
 
@@ -87,7 +89,7 @@ const EditPurchase = ({ initialData, onClose }) => {
         value={formData.discount}
         type="number"
         onChange={e => handleChange('discount', parseFloat(e.target.value))}
-        placeholder="Discount"
+        placeholder={t('purchases.view.editPurchase.discount')}
       />
 
       {/* Date */}
@@ -100,7 +102,7 @@ const EditPurchase = ({ initialData, onClose }) => {
       <Textarea
         value={formData.note}
         onChange={e => handleChange('note', e.target.value)}
-        placeholder="Note"
+        placeholder={t('purchases.view.editPurchase.note')}
       />
 
       <Block
@@ -113,13 +115,13 @@ const EditPurchase = ({ initialData, onClose }) => {
           loading={loading}
           disabled={loading}
         >
-          Save
+          {t('purchases.view.editPurchase.save')}
         </Button>
         <Button
           onClick={onClose}
           kind='secondary'
         >
-          Cancel
+          {t('purchases.view.editPurchase.cancel')}
         </Button>
       </Block>
     </Block>

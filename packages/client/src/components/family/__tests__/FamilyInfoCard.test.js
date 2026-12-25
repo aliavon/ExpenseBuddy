@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import FamilyInfoCard from '../FamilyInfoCard';
 
 describe('FamilyInfoCard', () => {
@@ -28,7 +29,7 @@ describe('FamilyInfoCard', () => {
   });
 
   it('renders family information correctly', () => {
-    render(<FamilyInfoCard {...defaultProps} />);
+    renderWithI18n(<FamilyInfoCard {...defaultProps} />);
 
     expect(screen.getByText('Test Family')).toBeInTheDocument();
     expect(screen.getByText('Test family description')).toBeInTheDocument();
@@ -42,7 +43,7 @@ describe('FamilyInfoCard', () => {
       user: { family: null },
     };
 
-    render(<FamilyInfoCard {...propsWithoutFamily} />);
+    renderWithI18n(<FamilyInfoCard {...propsWithoutFamily} />);
 
     expect(screen.getByText('Your Family')).toBeInTheDocument();
     expect(screen.getByText('No description provided')).toBeInTheDocument();
@@ -50,14 +51,14 @@ describe('FamilyInfoCard', () => {
   });
 
   it('shows edit button only for owners', () => {
-    render(<FamilyInfoCard {...defaultProps} isOwner={true} />);
+    renderWithI18n(<FamilyInfoCard {...defaultProps} isOwner={true} />);
 
     const editButton = screen.getByText('Edit Family Info');
     expect(editButton).toBeInTheDocument();
   });
 
   it('does not show edit button for non-owners', () => {
-    render(<FamilyInfoCard {...defaultProps} isOwner={false} />);
+    renderWithI18n(<FamilyInfoCard {...defaultProps} isOwner={false} />);
 
     expect(screen.queryByText('Edit Family Info')).not.toBeInTheDocument();
   });
@@ -65,7 +66,7 @@ describe('FamilyInfoCard', () => {
   it('calls onEditClick when edit button is clicked', () => {
     const mockOnEditClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <FamilyInfoCard 
         {...defaultProps} 
         isOwner={true} 
@@ -80,13 +81,13 @@ describe('FamilyInfoCard', () => {
   });
 
   it('handles empty members array', () => {
-    render(<FamilyInfoCard {...defaultProps} members={[]} />);
+    renderWithI18n(<FamilyInfoCard {...defaultProps} members={[]} />);
 
     expect(screen.getByText(/0.*members/)).toBeInTheDocument(); // Members count
   });
 
   it('handles undefined members', () => {
-    render(<FamilyInfoCard {...defaultProps} members={undefined} />);
+    renderWithI18n(<FamilyInfoCard {...defaultProps} members={undefined} />);
 
     expect(screen.getByText(/0.*members/)).toBeInTheDocument(); // Members count
   });
@@ -100,7 +101,7 @@ describe('FamilyInfoCard', () => {
       },
     };
 
-    render(<FamilyInfoCard {...defaultProps} user={userWithSpecificDate} />);
+    renderWithI18n(<FamilyInfoCard {...defaultProps} user={userWithSpecificDate} />);
 
     expect(screen.getByText('12/25/2023')).toBeInTheDocument();
   });
@@ -114,13 +115,13 @@ describe('FamilyInfoCard', () => {
       },
     };
 
-    render(<FamilyInfoCard {...defaultProps} user={userWithInvalidDate} />);
+    renderWithI18n(<FamilyInfoCard {...defaultProps} user={userWithInvalidDate} />);
 
     expect(screen.getByText('Unknown')).toBeInTheDocument();
   });
 
   it('handles missing user prop', () => {
-    render(<FamilyInfoCard {...defaultProps} user={null} />);
+    renderWithI18n(<FamilyInfoCard {...defaultProps} user={null} />);
 
     expect(screen.getByText('Your Family')).toBeInTheDocument();
     expect(screen.getByText('No description provided')).toBeInTheDocument();

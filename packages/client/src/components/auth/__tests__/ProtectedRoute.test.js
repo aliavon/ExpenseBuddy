@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import ProtectedRoute from '../ProtectedRoute';
 import { useAuth } from '../../../contexts/AuthContext';
 
@@ -58,7 +59,7 @@ describe('ProtectedRoute', () => {
         isLoading: true,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute>
             <div>Protected content</div>
@@ -78,7 +79,7 @@ describe('ProtectedRoute', () => {
         isLoading: true,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute>
             <div>Protected content</div>
@@ -100,7 +101,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute>
             <div>Protected content</div>
@@ -119,7 +120,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute>
             <div>Protected content</div>
@@ -140,7 +141,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="ADMIN">
             <div>Admin content</div>
@@ -158,7 +159,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="ADMIN">
             <div>Admin content for owner</div>
@@ -176,7 +177,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="ADMIN">
             <div>Admin content</div>
@@ -197,7 +198,7 @@ describe('ProtectedRoute', () => {
 
       const customFallback = <div>Custom access denied</div>;
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="ADMIN" fallback={customFallback}>
             <div>Admin content</div>
@@ -217,7 +218,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="ADMIN">
             <div>Admin content</div>
@@ -236,7 +237,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="ADMIN">
             <div>Admin content</div>
@@ -270,7 +271,7 @@ describe('ProtectedRoute', () => {
           isLoading: false,
         });
 
-        render(
+        renderWithI18n(
           <MemoryRouter>
             <ProtectedRoute requiredRole={requiredRole}>
               <div>Role-based content</div>
@@ -297,7 +298,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="ADMIN">
             <div>Admin content</div>
@@ -316,7 +317,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="UNKNOWN_ROLE">
             <div>Unknown role content</div>
@@ -337,7 +338,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute>
             <div>Public authenticated content</div>
@@ -355,7 +356,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="">
             <div>Empty role content</div>
@@ -375,7 +376,7 @@ describe('ProtectedRoute', () => {
         isLoading: true,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute>
             <div>Protected content</div>
@@ -394,7 +395,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute requiredRole="ADMIN">
             <div>Admin content</div>
@@ -415,7 +416,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute>
             <div>First child</div>
@@ -437,7 +438,7 @@ describe('ProtectedRoute', () => {
         isLoading: false,
       });
 
-      render(
+      renderWithI18n(
         <MemoryRouter>
           <ProtectedRoute>
             <div>

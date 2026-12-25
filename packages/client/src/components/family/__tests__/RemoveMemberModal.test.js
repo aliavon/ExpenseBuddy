@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import RemoveMemberModal from '../RemoveMemberModal';
 
 describe('RemoveMemberModal', () => {
@@ -23,7 +24,7 @@ describe('RemoveMemberModal', () => {
   });
 
   it('renders modal when open', () => {
-    render(<RemoveMemberModal {...defaultProps} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} />);
 
     expect(screen.getByText('Confirm Member Removal')).toBeInTheDocument();
     expect(screen.getByText('John Doe', { exact: false })).toBeInTheDocument();
@@ -31,13 +32,13 @@ describe('RemoveMemberModal', () => {
   });
 
   it('does not render modal when closed', () => {
-    render(<RemoveMemberModal {...defaultProps} isOpen={false} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} isOpen={false} />);
 
     expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
   });
 
   it('displays member name correctly', () => {
-    render(<RemoveMemberModal {...defaultProps} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} />);
 
     expect(screen.getByText('John Doe', { exact: false })).toBeInTheDocument();
   });
@@ -45,7 +46,7 @@ describe('RemoveMemberModal', () => {
   it('calls onClose when Cancel button is clicked', () => {
     const mockOnClose = jest.fn();
     
-    render(<RemoveMemberModal {...defaultProps} onClose={mockOnClose} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} onClose={mockOnClose} />);
 
     const cancelButton = screen.getByText('Cancel');
     fireEvent.click(cancelButton);
@@ -56,7 +57,7 @@ describe('RemoveMemberModal', () => {
   it('calls onClose when modal close button is clicked', () => {
     const mockOnClose = jest.fn();
     
-    render(<RemoveMemberModal {...defaultProps} onClose={mockOnClose} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} onClose={mockOnClose} />);
 
     const closeButton = screen.getByLabelText('Close');
     fireEvent.click(closeButton);
@@ -67,7 +68,7 @@ describe('RemoveMemberModal', () => {
   it('calls onConfirm when Remove Member button is clicked', () => {
     const mockOnConfirm = jest.fn();
     
-    render(<RemoveMemberModal {...defaultProps} onConfirm={mockOnConfirm} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} onConfirm={mockOnConfirm} />);
 
     const confirmButton = screen.getByText('Remove Member');
     fireEvent.click(confirmButton);
@@ -76,7 +77,7 @@ describe('RemoveMemberModal', () => {
   });
 
   it('shows loading state correctly', () => {
-    render(<RemoveMemberModal {...defaultProps} loading={true} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} loading={true} />);
 
     const confirmButton = screen.getByText('Remove Member');
     expect(confirmButton).toBeInTheDocument();
@@ -90,7 +91,7 @@ describe('RemoveMemberModal', () => {
       roleInFamily: 'MEMBER',
     };
 
-    render(
+    renderWithI18n(
       <RemoveMemberModal 
         {...defaultProps} 
         memberToRemove={memberWithMissingLastName} 
@@ -108,7 +109,7 @@ describe('RemoveMemberModal', () => {
       roleInFamily: 'MEMBER',
     };
 
-    render(
+    renderWithI18n(
       <RemoveMemberModal 
         {...defaultProps} 
         memberToRemove={memberWithMissingFirstName} 
@@ -119,14 +120,14 @@ describe('RemoveMemberModal', () => {
   });
 
   it('handles null member gracefully', () => {
-    render(<RemoveMemberModal {...defaultProps} memberToRemove={null} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} memberToRemove={null} />);
 
     expect(screen.getByText('Confirm Member Removal')).toBeInTheDocument();
     // Should not crash even with null member
   });
 
   it('handles undefined member gracefully', () => {
-    render(<RemoveMemberModal {...defaultProps} memberToRemove={undefined} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} memberToRemove={undefined} />);
 
     expect(screen.getByText('Confirm Member Removal')).toBeInTheDocument();
   });
@@ -139,7 +140,7 @@ describe('RemoveMemberModal', () => {
       roleInFamily: 'ADMIN',
     };
 
-    render(
+    renderWithI18n(
       <RemoveMemberModal 
         {...defaultProps} 
         memberToRemove={differentMember} 
@@ -150,7 +151,7 @@ describe('RemoveMemberModal', () => {
   });
 
   it('renders modal structure correctly', () => {
-    render(<RemoveMemberModal {...defaultProps} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} />);
 
     expect(screen.getByText('Confirm Member Removal')).toBeInTheDocument();
     expect(screen.getByText('Cancel')).toBeInTheDocument();
@@ -158,20 +159,20 @@ describe('RemoveMemberModal', () => {
   });
 
   it('shows warning message', () => {
-    render(<RemoveMemberModal {...defaultProps} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} />);
 
     expect(screen.getByText(/This action cannot be undone/)).toBeInTheDocument();
   });
 
   it('does not disable Cancel button when loading', () => {
-    render(<RemoveMemberModal {...defaultProps} loading={true} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} loading={true} />);
 
     const cancelButton = screen.getByText('Cancel');
     expect(cancelButton).not.toBeDisabled();
   });
 
   it('shows confirmation text with member name', () => {
-    render(<RemoveMemberModal {...defaultProps} />);
+    renderWithI18n(<RemoveMemberModal {...defaultProps} />);
 
     expect(screen.getByText(/Are you sure you want to remove/)).toBeInTheDocument();
     expect(screen.getByText('John Doe', { exact: false })).toBeInTheDocument();

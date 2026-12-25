@@ -45,6 +45,16 @@ export const UPDATE_PROFILE_MUTATION = gql`
   }
 `;
 
+// Persist only the language preference
+export const UPDATE_LANGUAGE_MUTATION = gql`
+  mutation UpdateUserLanguage($user: UpdateUserInput!) {
+    updateUser(user: $user) {
+      id
+      language
+    }
+  }
+`;
+
 // Change password mutation
 export const CHANGE_PASSWORD_MUTATION = gql`
   mutation ChangePassword($input: ChangePasswordInput!) {

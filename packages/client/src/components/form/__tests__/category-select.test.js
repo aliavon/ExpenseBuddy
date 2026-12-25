@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import CategorySelect from '../category-select';
 import { GET_CATEGORIES } from '../../../gql';
@@ -52,7 +53,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -74,7 +75,7 @@ describe('CategorySelect', () => {
     it('displays placeholder correctly', () => {
       const mocks = [];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -89,7 +90,7 @@ describe('CategorySelect', () => {
     it('passes through restProps to Select component', () => {
       const mocks = [];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect 
             onChange={mockOnChange} 
@@ -116,7 +117,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -137,7 +138,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -161,7 +162,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -186,7 +187,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -209,7 +210,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -236,7 +237,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect value="" onChange={mockOnChange} />
         </MockedProvider>
@@ -256,7 +257,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect value={null} onChange={mockOnChange} />
         </MockedProvider>
@@ -276,7 +277,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect value={undefined} onChange={mockOnChange} />
         </MockedProvider>
@@ -296,7 +297,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect value="Food" onChange={mockOnChange} />
         </MockedProvider>
@@ -323,7 +324,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -351,7 +352,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={testOnChange} />
         </MockedProvider>
@@ -397,7 +398,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -443,7 +444,7 @@ describe('CategorySelect', () => {
         );
       };
 
-      render(<TestComponent />);
+      renderWithI18n(<TestComponent />);
 
       await waitFor(() => {
         expect(screen.getByText('Food')).toBeInTheDocument();
@@ -478,7 +479,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -501,7 +502,7 @@ describe('CategorySelect', () => {
       ];
 
       expect(() => {
-        render(
+        renderWithI18n(
           <MockedProvider mocks={mocks}>
             <CategorySelect onChange={mockOnChange} />
           </MockedProvider>
@@ -520,7 +521,7 @@ describe('CategorySelect', () => {
       ];
 
       expect(() => {
-        render(
+        renderWithI18n(
           <MockedProvider mocks={mocks}>
             <CategorySelect />
           </MockedProvider>
@@ -537,7 +538,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      const { unmount } = render(
+      const { unmount } = renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -557,7 +558,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -588,7 +589,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>
@@ -609,7 +610,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect value="Selected" onChange={mockOnChange} />
         </MockedProvider>
@@ -649,7 +650,7 @@ describe('CategorySelect', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks}>
           <CategorySelect onChange={mockOnChange} />
         </MockedProvider>

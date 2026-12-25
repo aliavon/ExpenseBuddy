@@ -2,18 +2,20 @@ import React from 'react';
 import { Modal, ModalHeader, ModalBody, SIZE } from 'baseui/modal';
 import { useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 import { CREATE_FAMILY_INCOME_MUTATION } from '../../gql/income';
 import IncomeForm from './IncomeForm';
 
 const AddIncomeModal = ({ isOpen, onClose, refetch }) => {
+  const { t } = useTranslation();
   const [createIncome, { loading }] = useMutation(CREATE_FAMILY_INCOME_MUTATION, {
     onCompleted: () => {
-      toaster.positive('Income added successfully', {});
+      toaster.positive(t('income.add.added'), {});
       refetch();
       onClose();
     },
     onError: err => {
-      toaster.negative(`Failed to add income: ${err.message}`, {});
+      toaster.negative(t('income.add.failed', { message: err.message }), {});
     },
   });
 
@@ -31,7 +33,7 @@ const AddIncomeModal = ({ isOpen, onClose, refetch }) => {
       size={SIZE.default} closeable
       autoFocus={false}
       animate>
-      <ModalHeader>Add Income</ModalHeader>
+      <ModalHeader>{t('income.add.title')}</ModalHeader>
       <ModalBody>
         <IncomeForm onSubmit={handleSubmit} loading={loading} />
       </ModalBody>

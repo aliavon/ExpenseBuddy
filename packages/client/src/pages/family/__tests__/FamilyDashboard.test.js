@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import FamilyDashboard from '../FamilyDashboard';
 import AuthContext, { AuthProvider } from '../../../contexts/AuthContext';
@@ -177,7 +178,7 @@ describe('FamilyDashboard', () => {
       refetchUser: jest.fn(),
     };
 
-    return render(
+    return renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <AuthContext.Provider value={mockAuthContext}>
           <FamilyDashboard />
@@ -422,7 +423,7 @@ describe('FamilyDashboard', () => {
       refetchUser: mockRefetchUser,
     };
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <AuthContext.Provider value={mockAuthContext}>
           <FamilyDashboard />

@@ -408,6 +408,22 @@ describe("updateUser mutation", () => {
     expect(falseResult.isVerified).toBe(false);
   });
 
+  it("should store a language preference", async () => {
+    const context = global.createMockContext();
+    const user = await createUserInDB({}, context);
+    expect(user.language).toBe("en");
+
+    const result = await updateUser(
+      null,
+      { user: { id: user._id, language: "pl" } },
+      context
+    );
+
+    expect(result.language).toBe("pl");
+    const stored = await User.findById(user._id).lean();
+    expect(stored.language).toBe("pl");
+  });
+
   it("should return updated document with new: true option", async () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ firstName: "Original" }, context);

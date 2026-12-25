@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useLazyQuery } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { GET_ITEMS_BY_NAMES_QUERY } from '../../gql';
 
 export const usePopulateCategories = () => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [getItems] = useLazyQuery(GET_ITEMS_BY_NAMES_QUERY);
 
@@ -38,12 +40,17 @@ export const usePopulateCategories = () => {
           }
           return newP;
         }));
-        toaster.positive(`${items.length? `${items.length} ` : ''}Categories populated!`, { autoHideDuration: 3000 });
+        toaster.positive(
+          items.length
+            ? t('purchases.add.categoriesPopulatedCount', { found: items.length })
+            : t('purchases.add.categoriesPopulated'),
+          { autoHideDuration: 3000 }
+        );
         setLoading(false);
       },
     });
 
-  }, [getItems]);
+  }, [getItems, t]);
 
   return [populateCategories, { loading }];
 };

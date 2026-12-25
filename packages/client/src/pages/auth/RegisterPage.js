@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import { Block } from 'baseui/block';
 import { FormControl } from 'baseui/form-control';
 import { Input } from 'baseui/input';
@@ -11,43 +12,45 @@ import { HeadingXLarge, ParagraphMedium, LabelMedium } from 'baseui/typography';
 import { toaster } from 'baseui/toast';
 
 import { REGISTER_MUTATION } from '../../gql/auth';
+import LanguageSelect from '../../components/profile/LanguageSelect';
 
-// Validation schema
-const validationSchema = Yup.object({
+const buildValidationSchema = t => Yup.object({
   firstName: Yup.string()
-    .required('First name is required')
-    .min(2, 'Minimum 2 characters'),
+    .required(t('auth.validation.firstNameRequired'))
+    .min(2, t('auth.validation.nameMin', { min: 2 })),
   lastName: Yup.string()
-    .required('Last name is required')
-    .min(2, 'Minimum 2 characters'),
+    .required(t('auth.validation.lastNameRequired'))
+    .min(2, t('auth.validation.nameMin', { min: 2 })),
   middleName: Yup.string(),
   email: Yup.string()
-    .email('Invalid email format')
-    .required('Email is required'),
+    .email(t('auth.validation.emailInvalid'))
+    .required(t('auth.validation.emailRequired')),
   password: Yup.string()
-    .min(6, 'Minimum 6 characters')
-    .required('Password is required'),
+    .min(6, t('auth.validation.passwordMin', { min: 6 }))
+    .required(t('auth.validation.passwordRequired')),
   confirmPassword: Yup.string()
-    .oneOf([Yup.ref('password'), null], 'Passwords must match')
-    .required('Please confirm your password'),
+    .oneOf([Yup.ref('password'), null], t('auth.validation.passwordsMustMatch'))
+    .required(t('auth.validation.confirmRequired')),
 });
 
 const RegisterPage = () => {
+  const { t } = useTranslation();
+  const validationSchema = useMemo(() => buildValidationSchema(t), [t]);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
   const [registerUser] = useMutation(REGISTER_MUTATION, {
     onCompleted: data => {
-      toaster.positive(data.register.message || 'Registration successful! Please check your email (including spam folder) to activate your account.');
+      toaster.positive(data.register.message || t('auth.register.success'));
       navigate('/auth/login');
     },
     onError: error => {
       console.error('Registration error:', error);
 
       if (error.message.includes('already exists')) {
-        toaster.negative('User with this email already exists. Try logging in instead.');
+        toaster.negative(t('auth.register.toastExists'));
       } else {
-        toaster.negative('Registration failed. Please try again.');
+        toaster.negative(t('auth.register.failed'));
       }
     },
   });
@@ -72,7 +75,7 @@ const RegisterPage = () => {
 
       // Set specific field errors for better UX
       if (error.message.includes('already exists')) {
-        setFieldError('email', 'User with this email already exists');
+        setFieldError('email', t('auth.register.fieldExists'));
       }
     } finally {
       setIsLoading(false);
@@ -97,16 +100,22 @@ const RegisterPage = () => {
         boxShadow="0 4px 6px rgba(0, 0, 0, 0.1)"
       >
         <Block padding="scale800">
+          <Block
+            display="flex" justifyContent="flex-end"
+            marginBottom="scale400">
+            <LanguageSelect />
+          </Block>
+
           {/* Header */}
           <Block
             marginBottom="scale800"
             textAlign="center"
           >
             <HeadingXLarge marginBottom="scale400">
-              Create Account
+              {t('auth.register.title')}
             </HeadingXLarge>
             <ParagraphMedium color="contentSecondary">
-              Join ExpenseBuddy and start managing your expenses
+              {t('auth.register.subtitle')}
             </ParagraphMedium>
           </Block>
 
@@ -135,15 +144,15 @@ const RegisterPage = () => {
               <form onSubmit={formikSubmit}>
                 {/* Personal Information */}
                 <Block marginBottom="scale600">
-                  <LabelMedium marginBottom="scale400">Personal Information</LabelMedium>
+                  <LabelMedium marginBottom="scale400">{t('auth.register.personalInfo')}</LabelMedium>
 
                   <FormControl
-                    label="First Name"
+                    label={t('auth.fields.firstName')}
                     error={touched.firstName && errors.firstName ? errors.firstName : null}
                   >
                     <Input
                       name="firstName"
-                      placeholder="Enter your first name"
+                      placeholder={t('auth.fields.firstNamePlaceholder')}
                       value={values.firstName}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -154,12 +163,12 @@ const RegisterPage = () => {
                   </FormControl>
 
                   <FormControl
-                    label="Last Name"
+                    label={t('auth.fields.lastName')}
                     error={touched.lastName && errors.lastName ? errors.lastName : null}
                   >
                     <Input
                       name="lastName"
-                      placeholder="Enter your last name"
+                      placeholder={t('auth.fields.lastNamePlaceholder')}
                       value={values.lastName}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -170,12 +179,12 @@ const RegisterPage = () => {
                   </FormControl>
 
                   <FormControl
-                    label="Middle Name (Optional)"
+                    label={t('auth.fields.middleName')}
                     error={touched.middleName && errors.middleName ? errors.middleName : null}
                   >
                     <Input
                       name="middleName"
-                      placeholder="Enter your middle name"
+                      placeholder={t('auth.fields.middleNamePlaceholder')}
                       value={values.middleName}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -188,16 +197,16 @@ const RegisterPage = () => {
 
                 {/* Account Information */}
                 <Block marginBottom="scale600">
-                  <LabelMedium marginBottom="scale400">Account Information</LabelMedium>
+                  <LabelMedium marginBottom="scale400">{t('auth.register.accountInfo')}</LabelMedium>
 
                   <FormControl
-                    label="Email Address"
+                    label={t('auth.fields.email')}
                     error={touched.email && errors.email ? errors.email : null}
                   >
                     <Input
                       name="email"
                       type="email"
-                      placeholder="Enter your email"
+                      placeholder={t('auth.fields.emailPlaceholder')}
                       value={values.email}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -208,13 +217,13 @@ const RegisterPage = () => {
                   </FormControl>
 
                   <FormControl
-                    label="Password"
+                    label={t('auth.fields.password')}
                     error={touched.password && errors.password ? errors.password : null}
                   >
                     <Input
                       name="password"
                       type="password"
-                      placeholder="Enter your password (min 6 characters)"
+                      placeholder={t('auth.fields.passwordPlaceholderMin6')}
                       value={values.password}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -225,13 +234,13 @@ const RegisterPage = () => {
                   </FormControl>
 
                   <FormControl
-                    label="Confirm Password"
+                    label={t('auth.fields.confirmPassword')}
                     error={touched.confirmPassword && errors.confirmPassword ? errors.confirmPassword : null}
                   >
                     <Input
                       name="confirmPassword"
                       type="password"
-                      placeholder="Confirm your password"
+                      placeholder={t('auth.fields.confirmPasswordPlaceholder')}
                       value={values.confirmPassword}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -250,13 +259,13 @@ const RegisterPage = () => {
                     disabled={isLoading || isSubmitting}
                     overrides={{ Root: { style: { width: '100%' } } }}
                   >
-                    {isLoading ? 'Creating Account...' : 'Create Account'}
+                    {isLoading ? t('auth.register.buttonLoading') : t('auth.register.button')}
                   </Button>
                 </Block>
 
                 <Block textAlign="center" marginTop="scale600">
                   <ParagraphMedium>
-                    Already have an account?
+                    {t('auth.register.haveAccount')}
                     {' '}
                     <Link
                       to="/auth/login"
@@ -266,7 +275,7 @@ const RegisterPage = () => {
                         fontSize: '14px',
                       }}
                     >
-                      Sign In
+                      {t('auth.register.signIn')}
                     </Link>
                   </ParagraphMedium>
                 </Block>

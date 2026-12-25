@@ -1,0 +1,674 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "language": "Language",
+    "loading": "Loading...",
+    "languages": {
+      "en": "English",
+      "pl": "Polski"
+    },
+    "languageSaveFailed": "Could not save your language preference",
+    "currencySymbol": "zł",
+    "form": {
+      "categoryPlaceholder": "Select or create a category",
+      "namePlaceholder": "Select or add Name"
+    },
+    "delete": "Delete"
+  },
+  "nav": {
+    "purchases": "Purchases",
+    "income": "Income",
+    "inventory": "Inventory",
+    "shoppingLists": "Shopping lists",
+    "addPurchases": "Add Purchases",
+    "viewPurchases": "View Purchases",
+    "familyIncome": "Family Income",
+    "familyDashboard": "Family Dashboard",
+    "inFamily": "In Family",
+    "noFamily": "No Family",
+    "userFallback": "User",
+    "loggedOut": "Successfully logged out",
+    "logoutError": "Logout error",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "auth": {
+    "login": "Log in",
+    "logout": "Log out",
+    "accessDenied": "Insufficient access rights",
+    "fields": {
+      "email": "Email Address",
+      "emailPlaceholder": "Enter your email",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "passwordPlaceholderMin6": "Enter your password (min 6 characters)",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Confirm your password",
+      "firstName": "First Name",
+      "firstNamePlaceholder": "Enter your first name",
+      "lastName": "Last Name",
+      "lastNamePlaceholder": "Enter your last name",
+      "middleName": "Middle Name (Optional)",
+      "middleNamePlaceholder": "Enter your middle name",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmNewPasswordPlaceholder": "Confirm new password"
+    },
+    "validation": {
+      "emailInvalid": "Invalid email format",
+      "emailRequired": "Email is required",
+      "passwordMin": "Minimum {{min}} characters",
+      "passwordRequired": "Password is required",
+      "firstNameRequired": "First name is required",
+      "lastNameRequired": "Last name is required",
+      "nameMin": "Minimum {{min}} characters",
+      "passwordsMustMatch": "Passwords must match",
+      "confirmRequired": "Please confirm your password",
+      "newPasswordMin": "Password must be at least {{min}} characters",
+      "newPasswordRequired": "New password is required"
+    },
+    "signIn": {
+      "title": "Sign In",
+      "subtitle": "Sign in to access your ExpenseBuddy data",
+      "button": "Sign In",
+      "buttonLoading": "Signing In...",
+      "invalidCredentials": "Invalid email or password",
+      "forgot": "Forgot your password?",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create Account"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Join ExpenseBuddy and start managing your expenses",
+      "personalInfo": "Personal Information",
+      "accountInfo": "Account Information",
+      "button": "Create Account",
+      "buttonLoading": "Creating Account...",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign In",
+      "success": "Registration successful! Please check your email (including spam folder) to activate your account.",
+      "toastExists": "User with this email already exists. Try logging in instead.",
+      "failed": "Registration failed. Please try again.",
+      "fieldExists": "User with this email already exists"
+    },
+    "requestReset": {
+      "title": "Reset Password",
+      "subtitle": "Enter your email address and we'll send you instructions to reset your password.",
+      "button": "Send Reset Instructions",
+      "buttonLoading": "Sending...",
+      "remember": "Remember your password?",
+      "back": "Back to Sign In",
+      "sent": "Password reset instructions sent! Check your email (including spam folder).",
+      "failed": "Failed to send reset instructions. Try again later."
+    },
+    "resetPassword": {
+      "title": "Set New Password",
+      "subtitle": "Enter your new password below. Make sure it's at least {{min}} characters long.",
+      "button": "Update Password",
+      "buttonLoading": "Updating Password...",
+      "back": "Back to Sign In",
+      "invalidToken": "Invalid or missing reset token",
+      "success": "Password reset successful! You can now sign in with your new password.",
+      "expired": "Reset link has expired or is invalid. Please request a new one.",
+      "failed": "Failed to reset password. Please try again."
+    },
+    "verifyEmail": {
+      "verifyingTitle": "Verifying Your Email",
+      "verifyingText": "Please wait while we verify your email address...",
+      "successTitle": "Email Verified!",
+      "successText": "Your email has been successfully verified. You can now log in to your account.",
+      "failTitle": "Verification Failed",
+      "failText": "The verification link is invalid or expired. Please check your email for a new verification link or contact support.",
+      "goToLogin": "Go to Login",
+      "registerAgain": "Register Again",
+      "successToast": "Email verified successfully! You can now log in.",
+      "failedToast": "Email verification failed. Please try again.",
+      "expiredToast": "Verification link is invalid or expired. Please request a new verification email.",
+      "missingToken": "Invalid verification link. Missing token."
+    },
+    "confirmEmailChange": {
+      "loadingTitle": "Confirming Email Change",
+      "loadingText": "Please wait while we process your email change request...",
+      "successTitle": "Email Changed Successfully!",
+      "successText": "Your email address has been successfully updated. For security reasons, you have been logged out and need to sign in again with your new email.",
+      "successToast": "Email address changed successfully! Please log in again.",
+      "failTitle": "Email Change Failed",
+      "failText": "An error occurred while processing your email change request.",
+      "failedToast": "Email change failed: {{message}}",
+      "missingToken": "Invalid email change link - missing token",
+      "goToLogin": "Go to Login"
+    }
+  },
+  "purchases": {
+    "title": "Purchases",
+    "add": {
+      "title": "Add Purchases",
+      "intro": "Upload a csv file, or receipt image based on selected type. Uploading a file will override current data",
+      "fileType": "Select a file type",
+      "fileTypePlaceholder": "Select a file type",
+      "guessCategories": "Guess Categories",
+      "save": "Save",
+      "columns": {
+        "category": "Category",
+        "name": "Name*",
+        "quantity": "Quantity*",
+        "unit": "Unit*",
+        "price": "Price(zł)*",
+        "discount": "Discount(%)",
+        "date": "Date*",
+        "note": "Note",
+        "stock": "Stock"
+      },
+      "copy": "copy",
+      "add": "add",
+      "addToInventory": "Add to inventory",
+      "inventoryHint": "Add to inventory: posts this line to family stock for that item. Unit must match the stock unit or the server rejects the line.",
+      "parsed": "File loaded and parsed in {{seconds}} seconds",
+      "saved": "Purchases saved successfully!",
+      "categoriesPopulated": "Categories populated!",
+      "categoriesPopulatedCount": "{{found}} Categories populated!",
+      "remove": "Remove row"
+    },
+    "view": {
+      "title": "View Purchases",
+      "dateRange": "Select Date Range",
+      "sum": "Sum:",
+      "last": "Last: ",
+      "dateFormat": "MM-dd-yyyy",
+      "columns": {
+        "name": "Name",
+        "quantity": "Quantity",
+        "unit": "Unit",
+        "price": "Price (zł)",
+        "category": "Category",
+        "discount": "Discount",
+        "date": "Date",
+        "note": "Note"
+      },
+      "batch": {
+        "deleteSelected": "Delete selected",
+        "editCategory": "Edit Category",
+        "confirmDelete": "Confirm Delete of {{total}} items!",
+        "okay": "Okay",
+        "deleted": "Selected purchases deleted successfully!"
+      },
+      "rowActions": {
+        "editPurchase": "Edit Purchase",
+        "editCategory": "Edit Category"
+      },
+      "editPurchase": {
+        "title": "Edit Purchase",
+        "quantity": "Quantity",
+        "unit": "Unit",
+        "price": "Price",
+        "category": "Update category via update Category func",
+        "discount": "Discount",
+        "note": "Note",
+        "save": "Save",
+        "cancel": "Cancel",
+        "updated": "Purchase updated successfully!"
+      },
+      "categoryModal": {
+        "titleOne": "Edit Category for {{name}}",
+        "titleMany": "Edit Category for {{total}} items",
+        "updated": "Category updated to {{category}}",
+        "save": "Save"
+      }
+    }
+  },
+  "income": {
+    "title": "Family income",
+    "tabs": {
+      "records": "Records",
+      "analytics": "Analytics"
+    },
+    "dashboard": {
+      "loadFailed": "Failed to load income records: {{message}}",
+      "selectRange": "Please select a date range to view analytics."
+    },
+    "filters": {
+      "dateRange": "Date Range",
+      "placeholder": "Select date range",
+      "apply": "Apply Filters"
+    },
+    "table": {
+      "date": "Date",
+      "amount": "Amount",
+      "currency": "Currency",
+      "type": "Type",
+      "contributor": "Contributor",
+      "periodicity": "Periodicity",
+      "note": "Note",
+      "edit": "Edit",
+      "delete": "Delete",
+      "dateFormat": "yyyy-MM-dd"
+    },
+    "periodicity": {
+      "ONE_TIME": "One-time",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "QUARTERLY": "Quarterly",
+      "YEARLY": "Yearly"
+    },
+    "add": {
+      "title": "Add Income",
+      "added": "Income added successfully",
+      "failed": "Failed to add income: {{message}}"
+    },
+    "edit": {
+      "title": "Edit Income",
+      "updated": "Income updated successfully",
+      "failed": "Failed to update income: {{message}}"
+    },
+    "delete": {
+      "title": "Delete Income?",
+      "question": "Are you sure you want to delete this income record?",
+      "details": "<bold>{{amount}}</bold> on {{date}}",
+      "undone": "This action cannot be undone.",
+      "deleted": "Income deleted successfully",
+      "failed": "Failed to delete income: {{message}}"
+    },
+    "form": {
+      "date": "Date *",
+      "datePlaceholder": "YYYY-MM-DD",
+      "amount": "Amount *",
+      "amountPlaceholder": "0.00",
+      "currency": "Currency *",
+      "currencyCaption": "Type code like USD ($) or select existing",
+      "currencyPlaceholder": "Select or create currency",
+      "type": "Income Type *",
+      "typeCaption": "Type to create new or select existing",
+      "typePlaceholder": "Select or create type",
+      "contributor": "Contributor *",
+      "contributorPlaceholder": "Select contributor",
+      "periodicity": "Periodicity",
+      "note": "Note (optional)",
+      "notePlaceholder": "Add a note...",
+      "validation": {
+        "amount": "Amount must be greater than 0",
+        "date": "Date is required",
+        "type": "Income type is required",
+        "currency": "Currency is required",
+        "contributor": "Contributor is required"
+      },
+      "submitFailed": "Failed to submit: {{message}}",
+      "typeCreated": "Income type \"{{name}}\" created",
+      "typeFailed": "Failed to create type: {{message}}",
+      "currencyCreated": "Currency \"{{name}}\" created",
+      "currencyFailed": "Failed to create currency: {{message}}"
+    },
+    "stats": {
+      "total": "Total Income",
+      "average": "Average Income",
+      "count": "Income Count",
+      "top": "Top Contributor",
+      "na": "N/A",
+      "loadFailed": "Failed to load statistics: {{message}}"
+    },
+    "charts": {
+      "byType": "Income by Type",
+      "byContributor": "Income by Contributor",
+      "empty": "No data available for selected period",
+      "loadFailed": "Failed to load chart: {{message}}"
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "page": {
+      "intro": "Track quantities per catalog item. Use Adjust for consumption or corrections.",
+      "addLine": "Add line",
+      "lowStockOnly": "Show low stock only",
+      "lowStockFilterOn": "Low-stock filter on",
+      "loadFailed": "Failed to load inventory: {{message}}",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{total}}"
+    },
+    "table": {
+      "item": "Item",
+      "category": "Category",
+      "qty": "Qty",
+      "unit": "Unit",
+      "min": "Min",
+      "status": "Status",
+      "lowStock": "Low stock",
+      "ok": "OK",
+      "movements": "Movements",
+      "adjust": "Adjust qty",
+      "edit": "Edit line"
+    },
+    "movements": {
+      "empty": "Select “Movements” on a row to load history for that item.",
+      "title": "Movements — {{item}}",
+      "clear": "Clear",
+      "none": "No movements yet."
+    },
+    "reasons": {
+      "PURCHASE": "Purchase",
+      "MANUAL_ADJUST": "Manual adjustment",
+      "CONSUMPTION": "Consumption / use",
+      "LIST_CHECKOUT": "Shopping list checkout",
+      "INITIAL": "Initial stock"
+    },
+    "adjust": {
+      "title": "Adjust quantity",
+      "current": "{{name}} · current: {{quantity}} {{unit}}",
+      "delta": "Delta",
+      "deltaCaption": "Positive adds stock, negative removes (e.g. consumption)",
+      "reason": "Reason",
+      "note": "Note (optional)",
+      "apply": "Apply",
+      "adjusted": "Quantity adjusted",
+      "deltaInvalid": "Enter a non-zero delta (e.g. -1 or 2)",
+      "reasonRequired": "Select a reason"
+    },
+    "upsert": {
+      "titleEdit": "Edit inventory line",
+      "titleAdd": "Add inventory line",
+      "item": "Item",
+      "itemCaption": "Pick a catalog item for this family",
+      "itemPlaceholder": "Select item",
+      "itemLabel": "Item: <bold>{{name}}</bold> ({{category}})",
+      "unit": "Unit",
+      "unitPlaceholder": "e.g. kg, pcs",
+      "threshold": "Low-stock threshold (min)",
+      "quantity": "Current quantity (optional)",
+      "quantityCaption": "Leave empty to keep existing when editing, or start at 0 for new lines",
+      "updated": "Inventory updated",
+      "added": "Inventory line added",
+      "itemRequired": "Select an item",
+      "unitRequired": "Unit is required",
+      "thresholdInvalid": "Min threshold must be a number ≥ 0",
+      "quantityInvalid": "Current quantity must be a number"
+    }
+  },
+  "shoppingLists": {
+    "title": "Shopping lists",
+    "priorities": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High"
+    },
+    "overview": {
+      "loadFailed": "Failed to load lists: {{message}}",
+      "new": "New list",
+      "intro": "Create a list, add lines manually, or open a list and use Fill from low stock (uses inventory below min threshold).",
+      "updated": "Updated {{date}}",
+      "open": "Open",
+      "delete": "Delete",
+      "empty": "No lists yet — create one to get started."
+    },
+    "detail": {
+      "notFound": "List not found.",
+      "backToAll": "Back to all lists",
+      "allLists": "← All lists",
+      "addLine": "Add line",
+      "fillLowStock": "Fill from low stock",
+      "archive": "Archive",
+      "restore": "Restore",
+      "deleteList": "Delete list",
+      "archivedNotice": "This list is archived and read-only. Restore it to make changes.",
+      "remove": "Remove",
+      "emptyLines": "No lines yet. Add manually or use “Fill from low stock”."
+    },
+    "create": {
+      "title": "New shopping list",
+      "name": "Name",
+      "namePlaceholder": "e.g. Weekly groceries",
+      "create": "Create",
+      "created": "Shopping list created",
+      "nameRequired": "Name is required"
+    },
+    "deleteList": {
+      "title": "Delete shopping list?",
+      "message": "This will remove <bold>{{name}}</bold> and all its lines. This cannot be undone.",
+      "deleted": "List deleted"
+    },
+    "deleteLine": {
+      "title": "Remove line?",
+      "message": "Remove <bold>{{name}}</bold> ({{quantity}} {{unit}}) from this list?",
+      "removed": "Line removed"
+    },
+    "populate": {
+      "title": "Fill from low stock",
+      "description": "Adds suggested quantities for items at or below their min threshold.",
+      "merge": "Merge with existing lines (same catalog item)",
+      "submit": "Populate",
+      "done": "List updated from low stock"
+    },
+    "addLine": {
+      "title": "Add line",
+      "catalogItem": "Catalog item (optional)",
+      "catalogCaption": "If set, name is taken from the item",
+      "catalogPlaceholder": "None — manual name below",
+      "name": "Name on list",
+      "namePlaceholder": "Product name",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "priority": "Priority",
+      "submit": "Add",
+      "added": "Item added",
+      "nameRequired": "Name is required (pick an item or type a name)",
+      "quantityInvalid": "Quantity must be a positive number",
+      "unitRequired": "Unit is required"
+    }
+  },
+  "family": {
+    "title": "Family",
+    "unknown": "Unknown",
+    "roles": {
+      "OWNER": "OWNER",
+      "ADMIN": "ADMIN",
+      "MEMBER": "MEMBER"
+    },
+    "editModal": {
+      "title": "Edit Family Information",
+      "name": "Family Name",
+      "namePlaceholder": "Enter family name...",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter family description...",
+      "save": "Save Changes"
+    },
+    "infoCard": {
+      "defaultName": "Your Family",
+      "edit": "Edit Family Info",
+      "description": "Description",
+      "noDescription": "No description provided",
+      "members": "Members",
+      "membersCount_one": "{{count}} member",
+      "membersCount_other": "{{count}} members",
+      "created": "Created"
+    },
+    "membersList": {
+      "title": "Family Members ({{total}})",
+      "details": "{{email}} • {{role}} • Joined {{date}}",
+      "remove": "Remove"
+    },
+    "joinRequests": {
+      "title": "Join Requests ({{total}})",
+      "empty": "No pending join requests",
+      "message": "Message:",
+      "responsePlaceholder": "Optional response message...",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "removeModal": {
+      "title": "Confirm Member Removal",
+      "message": "Are you sure you want to remove <bold>{{name}}</bold> from your family? This action cannot be undone.",
+      "confirm": "Remove Member"
+    },
+    "dashboard": {
+      "title": "Family Dashboard",
+      "subtitle": "Manage your family and view member information",
+      "loadMembersFailed": "Failed to load family members",
+      "loadRequestsFailed": "Failed to load join requests",
+      "memberRemoved": "Member removed successfully",
+      "removeFailed": "Failed to remove member: {{message}}",
+      "responseSent": "Response sent successfully",
+      "responseFailed": "Failed to send response: {{message}}",
+      "familyUpdated": "Family information updated successfully",
+      "updateFailed": "Failed to update family: {{message}}"
+    },
+    "setup": {
+      "title": "Family Setup",
+      "welcome": "Welcome {{name}}! To get started, you need to either create a new family or join an existing one.",
+      "yourRequests": "Your Family Join Requests:",
+      "owner": "Owner: {{name}}",
+      "requested": "Requested: {{date}}",
+      "status": {
+        "PENDING": "⏳ Pending",
+        "APPROVED": "✅ Approved",
+        "REJECTED": "❌ Rejected",
+        "CANCELLED": "🚫 Cancelled"
+      },
+      "response": "Response:",
+      "loadingRequests": "Loading your requests...",
+      "chooseOption": "Choose an option:",
+      "optionCreate": "Create a New Family",
+      "optionFind": "Find and Join an Existing Family",
+      "createTitle": "Create Your Family",
+      "nameLabel": "Family Name *",
+      "namePlaceholder": "Enter your family name (e.g., Smith Family)",
+      "descriptionLabel": "Family Description (Optional)",
+      "descriptionPlaceholder": "Brief description of your family",
+      "createButton": "Create Family",
+      "findTitle": "Find an Existing Family",
+      "searchLabel": "Search for Family",
+      "searchPlaceholder": "Enter family name to search",
+      "searchButton": "Search Families",
+      "searching": "Searching families...",
+      "results": "Search Results:",
+      "ownerMembers_one": "Owner: {{name}} • {{count}} member",
+      "ownerMembers_other": "Owner: {{name}} • {{count}} members",
+      "requestJoin": "Request to Join",
+      "noResults": "No families found with that name. Try a different search term.",
+      "validation": {
+        "nameRequired": "Family name is required",
+        "nameMin": "Minimum {{min}} characters",
+        "searchRequired": "Please enter family name to search",
+        "searchMin": "Minimum {{min}} characters"
+      },
+      "created": "Family created successfully! Welcome to your new family.",
+      "createFailed": "Failed to create family. Please try again.",
+      "searchFailed": "Failed to search families. Please try again.",
+      "joinSent": "Join request sent! The family owner will be notified via email.",
+      "joinFailed": "Failed to send join request. Please try again."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "header": {
+      "logout": "Logout",
+      "verified": "✓ Verified",
+      "notVerified": "⚠️ Not verified"
+    },
+    "family": {
+      "current": "Current Family",
+      "member": "Family Member",
+      "role": "Your role:",
+      "dashboard": "Dashboard",
+      "roles": {
+        "OWNER": "OWNER",
+        "ADMIN": "ADMIN",
+        "MEMBER": "MEMBER"
+      }
+    },
+    "settings": {
+      "title": "Personal Settings",
+      "editInfo": "✏️ Edit Personal Information",
+      "changePassword": "🔒 Change Password",
+      "changeEmail": "📧 Change Email Address"
+    },
+    "logoutModal": {
+      "title": "Confirm Logout",
+      "message": "Are you sure you want to logout? You will need to login again to access your account.",
+      "confirm": "Logout"
+    },
+    "editModal": {
+      "title": "Edit Personal Information",
+      "firstName": "First Name",
+      "firstNamePlaceholder": "Enter first name...",
+      "lastName": "Last Name",
+      "lastNamePlaceholder": "Enter last name...",
+      "middleName": "Middle Name (Optional)",
+      "middleNamePlaceholder": "Enter middle name...",
+      "save": "Save Changes",
+      "saving": "Saving..."
+    },
+    "passwordModal": {
+      "title": "Change Password",
+      "current": "Current Password",
+      "currentPlaceholder": "Enter current password...",
+      "new": "New Password",
+      "newPlaceholder": "Enter new password (min {{min}} characters)...",
+      "confirm": "Confirm New Password",
+      "confirmPlaceholder": "Confirm new password...",
+      "mismatch": "Passwords do not match",
+      "tooShort": "Password must be at least {{min}} characters long",
+      "button": "Change Password",
+      "changing": "Changing..."
+    },
+    "emailModal": {
+      "title": "Change Email Address",
+      "current": "Current Email",
+      "new": "New Email Address",
+      "newPlaceholder": "Enter new email address...",
+      "currentPassword": "Current Password",
+      "currentPasswordPlaceholder": "Enter current password to confirm...",
+      "notice": "We will send verification emails to both your current and new email addresses.",
+      "button": "Change Email",
+      "processing": "Processing..."
+    },
+    "telegram": {
+      "title": "Telegram",
+      "connectedAs": "Connected as @{{username}}",
+      "connected": "Connected",
+      "unlink": "Unlink Telegram",
+      "confirmInTelegram": "Confirm the link in Telegram. If this is not you, ignore the message.",
+      "open": "Open Telegram",
+      "cancelLinking": "Cancel linking",
+      "intro": "Connect Telegram to confirm it is your account. The bot stays silent until you use the link from here.",
+      "connect": "Connect Telegram",
+      "unlinkTitle": "Unlink Telegram",
+      "unlinkBody": "This Telegram account will no longer be connected to your profile.",
+      "unlinkButton": "Unlink",
+      "startFailed": "Could not start Telegram linking: {{message}}",
+      "cancelFailed": "Could not cancel Telegram linking: {{message}}",
+      "unlinkFailed": "Could not unlink Telegram: {{message}}",
+      "cancelled": "Telegram linking cancelled",
+      "unlinked": "Telegram unlinked",
+      "expired": "Telegram link expired. You can request a new one."
+    },
+    "toasts": {
+      "updated": "Profile updated successfully!",
+      "updateFailed": "Profile update failed: {{message}}",
+      "passwordChanged": "Password changed successfully!",
+      "passwordFailed": "Password change failed: {{message}}",
+      "emailRequested": "Email change request sent! Check both your current and new email addresses (including spam folder).",
+      "emailFailed": "Email change failed: {{message}}",
+      "loggedOut": "Successfully logged out",
+      "logoutError": "Logout error",
+      "invalidEmail": "Please enter a valid email address",
+      "sameEmail": "New email must be different from current email",
+      "passwordRequired": "Current password is required"
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong",
+    "link": {
+      "authRequired": "Authentication required. Please log in again.",
+      "forbidden": "Access denied. You don't have permission for this action.",
+      "validation": "Validation failed: {{message}}",
+      "rateLimited": "Too many requests. Please wait a moment before trying again.",
+      "authOperationFailed": "Authentication operation failed. Please try again.",
+      "familyOperationFailed": "Family operation failed. Please try again.",
+      "serverError": "Server error. Please try again later.",
+      "genericError": "An error occurred. Please try again.",
+      "sessionExpired": "Session expired. Please log in again.",
+      "serverErrorStatus": "Server error ({{status}}). Please try again later.",
+      "offline": "Network connection lost. Please check your internet connection.",
+      "connection": "Connection error. Please try again."
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import React from 'react';
-import {render, screen, waitFor} from '@testing-library/react';
+import {screen, waitFor} from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import {MockedProvider} from '@apollo/client/testing';
 import NameSelect from '../name-select';
 import {GET_ITEMS_BY_CATEGORY_QUERY} from '../../../gql';
@@ -81,7 +82,7 @@ describe('NameSelect Component', () => {
 
   describe('Loading State', () => {
     it('shows loading state initially', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -96,7 +97,7 @@ describe('NameSelect Component', () => {
     it('renders items after loading', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -116,7 +117,7 @@ describe('NameSelect Component', () => {
     it('uses items from GraphQL query directly', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -139,7 +140,7 @@ describe('NameSelect Component', () => {
 
   describe('Error State', () => {
     it('shows error state when query fails', async () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getErrorMocks('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -154,7 +155,7 @@ describe('NameSelect Component', () => {
 
   describe('Category Handling', () => {
     it('uses provided category in query variables', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('electronics')} addTypename={false}>
           <NameSelect category="electronics" onChange={mockOnChange} />
         </MockedProvider>
@@ -164,7 +165,7 @@ describe('NameSelect Component', () => {
     });
 
     it('uses empty string when no category provided', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('')} addTypename={false}>
           <NameSelect onChange={mockOnChange} />
         </MockedProvider>
@@ -174,7 +175,7 @@ describe('NameSelect Component', () => {
     });
 
     it('handles null category', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('')} addTypename={false}>
           <NameSelect category={null} onChange={mockOnChange} />
         </MockedProvider>
@@ -184,7 +185,7 @@ describe('NameSelect Component', () => {
     });
 
     it('handles undefined category', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('')} addTypename={false}>
           <NameSelect category={undefined} onChange={mockOnChange} />
         </MockedProvider>
@@ -198,7 +199,7 @@ describe('NameSelect Component', () => {
     it('renders with no initial value', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -217,7 +218,7 @@ describe('NameSelect Component', () => {
     it('renders with provided value', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" value="Apple" onChange={mockOnChange} />
         </MockedProvider>
@@ -236,7 +237,7 @@ describe('NameSelect Component', () => {
     it('handles empty value correctly', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" value="" onChange={mockOnChange} />
         </MockedProvider>
@@ -255,7 +256,7 @@ describe('NameSelect Component', () => {
     it('handles null/undefined value correctly', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" value={null} onChange={mockOnChange} />
         </MockedProvider>
@@ -274,7 +275,7 @@ describe('NameSelect Component', () => {
 
   describe('onChange Handling', () => {
     it('calls onChange with selected option label', async () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -295,7 +296,7 @@ describe('NameSelect Component', () => {
     });
 
     it('calls onChange with undefined when no option selected', async () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -320,7 +321,7 @@ describe('NameSelect Component', () => {
     it('passes placeholder correctly', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -339,7 +340,7 @@ describe('NameSelect Component', () => {
     it('sets component as creatable', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -358,7 +359,7 @@ describe('NameSelect Component', () => {
     it('sets component as clearable', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -377,7 +378,7 @@ describe('NameSelect Component', () => {
     it('passes additional props to Select component', async () => {
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect 
             category="fruits"
@@ -404,7 +405,7 @@ describe('NameSelect Component', () => {
 
   describe('Query Configuration', () => {
     it('uses cache-and-network next fetch policy', () => {
-      render(
+      renderWithI18n(
         <MockedProvider mocks={getMocksForCategory('fruits')} addTypename={false}>
           <NameSelect category="fruits" onChange={mockOnChange} />
         </MockedProvider>
@@ -430,7 +431,7 @@ describe('NameSelect Component', () => {
 
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={emptyMocks} addTypename={false}>
           <NameSelect category="empty" onChange={mockOnChange} />
         </MockedProvider>
@@ -461,7 +462,7 @@ describe('NameSelect Component', () => {
 
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={nullMocks} addTypename={false}>
           <NameSelect category="null" onChange={mockOnChange} />
         </MockedProvider>
@@ -492,7 +493,7 @@ describe('NameSelect Component', () => {
 
       const {Select} = require('baseui/select');
       
-      render(
+      renderWithI18n(
         <MockedProvider mocks={undefinedMocks} addTypename={false}>
           <NameSelect category="undefined" onChange={mockOnChange} />
         </MockedProvider>

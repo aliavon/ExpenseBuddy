@@ -12,6 +12,7 @@ import { Select } from 'baseui/select';
 import { FormControl } from 'baseui/form-control';
 import { useMutation, useQuery } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { GET_ITEMS_QUERY } from '../../gql/item';
 import { ADD_SHOPPING_LIST_ITEMS_MUTATION } from '../../gql/shoppingLists';
@@ -26,14 +27,16 @@ const AddShoppingListItemModal = ({
   refetch,
   shoppingListId,
 }) => {
+  const { t } = useTranslation();
+  const priorityOptions = useMemo(
+    () => SHOPPING_LIST_PRIORITY_OPTIONS.map(({ id, labelKey }) => ({ id, label: t(labelKey) })),
+    [t]
+  );
   const [nameSnapshot, setNameSnapshot] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [unit, setUnit] = useState('pcs');
-  const [priority, setPriority] = useState([
-    SHOPPING_LIST_PRIORITY_OPTIONS.find(
-      o => o.id === SHOPPING_LIST_PRIORITY.MEDIUM
-    ),
-  ]);
+  // Only the id is kept so the selected label follows the language
+  const [priorityId, setPriorityId] = useState(SHOPPING_LIST_PRIORITY.MEDIUM);
   const [itemSelection, setItemSelection] = useState([]);
 
   const { data: itemsData, loading: itemsLoading } = useQuery(GET_ITEMS_QUERY, {
@@ -55,18 +58,14 @@ const AddShoppingListItemModal = ({
       setNameSnapshot('');
       setQuantity('1');
       setUnit('pcs');
-      setPriority([
-        SHOPPING_LIST_PRIORITY_OPTIONS.find(
-          o => o.id === SHOPPING_LIST_PRIORITY.MEDIUM
-        ),
-      ]);
+      setPriorityId(SHOPPING_LIST_PRIORITY.MEDIUM);
       setItemSelection([]);
     }
   }, [isOpen, shoppingListId]);
 
   const [addItems, { loading }] = useMutation(ADD_SHOPPING_LIST_ITEMS_MUTATION, {
     onCompleted: () => {
-      toaster.positive('Item added', {});
+      toaster.positive(t('shoppingLists.addLine.added'), {});
       refetch();
       onClose();
     },
@@ -82,16 +81,16 @@ const AddShoppingListItemModal = ({
       : null;
     const name = (fromCatalog?.name || nameSnapshot).trim();
     if (!name) {
-      toaster.negative('Name is required (pick an item or type a name)', {});
+      toaster.negative(t('shoppingLists.addLine.nameRequired'), {});
       return;
     }
     const q = Number.parseFloat(quantity);
     if (Number.isNaN(q) || q <= 0) {
-      toaster.negative('Quantity must be a positive number', {});
+      toaster.negative(t('shoppingLists.addLine.quantityInvalid'), {});
       return;
     }
     if (!unit.trim()) {
-      toaster.negative('Unit is required', {});
+      toaster.negative(t('shoppingLists.addLine.unitRequired'), {});
       return;
     }
     const row = {
@@ -99,7 +98,7 @@ const AddShoppingListItemModal = ({
       nameSnapshot: name,
       quantity: q,
       unit: unit.trim(),
-      priority: priority[0]?.id || SHOPPING_LIST_PRIORITY.MEDIUM,
+      priority: priorityId || SHOPPING_LIST_PRIORITY.MEDIUM,
     };
     if (fromCatalog?.id) {
       row.itemId = fromCatalog.id;
@@ -116,11 +115,11 @@ const AddShoppingListItemModal = ({
       autoFocus={false}
       animate
     >
-      <ModalHeader>Add line</ModalHeader>
+      <ModalHeader>{t('shoppingLists.addLine.title')}</ModalHeader>
       <ModalBody>
         <FormControl
-          label="Catalog item (optional)"
-          caption="If set, name is taken from the item"
+          label={t('shoppingLists.addLine.catalogItem')}
+          caption={t('shoppingLists.addLine.catalogCaption')}
         >
           <Select
             options={itemOptions}
@@ -136,33 +135,33 @@ const AddShoppingListItemModal = ({
                 }
               }
             }}
-            placeholder="None — manual name below"
+            placeholder={t('shoppingLists.addLine.catalogPlaceholder')}
             isLoading={itemsLoading}
             clearable
           />
         </FormControl>
-        <FormControl label="Name on list">
+        <FormControl label={t('shoppingLists.addLine.name')}>
           <Input
             value={nameSnapshot}
             onChange={e => setNameSnapshot(e.target.value)}
-            placeholder="Product name"
+            placeholder={t('shoppingLists.addLine.namePlaceholder')}
           />
         </FormControl>
-        <FormControl label="Quantity">
+        <FormControl label={t('shoppingLists.addLine.quantity')}>
           <Input
             value={quantity}
             onChange={e => setQuantity(e.target.value)}
             type="number"
           />
         </FormControl>
-        <FormControl label="Unit">
+        <FormControl label={t('shoppingLists.addLine.unit')}>
           <Input value={unit} onChange={e => setUnit(e.target.value)} />
         </FormControl>
-        <FormControl label="Priority">
+        <FormControl label={t('shoppingLists.addLine.priority')}>
           <Select
-            options={SHOPPING_LIST_PRIORITY_OPTIONS}
-            value={priority}
-            onChange={p => setPriority(p.value || [])}
+            options={priorityOptions}
+            value={priorityOptions.filter(o => o.id === priorityId)}
+            onChange={p => setPriorityId(p.value?.[0]?.id || SHOPPING_LIST_PRIORITY.MEDIUM)}
             clearable={false}
           />
         </FormControl>
@@ -171,14 +170,14 @@ const AddShoppingListItemModal = ({
         <Button
           kind="tertiary" onClick={onClose}
           size={BTN_SIZE.compact}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           onClick={handleSubmit}
           isLoading={loading}
           size={BTN_SIZE.compact}
         >
-          Add
+          {t('shoppingLists.addLine.submit')}
         </Button>
       </ModalFooter>
     </Modal>

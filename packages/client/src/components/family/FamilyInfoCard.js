@@ -3,14 +3,14 @@ import { Block } from 'baseui/block';
 import { Button, SIZE, KIND } from 'baseui/button';
 import { LabelMedium, ParagraphSmall, HeadingMedium } from 'baseui/typography';
 import { Card, StyledBody } from 'baseui/card';
+import { useTranslation } from 'react-i18next';
+
+import useFormat from '../../hooks/use-format';
 
 const FamilyInfoCard = ({ user, members, isOwner, onEditClick }) => {
-  const formatDate = dateString => {
-    if (!dateString) {
-      return 'Unknown';
-    }
-    return new Date(dateString).toLocaleDateString();
-  };
+  const { t } = useTranslation();
+  const { formatDate: formatLocalDate } = useFormat();
+  const formatDate = dateString => formatLocalDate(dateString) || t('family.unknown');
 
   return (
     <Card overrides={{ Root: { style: { marginBottom: '24px' } } }}>
@@ -19,10 +19,11 @@ const FamilyInfoCard = ({ user, members, isOwner, onEditClick }) => {
           display="flex"
           justifyContent="space-between"
           alignItems="flex-start"
+          flexWrap
           marginBottom="scale600"
         >
           <HeadingMedium marginBottom="scale400">
-            {user?.family?.name || 'Your Family'}
+            {user?.family?.name || t('family.infoCard.defaultName')}
           </HeadingMedium>
           {isOwner && (
             <Button
@@ -30,7 +31,7 @@ const FamilyInfoCard = ({ user, members, isOwner, onEditClick }) => {
               kind={KIND.tertiary}
               onClick={onEditClick}
             >
-              Edit Family Info
+              {t('family.infoCard.edit')}
             </Button>
           )}
         </Block>
@@ -41,21 +42,19 @@ const FamilyInfoCard = ({ user, members, isOwner, onEditClick }) => {
           marginBottom="scale600"
         >
           <Block marginRight="scale800" marginBottom="scale400">
-            <LabelMedium color="#666">Description</LabelMedium>
+            <LabelMedium color="#666">{t('family.infoCard.description')}</LabelMedium>
             <ParagraphSmall>
-              {user?.family?.description || 'No description provided'}
+              {user?.family?.description || t('family.infoCard.noDescription')}
             </ParagraphSmall>
           </Block>
           <Block marginRight="scale800" marginBottom="scale400">
-            <LabelMedium color="#666">Members</LabelMedium>
+            <LabelMedium color="#666">{t('family.infoCard.members')}</LabelMedium>
             <ParagraphSmall>
-              {members?.length || 0}
-              {' '}
-              members
+              {t('family.infoCard.membersCount', { count: members?.length || 0 })}
             </ParagraphSmall>
           </Block>
           <Block marginBottom="scale400">
-            <LabelMedium color="#666">Created</LabelMedium>
+            <LabelMedium color="#666">{t('family.infoCard.created')}</LabelMedium>
             <ParagraphSmall>{formatDate(user?.family?.createdAt)}</ParagraphSmall>
           </Block>
         </Block>

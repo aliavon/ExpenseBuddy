@@ -1,12 +1,20 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
+import { toaster } from 'baseui/toast';
+import i18n from '../../../i18n';
 import TelegramLinkSection from '../TelegramLinkSection';
 import {
   REQUEST_TELEGRAM_LINK_MUTATION,
   CANCEL_TELEGRAM_LINK_MUTATION,
   UNLINK_TELEGRAM_MUTATION,
 } from '../../../gql/auth';
+
+jest.mock('baseui/toast', () => ({
+  ...jest.requireActual('baseui/toast'),
+  toaster: { positive: jest.fn(), negative: jest.fn(), info: jest.fn() },
+}));
 
 const mockRefetchUser = jest.fn();
 let mockUser;
@@ -29,7 +37,7 @@ describe('TelegramLinkSection', () => {
   });
 
   it('renders connect action when telegram is not linked', () => {
-    render(
+    renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <TelegramLinkSection />
       </MockedProvider>
@@ -54,7 +62,7 @@ describe('TelegramLinkSection', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <TelegramLinkSection />
       </MockedProvider>
@@ -93,7 +101,7 @@ describe('TelegramLinkSection', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <TelegramLinkSection />
       </MockedProvider>
@@ -106,6 +114,7 @@ describe('TelegramLinkSection', () => {
     await waitFor(() => {
       expect(screen.getByText('Connect Telegram')).toBeInTheDocument();
     });
+    expect(toaster.info).toHaveBeenCalledWith('Telegram linking cancelled');
   });
 
   it('shows connected username and unlinks after confirm', async () => {
@@ -128,7 +137,7 @@ describe('TelegramLinkSection', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <TelegramLinkSection />
       </MockedProvider>
@@ -141,5 +150,24 @@ describe('TelegramLinkSection', () => {
     await waitFor(() => {
       expect(screen.getByText('Unlink Telegram')).toBeInTheDocument();
     });
+    expect(toaster.positive).toHaveBeenCalledWith('Telegram unlinked');
+  });
+
+  it('shows Polish text with pl', async () => {
+    mockUser = {
+      id: 'user-1',
+      telegram: { isLinked: true, username: 'anna_k', linkedAt: '2026-08-20T00:00:00.000Z' },
+    };
+
+    renderWithI18n(
+      <MockedProvider mocks={[]} addTypename={false}>
+        <TelegramLinkSection />
+      </MockedProvider>
+    );
+    await act(() => i18n.changeLanguage('pl'));
+
+    expect(screen.getByText('Połączono jako @anna_k')).toBeInTheDocument();
+    expect(screen.getByText('Odłącz Telegram')).toBeInTheDocument();
+    await act(() => i18n.changeLanguage('en'));
   });
 });

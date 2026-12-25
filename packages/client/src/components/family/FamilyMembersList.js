@@ -7,6 +7,9 @@ import { Spinner, SIZE as SPINNER_SIZE } from 'baseui/spinner';
 import { Avatar } from 'baseui/avatar';
 import { ListItem, ListItemLabel } from 'baseui/list';
 import { StyledDivider } from 'baseui/divider';
+import { useTranslation } from 'react-i18next';
+
+import useFormat from '../../hooks/use-format';
 
 const FamilyMembersList = ({
   members,
@@ -14,12 +17,10 @@ const FamilyMembersList = ({
   isOwner,
   onRemoveMember,
 }) => {
-  const formatDate = dateString => {
-    if (!dateString) {
-      return 'Unknown';
-    }
-    return new Date(dateString).toLocaleDateString();
-  };
+  const { t } = useTranslation();
+  const { formatDate: formatLocalDate } = useFormat();
+  const formatDate = dateString => formatLocalDate(dateString) || t('family.unknown');
+  const roleLabel = role => t(`family.roles.${role}`, { defaultValue: role });
 
   const getInitials = (firstName, lastName) =>
     `${firstName?.[0] || ''}${lastName?.[0] || ''}`.toUpperCase();
@@ -39,9 +40,7 @@ const FamilyMembersList = ({
     <Card overrides={{ Root: { style: { marginBottom: '24px' } } }}>
       <StyledBody>
         <HeadingMedium marginBottom="scale600">
-          Family Members (
-          {members?.length || 0}
-          )
+          {t('family.membersList.title', { total: members?.length || 0 })}
         </HeadingMedium>
 
         {loading ? (
@@ -71,8 +70,12 @@ const FamilyMembersList = ({
                     alignItems="center"
                     justifyContent="space-between"
                     width="100%"
+                    flexWrap
+                    gridGap="scale300"
                   >
-                    <Block display="flex" alignItems="center">
+                    <Block
+                      display="flex" alignItems="center"
+                      minWidth="0" overrides={{ Block: { style: { overflowWrap: 'anywhere' } } }}>
                       <Avatar
                         name={getInitials(member.firstName, member.lastName)}
                         size="scale1000"
@@ -92,15 +95,11 @@ const FamilyMembersList = ({
                           {member.roleInFamily === 'OWNER' && ' 👑'}
                         </ListItemLabel>
                         <ParagraphSmall color="#666">
-                          {member.email}
-                          {' '}
-                          •
-                          {' '}
-                          {member.roleInFamily}
-                          {' '}
-                          • Joined
-                          {' '}
-                          {formatDate(member.createdAt)}
+                          {t('family.membersList.details', {
+                            email: member.email,
+                            role: roleLabel(member.roleInFamily),
+                            date: formatDate(member.createdAt),
+                          })}
                         </ParagraphSmall>
                       </Block>
                     </Block>
@@ -120,7 +119,7 @@ const FamilyMembersList = ({
                         borderRadius="16px"
                       >
                         <ParagraphSmall margin="0" color="white">
-                          {member.roleInFamily}
+                          {roleLabel(member.roleInFamily)}
                         </ParagraphSmall>
                       </Block>
 
@@ -130,7 +129,7 @@ const FamilyMembersList = ({
                           kind={KIND.tertiary}
                           onClick={() => onRemoveMember(member)}
                         >
-                          Remove
+                          {t('family.membersList.remove')}
                         </Button>
                       )}
                     </Block>

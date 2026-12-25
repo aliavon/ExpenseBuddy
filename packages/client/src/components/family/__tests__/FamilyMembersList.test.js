@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import FamilyMembersList from '../FamilyMembersList';
 
 describe('FamilyMembersList', () => {
@@ -39,7 +40,7 @@ describe('FamilyMembersList', () => {
   });
 
   it('renders members list correctly', () => {
-    render(<FamilyMembersList {...defaultProps} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} />);
 
     expect(screen.getByText('Family Members (3)')).toBeInTheDocument();
     expect(screen.getByText(/John Doe/)).toBeInTheDocument();
@@ -48,14 +49,14 @@ describe('FamilyMembersList', () => {
   });
 
   it('shows loading spinner when loading', () => {
-    render(<FamilyMembersList {...defaultProps} loading={true} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} loading={true} />);
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByLabelText('loading')).toBeInTheDocument();
   });
 
   it('shows empty state when no members', () => {
-    render(<FamilyMembersList {...defaultProps} members={[]} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} members={[]} />);
 
     expect(screen.getByText('Family Members (0)')).toBeInTheDocument();
     // No members to render, so just check the count is correct
@@ -63,7 +64,7 @@ describe('FamilyMembersList', () => {
   });
 
   it('shows remove button only for owners and excludes owner member', () => {
-    render(<FamilyMembersList {...defaultProps} isOwner={true} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} isOwner={true} />);
 
     // Should have remove buttons for non-owners only
     const removeButtons = screen.getAllByText('Remove');
@@ -71,7 +72,7 @@ describe('FamilyMembersList', () => {
   });
 
   it('does not show remove button for non-owners', () => {
-    render(<FamilyMembersList {...defaultProps} isOwner={false} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} isOwner={false} />);
 
     expect(screen.queryByText('Remove')).not.toBeInTheDocument();
   });
@@ -79,7 +80,7 @@ describe('FamilyMembersList', () => {
   it('calls onRemoveMember when remove button is clicked', () => {
     const mockOnRemoveMember = jest.fn();
     
-    render(
+    renderWithI18n(
       <FamilyMembersList 
         {...defaultProps} 
         isOwner={true}
@@ -95,7 +96,7 @@ describe('FamilyMembersList', () => {
   });
 
   it('displays correct role badges', () => {
-    render(<FamilyMembersList {...defaultProps} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} />);
 
     expect(screen.getByText('OWNER')).toBeInTheDocument();
     expect(screen.getByText('ADMIN')).toBeInTheDocument();
@@ -103,7 +104,7 @@ describe('FamilyMembersList', () => {
   });
 
   it('displays correct join dates', () => {
-    render(<FamilyMembersList {...defaultProps} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} />);
 
     expect(screen.getByText(/1\/1\/2023/)).toBeInTheDocument();
     expect(screen.getByText(/1\/2\/2023/)).toBeInTheDocument();
@@ -121,13 +122,13 @@ describe('FamilyMembersList', () => {
       },
     ];
 
-    render(<FamilyMembersList {...defaultProps} members={membersWithMissingDate} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} members={membersWithMissingDate} />);
 
     expect(screen.getByText(/Unknown/)).toBeInTheDocument();
   });
 
   it('generates correct initials for avatars', () => {
-    render(<FamilyMembersList {...defaultProps} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} />);
 
     expect(screen.getAllByLabelText('JD')).toHaveLength(1);
     expect(screen.getAllByLabelText('JS')).toHaveLength(1);
@@ -152,20 +153,20 @@ describe('FamilyMembersList', () => {
       },
     ];
 
-    render(<FamilyMembersList {...defaultProps} members={membersWithMissingNames} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} members={membersWithMissingNames} />);
 
     expect(screen.getByText('Doe')).toBeInTheDocument();
     expect(screen.getByText('Jane')).toBeInTheDocument();
   });
 
   it('handles undefined members gracefully', () => {
-    render(<FamilyMembersList {...defaultProps} members={undefined} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} members={undefined} />);
 
     expect(screen.getByText('Family Members (0)')).toBeInTheDocument();
   });
 
   it('shows correct count with different member counts', () => {
-    render(<FamilyMembersList {...defaultProps} members={[mockMembers[0]]} />);
+    renderWithI18n(<FamilyMembersList {...defaultProps} members={[mockMembers[0]]} />);
 
     expect(screen.getByText('Family Members (1)')).toBeInTheDocument();
   });

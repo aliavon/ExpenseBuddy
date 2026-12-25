@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useLazyQuery, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -14,6 +15,7 @@ import { toaster } from 'baseui/toast';
 import { Spinner, SIZE as SPINNER_SIZE } from 'baseui/spinner';
 
 import { useAuth } from '../../contexts/AuthContext';
+import useFormat from '../../hooks/use-format';
 import {
   CREATE_FAMILY_MUTATION,
   SEARCH_FAMILIES_QUERY,
@@ -21,21 +23,24 @@ import {
   MY_JOIN_REQUESTS_QUERY,
 } from '../../gql/family';
 
-// Validation schemas
-const createFamilySchema = Yup.object({
+const buildCreateFamilySchema = t => Yup.object({
   familyName: Yup.string()
-    .required('Family name is required')
-    .min(2, 'Minimum 2 characters'),
+    .required(t('family.setup.validation.nameRequired'))
+    .min(2, t('family.setup.validation.nameMin', { min: 2 })),
   familyDescription: Yup.string(),
 });
 
-const findFamilySchema = Yup.object({
+const buildFindFamilySchema = t => Yup.object({
   searchTerm: Yup.string()
-    .required('Please enter family name to search')
-    .min(2, 'Minimum 2 characters'),
+    .required(t('family.setup.validation.searchRequired'))
+    .min(2, t('family.setup.validation.searchMin', { min: 2 })),
 });
 
 const FamilySetupPage = () => {
+  const { t } = useTranslation();
+  const { formatDate } = useFormat();
+  const createFamilySchema = useMemo(() => buildCreateFamilySchema(t), [t]);
+  const findFamilySchema = useMemo(() => buildFindFamilySchema(t), [t]);
   const navigate = useNavigate();
   const { user, refetchUser } = useAuth();
   const [setupOption, setSetupOption] = useState('create'); // 'create' | 'find'
@@ -58,13 +63,13 @@ const FamilySetupPage = () => {
   // TODO: Replace with actual mutations when implemented
   const [createFamily] = useMutation(CREATE_FAMILY_MUTATION, {
     onCompleted: async () => {
-      toaster.positive('Family created successfully! Welcome to your new family.');
+      toaster.positive(t('family.setup.created'));
       await refetchUser(); // Refresh user data to get familyId
       navigate('/add');
     },
     onError: error => {
       console.error('Create family error:', error);
-      toaster.negative('Failed to create family. Please try again.');
+      toaster.negative(t('family.setup.createFailed'));
     },
   });
 
@@ -75,19 +80,19 @@ const FamilySetupPage = () => {
     },
     onError: error => {
       console.error('Search families error:', error);
-      toaster.negative('Failed to search families. Please try again.');
+      toaster.negative(t('family.setup.searchFailed'));
       setIsSearching(false);
     },
   });
 
   const [requestJoinFamily] = useMutation(REQUEST_JOIN_FAMILY_MUTATION, {
     onCompleted: () => {
-      toaster.positive('Join request sent! The family owner will be notified via email.');
+      toaster.positive(t('family.setup.joinSent'));
       refetchJoinRequests(); // Refresh the join requests list
     },
     onError: error => {
       console.error('Request join family error:', error);
-      toaster.negative('Failed to send join request. Please try again.');
+      toaster.negative(t('family.setup.joinFailed'));
     },
   });
 
@@ -155,20 +160,17 @@ const FamilySetupPage = () => {
         {/* Header */}
         <Block textAlign="center" marginBottom="scale800">
           <HeadingXLarge marginBottom="scale400">
-            Family Setup
+            {t('family.setup.title')}
           </HeadingXLarge>
           <ParagraphMedium color="contentSecondary">
-            Welcome
-            {' '}
-            {user?.firstName}
-            ! To get started, you need to either create a new family or join an existing one.
+            {t('family.setup.welcome', { name: user?.firstName ?? '' })}
           </ParagraphMedium>
         </Block>
 
         {/* Show user's join requests if any */}
         {joinRequests.length > 0 && (
           <Block marginBottom="scale800">
-            <LabelMedium marginBottom="scale400">Your Family Join Requests:</LabelMedium>
+            <LabelMedium marginBottom="scale400">{t('family.setup.yourRequests')}</LabelMedium>
             {joinRequests.map(request => (
               <Card
                 key={request.id}
@@ -191,19 +193,13 @@ const FamilySetupPage = () => {
                     <Block>
                       <LabelMedium marginBottom="scale200">{request.family.name}</LabelMedium>
                       <ParagraphMedium marginBottom="scale200">
-                        {request.family.description || 'No description provided'}
+                        {request.family.description || t('family.infoCard.noDescription')}
                       </ParagraphMedium>
                       <ParagraphMedium marginBottom="scale200">
-                        Owner:
-                        {' '}
-                        {request.owner.firstName}
-                        {' '}
-                        {request.owner.lastName}
+                        {t('family.setup.owner', { name: `${request.owner.firstName} ${request.owner.lastName}` })}
                       </ParagraphMedium>
                       <ParagraphMedium>
-                        Requested:
-                        {' '}
-                        {new Date(request.requestedAt).toLocaleDateString()}
+                        {t('family.setup.requested', { date: formatDate(request.requestedAt) })}
                       </ParagraphMedium>
                     </Block>
                     <Block>
@@ -217,17 +213,14 @@ const FamilySetupPage = () => {
                         borderRadius="scale100"
                       >
                         <LabelMedium>
-                          {request.status === 'PENDING' && '⏳ Pending'}
-                          {request.status === 'APPROVED' && '✅ Approved'}
-                          {request.status === 'REJECTED' && '❌ Rejected'}
-                          {request.status === 'CANCELLED' && '🚫 Cancelled'}
+                          {t(`family.setup.status.${request.status}`, { defaultValue: '' })}
                         </LabelMedium>
                       </Block>
                     </Block>
                   </Block>
                   {request.responseMessage && (
                     <Block marginTop="scale400">
-                      <LabelMedium>Response:</LabelMedium>
+                      <LabelMedium>{t('family.setup.response')}</LabelMedium>
                       <ParagraphMedium>{request.responseMessage}</ParagraphMedium>
                     </Block>
                   )}
@@ -240,13 +233,13 @@ const FamilySetupPage = () => {
         {joinRequestsLoading && (
           <Block marginBottom="scale600" textAlign="center">
             <Spinner size={SPINNER_SIZE.large} />
-            <ParagraphMedium marginTop="scale400">Loading your requests...</ParagraphMedium>
+            <ParagraphMedium marginTop="scale400">{t('family.setup.loadingRequests')}</ParagraphMedium>
           </Block>
         )}
 
         {/* Setup Option Selection */}
         <Block marginBottom="scale800">
-          <LabelMedium marginBottom="scale400">Choose an option:</LabelMedium>
+          <LabelMedium marginBottom="scale400">{t('family.setup.chooseOption')}</LabelMedium>
           <RadioGroup
             value={setupOption}
             onChange={e => {
@@ -256,10 +249,10 @@ const FamilySetupPage = () => {
             }}
           >
             <Radio value="create">
-              Create a New Family
+              {t('family.setup.optionCreate')}
             </Radio>
             <Radio value="find">
-              Find and Join an Existing Family
+              {t('family.setup.optionFind')}
             </Radio>
           </RadioGroup>
         </Block>
@@ -267,7 +260,7 @@ const FamilySetupPage = () => {
         {/* Create Family Form */}
         {setupOption === 'create' && (
           <Block>
-            <HeadingMedium marginBottom="scale600">Create Your Family</HeadingMedium>
+            <HeadingMedium marginBottom="scale600">{t('family.setup.createTitle')}</HeadingMedium>
             <Formik
               initialValues={{
                 familyName: '',
@@ -287,12 +280,12 @@ const FamilySetupPage = () => {
               }) => (
                 <form onSubmit={handleSubmit}>
                   <FormControl
-                    label="Family Name *"
+                    label={t('family.setup.nameLabel')}
                     error={touched.familyName && errors.familyName ? errors.familyName : null}
                   >
                     <Input
                       name="familyName"
-                      placeholder="Enter your family name (e.g., Smith Family)"
+                      placeholder={t('family.setup.namePlaceholder')}
                       value={values.familyName}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -302,12 +295,12 @@ const FamilySetupPage = () => {
                   </FormControl>
 
                   <FormControl
-                    label="Family Description (Optional)"
+                    label={t('family.setup.descriptionLabel')}
                     error={touched.familyDescription && errors.familyDescription ? errors.familyDescription : null}
                   >
                     <Input
                       name="familyDescription"
-                      placeholder="Brief description of your family"
+                      placeholder={t('family.setup.descriptionPlaceholder')}
                       value={values.familyDescription}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -324,7 +317,7 @@ const FamilySetupPage = () => {
                       disabled={isSubmitting}
                       overrides={{ Root: { style: { width: '100%' } } }}
                     >
-                      Create Family
+                      {t('family.setup.createButton')}
                     </Button>
                   </Block>
                 </form>
@@ -336,7 +329,7 @@ const FamilySetupPage = () => {
         {/* Find Family Form */}
         {setupOption === 'find' && (
           <Block>
-            <HeadingMedium marginBottom="scale600">Find an Existing Family</HeadingMedium>
+            <HeadingMedium marginBottom="scale600">{t('family.setup.findTitle')}</HeadingMedium>
 
             <Formik
               initialValues={{ searchTerm: '' }}
@@ -354,12 +347,12 @@ const FamilySetupPage = () => {
               }) => (
                 <form onSubmit={handleSubmit}>
                   <FormControl
-                    label="Search for Family"
+                    label={t('family.setup.searchLabel')}
                     error={touched.searchTerm && errors.searchTerm ? errors.searchTerm : null}
                   >
                     <Input
                       name="searchTerm"
-                      placeholder="Enter family name to search"
+                      placeholder={t('family.setup.searchPlaceholder')}
                       value={values.searchTerm}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -376,7 +369,7 @@ const FamilySetupPage = () => {
                       disabled={isSubmitting || isSearching}
                       overrides={{ Root: { style: { width: '100%' } } }}
                     >
-                      Search Families
+                      {t('family.setup.searchButton')}
                     </Button>
                   </Block>
                 </form>
@@ -387,13 +380,13 @@ const FamilySetupPage = () => {
             {isSearching && (
               <Block textAlign="center" paddingTop="scale600">
                 <Spinner size={SIZE.medium} />
-                <ParagraphMedium marginTop="scale400">Searching families...</ParagraphMedium>
+                <ParagraphMedium marginTop="scale400">{t('family.setup.searching')}</ParagraphMedium>
               </Block>
             )}
 
             {searchResults.length > 0 && (
               <Block>
-                <LabelMedium marginBottom="scale400">Search Results:</LabelMedium>
+                <LabelMedium marginBottom="scale400">{t('family.setup.results')}</LabelMedium>
                 {searchResults.map(family => (
                   <Card key={family.id} overrides={{ Root: { style: { marginBottom: '16px' } } }}>
                     <StyledBody>
@@ -408,17 +401,10 @@ const FamilySetupPage = () => {
                             <ParagraphMedium marginBottom="scale200">{family.description}</ParagraphMedium>
                           )}
                           <ParagraphMedium color="contentSecondary">
-                            Owner:
-                            {' '}
-                            {family.owner.firstName}
-                            {' '}
-                            {family.owner.lastName}
-                            {' '}
-                            •
-                            {' '}
-                            {family.memberCount}
-                            {' '}
-                            members
+                            {t('family.setup.ownerMembers', {
+                              name: `${family.owner.firstName} ${family.owner.lastName}`,
+                              count: family.memberCount,
+                            })}
                           </ParagraphMedium>
                         </Block>
                         <Button
@@ -426,7 +412,7 @@ const FamilySetupPage = () => {
                           size={SIZE.compact}
                           onClick={() => handleRequestJoin(family.id)}
                         >
-                          Request to Join
+                          {t('family.setup.requestJoin')}
                         </Button>
                       </Block>
                     </StyledBody>
@@ -438,7 +424,7 @@ const FamilySetupPage = () => {
             {!isSearching && searchResults.length === 0 && hasSearched && (
               <Block textAlign="center" paddingTop="scale600">
                 <ParagraphMedium color="contentSecondary">
-                  No families found with that name. Try a different search term.
+                  {t('family.setup.noResults')}
                 </ParagraphMedium>
               </Block>
             )}
