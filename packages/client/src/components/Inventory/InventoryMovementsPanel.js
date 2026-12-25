@@ -5,10 +5,13 @@ import { Spinner } from 'baseui/spinner';
 import { Notification } from 'baseui/notification';
 import { LabelMedium, ParagraphSmall } from 'baseui/typography';
 import { Button, SIZE } from 'baseui/button';
+import { useTranslation } from 'react-i18next';
 
 import { GET_INVENTORY_MOVEMENTS_QUERY } from '../../gql/inventory';
+import { getInventoryReasonLabelKey } from '../../constants/inventoryReasons';
 
 const InventoryMovementsPanel = ({ itemId, itemLabel, onClear }) => {
+  const { t } = useTranslation();
   const { data, loading, error } = useQuery(GET_INVENTORY_MOVEMENTS_QUERY, {
     skip: !itemId,
     variables: {
@@ -28,7 +31,7 @@ const InventoryMovementsPanel = ({ itemId, itemLabel, onClear }) => {
         testid="inventory-movements-empty"
       >
         <ParagraphSmall color="contentSecondary">
-          Select “Movements” on a row to load history for that item.
+          {t('inventory.movements.empty')}
         </ParagraphSmall>
       </Block>
     );
@@ -48,14 +51,12 @@ const InventoryMovementsPanel = ({ itemId, itemLabel, onClear }) => {
         marginBottom="scale400"
       >
         <LabelMedium>
-          Movements —
-          {' '}
-          {itemLabel || itemId}
+          {t('inventory.movements.title', { item: itemLabel || itemId })}
         </LabelMedium>
         <Button
           size={SIZE.mini} kind="tertiary"
           onClick={onClear}>
-          Clear
+          {t('inventory.movements.clear')}
         </Button>
       </Block>
 
@@ -87,7 +88,7 @@ const InventoryMovementsPanel = ({ itemId, itemLabel, onClear }) => {
                 {' → '}
                 {m.resultingQuantity != null ? m.resultingQuantity : '—'}
                 {' · '}
-                {m.reason}
+                {t(getInventoryReasonLabelKey(m.reason), { defaultValue: m.reason })}
                 {m.note ? ` — ${m.note}` : ''}
               </ParagraphSmall>
             </li>
@@ -95,7 +96,7 @@ const InventoryMovementsPanel = ({ itemId, itemLabel, onClear }) => {
           {(!data?.getInventoryMovements?.items ||
             data.getInventoryMovements.items.length === 0) && (
             <ParagraphSmall color="contentSecondary">
-              No movements yet.
+              {t('inventory.movements.none')}
             </ParagraphSmall>
           )}
         </ul>

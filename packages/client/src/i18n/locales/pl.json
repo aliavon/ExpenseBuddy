@@ -302,7 +302,74 @@
     }
   },
   "inventory": {
-    "title": "Zapasy"
+    "title": "Zapasy",
+    "page": {
+      "intro": "Śledź ilości dla każdej pozycji katalogu. Użyj „Koryguj ilość” przy zużyciu lub poprawkach.",
+      "addLine": "Dodaj pozycję",
+      "lowStockOnly": "Pokaż tylko niski stan",
+      "lowStockFilterOn": "Filtr niskiego stanu włączony",
+      "loadFailed": "Nie udało się wczytać zapasów: {{message}}",
+      "previous": "Poprzednia",
+      "next": "Następna",
+      "pageOf": "Strona {{page}} z {{total}}"
+    },
+    "table": {
+      "item": "Pozycja",
+      "category": "Kategoria",
+      "qty": "Ilość",
+      "unit": "Jednostka",
+      "min": "Min",
+      "status": "Stan",
+      "lowStock": "Niski stan",
+      "ok": "OK",
+      "movements": "Ruchy",
+      "adjust": "Koryguj ilość",
+      "edit": "Edytuj pozycję"
+    },
+    "movements": {
+      "empty": "Wybierz „Ruchy” przy wierszu, aby wczytać historię tej pozycji.",
+      "title": "Ruchy — {{item}}",
+      "clear": "Wyczyść",
+      "none": "Brak ruchów."
+    },
+    "reasons": {
+      "PURCHASE": "Zakup",
+      "MANUAL_ADJUST": "Korekta ręczna",
+      "CONSUMPTION": "Zużycie",
+      "LIST_CHECKOUT": "Odhaczenie na liście zakupów",
+      "INITIAL": "Stan początkowy"
+    },
+    "adjust": {
+      "title": "Koryguj ilość",
+      "current": "{{name}} · obecnie: {{quantity}} {{unit}}",
+      "delta": "Zmiana",
+      "deltaCaption": "Wartość dodatnia zwiększa zapas, ujemna zmniejsza (np. zużycie)",
+      "reason": "Powód",
+      "note": "Notatka (opcjonalnie)",
+      "apply": "Zastosuj",
+      "adjusted": "Ilość została skorygowana",
+      "deltaInvalid": "Wpisz zmianę różną od zera (np. -1 lub 2)",
+      "reasonRequired": "Wybierz powód"
+    },
+    "upsert": {
+      "titleEdit": "Edytuj pozycję zapasów",
+      "titleAdd": "Dodaj pozycję zapasów",
+      "item": "Pozycja",
+      "itemCaption": "Wybierz pozycję z katalogu dla tej rodziny",
+      "itemPlaceholder": "Wybierz pozycję",
+      "itemLabel": "Pozycja: <bold>{{name}}</bold> ({{category}})",
+      "unit": "Jednostka",
+      "unitPlaceholder": "np. kg, szt.",
+      "threshold": "Próg niskiego stanu (min)",
+      "quantity": "Obecna ilość (opcjonalnie)",
+      "quantityCaption": "Zostaw puste, aby zachować obecną wartość przy edycji, lub zacznij od 0 dla nowych pozycji",
+      "updated": "Zapasy zostały zaktualizowane",
+      "added": "Pozycja zapasów została dodana",
+      "itemRequired": "Wybierz pozycję",
+      "unitRequired": "Jednostka jest wymagana",
+      "thresholdInvalid": "Próg minimalny musi być liczbą ≥ 0",
+      "quantityInvalid": "Obecna ilość musi być liczbą"
+    }
   },
   "shoppingLists": {
     "title": "Listy zakupów"

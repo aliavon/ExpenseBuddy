@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, screen, waitFor, fireEvent } from '@testing-library/react';
+import i18n from '../../../i18n';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import InventoryPage from '../InventoryPage';
 import { GET_INVENTORY_STOCKS_QUERY } from '../../../gql/inventory';
@@ -74,7 +76,7 @@ describe('InventoryPage', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <InventoryPage />
       </MockedProvider>
@@ -90,6 +92,31 @@ describe('InventoryPage', () => {
     expect(screen.getByText('Inventory')).toBeInTheDocument();
   });
 
+  it('shows the page in Polish with pl', async () => {
+    const mocks = [
+      {
+        request: { query: GET_INVENTORY_STOCKS_QUERY },
+        variableMatcher: () => true,
+        result: { data: successResult },
+      },
+    ];
+
+    renderWithI18n(
+      <MockedProvider mocks={mocks} addTypename={false}>
+        <InventoryPage />
+      </MockedProvider>
+    );
+    await screen.findByTestId('inventory-page');
+    await act(() => i18n.changeLanguage('pl'));
+
+    expect(screen.getByText('Zapasy')).toBeInTheDocument();
+    expect(screen.getByText('Dodaj pozycję')).toBeInTheDocument();
+    expect(screen.getByText('Pokaż tylko niski stan')).toBeInTheDocument();
+    expect(screen.getByText('Strona 1 z 1')).toBeInTheDocument();
+    expect(screen.getByText(/Wybierz „Ruchy”/)).toBeInTheDocument();
+    await act(() => i18n.changeLanguage('en'));
+  });
+
   it('shows error notification when query fails', async () => {
     const mocks = [
       {
@@ -101,7 +128,7 @@ describe('InventoryPage', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <InventoryPage />
       </MockedProvider>
@@ -131,7 +158,7 @@ describe('InventoryPage', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <InventoryPage />
       </MockedProvider>

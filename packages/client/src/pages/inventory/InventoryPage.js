@@ -7,6 +7,7 @@ import { Spinner } from 'baseui/spinner';
 import { Notification } from 'baseui/notification';
 import { LabelLarge, ParagraphSmall } from 'baseui/typography';
 import { Tag, KIND } from 'baseui/tag';
+import { useTranslation } from 'react-i18next';
 
 import { Plus } from '../../icons';
 import {
@@ -20,6 +21,7 @@ import { GET_INVENTORY_STOCKS_QUERY } from '../../gql/inventory';
 const PAGE_SIZE = 25;
 
 const InventoryPage = () => {
+  const { t } = useTranslation();
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [movementsItemId, setMovementsItemId] = useState(null);
@@ -85,9 +87,7 @@ const InventoryPage = () => {
           kind="negative"
           overrides={{ Body: { style: { width: '100%' } } }}
         >
-          Failed to load inventory:
-          {' '}
-          {error.message}
+          {t('inventory.page.loadFailed', { message: error.message })}
         </Notification>
       </Block>
     );
@@ -106,19 +106,19 @@ const InventoryPage = () => {
         flexWrap
         marginBottom="scale600"
       >
-        <LabelLarge>Inventory</LabelLarge>
+        <LabelLarge>{t('inventory.title')}</LabelLarge>
         <Button
           size={SIZE.compact}
           shape={SHAPE.pill}
           onClick={openAdd}
           startEnhancer={() => <Plus size={18} />}
         >
-          Add line
+          {t('inventory.page.addLine')}
         </Button>
       </Block>
 
       <ParagraphSmall marginBottom="scale500" color="contentSecondary">
-        Track quantities per catalog item. Use Adjust for consumption or corrections.
+        {t('inventory.page.intro')}
       </ParagraphSmall>
 
       <Block
@@ -135,11 +135,11 @@ const InventoryPage = () => {
             setPage(1);
           }}
         >
-          Show low stock only
+          {t('inventory.page.lowStockOnly')}
         </Checkbox>
         {lowStockOnly && (
           <Tag closeable={false} kind={KIND.warning}>
-            Low-stock filter on
+            {t('inventory.page.lowStockFilterOn')}
           </Tag>
         )}
       </Block>
@@ -165,16 +165,10 @@ const InventoryPage = () => {
           disabled={page <= 1}
           onClick={() => setPage(p => Math.max(1, p - 1))}
         >
-          Previous
+          {t('inventory.page.previous')}
         </Button>
         <ParagraphSmall>
-          Page
-          {' '}
-          {page}
-          {' '}
-          of
-          {' '}
-          {totalPages || 1}
+          {t('inventory.page.pageOf', { page, total: totalPages || 1 })}
         </ParagraphSmall>
         <Button
           size={SIZE.compact}
@@ -182,7 +176,7 @@ const InventoryPage = () => {
           disabled={page >= totalPages}
           onClick={() => setPage(p => p + 1)}
         >
-          Next
+          {t('inventory.page.next')}
         </Button>
       </Block>
 

@@ -13,11 +13,13 @@ import { FormControl } from 'baseui/form-control';
 import { useMutation, useQuery } from '@apollo/client';
 import { toaster } from 'baseui/toast';
 import { ParagraphSmall } from 'baseui/typography';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { GET_ITEMS_QUERY } from '../../gql/item';
 import { UPSERT_INVENTORY_STOCK_MUTATION } from '../../gql/inventory';
 
 const UpsertInventoryModal = ({ isOpen, onClose, refetch, initialStock }) => {
+  const { t } = useTranslation();
   const isEdit = Boolean(initialStock);
   const { data: itemsData, loading: itemsLoading } = useQuery(GET_ITEMS_QUERY, {
     skip: !isOpen || isEdit,
@@ -62,7 +64,7 @@ const UpsertInventoryModal = ({ isOpen, onClose, refetch, initialStock }) => {
   const [upsertStock, { loading }] = useMutation(UPSERT_INVENTORY_STOCK_MUTATION, {
     onCompleted: () => {
       toaster.positive(
-        isEdit ? 'Inventory updated' : 'Inventory line added',
+        isEdit ? t('inventory.upsert.updated') : t('inventory.upsert.added'),
         {}
       );
       refetch();
@@ -78,16 +80,16 @@ const UpsertInventoryModal = ({ isOpen, onClose, refetch, initialStock }) => {
       ? initialStock.item.id
       : itemSelection[0]?.id;
     if (!itemId) {
-      toaster.negative('Select an item', {});
+      toaster.negative(t('inventory.upsert.itemRequired'), {});
       return;
     }
     if (!unit.trim()) {
-      toaster.negative('Unit is required', {});
+      toaster.negative(t('inventory.upsert.unitRequired'), {});
       return;
     }
     const minNum = Number.parseFloat(minThreshold);
     if (Number.isNaN(minNum) || minNum < 0) {
-      toaster.negative('Min threshold must be a number ≥ 0', {});
+      toaster.negative(t('inventory.upsert.thresholdInvalid'), {});
       return;
     }
     const input = {
@@ -98,7 +100,7 @@ const UpsertInventoryModal = ({ isOpen, onClose, refetch, initialStock }) => {
     if (currentQuantity.trim() !== '') {
       const q = Number.parseFloat(currentQuantity);
       if (Number.isNaN(q)) {
-        toaster.negative('Current quantity must be a number', {});
+        toaster.negative(t('inventory.upsert.quantityInvalid'), {});
         return;
       }
       input.currentQuantity = q;
@@ -116,39 +118,37 @@ const UpsertInventoryModal = ({ isOpen, onClose, refetch, initialStock }) => {
       animate
     >
       <ModalHeader>
-        {isEdit ? 'Edit inventory line' : 'Add inventory line'}
+        {isEdit ? t('inventory.upsert.titleEdit') : t('inventory.upsert.titleAdd')}
       </ModalHeader>
       <ModalBody>
         {isEdit ? (
           <ParagraphSmall marginBottom="scale500">
-            Item:
-            {' '}
-            <strong>{initialStock.item.name}</strong>
-            {' '}
-            (
-            {initialStock.item.category || '—'}
-            )
+            <Trans
+              i18nKey="inventory.upsert.itemLabel"
+              values={{ name: initialStock.item.name, category: initialStock.item.category || '—' }}
+              components={{ bold: <strong /> }}
+            />
           </ParagraphSmall>
         ) : (
-          <FormControl label="Item" caption="Pick a catalog item for this family">
+          <FormControl label={t('inventory.upsert.item')} caption={t('inventory.upsert.itemCaption')}>
             <Select
               options={itemOptions}
               value={itemSelection}
               onChange={p => setItemSelection(p.value || [])}
-              placeholder="Select item"
+              placeholder={t('inventory.upsert.itemPlaceholder')}
               isLoading={itemsLoading}
               clearable={false}
             />
           </FormControl>
         )}
-        <FormControl label="Unit">
+        <FormControl label={t('inventory.upsert.unit')}>
           <Input
             value={unit}
             onChange={e => setUnit(e.target.value)}
-            placeholder="e.g. kg, pcs"
+            placeholder={t('inventory.upsert.unitPlaceholder')}
           />
         </FormControl>
-        <FormControl label="Low-stock threshold (min)">
+        <FormControl label={t('inventory.upsert.threshold')}>
           <Input
             value={minThreshold}
             onChange={e => setMinThreshold(e.target.value)}
@@ -156,8 +156,8 @@ const UpsertInventoryModal = ({ isOpen, onClose, refetch, initialStock }) => {
           />
         </FormControl>
         <FormControl
-          label="Current quantity (optional)"
-          caption="Leave empty to keep existing when editing, or start at 0 for new lines"
+          label={t('inventory.upsert.quantity')}
+          caption={t('inventory.upsert.quantityCaption')}
         >
           <Input
             value={currentQuantity}
@@ -170,14 +170,14 @@ const UpsertInventoryModal = ({ isOpen, onClose, refetch, initialStock }) => {
         <Button
           kind="tertiary" onClick={onClose}
           size={BTN_SIZE.compact}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           onClick={handleSubmit}
           isLoading={loading}
           size={BTN_SIZE.compact}
         >
-          Save
+          {t('common.save')}
         </Button>
       </ModalFooter>
     </Modal>

@@ -302,7 +302,74 @@
     }
   },
   "inventory": {
-    "title": "Inventory"
+    "title": "Inventory",
+    "page": {
+      "intro": "Track quantities per catalog item. Use Adjust for consumption or corrections.",
+      "addLine": "Add line",
+      "lowStockOnly": "Show low stock only",
+      "lowStockFilterOn": "Low-stock filter on",
+      "loadFailed": "Failed to load inventory: {{message}}",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{total}}"
+    },
+    "table": {
+      "item": "Item",
+      "category": "Category",
+      "qty": "Qty",
+      "unit": "Unit",
+      "min": "Min",
+      "status": "Status",
+      "lowStock": "Low stock",
+      "ok": "OK",
+      "movements": "Movements",
+      "adjust": "Adjust qty",
+      "edit": "Edit line"
+    },
+    "movements": {
+      "empty": "Select “Movements” on a row to load history for that item.",
+      "title": "Movements — {{item}}",
+      "clear": "Clear",
+      "none": "No movements yet."
+    },
+    "reasons": {
+      "PURCHASE": "Purchase",
+      "MANUAL_ADJUST": "Manual adjustment",
+      "CONSUMPTION": "Consumption / use",
+      "LIST_CHECKOUT": "Shopping list checkout",
+      "INITIAL": "Initial stock"
+    },
+    "adjust": {
+      "title": "Adjust quantity",
+      "current": "{{name}} · current: {{quantity}} {{unit}}",
+      "delta": "Delta",
+      "deltaCaption": "Positive adds stock, negative removes (e.g. consumption)",
+      "reason": "Reason",
+      "note": "Note (optional)",
+      "apply": "Apply",
+      "adjusted": "Quantity adjusted",
+      "deltaInvalid": "Enter a non-zero delta (e.g. -1 or 2)",
+      "reasonRequired": "Select a reason"
+    },
+    "upsert": {
+      "titleEdit": "Edit inventory line",
+      "titleAdd": "Add inventory line",
+      "item": "Item",
+      "itemCaption": "Pick a catalog item for this family",
+      "itemPlaceholder": "Select item",
+      "itemLabel": "Item: <bold>{{name}}</bold> ({{category}})",
+      "unit": "Unit",
+      "unitPlaceholder": "e.g. kg, pcs",
+      "threshold": "Low-stock threshold (min)",
+      "quantity": "Current quantity (optional)",
+      "quantityCaption": "Leave empty to keep existing when editing, or start at 0 for new lines",
+      "updated": "Inventory updated",
+      "added": "Inventory line added",
+      "itemRequired": "Select an item",
+      "unitRequired": "Unit is required",
+      "thresholdInvalid": "Min threshold must be a number ≥ 0",
+      "quantityInvalid": "Current quantity must be a number"
+    }
   },
   "shoppingLists": {
     "title": "Shopping lists"

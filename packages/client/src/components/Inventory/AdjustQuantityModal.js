@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
   ModalHeader,
@@ -13,11 +13,17 @@ import { FormControl } from 'baseui/form-control';
 import { useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
 import { ParagraphSmall } from 'baseui/typography';
+import { useTranslation } from 'react-i18next';
 
 import { ADJUST_INVENTORY_REASON_OPTIONS } from '../../constants/inventoryReasons';
 import { ADJUST_INVENTORY_QUANTITY_MUTATION } from '../../gql/inventory';
 
 const AdjustQuantityModal = ({ isOpen, onClose, refetch, stock }) => {
+  const { t } = useTranslation();
+  const reasonOptions = useMemo(
+    () => ADJUST_INVENTORY_REASON_OPTIONS.map(({ id, labelKey }) => ({ id, label: t(labelKey) })),
+    [t]
+  );
   const [delta, setDelta] = useState('');
   const [reason, setReason] = useState([]);
   const [note, setNote] = useState('');
@@ -32,7 +38,7 @@ const AdjustQuantityModal = ({ isOpen, onClose, refetch, stock }) => {
 
   const [adjust, { loading }] = useMutation(ADJUST_INVENTORY_QUANTITY_MUTATION, {
     onCompleted: () => {
-      toaster.positive('Quantity adjusted', {});
+      toaster.positive(t('inventory.adjust.adjusted'), {});
       refetch();
       onClose();
     },
@@ -47,12 +53,12 @@ const AdjustQuantityModal = ({ isOpen, onClose, refetch, stock }) => {
     }
     const d = Number.parseFloat(delta, 10);
     if (Number.isNaN(d) || d === 0) {
-      toaster.negative('Enter a non-zero delta (e.g. -1 or 2)', {});
+      toaster.negative(t('inventory.adjust.deltaInvalid'), {});
       return;
     }
     const reasonVal = reason[0]?.id;
     if (!reasonVal) {
-      toaster.negative('Select a reason', {});
+      toaster.negative(t('inventory.adjust.reasonRequired'), {});
       return;
     }
     adjust({
@@ -80,20 +86,18 @@ const AdjustQuantityModal = ({ isOpen, onClose, refetch, stock }) => {
       autoFocus={false}
       animate
     >
-      <ModalHeader>Adjust quantity</ModalHeader>
+      <ModalHeader>{t('inventory.adjust.title')}</ModalHeader>
       <ModalBody>
         <ParagraphSmall marginBottom="scale400">
-          {stock.item.name}
-          {' · '}
-          current:
-          {' '}
-          {stock.currentQuantity}
-          {' '}
-          {stock.unit}
+          {t('inventory.adjust.current', {
+            name: stock.item.name,
+            quantity: stock.currentQuantity,
+            unit: stock.unit,
+          })}
         </ParagraphSmall>
         <FormControl
-          label="Delta"
-          caption="Positive adds stock, negative removes (e.g. consumption)"
+          label={t('inventory.adjust.delta')}
+          caption={t('inventory.adjust.deltaCaption')}
         >
           <Input
             value={delta}
@@ -101,16 +105,16 @@ const AdjustQuantityModal = ({ isOpen, onClose, refetch, stock }) => {
             type="number"
           />
         </FormControl>
-        <FormControl label="Reason">
+        <FormControl label={t('inventory.adjust.reason')}>
           <Select
-            options={ADJUST_INVENTORY_REASON_OPTIONS}
+            options={reasonOptions}
             value={reason}
             onChange={p => setReason(p.value || [])}
-            placeholder="Reason"
+            placeholder={t('inventory.adjust.reason')}
             clearable={false}
           />
         </FormControl>
-        <FormControl label="Note (optional)">
+        <FormControl label={t('inventory.adjust.note')}>
           <Input value={note} onChange={e => setNote(e.target.value)} />
         </FormControl>
       </ModalBody>
@@ -118,14 +122,14 @@ const AdjustQuantityModal = ({ isOpen, onClose, refetch, stock }) => {
         <Button
           kind="tertiary" onClick={onClose}
           size={BTN_SIZE.compact}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           onClick={handleSubmit}
           isLoading={loading}
           size={BTN_SIZE.compact}
         >
-          Apply
+          {t('inventory.adjust.apply')}
         </Button>
       </ModalFooter>
     </Modal>

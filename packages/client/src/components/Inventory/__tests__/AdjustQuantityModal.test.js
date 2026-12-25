@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import AdjustQuantityModal from '../AdjustQuantityModal';
 import { ADJUST_INVENTORY_QUANTITY_MUTATION } from '../../../gql/inventory';
@@ -80,7 +81,7 @@ describe('AdjustQuantityModal', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <AdjustQuantityModal
           isOpen
