@@ -4,7 +4,6 @@ import { Button, SIZE } from 'baseui/button';
 import {
   StatefulDataTable,
   StringColumn,
-  DatetimeColumn,
   CategoricalColumn,
 } from 'baseui/data-table';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +13,7 @@ import FormattedNumberColumn from '../data-table/formatted-number-column';
 
 const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
   const { t } = useTranslation();
-  const { formatMoney } = useFormat();
+  const { formatMoney, formatDate } = useFormat();
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
@@ -29,8 +28,10 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
   }, [data]);
 
   const columns = useMemo(() => [
-    DatetimeColumn({
+    FormattedNumberColumn({
       title: t('income.table.date'),
+      align: 'left',
+      formatValue: value => formatDate(value),
       mapDataToValue: data => {
         // Handle both ISO string and timestamp
         const dateValue = data.date;
@@ -41,7 +42,6 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
         // If it's a timestamp string, convert to number
         return +dateValue;
       },
-      formatString: t('income.table.dateFormat'),
     }),
     FormattedNumberColumn({
       title: t('income.table.amount'),
@@ -68,7 +68,7 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
       title: t('income.table.note'),
       mapDataToValue: data => data.note || '-',
     }),
-  ], [t, formatMoney]);
+  ], [t, formatMoney, formatDate]);
 
   const rowActions = [
     {

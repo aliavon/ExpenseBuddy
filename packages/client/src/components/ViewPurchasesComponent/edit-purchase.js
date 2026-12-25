@@ -10,9 +10,11 @@ import { toaster } from 'baseui/toast';
 import { useTranslation } from 'react-i18next';
 
 import { UPDATE_PURCHASE_DATA } from '../../gql';
+import useDatePickerFormat from '../../hooks/use-date-picker-format';
 
 const EditPurchase = ({ initialData, onClose }) => {
   const { t } = useTranslation();
+  const datePickerFormat = useDatePickerFormat();
   const [formData, setFormData] = useState(initialData);
   const [updatePurchase, { loading }] = useMutation(UPDATE_PURCHASE_DATA, {
     onCompleted: () => {
@@ -94,6 +96,7 @@ const EditPurchase = ({ initialData, onClose }) => {
 
       {/* Date */}
       <DatePicker
+        {...datePickerFormat}
         value={new Date(parseInt(formData.date, 10))}
         onChange={({ date }) => handleChange('date', date.getTime().toString())}
       />

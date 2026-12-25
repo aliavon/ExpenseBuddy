@@ -7,6 +7,7 @@ import { LabelMedium, LabelLarge } from 'baseui/typography';
 import { useTranslation } from 'react-i18next';
 
 import useFormat from '../../hooks/use-format';
+import useDatePickerFormat from '../../hooks/use-date-picker-format';
 
 import Table from './table-data';
 
@@ -35,6 +36,7 @@ const GET_PURCHASES_BY_DATE = gql`
 const ViewPurchasesComponent = () => {
   const { t } = useTranslation();
   const { formatDate, formatMoney } = useFormat();
+  const datePickerFormat = useDatePickerFormat({ range: true });
   const [dateRange, setDateRange] = useState(() => {
     let date = new Date();
     date.setDate(1);
@@ -71,6 +73,7 @@ const ViewPurchasesComponent = () => {
       <LabelLarge>{t('purchases.view.title')}</LabelLarge>
       <FormControl label={t('purchases.view.dateRange')}>
         <DatePicker
+          {...datePickerFormat}
           value={dateRange}
           onChange={({ date }) => setDateRange(Array.isArray(date) ? date : [date])}
           range

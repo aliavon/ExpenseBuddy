@@ -51,5 +51,6 @@ describe('ShoppingListsPage', () => {
       expect(screen.getByTestId('shopping-lists-page')).toBeInTheDocument();
     });
     expect(screen.getByText('Weekly')).toBeInTheDocument();
+    expect(screen.getByText('Updated 1/1/2024')).toBeInTheDocument();
   });
 });

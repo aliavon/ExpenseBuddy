@@ -6,11 +6,13 @@ import { Button } from 'baseui/button';
 import { useTranslation } from 'react-i18next';
 
 import useBreakpoint from '../../hooks/use-breakpoint';
+import useDatePickerFormat from '../../hooks/use-date-picker-format';
 import { BREAKPOINT, MIN_TOUCH_TARGET } from '../../constants/breakpoints';
 
 const FamilyIncomeFilters = ({ initialFilters, onFilterChange }) => {
   const { t } = useTranslation();
   const isMobile = useBreakpoint() === BREAKPOINT.MOBILE;
+  const datePickerFormat = useDatePickerFormat({ range: true });
   // Initialize from parent's filters
   const [dateRange, setDateRange] = useState(() => {
     if (initialFilters?.dateFrom && initialFilters?.dateTo) {
@@ -42,10 +44,10 @@ const FamilyIncomeFilters = ({ initialFilters, onFilterChange }) => {
       <Block width="100%">
         <FormControl label={t('income.filters.dateRange')}>
           <Datepicker
+            {...datePickerFormat}
             value={dateRange}
             onChange={({ date }) => setDateRange(date)}
             range
-            formatString="yyyy-MM-dd"
             placeholder={t('income.filters.placeholder')}
           />
         </FormControl>

@@ -10,6 +10,8 @@
     },
     "languageSaveFailed": "Could not save your language preference",
     "currencySymbol": "zł",
+    "dateFormat": "MM/dd/yyyy",
+    "dateMask": "99/99/9999",
     "form": {
       "categoryPlaceholder": "Select or create a category",
       "namePlaceholder": "Select or add Name"
@@ -175,7 +177,6 @@
       "dateRange": "Select Date Range",
       "sum": "Sum:",
       "last": "Last: ",
-      "dateFormat": "MM/dd/yyyy",
       "columns": {
         "name": "Name",
         "quantity": "Quantity",
@@ -241,8 +242,7 @@
       "periodicity": "Periodicity",
       "note": "Note",
       "edit": "Edit",
-      "delete": "Delete",
-      "dateFormat": "MM/dd/yyyy"
+      "delete": "Delete"
     },
     "periodicity": {
       "ONE_TIME": "One-time",

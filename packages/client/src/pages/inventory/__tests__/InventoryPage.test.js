@@ -26,6 +26,7 @@ jest.mock('baseui/data-table', () => ({
   },
   StringColumn: jest.fn(() => ({})),
   NumericalColumn: jest.fn(() => ({})),
+  CustomColumn: jest.fn(() => ({})),
 }));
 
 jest.mock('baseui/toast', () => ({
