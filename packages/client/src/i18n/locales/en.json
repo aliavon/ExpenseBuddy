@@ -20,7 +20,18 @@
     "purchases": "Purchases",
     "income": "Income",
     "inventory": "Inventory",
-    "shoppingLists": "Shopping lists"
+    "shoppingLists": "Shopping lists",
+    "addPurchases": "Add Purchases",
+    "viewPurchases": "View Purchases",
+    "familyIncome": "Family Income",
+    "familyDashboard": "Family Dashboard",
+    "inFamily": "In Family",
+    "noFamily": "No Family",
+    "userFallback": "User",
+    "loggedOut": "Successfully logged out",
+    "logoutError": "Logout error",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "auth": {
     "login": "Log in",

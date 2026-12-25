@@ -1,28 +1,11 @@
 import routes from '../../constants/routes';
 
+// titleKey is translated where the navigation is rendered; itemId is the route
 export const navItems = [
-  {
-    title: 'Add Purchases',
-    itemId: '/add',
-  },
-  {
-    title: 'View Purchases',
-    itemId: '/view',
-  },
-  {
-    title: 'Inventory',
-    itemId: routes.inventory,
-  },
-  {
-    title: 'Shopping lists',
-    itemId: routes.shoppingLists,
-  },
-  {
-    title: 'Family Income',
-    itemId: '/income',
-  },
-  {
-    title: 'Family Dashboard',
-    itemId: '/family',
-  },
+  { titleKey: 'nav.addPurchases', itemId: '/add' },
+  { titleKey: 'nav.viewPurchases', itemId: '/view' },
+  { titleKey: 'nav.inventory', itemId: routes.inventory },
+  { titleKey: 'nav.shoppingLists', itemId: routes.shoppingLists },
+  { titleKey: 'nav.familyIncome', itemId: '/income' },
+  { titleKey: 'nav.familyDashboard', itemId: '/family' },
 ];
