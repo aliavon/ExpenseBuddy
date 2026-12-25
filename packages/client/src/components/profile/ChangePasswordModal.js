@@ -4,6 +4,9 @@ import { LabelMedium, ParagraphSmall } from 'baseui/typography';
 import { Modal, ModalHeader, ModalBody, ModalFooter, ModalButton, ROLE } from 'baseui/modal';
 import { Input } from 'baseui/input';
 import { KIND } from 'baseui/button';
+import { useTranslation } from 'react-i18next';
+
+const MIN_PASSWORD_LENGTH = 8;
 
 const ChangePasswordModal = ({
   isOpen,
@@ -13,8 +16,9 @@ const ChangePasswordModal = ({
   onSave,
   loading = false,
 }) => {
+  const { t } = useTranslation();
   const passwordsMatch = passwordData.newPassword === passwordData.confirmPassword;
-  const hasValidLength = passwordData.newPassword.length >= 8;
+  const hasValidLength = passwordData.newPassword.length >= MIN_PASSWORD_LENGTH;
 
   return (
     <Modal
@@ -22,44 +26,44 @@ const ChangePasswordModal = ({
       isOpen={isOpen}
       role={ROLE.dialog}
     >
-      <ModalHeader>Change Password</ModalHeader>
+      <ModalHeader>{t('profile.passwordModal.title')}</ModalHeader>
       <ModalBody>
         <Block marginBottom="scale600">
-          <LabelMedium marginBottom="scale300">Current Password</LabelMedium>
+          <LabelMedium marginBottom="scale300">{t('profile.passwordModal.current')}</LabelMedium>
           <Input
             type="password"
             value={passwordData.currentPassword}
             onChange={e => onPasswordChange('currentPassword', e.target.value)}
-            placeholder="Enter current password..."
+            placeholder={t('profile.passwordModal.currentPlaceholder')}
           />
         </Block>
         <Block marginBottom="scale600">
-          <LabelMedium marginBottom="scale300">New Password</LabelMedium>
+          <LabelMedium marginBottom="scale300">{t('profile.passwordModal.new')}</LabelMedium>
           <Input
             type="password"
             value={passwordData.newPassword}
             onChange={e => onPasswordChange('newPassword', e.target.value)}
-            placeholder="Enter new password (min 8 characters)..."
+            placeholder={t('profile.passwordModal.newPlaceholder', { min: MIN_PASSWORD_LENGTH })}
           />
         </Block>
         <Block marginBottom="scale600">
-          <LabelMedium marginBottom="scale300">Confirm New Password</LabelMedium>
+          <LabelMedium marginBottom="scale300">{t('profile.passwordModal.confirm')}</LabelMedium>
           <Input
             type="password"
             value={passwordData.confirmPassword}
             onChange={e => onPasswordChange('confirmPassword', e.target.value)}
-            placeholder="Confirm new password..."
+            placeholder={t('profile.passwordModal.confirmPlaceholder')}
           />
         </Block>
         {passwordData.newPassword && passwordData.confirmPassword &&
           !passwordsMatch && (
           <ParagraphSmall color="#D44333">
-            Passwords do not match
+            {t('profile.passwordModal.mismatch')}
           </ParagraphSmall>
         )}
         {passwordData.newPassword && !hasValidLength && (
           <ParagraphSmall color="#D44333">
-            Password must be at least 8 characters long
+            {t('profile.passwordModal.tooShort', { min: MIN_PASSWORD_LENGTH })}
           </ParagraphSmall>
         )}
       </ModalBody>
@@ -69,7 +73,7 @@ const ChangePasswordModal = ({
           onClick={onClose}
           disabled={loading}
         >
-          Cancel
+          {t('common.cancel')}
         </ModalButton>
         <ModalButton
           onClick={onSave}
@@ -83,7 +87,7 @@ const ChangePasswordModal = ({
           }
           isLoading={loading}
         >
-          {loading ? 'Changing...' : 'Change Password'}
+          {loading ? t('profile.passwordModal.changing') : t('profile.passwordModal.button')}
         </ModalButton>
       </ModalFooter>
     </Modal>

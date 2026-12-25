@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import PersonalSettingsButtons from '../PersonalSettingsButtons';
 
 describe('PersonalSettingsButtons', () => {
@@ -14,7 +15,7 @@ describe('PersonalSettingsButtons', () => {
   });
 
   it('renders all buttons correctly', () => {
-    render(<PersonalSettingsButtons {...defaultProps} />);
+    renderWithI18n(<PersonalSettingsButtons {...defaultProps} />);
 
     expect(screen.getByText('Personal Settings')).toBeInTheDocument();
     expect(screen.getByText('✏️ Edit Personal Information')).toBeInTheDocument();
@@ -25,7 +26,7 @@ describe('PersonalSettingsButtons', () => {
   it('calls onEditProfileClick when edit profile button is clicked', () => {
     const mockOnEditProfileClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <PersonalSettingsButtons 
         {...defaultProps} 
         onEditProfileClick={mockOnEditProfileClick} 
@@ -41,7 +42,7 @@ describe('PersonalSettingsButtons', () => {
   it('calls onChangePasswordClick when change password button is clicked', () => {
     const mockOnChangePasswordClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <PersonalSettingsButtons 
         {...defaultProps} 
         onChangePasswordClick={mockOnChangePasswordClick} 
@@ -57,7 +58,7 @@ describe('PersonalSettingsButtons', () => {
   it('calls onChangeEmailClick when change email button is clicked', () => {
     const mockOnChangeEmailClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <PersonalSettingsButtons 
         {...defaultProps} 
         onChangeEmailClick={mockOnChangeEmailClick} 
@@ -71,7 +72,7 @@ describe('PersonalSettingsButtons', () => {
   });
 
   it('renders section title', () => {
-    render(<PersonalSettingsButtons {...defaultProps} />);
+    renderWithI18n(<PersonalSettingsButtons {...defaultProps} />);
 
     expect(screen.getByText('Personal Settings')).toBeInTheDocument();
   });
@@ -81,7 +82,7 @@ describe('PersonalSettingsButtons', () => {
     const mockOnChangePasswordClick = jest.fn();
     const mockOnChangeEmailClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <PersonalSettingsButtons 
         onEditProfileClick={mockOnEditProfileClick}
         onChangePasswordClick={mockOnChangePasswordClick}
@@ -101,7 +102,7 @@ describe('PersonalSettingsButtons', () => {
   it('handles multiple clicks correctly', () => {
     const mockOnEditProfileClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <PersonalSettingsButtons 
         {...defaultProps} 
         onEditProfileClick={mockOnEditProfileClick} 
@@ -118,7 +119,7 @@ describe('PersonalSettingsButtons', () => {
   });
 
   it('renders all buttons as interactive elements', () => {
-    render(<PersonalSettingsButtons {...defaultProps} />);
+    renderWithI18n(<PersonalSettingsButtons {...defaultProps} />);
 
     const buttons = screen.getAllByRole('button');
     expect(buttons).toHaveLength(3);
@@ -129,7 +130,7 @@ describe('PersonalSettingsButtons', () => {
   });
 
   it('handles missing handlers gracefully', () => {
-    render(
+    renderWithI18n(
       <PersonalSettingsButtons 
         onEditProfileClick={undefined}
         onChangePasswordClick={undefined}
@@ -144,7 +145,7 @@ describe('PersonalSettingsButtons', () => {
   });
 
   it('does not call handlers if they are undefined', () => {
-    render(
+    renderWithI18n(
       <PersonalSettingsButtons 
         onEditProfileClick={undefined}
         onChangePasswordClick={undefined}
@@ -159,7 +160,7 @@ describe('PersonalSettingsButtons', () => {
   });
 
   it('shows correct button text with emojis', () => {
-    render(<PersonalSettingsButtons {...defaultProps} />);
+    renderWithI18n(<PersonalSettingsButtons {...defaultProps} />);
 
     expect(screen.getByText('✏️ Edit Personal Information')).toBeInTheDocument();
     expect(screen.getByText('🔒 Change Password')).toBeInTheDocument();
@@ -167,7 +168,7 @@ describe('PersonalSettingsButtons', () => {
   });
 
   it('maintains button order', () => {
-    render(<PersonalSettingsButtons {...defaultProps} />);
+    renderWithI18n(<PersonalSettingsButtons {...defaultProps} />);
 
     const buttons = screen.getAllByRole('button');
     
@@ -181,7 +182,7 @@ describe('PersonalSettingsButtons', () => {
     const mockOnChangePasswordClick = jest.fn();
     const mockOnChangeEmailClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <PersonalSettingsButtons 
         onEditProfileClick={mockOnEditProfileClick}
         onChangePasswordClick={mockOnChangePasswordClick}
@@ -200,7 +201,7 @@ describe('PersonalSettingsButtons', () => {
   });
 
   it('renders with correct structure', () => {
-    render(<PersonalSettingsButtons {...defaultProps} />);
+    renderWithI18n(<PersonalSettingsButtons {...defaultProps} />);
 
     // Check that title and buttons are properly structured
     const title = screen.getByText('Personal Settings');

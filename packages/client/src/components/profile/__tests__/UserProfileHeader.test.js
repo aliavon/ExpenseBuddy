@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import UserProfileHeader from '../UserProfileHeader';
 
 describe('UserProfileHeader', () => {
@@ -21,7 +22,7 @@ describe('UserProfileHeader', () => {
   });
 
   it('renders user information correctly', () => {
-    render(<UserProfileHeader {...defaultProps} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} />);
 
     expect(screen.getByText('John Doe')).toBeInTheDocument();
     expect(screen.getByText('john@test.com')).toBeInTheDocument();
@@ -29,7 +30,7 @@ describe('UserProfileHeader', () => {
   });
 
   it('shows correct avatar initials', () => {
-    render(<UserProfileHeader {...defaultProps} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} />);
 
     // Check that avatar exists with correct aria-label
     expect(screen.getByLabelText('JD')).toBeInTheDocument();
@@ -41,7 +42,7 @@ describe('UserProfileHeader', () => {
       isEmailVerified: false,
     };
 
-    render(<UserProfileHeader {...defaultProps} user={unverifiedUser} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={unverifiedUser} />);
 
     expect(screen.getByText('⚠️ Not verified')).toBeInTheDocument();
   });
@@ -49,7 +50,7 @@ describe('UserProfileHeader', () => {
   it('calls onLogoutClick when logout button is clicked', () => {
     const mockOnLogoutClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <UserProfileHeader 
         {...defaultProps} 
         onLogoutClick={mockOnLogoutClick} 
@@ -69,7 +70,7 @@ describe('UserProfileHeader', () => {
       lastName: 'Doe',
     };
 
-    render(<UserProfileHeader {...defaultProps} user={userWithMissingFirstName} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={userWithMissingFirstName} />);
 
     expect(screen.getByText('Doe')).toBeInTheDocument();
   });
@@ -81,19 +82,19 @@ describe('UserProfileHeader', () => {
       lastName: '',
     };
 
-    render(<UserProfileHeader {...defaultProps} user={userWithMissingLastName} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={userWithMissingLastName} />);
 
     expect(screen.getByText('John')).toBeInTheDocument();
   });
 
   it('handles null user gracefully', () => {
-    render(<UserProfileHeader {...defaultProps} user={null} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={null} />);
 
     expect(screen.getByText('Logout')).toBeInTheDocument();
   });
 
   it('handles undefined user gracefully', () => {
-    render(<UserProfileHeader {...defaultProps} user={undefined} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={undefined} />);
 
     expect(screen.getByText('Logout')).toBeInTheDocument();
   });
@@ -104,27 +105,27 @@ describe('UserProfileHeader', () => {
       email: 'different@test.com',
     };
 
-    render(<UserProfileHeader {...defaultProps} user={userWithDifferentEmail} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={userWithDifferentEmail} />);
 
     expect(screen.getByText('different@test.com')).toBeInTheDocument();
   });
 
   it('shows correct colors for verification status', () => {
     const verifiedUser = { ...mockUser, isEmailVerified: true };
-    render(<UserProfileHeader {...defaultProps} user={verifiedUser} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={verifiedUser} />);
 
     expect(screen.getByText('✓ Verified')).toBeInTheDocument();
   });
 
   it('generates correct initials with different names', () => {
     const testUser = { ...mockUser, firstName: 'Alice', lastName: 'Smith' };
-    render(<UserProfileHeader {...defaultProps} user={testUser} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={testUser} />);
 
     expect(screen.getByLabelText('AS')).toBeInTheDocument();
   });
 
   it('renders logout button with correct properties', () => {
-    render(<UserProfileHeader {...defaultProps} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} />);
 
     const logoutButton = screen.getByText('Logout');
     expect(logoutButton).toBeInTheDocument();
@@ -136,7 +137,7 @@ describe('UserProfileHeader', () => {
       email: undefined,
     };
 
-    render(<UserProfileHeader {...defaultProps} user={userWithoutEmail} />);
+    renderWithI18n(<UserProfileHeader {...defaultProps} user={userWithoutEmail} />);
 
     // Should not crash
     expect(screen.getByText('Logout')).toBeInTheDocument();

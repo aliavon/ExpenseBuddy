@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import FamilyInfoSection from '../FamilyInfoSection';
 
 describe('FamilyInfoSection', () => {
@@ -25,7 +26,7 @@ describe('FamilyInfoSection', () => {
   });
 
   it('renders family info correctly', () => {
-    render(<FamilyInfoSection {...defaultProps} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} />);
 
     expect(screen.getByText('Current Family')).toBeInTheDocument();
     expect(screen.getByText('Family Member')).toBeInTheDocument();
@@ -36,7 +37,7 @@ describe('FamilyInfoSection', () => {
   it('calls onDashboardClick when dashboard button is clicked', () => {
     const mockOnDashboardClick = jest.fn();
     
-    render(
+    renderWithI18n(
       <FamilyInfoSection 
         {...defaultProps} 
         onDashboardClick={mockOnDashboardClick} 
@@ -55,7 +56,7 @@ describe('FamilyInfoSection', () => {
       roleInFamily: 'ADMIN',
     };
 
-    render(<FamilyInfoSection {...defaultProps} user={userWithAdminRole} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithAdminRole} />);
 
     expect(screen.getByText('Your role: ADMIN')).toBeInTheDocument();
   });
@@ -66,7 +67,7 @@ describe('FamilyInfoSection', () => {
       roleInFamily: 'MEMBER',
     };
 
-    render(<FamilyInfoSection {...defaultProps} user={userWithMemberRole} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithMemberRole} />);
 
     expect(screen.getByText('Your role: MEMBER')).toBeInTheDocument();
   });
@@ -79,7 +80,7 @@ describe('FamilyInfoSection', () => {
       family: null,
     };
 
-    render(<FamilyInfoSection {...defaultProps} user={userWithoutFamily} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithoutFamily} />);
 
     expect(screen.queryByText('Current Family')).not.toBeInTheDocument();
     expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
@@ -93,19 +94,19 @@ describe('FamilyInfoSection', () => {
       family: undefined,
     };
 
-    render(<FamilyInfoSection {...defaultProps} user={userWithUndefinedFamily} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithUndefinedFamily} />);
 
     expect(screen.queryByText('Current Family')).not.toBeInTheDocument();
   });
 
   it('does not render when user is null', () => {
-    render(<FamilyInfoSection {...defaultProps} user={null} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={null} />);
 
     expect(screen.queryByText('Current Family')).not.toBeInTheDocument();
   });
 
   it('does not render when user is undefined', () => {
-    render(<FamilyInfoSection {...defaultProps} user={undefined} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={undefined} />);
 
     expect(screen.queryByText('Current Family')).not.toBeInTheDocument();
   });
@@ -119,7 +120,7 @@ describe('FamilyInfoSection', () => {
       family: {},
     };
 
-    render(<FamilyInfoSection {...defaultProps} user={userWithEmptyFamily} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithEmptyFamily} />);
 
     // Should still render because family object exists (even if empty)
     expect(screen.getByText('Current Family')).toBeInTheDocument();
@@ -132,13 +133,13 @@ describe('FamilyInfoSection', () => {
       roleInFamily: undefined,
     };
 
-    render(<FamilyInfoSection {...defaultProps} user={userWithoutRole} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithoutRole} />);
 
     expect(screen.getByText('Your role:')).toBeInTheDocument();
   });
 
   it('renders card structure correctly', () => {
-    render(<FamilyInfoSection {...defaultProps} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} />);
 
     // Check for main content
     expect(screen.getByText('Current Family')).toBeInTheDocument();
@@ -146,7 +147,7 @@ describe('FamilyInfoSection', () => {
   });
 
   it('shows correct text labels', () => {
-    render(<FamilyInfoSection {...defaultProps} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} />);
 
     expect(screen.getByText('Current Family')).toBeInTheDocument();
     expect(screen.getByText('Family Member')).toBeInTheDocument();
@@ -163,7 +164,7 @@ describe('FamilyInfoSection', () => {
       },
     };
 
-    render(<FamilyInfoSection {...defaultProps} user={userWithDifferentFamily} />);
+    renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithDifferentFamily} />);
 
     expect(screen.getByText('Your role: MEMBER')).toBeInTheDocument();
     // Family name is not shown in this component, only the role
@@ -172,7 +173,7 @@ describe('FamilyInfoSection', () => {
   it('preserves button functionality with different props', () => {
     const alternativeHandler = jest.fn();
     
-    render(
+    renderWithI18n(
       <FamilyInfoSection 
         user={mockUserWithFamily}
         onDashboardClick={alternativeHandler} 

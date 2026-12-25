@@ -134,7 +134,102 @@
     "title": "Family"
   },
   "profile": {
-    "title": "Profile"
+    "title": "Profile",
+    "header": {
+      "logout": "Logout",
+      "verified": "✓ Verified",
+      "notVerified": "⚠️ Not verified"
+    },
+    "family": {
+      "current": "Current Family",
+      "member": "Family Member",
+      "role": "Your role:",
+      "dashboard": "Dashboard",
+      "roles": {
+        "OWNER": "OWNER",
+        "ADMIN": "ADMIN",
+        "MEMBER": "MEMBER"
+      }
+    },
+    "settings": {
+      "title": "Personal Settings",
+      "editInfo": "✏️ Edit Personal Information",
+      "changePassword": "🔒 Change Password",
+      "changeEmail": "📧 Change Email Address"
+    },
+    "logoutModal": {
+      "title": "Confirm Logout",
+      "message": "Are you sure you want to logout? You will need to login again to access your account.",
+      "confirm": "Logout"
+    },
+    "editModal": {
+      "title": "Edit Personal Information",
+      "firstName": "First Name",
+      "firstNamePlaceholder": "Enter first name...",
+      "lastName": "Last Name",
+      "lastNamePlaceholder": "Enter last name...",
+      "middleName": "Middle Name (Optional)",
+      "middleNamePlaceholder": "Enter middle name...",
+      "save": "Save Changes",
+      "saving": "Saving..."
+    },
+    "passwordModal": {
+      "title": "Change Password",
+      "current": "Current Password",
+      "currentPlaceholder": "Enter current password...",
+      "new": "New Password",
+      "newPlaceholder": "Enter new password (min {{min}} characters)...",
+      "confirm": "Confirm New Password",
+      "confirmPlaceholder": "Confirm new password...",
+      "mismatch": "Passwords do not match",
+      "tooShort": "Password must be at least {{min}} characters long",
+      "button": "Change Password",
+      "changing": "Changing..."
+    },
+    "emailModal": {
+      "title": "Change Email Address",
+      "current": "Current Email",
+      "new": "New Email Address",
+      "newPlaceholder": "Enter new email address...",
+      "currentPassword": "Current Password",
+      "currentPasswordPlaceholder": "Enter current password to confirm...",
+      "notice": "We will send verification emails to both your current and new email addresses.",
+      "button": "Change Email",
+      "processing": "Processing..."
+    },
+    "telegram": {
+      "title": "Telegram",
+      "connectedAs": "Connected as @{{username}}",
+      "connected": "Connected",
+      "unlink": "Unlink Telegram",
+      "confirmInTelegram": "Confirm the link in Telegram. If this is not you, ignore the message.",
+      "open": "Open Telegram",
+      "cancelLinking": "Cancel linking",
+      "intro": "Connect Telegram to confirm it is your account. The bot stays silent until you use the link from here.",
+      "connect": "Connect Telegram",
+      "unlinkTitle": "Unlink Telegram",
+      "unlinkBody": "This Telegram account will no longer be connected to your profile.",
+      "unlinkButton": "Unlink",
+      "startFailed": "Could not start Telegram linking: {{message}}",
+      "cancelFailed": "Could not cancel Telegram linking: {{message}}",
+      "unlinkFailed": "Could not unlink Telegram: {{message}}",
+      "cancelled": "Telegram linking cancelled",
+      "unlinked": "Telegram unlinked",
+      "expired": "Telegram link expired. You can request a new one."
+    },
+    "toasts": {
+      "updated": "Profile updated successfully!",
+      "updateFailed": "Profile update failed: {{message}}",
+      "passwordChanged": "Password changed successfully!",
+      "passwordFailed": "Password change failed: {{message}}",
+      "emailRequested": "Email change request sent! Check both your current and new email addresses (including spam folder).",
+      "emailFailed": "Email change failed: {{message}}",
+      "loggedOut": "Successfully logged out",
+      "logoutError": "Logout error",
+      "invalidEmail": "Please enter a valid email address",
+      "sameEmail": "New email must be different from current email",
+      "passwordRequired": "Current password is required"
+    }
   },
   "errors": {
     "generic": "Something went wrong"

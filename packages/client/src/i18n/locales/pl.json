@@ -134,7 +134,102 @@
     "title": "Rodzina"
   },
   "profile": {
-    "title": "Profil"
+    "title": "Profil",
+    "header": {
+      "logout": "Wyloguj",
+      "verified": "✓ Zweryfikowany",
+      "notVerified": "⚠️ Niezweryfikowany"
+    },
+    "family": {
+      "current": "Obecna rodzina",
+      "member": "Członek rodziny",
+      "role": "Twoja rola:",
+      "dashboard": "Panel rodziny",
+      "roles": {
+        "OWNER": "Właściciel",
+        "ADMIN": "Administrator",
+        "MEMBER": "Członek"
+      }
+    },
+    "settings": {
+      "title": "Ustawienia osobiste",
+      "editInfo": "✏️ Edytuj dane osobowe",
+      "changePassword": "🔒 Zmień hasło",
+      "changeEmail": "📧 Zmień adres e-mail"
+    },
+    "logoutModal": {
+      "title": "Potwierdź wylogowanie",
+      "message": "Czy na pewno chcesz się wylogować? Aby uzyskać dostęp do konta, będziesz musiał zalogować się ponownie.",
+      "confirm": "Wyloguj"
+    },
+    "editModal": {
+      "title": "Edytuj dane osobowe",
+      "firstName": "Imię",
+      "firstNamePlaceholder": "Wpisz imię...",
+      "lastName": "Nazwisko",
+      "lastNamePlaceholder": "Wpisz nazwisko...",
+      "middleName": "Drugie imię (opcjonalnie)",
+      "middleNamePlaceholder": "Wpisz drugie imię...",
+      "save": "Zapisz zmiany",
+      "saving": "Zapisywanie..."
+    },
+    "passwordModal": {
+      "title": "Zmień hasło",
+      "current": "Obecne hasło",
+      "currentPlaceholder": "Wpisz obecne hasło...",
+      "new": "Nowe hasło",
+      "newPlaceholder": "Wpisz nowe hasło (min. {{min}} znaków)...",
+      "confirm": "Potwierdź nowe hasło",
+      "confirmPlaceholder": "Potwierdź nowe hasło...",
+      "mismatch": "Hasła nie są takie same",
+      "tooShort": "Hasło musi mieć co najmniej {{min}} znaków",
+      "button": "Zmień hasło",
+      "changing": "Zmiana..."
+    },
+    "emailModal": {
+      "title": "Zmień adres e-mail",
+      "current": "Obecny adres e-mail",
+      "new": "Nowy adres e-mail",
+      "newPlaceholder": "Wpisz nowy adres e-mail...",
+      "currentPassword": "Obecne hasło",
+      "currentPasswordPlaceholder": "Wpisz obecne hasło, aby potwierdzić...",
+      "notice": "Wyślemy wiadomości weryfikacyjne zarówno na Twój obecny, jak i na nowy adres e-mail.",
+      "button": "Zmień adres e-mail",
+      "processing": "Przetwarzanie..."
+    },
+    "telegram": {
+      "title": "Telegram",
+      "connectedAs": "Połączono jako @{{username}}",
+      "connected": "Połączono",
+      "unlink": "Odłącz Telegram",
+      "confirmInTelegram": "Potwierdź połączenie w Telegramie. Jeśli to nie Ty, zignoruj wiadomość.",
+      "open": "Otwórz Telegram",
+      "cancelLinking": "Anuluj łączenie",
+      "intro": "Połącz Telegram, aby potwierdzić, że to Twoje konto. Bot milczy, dopóki nie użyjesz stąd linku.",
+      "connect": "Połącz Telegram",
+      "unlinkTitle": "Odłącz Telegram",
+      "unlinkBody": "To konto Telegram nie będzie już połączone z Twoim profilem.",
+      "unlinkButton": "Odłącz",
+      "startFailed": "Nie udało się rozpocząć łączenia z Telegramem: {{message}}",
+      "cancelFailed": "Nie udało się anulować łączenia z Telegramem: {{message}}",
+      "unlinkFailed": "Nie udało się odłączyć Telegrama: {{message}}",
+      "cancelled": "Anulowano łączenie z Telegramem",
+      "unlinked": "Telegram został odłączony",
+      "expired": "Link do Telegrama wygasł. Możesz poprosić o nowy."
+    },
+    "toasts": {
+      "updated": "Profil został zaktualizowany!",
+      "updateFailed": "Aktualizacja profilu nie powiodła się: {{message}}",
+      "passwordChanged": "Hasło zostało zmienione!",
+      "passwordFailed": "Zmiana hasła nie powiodła się: {{message}}",
+      "emailRequested": "Prośba o zmianę adresu e-mail została wysłana! Sprawdź skrzynki obecnego i nowego adresu (także folder spam).",
+      "emailFailed": "Zmiana adresu e-mail nie powiodła się: {{message}}",
+      "loggedOut": "Wylogowano pomyślnie",
+      "logoutError": "Błąd wylogowania",
+      "invalidEmail": "Wpisz prawidłowy adres e-mail",
+      "sameEmail": "Nowy adres e-mail musi różnić się od obecnego",
+      "passwordRequired": "Obecne hasło jest wymagane"
+    }
   },
   "errors": {
     "generic": "Coś poszło nie tak"

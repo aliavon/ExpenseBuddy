@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import EditProfileModal from '../EditProfileModal';
 import ChangePasswordModal from '../ChangePasswordModal';
 import ChangeEmailModal from '../ChangeEmailModal';
@@ -25,7 +26,7 @@ describe('Profile Modals', () => {
     };
 
     it('renders and handles form changes', () => {
-      render(<EditProfileModal {...defaultProps} />);
+      renderWithI18n(<EditProfileModal {...defaultProps} />);
 
       expect(screen.getByText('Edit Personal Information')).toBeInTheDocument();
       expect(screen.getByDisplayValue('John')).toBeInTheDocument();
@@ -38,7 +39,7 @@ describe('Profile Modals', () => {
     });
 
     it('handles lastName input changes - line 35', () => {
-      render(<EditProfileModal {...defaultProps} />);
+      renderWithI18n(<EditProfileModal {...defaultProps} />);
 
       const lastNameInput = screen.getByDisplayValue('Doe');
       fireEvent.change(lastNameInput, { target: { value: 'Smith' } });
@@ -55,7 +56,7 @@ describe('Profile Modals', () => {
         }
       };
       
-      render(<EditProfileModal {...propsWithMiddleName} />);
+      renderWithI18n(<EditProfileModal {...propsWithMiddleName} />);
 
       const middleNameInput = screen.getByDisplayValue('William');
       fireEvent.change(middleNameInput, { target: { value: 'James' } });
@@ -64,7 +65,7 @@ describe('Profile Modals', () => {
     });
 
     it('handles empty middleName input - line 43', () => {
-      render(<EditProfileModal {...defaultProps} />);
+      renderWithI18n(<EditProfileModal {...defaultProps} />);
 
       const middleNameInput = screen.getByPlaceholderText('Enter middle name...');
       fireEvent.change(middleNameInput, { target: { value: 'Robert' } });
@@ -73,7 +74,7 @@ describe('Profile Modals', () => {
     });
 
     it('calls onSave when save button is clicked', () => {
-      render(<EditProfileModal {...defaultProps} />);
+      renderWithI18n(<EditProfileModal {...defaultProps} />);
       
       const saveButton = screen.getByText('Save Changes');
       fireEvent.click(saveButton);
@@ -82,7 +83,7 @@ describe('Profile Modals', () => {
     });
 
     it('does not render when closed', () => {
-      render(<EditProfileModal {...defaultProps} isOpen={false} />);
+      renderWithI18n(<EditProfileModal {...defaultProps} isOpen={false} />);
       
       expect(screen.queryByText('Edit Personal Information')).not.toBeInTheDocument();
     });
@@ -103,7 +104,7 @@ describe('Profile Modals', () => {
     };
 
     it('renders password form', () => {
-      render(<ChangePasswordModal {...defaultProps} />);
+      renderWithI18n(<ChangePasswordModal {...defaultProps} />);
 
       expect(screen.getByRole('dialog')).toHaveAttribute('aria-label', 'dialog');
       expect(screen.getByPlaceholderText('Enter current password...')).toBeInTheDocument();
@@ -112,7 +113,7 @@ describe('Profile Modals', () => {
     });
 
     it('handles password input changes', () => {
-      render(<ChangePasswordModal {...defaultProps} />);
+      renderWithI18n(<ChangePasswordModal {...defaultProps} />);
 
       const currentPasswordInput = screen.getByPlaceholderText('Enter current password...');
       fireEvent.change(currentPasswordInput, { target: { value: 'oldpass' } });
@@ -121,7 +122,7 @@ describe('Profile Modals', () => {
     });
 
     it('handles newPassword input changes - line 41', () => {
-      render(<ChangePasswordModal {...defaultProps} />);
+      renderWithI18n(<ChangePasswordModal {...defaultProps} />);
 
       const newPasswordInput = screen.getByPlaceholderText('Enter new password (min 8 characters)...');
       fireEvent.change(newPasswordInput, { target: { value: 'newpass123' } });
@@ -130,7 +131,7 @@ describe('Profile Modals', () => {
     });
 
     it('handles confirmPassword input changes - line 50', () => {
-      render(<ChangePasswordModal {...defaultProps} />);
+      renderWithI18n(<ChangePasswordModal {...defaultProps} />);
 
       const confirmPasswordInput = screen.getByPlaceholderText('Confirm new password...');
       fireEvent.change(confirmPasswordInput, { target: { value: 'confirm123' } });
@@ -139,7 +140,7 @@ describe('Profile Modals', () => {
     });
 
     it('calls onSave when change password button is clicked', () => {
-      render(<ChangePasswordModal {...defaultProps} />);
+      renderWithI18n(<ChangePasswordModal {...defaultProps} />);
       
       const saveButton = screen.getByRole('button', { name: 'Change Password' });
       fireEvent.click(saveButton);
@@ -157,7 +158,7 @@ describe('Profile Modals', () => {
         }
       };
       
-      render(<ChangePasswordModal {...propsWithMismatchedPasswords} />);
+      renderWithI18n(<ChangePasswordModal {...propsWithMismatchedPasswords} />);
       
       // Should show "Passwords do not match" when new password and confirm password are different
       expect(screen.getByText('Passwords do not match')).toBeInTheDocument();
@@ -173,7 +174,7 @@ describe('Profile Modals', () => {
         }
       };
       
-      render(<ChangePasswordModal {...propsWithMatchedPasswords} />);
+      renderWithI18n(<ChangePasswordModal {...propsWithMatchedPasswords} />);
       
       // Should NOT show "Passwords do not match" when passwords match
       expect(screen.queryByText('Passwords do not match')).not.toBeInTheDocument();
@@ -189,7 +190,7 @@ describe('Profile Modals', () => {
         }
       };
       
-      render(<ChangePasswordModal {...propsWithEmptyPasswords} />);
+      renderWithI18n(<ChangePasswordModal {...propsWithEmptyPasswords} />);
       
       // Should NOT show "Passwords do not match" when fields are empty
       expect(screen.queryByText('Passwords do not match')).not.toBeInTheDocument();
@@ -201,7 +202,7 @@ describe('Profile Modals', () => {
         loading: true
       };
       
-      render(<ChangePasswordModal {...loadingProps} />);
+      renderWithI18n(<ChangePasswordModal {...loadingProps} />);
       
       // Should show "Changing..." when loading
       expect(screen.getByText('Changing...')).toBeInTheDocument();
@@ -213,7 +214,7 @@ describe('Profile Modals', () => {
         loading: false
       };
       
-      render(<ChangePasswordModal {...normalProps} />);
+      renderWithI18n(<ChangePasswordModal {...normalProps} />);
       
       // Should show "Change Password" button when not loading
       expect(screen.getByRole('button', { name: 'Change Password' })).toBeInTheDocument();
@@ -229,7 +230,7 @@ describe('Profile Modals', () => {
         }
       };
       
-      render(<ChangePasswordModal {...propsWithShortPassword} />);
+      renderWithI18n(<ChangePasswordModal {...propsWithShortPassword} />);
       
       // Should show "Password must be at least 8 characters long" when password is too short
       expect(screen.getByText('Password must be at least 8 characters long')).toBeInTheDocument();
@@ -245,7 +246,7 @@ describe('Profile Modals', () => {
         }
       };
       
-      render(<ChangePasswordModal {...propsWithValidPassword} />);
+      renderWithI18n(<ChangePasswordModal {...propsWithValidPassword} />);
       
       // Should NOT show length warning when password is 8+ characters
       expect(screen.queryByText('Password must be at least 8 characters long')).not.toBeInTheDocument();
@@ -270,7 +271,7 @@ describe('Profile Modals', () => {
     };
 
     it('renders email change form', () => {
-      render(<ChangeEmailModal {...defaultProps} />);
+      renderWithI18n(<ChangeEmailModal {...defaultProps} />);
 
       expect(screen.getByText('Change Email Address')).toBeInTheDocument();
       expect(screen.getByPlaceholderText('Enter new email address...')).toBeInTheDocument();
@@ -278,7 +279,7 @@ describe('Profile Modals', () => {
     });
 
     it('handles email input changes', () => {
-      render(<ChangeEmailModal {...defaultProps} />);
+      renderWithI18n(<ChangeEmailModal {...defaultProps} />);
 
       const emailInput = screen.getByPlaceholderText('Enter new email address...');
       fireEvent.change(emailInput, { target: { value: 'new@email.com' } });
@@ -287,7 +288,7 @@ describe('Profile Modals', () => {
     });
 
     it('handles currentPassword input changes - line 48', () => {
-      render(<ChangeEmailModal {...defaultProps} />);
+      renderWithI18n(<ChangeEmailModal {...defaultProps} />);
 
       const passwordInput = screen.getByPlaceholderText('Enter current password to confirm...');
       fireEvent.change(passwordInput, { target: { value: 'mypassword123' } });
@@ -296,7 +297,7 @@ describe('Profile Modals', () => {
     });
 
     it('calls onSave when save button is clicked', () => {
-      render(<ChangeEmailModal {...defaultProps} />);
+      renderWithI18n(<ChangeEmailModal {...defaultProps} />);
       
       const saveButton = screen.getByText('Change Email');
       fireEvent.click(saveButton);
@@ -313,7 +314,7 @@ describe('Profile Modals', () => {
         }
       };
       
-      render(<ChangeEmailModal {...propsWithVerifiedEmail} />);
+      renderWithI18n(<ChangeEmailModal {...propsWithVerifiedEmail} />);
       
       // Should show "✓ Verified" for verified email
       expect(screen.getByText(/✓ Verified/)).toBeInTheDocument();
@@ -328,7 +329,7 @@ describe('Profile Modals', () => {
         }
       };
       
-      render(<ChangeEmailModal {...propsWithUnverifiedEmail} />);
+      renderWithI18n(<ChangeEmailModal {...propsWithUnverifiedEmail} />);
       
       // Should show "⚠️ Not verified" for unverified email
       expect(screen.getByText(/⚠️ Not verified/)).toBeInTheDocument();
@@ -340,7 +341,7 @@ describe('Profile Modals', () => {
         loading: true
       };
       
-      render(<ChangeEmailModal {...loadingProps} />);
+      renderWithI18n(<ChangeEmailModal {...loadingProps} />);
       
       // Should show "Processing..." when loading
       expect(screen.getByText('Processing...')).toBeInTheDocument();
@@ -352,7 +353,7 @@ describe('Profile Modals', () => {
         loading: false
       };
       
-      render(<ChangeEmailModal {...normalProps} />);
+      renderWithI18n(<ChangeEmailModal {...normalProps} />);
       
       // Should show "Change Email" when not loading
       expect(screen.getByText('Change Email')).toBeInTheDocument();
@@ -368,14 +369,14 @@ describe('Profile Modals', () => {
     };
 
     it('renders confirmation message', () => {
-      render(<LogoutConfirmModal {...defaultProps} />);
+      renderWithI18n(<LogoutConfirmModal {...defaultProps} />);
 
       expect(screen.getByText('Confirm Logout')).toBeInTheDocument();
       expect(screen.getByText(/Are you sure you want to logout/)).toBeInTheDocument();
     });
 
     it('calls onConfirm when logout button is clicked', () => {
-      render(<LogoutConfirmModal {...defaultProps} />);
+      renderWithI18n(<LogoutConfirmModal {...defaultProps} />);
       
       const logoutButton = screen.getByText('Logout');
       fireEvent.click(logoutButton);
@@ -384,7 +385,7 @@ describe('Profile Modals', () => {
     });
 
     it('calls onClose when cancel button is clicked', () => {
-      render(<LogoutConfirmModal {...defaultProps} />);
+      renderWithI18n(<LogoutConfirmModal {...defaultProps} />);
       
       const cancelButton = screen.getByText('Cancel');
       fireEvent.click(cancelButton);
@@ -393,7 +394,7 @@ describe('Profile Modals', () => {
     });
 
     it('shows logout button', () => {
-      render(<LogoutConfirmModal {...defaultProps} />);
+      renderWithI18n(<LogoutConfirmModal {...defaultProps} />);
       
       expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument();
     });
@@ -412,7 +413,7 @@ describe('Profile Modals', () => {
       ];
 
       modals.forEach((modal, index) => {
-        const { unmount } = render(modal);
+        const { unmount } = renderWithI18n(modal);
         
         // Wait for modal to render
         const closeButton = screen.getByLabelText('Close');
@@ -430,7 +431,7 @@ describe('Profile Modals', () => {
     it('disables buttons when loading', () => {
       const loadingProps = { loading: true };
 
-      render(<EditProfileModal isOpen={true} onClose={jest.fn()} profileData={{}} onProfileChange={jest.fn()} onSave={jest.fn()} {...loadingProps} />);
+      renderWithI18n(<EditProfileModal isOpen={true} onClose={jest.fn()} profileData={{}} onProfileChange={jest.fn()} onSave={jest.fn()} {...loadingProps} />);
       expect(screen.getByText('Saving...')).toBeInTheDocument();
     });
   });
