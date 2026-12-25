@@ -5,7 +5,9 @@ async (page, { base, saveShot }) => {
   const PHONE = 375;
   const WIDTHS = [375, 768, 1280];
   const PAGES = ["add", "view", "income", "inventory", "shopping-lists"];
-  const result = { overflow: [], shots: 0 };
+  const result = { overflow: [], missingRows: [], shots: 0 };
+  // Text of a seeded record that is only rendered when the page gives its table or card list a height.
+  const SEEDED_ROW = { view: "Milk", income: "Salary", inventory: "Milk" };
 
   const text = () => page.evaluate(() => document.body.innerText);
   const lang = () => page.evaluate(() => document.documentElement.lang);
@@ -47,6 +49,11 @@ async (page, { base, saveShot }) => {
       for (const name of PAGES) {
         await page.goto(`${base}/${name}`);
         await page.waitForTimeout(1500);
+        if (SEEDED_ROW[name]) {
+          const row = page.getByText(SEEDED_ROW[name], { exact: true }).first();
+          const shown = await row.waitFor({ timeout: 5000 }).then(() => true, () => false);
+          if (!shown) result.missingRows.push(`${language} ${width} ${name}`);
+        }
         // The global stylesheet hides overflow on html/body; measure without it.
         await page.addStyleTag({ content: "html,body{overflow-x:visible !important}" });
         const m = await page.evaluate(() => ({
@@ -82,5 +89,6 @@ async (page, { base, saveShot }) => {
   await matrix("en");
 
   assert(result.overflow.length === 0, "horizontal page scroll: " + result.overflow.join("; "));
-  return JSON.stringify({ shots: result.shots, overflow: result.overflow, language: "pl persisted, en restored" });
+  assert(result.missingRows.length === 0, "no data row visible: " + result.missingRows.join("; "));
+  return JSON.stringify({ shots: result.shots, overflow: result.overflow, missingRows: result.missingRows, language: "pl persisted, en restored" });
 }

@@ -16,6 +16,9 @@ function Plus(props, ref) {
       {...restProps}
     >
       <path
+        stroke="currentColor"
+        strokeWidth="2"
+        fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
         d="M12 6v12m6-6H6"

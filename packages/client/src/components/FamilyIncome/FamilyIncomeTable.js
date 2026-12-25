@@ -4,15 +4,17 @@ import { Button, SIZE } from 'baseui/button';
 import {
   StatefulDataTable,
   StringColumn,
-  NumericalColumn,
   DatetimeColumn,
   CategoricalColumn,
 } from 'baseui/data-table';
 import { useTranslation } from 'react-i18next';
+import useFormat from '../../hooks/use-format';
 import { Pencil, Trash } from '../../icons';
+import FormattedNumberColumn from '../data-table/formatted-number-column';
 
 const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
   const { t } = useTranslation();
+  const { formatMoney } = useFormat();
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
@@ -41,10 +43,10 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
       },
       formatString: t('income.table.dateFormat'),
     }),
-    NumericalColumn({
+    FormattedNumberColumn({
       title: t('income.table.amount'),
       mapDataToValue: data => data.amount,
-      precision: 2,
+      formatValue: value => formatMoney(value),
     }),
     StringColumn({
       title: t('income.table.currency'),
@@ -66,7 +68,7 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
       title: t('income.table.note'),
       mapDataToValue: data => data.note || '-',
     }),
-  ], [t]);
+  ], [t, formatMoney]);
 
   const rowActions = [
     {
