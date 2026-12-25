@@ -154,7 +154,6 @@ const SideNav = () => {
         >
           <button
             type="button"
-            data-testid="nav-menu-button"
             aria-label={isMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(open => !open)}

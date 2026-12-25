@@ -70,8 +70,12 @@ const FamilyMembersList = ({
                     alignItems="center"
                     justifyContent="space-between"
                     width="100%"
+                    flexWrap
+                    gridGap="scale300"
                   >
-                    <Block display="flex" alignItems="center">
+                    <Block
+                      display="flex" alignItems="center"
+                      minWidth="0" overrides={{ Block: { style: { overflowWrap: 'anywhere' } } }}>
                       <Avatar
                         name={getInitials(member.firstName, member.lastName)}
                         size="scale1000"

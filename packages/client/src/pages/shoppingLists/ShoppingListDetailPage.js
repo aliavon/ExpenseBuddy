@@ -15,6 +15,8 @@ import {
   DeleteShoppingListLineDialog,
 } from '../../components/ShoppingList';
 import routes from '../../constants/routes';
+import useBreakpoint from '../../hooks/use-breakpoint';
+import { BREAKPOINT, MIN_TOUCH_TARGET } from '../../constants/breakpoints';
 import { getPriorityLabelKey } from '../../constants/shoppingListPriorities';
 import {
   GET_SHOPPING_LIST_QUERY,
@@ -24,6 +26,7 @@ import {
 
 const ShoppingListDetailPage = () => {
   const { t } = useTranslation();
+  const isMobile = useBreakpoint() === BREAKPOINT.MOBILE;
   const { listId } = useParams();
   const navigate = useNavigate();
   const [addOpen, setAddOpen] = useState(false);
@@ -166,11 +169,15 @@ const ShoppingListDetailPage = () => {
         {items.map(item => (
           <li
             key={item.id}
+            data-layout={isMobile ? 'compact' : 'row'}
             style={{
               display: 'flex',
-              alignItems: 'center',
-              gap: '16px',
-              padding: '12px 0',
+              flexDirection: isMobile ? 'column' : 'row',
+              alignItems: isMobile ? 'stretch' : 'center',
+              gap: isMobile ? '8px' : '16px',
+              padding: isMobile ? '16px 0' : '12px 0',
+              minHeight: isMobile ? `${MIN_TOUCH_TARGET + 12}px` : undefined,
+              overflowWrap: 'anywhere',
               borderBottom: '1px solid #eee',
             }}
           >

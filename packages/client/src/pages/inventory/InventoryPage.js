@@ -97,7 +97,8 @@ const InventoryPage = () => {
     <Block
       display="flex"
       flexDirection="column"
-      width="100%" margin="scale800"
+      margin="scale800" minWidth="0"
+      overrides={{ Block: { style: { flex: 1, maxWidth: '100%' } } }}
       testid="inventory-page">
       <Block
         display="flex"
@@ -158,6 +159,7 @@ const InventoryPage = () => {
         alignItems="center"
         gridGap="scale300"
         marginBottom="scale800"
+        flexWrap
       >
         <Button
           size={SIZE.compact}

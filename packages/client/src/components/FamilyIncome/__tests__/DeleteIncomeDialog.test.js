@@ -373,13 +373,15 @@ describe('DeleteIncomeDialog', () => {
         },
       ];
 
+      // A local spy: a mutation left over from an earlier test can still resolve into the shared mockRefetch
+      const refetch = jest.fn();
       renderWithI18n(
         <MockedProvider mocks={mocks} addTypename={false}>
           <DeleteIncomeDialog
             income={mockIncome}
             isOpen={true}
             onClose={mockOnClose}
-            refetch={mockRefetch}
+            refetch={refetch}
           />
         </MockedProvider>
       );
@@ -387,8 +389,8 @@ describe('DeleteIncomeDialog', () => {
       fireEvent.click(screen.getByText('Delete'));
 
       await waitFor(() => {
-        expect(mockRefetch).toHaveBeenCalledTimes(1);
-      }, { timeout: 5000 });
+        expect(refetch).toHaveBeenCalledTimes(1);
+      });
     });
   });
 

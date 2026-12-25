@@ -4,8 +4,12 @@ import {
   StringColumn,
   NumericalColumn,
 } from 'baseui/data-table';
+import { Block } from 'baseui/block';
 import { useTranslation } from 'react-i18next';
 import { Eye, Pencil, Plus } from '../../icons';
+import useBreakpoint from '../../hooks/use-breakpoint';
+import { BREAKPOINT } from '../../constants/breakpoints';
+import InventoryStockCards from './InventoryStockCards';
 
 const InventoryStocksTable = ({
   data,
@@ -14,6 +18,7 @@ const InventoryStocksTable = ({
   onShowMovements,
 }) => {
   const { t } = useTranslation();
+  const isMobile = useBreakpoint() === BREAKPOINT.MOBILE;
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
@@ -78,12 +83,27 @@ const InventoryStocksTable = ({
     },
   ];
 
+  if (isMobile) {
+    return (
+      <InventoryStockCards
+        data={data}
+        onEdit={onEdit}
+        onAdjust={onAdjust}
+        onShowMovements={onShowMovements}
+      />
+    );
+  }
+
   return (
-    <StatefulDataTable
-      columns={columns}
-      rows={rows}
-      rowActions={rowActions}
-    />
+    <Block
+      height="100%" testid="inventory-table"
+      overrides={{ Block: { style: { overflowX: 'auto', maxWidth: '100%' } } }}>
+      <StatefulDataTable
+        columns={columns}
+        rows={rows}
+        rowActions={rowActions}
+      />
+    </Block>
   );
 };
 

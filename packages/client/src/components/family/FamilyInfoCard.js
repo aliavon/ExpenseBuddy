@@ -19,6 +19,7 @@ const FamilyInfoCard = ({ user, members, isOwner, onEditClick }) => {
           display="flex"
           justifyContent="space-between"
           alignItems="flex-start"
+          flexWrap
           marginBottom="scale600"
         >
           <HeadingMedium marginBottom="scale400">

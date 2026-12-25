@@ -14,6 +14,7 @@ import {
 } from '../../../gql/shoppingLists';
 import { SHOPPING_LIST_PRIORITY_OPTIONS } from '../../../constants/shoppingListPriorities';
 import { errorHandlerFn } from '../../../apollo/authLink';
+import { installViewport } from '../../../test-utils/mock-viewport';
 
 jest.mock('baseui/toast', () => ({
   toaster: { negative: jest.fn(), warning: jest.fn(), positive: jest.fn() },
@@ -135,5 +136,39 @@ describe('shopping lists in Polish', () => {
       'Odmowa dostępu. Nie masz uprawnień do tej czynności.',
       expect.any(Object)
     );
+  });
+});
+
+describe('shopping list detail layout by breakpoint', () => {
+  let viewport;
+  beforeEach(async () => {
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
+  });
+  afterEach(() => viewport.remove());
+
+  const mocks = () => [
+    {
+      request: { query: GET_SHOPPING_LIST_QUERY, variables: { id: 'l1' } },
+      result: { data: { getShoppingList: buildList(false) } },
+    },
+  ];
+
+  it('uses tall stacked rows on mobile', async () => {
+    viewport = installViewport(375);
+    const { container } = renderPage(mocks());
+    await waitFor(() => expect(screen.getByText('Picnic')).toBeInTheDocument());
+    expect(container.querySelector('li').getAttribute('data-layout')).toBe('compact');
+    expect(container.querySelector('li').style.flexDirection).toBe('column');
+    expect(screen.getByText(/Juice/)).toBeInTheDocument();
+  });
+
+  it('keeps the single-line row on desktop', async () => {
+    viewport = installViewport(1280);
+    const { container } = renderPage(mocks());
+    await waitFor(() => expect(screen.getByText('Picnic')).toBeInTheDocument());
+    expect(container.querySelector('li').getAttribute('data-layout')).toBe('row');
+    expect(container.querySelector('li').style.flexDirection).toBe('row');
   });
 });

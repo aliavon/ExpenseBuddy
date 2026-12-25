@@ -8,3 +8,22 @@ body {
   max-width: 100%;
   overflow-x: hidden;
 }
+
+/* Touch targets: at least 44px on mobile and tablet widths */
+@media (max-width: 1023px) {
+  [data-baseweb='button'],
+  [data-baseweb='input'] input,
+  [data-baseweb='textarea'] textarea,
+  [data-baseweb='select'] [role='combobox'] {
+    min-height: 44px;
+  }
+
+  [data-baseweb='button'] {
+    min-width: 44px;
+  }
+
+  [data-baseweb='checkbox'] {
+    min-height: 44px;
+    align-items: center;
+  }
+}

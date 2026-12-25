@@ -164,6 +164,7 @@ const FamilyDashboard = () => {
       backgroundColor="#FAFAFA"
       minHeight="100vh"
       padding="scale800"
+      overrides={{ Block: { style: { boxSizing: 'border-box', width: '100%', minWidth: 0 } } }}
     >
       <Block maxWidth="1200px" margin="0 auto">
         {/* Header */}
