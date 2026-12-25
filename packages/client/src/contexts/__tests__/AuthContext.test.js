@@ -5,6 +5,7 @@ import { gql } from '@apollo/client';
 import { toaster } from 'baseui/toast';
 import { jwtDecode } from 'jwt-decode';
 import { setGlobalLogout } from '../../apollo/authLink';
+import useLanguage from '../../hooks/use-language';
 import i18n from '../../i18n';
 import { AuthProvider, useAuth } from '../AuthContext';
 
@@ -294,6 +295,54 @@ describe('AuthContext', () => {
     );
 
     await waitFor(() => expect(i18n.language).toBe('pl'));
+    await act(() => i18n.changeLanguage('en'));
+  });
+
+  it('keeps a language the user just picked while the saved value is still the old one', async () => {
+    mockLocalStorage.getItem.mockReturnValue('valid-token');
+    await i18n.changeLanguage('en');
+
+    const ME_EN_MOCK = {
+      request: { query: ME_QUERY },
+      result: {
+        data: {
+          me: {
+            id: '1',
+            firstName: 'Anna',
+            lastName: 'Kowalska',
+            middleName: null,
+            email: 'anna@example.com',
+            isEmailVerified: true,
+            familyId: 'family-1',
+            roleInFamily: 'OWNER',
+            language: 'en',
+            lastLoginAt: '2023-01-01T00:00:00Z',
+            createdAt: '2022-01-01T00:00:00Z',
+            telegram: { isLinked: false, username: null, linkedAt: null },
+          },
+        },
+      },
+    };
+
+    let pick;
+    const Picker = () => {
+      pick = useLanguage().setLanguage;
+      return null;
+    };
+
+    render(
+      <MockedProvider mocks={[ME_EN_MOCK]} addTypename={false}>
+        <AuthProvider>
+          <TestComponent />
+          <Picker />
+        </AuthProvider>
+      </MockedProvider>
+    );
+
+    await waitFor(() => expect(JSON.parse(screen.getByTestId('context-data').textContent).user).toBeTruthy());
+    await act(async () => pick('pl'));
+    await act(async () => {});
+    expect(i18n.language).toBe('pl');
     await act(() => i18n.changeLanguage('en'));
   });
 

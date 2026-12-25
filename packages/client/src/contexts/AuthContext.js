@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { jwtDecode } from 'jwt-decode';
 import { toaster } from 'baseui/toast';
@@ -123,11 +123,15 @@ export const AuthProvider = ({ children }) => {
 
   // The stored language wins over the browser's saved choice once the user is known
   const { setLanguage } = useLanguage();
+  // A ref keeps the effect from re-running when setLanguage changes identity: it would re-apply the
+  // server language over a choice the user has just made, before the saved value comes back
+  const setLanguageRef = useRef(setLanguage);
+  setLanguageRef.current = setLanguage;
   useEffect(() => {
     if (user?.language) {
-      setLanguage(user.language);
+      setLanguageRef.current(user.language);
     }
-  }, [user?.id, user?.language, setLanguage]);
+  }, [user?.id, user?.language]);
 
   // Login mutation
   const [loginMutation] = useMutation(LOGIN_MUTATION, {
