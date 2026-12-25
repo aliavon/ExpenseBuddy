@@ -1,6 +1,7 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react';
 import {Block} from 'baseui/block';
+import i18n from '../../../i18n';
 import Currency from '../index';
 
 // Mock baseui Block component
@@ -201,6 +202,38 @@ describe('Currency Component', () => {
           color: 'grey',
           children: ' USD '
         }),
+        expect.anything()
+      );
+    });
+  });
+
+  describe('Amount formatting', () => {
+    const plain = text => text.replace(/[  ]/g, ' ');
+
+    afterEach(async () => {
+      await i18n.changeLanguage('en');
+    });
+
+    it('renders the amount with English separators with en', async () => {
+      await i18n.changeLanguage('en');
+      render(<Currency value="PLN" amount={12345.5} />);
+
+      expect(plain(screen.getByTestId('currency-block').textContent)).toBe('PLN 12,345.50');
+    });
+
+    it('renders the amount with Polish separators with pl', async () => {
+      await i18n.changeLanguage('pl');
+      render(<Currency value="PLN" amount={12345.5} />);
+
+      expect(plain(screen.getByTestId('currency-block').textContent)).toBe('12 345,50 PLN');
+    });
+
+    it('renders a non-PLN code with its color', async () => {
+      render(<Currency value="EUR" amount={10} />);
+
+      expect(screen.getByTestId('currency-block')).toHaveTextContent('EUR');
+      expect(Block).toHaveBeenCalledWith(
+        expect.objectContaining({color: 'accent500'}),
         expect.anything()
       );
     });
