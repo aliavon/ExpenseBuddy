@@ -18,6 +18,10 @@ const updateUserSchema = Joi.object({
       "string.base": '"lastName" must be a string',
       "string.empty": '"lastName" cannot be empty',
     }),
+    language: Joi.string().valid("en", "pl").optional().messages({
+      "any.only": '"language" must be one of [en, pl]',
+      "string.base": '"language" must be a string',
+    }),
   })
     .required()
     .messages({

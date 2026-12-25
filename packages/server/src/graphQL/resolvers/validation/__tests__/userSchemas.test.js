@@ -142,6 +142,25 @@ describe("User Schemas Validation", () => {
       expect(error).toBeUndefined();
     });
 
+    it("should accept supported languages", () => {
+      ["en", "pl"].forEach((language) => {
+        const { error } = updateUserSchema.validate({
+          user: { id: validObjectId, language },
+        });
+        expect(error).toBeUndefined();
+      });
+    });
+
+    it("should reject an unsupported language", () => {
+      const { error } = updateUserSchema.validate({
+        user: { id: validObjectId, language: "de" },
+      });
+      expect(error).toBeDefined();
+      expect(error.details[0].message).toBe(
+        '"language" must be one of [en, pl]'
+      );
+    });
+
     it("should validate with all optional fields", () => {
       const validInput = {
         user: {

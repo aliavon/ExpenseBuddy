@@ -19,6 +19,11 @@ const UserResolver = {
   },
 
   /**
+   * Users stored before the field existed (and lean reads) have no language
+   */
+  language: (user) => user.language || "en",
+
+  /**
    * Transform populated familyId to ID string for GraphQL
    * GraphQL schema expects: familyId: ID
    * But Mongoose populate returns full Family object

@@ -70,6 +70,13 @@ const userSchema = new mongoose.Schema(
       default: "MEMBER",
     },
 
+    // Preferred UI language; documents created before this field read as "en"
+    language: {
+      type: String,
+      enum: ["en", "pl"],
+      default: "en",
+    },
+
     // Status fields
     isActive: {
       type: Boolean,
