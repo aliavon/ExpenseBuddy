@@ -81,3 +81,22 @@ describe('auth pages translation', () => {
     expect(screen.getByText('Wyślij instrukcję resetowania')).toBeInTheDocument();
   });
 });
+
+describe('auth pages language switcher', () => {
+  beforeEach(() => {
+    useAuth.mockReturnValue({ login: jest.fn(), isAuthenticated: false, isLoading: false });
+  });
+
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('en'));
+  });
+
+  it.each([
+    ['LoginPage', LoginPage],
+    ['RegisterPage', RegisterPage],
+  ])('%s shows the language switcher before sign-in', (name, Page) => {
+    renderPage(Page);
+
+    expect(screen.getByText('English')).toBeInTheDocument();
+  });
+});

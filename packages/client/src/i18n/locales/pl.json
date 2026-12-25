@@ -3,7 +3,12 @@
     "save": "Zapisz",
     "cancel": "Anuluj",
     "language": "Język",
-    "loading": "Ładowanie..."
+    "loading": "Ładowanie...",
+    "languages": {
+      "en": "English",
+      "pl": "Polski"
+    },
+    "languageSaveFailed": "Nie udało się zapisać preferowanego języka"
   },
   "nav": {
     "purchases": "Zakupy",

@@ -7,4 +7,5 @@ export { default as EditProfileModal } from './EditProfileModal';
 export { default as ChangePasswordModal } from './ChangePasswordModal';
 export { default as ChangeEmailModal } from './ChangeEmailModal';
 export { default as TelegramLinkSection } from './TelegramLinkSection';
+export { default as LanguageSelect } from './LanguageSelect';
 export { default as UserProfile } from './UserProfile';

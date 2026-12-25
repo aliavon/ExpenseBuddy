@@ -5,6 +5,7 @@ import { Block } from 'baseui/block';
 import { toaster } from 'baseui/toast';
 import { Drawer, ANCHOR } from 'baseui/drawer';
 import { StyledDivider } from 'baseui/divider';
+import { LabelMedium } from 'baseui/typography';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../contexts/AuthContext';
@@ -19,6 +20,7 @@ import EditProfileModal from './EditProfileModal';
 import ChangePasswordModal from './ChangePasswordModal';
 import ChangeEmailModal from './ChangeEmailModal';
 import TelegramLinkSection from './TelegramLinkSection';
+import LanguageSelect from './LanguageSelect';
 
 const UserProfile = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
@@ -250,6 +252,11 @@ const UserProfile = ({ isOpen, onClose }) => {
             onChangePasswordClick={() => setShowChangePassword(true)}
             onChangeEmailClick={() => setShowChangeEmail(true)}
           />
+
+          <Block marginTop="scale600">
+            <LabelMedium marginBottom="scale300">{t('common.language')}</LabelMedium>
+            <LanguageSelect />
+          </Block>
 
           <TelegramLinkSection />
         </Block>

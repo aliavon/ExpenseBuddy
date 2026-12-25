@@ -11,6 +11,7 @@ import { Button, SIZE } from 'baseui/button';
 import { HeadingXLarge, ParagraphMedium, LabelMedium } from 'baseui/typography';
 
 import { useAuth } from '../../contexts/AuthContext';
+import LanguageSelect from '../../components/profile/LanguageSelect';
 
 const buildValidationSchema = t => Yup.object({
   email: Yup.string()
@@ -81,6 +82,12 @@ const LoginPage = () => {
         boxShadow="0 4px 6px rgba(0, 0, 0, 0.1)"
       >
         <Block padding="scale800">
+          <Block
+            display="flex" justifyContent="flex-end"
+            marginBottom="scale400">
+            <LanguageSelect />
+          </Block>
+
           {/* Header */}
           <Block
             marginBottom="scale800"

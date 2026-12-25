@@ -3,7 +3,12 @@
     "save": "Save",
     "cancel": "Cancel",
     "language": "Language",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "languages": {
+      "en": "English",
+      "pl": "Polski"
+    },
+    "languageSaveFailed": "Could not save your language preference"
   },
   "nav": {
     "purchases": "Purchases",

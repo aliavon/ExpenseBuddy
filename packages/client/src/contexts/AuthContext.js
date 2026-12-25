@@ -3,6 +3,8 @@ import { useQuery, useMutation, gql } from '@apollo/client';
 import { jwtDecode } from 'jwt-decode';
 import { toaster } from 'baseui/toast';
 import { setGlobalLogout } from '../apollo/authLink';
+import '../i18n';
+import useLanguage from '../hooks/use-language';
 
 // GraphQL queries and mutations
 const ME_QUERY = gql`
@@ -16,6 +18,7 @@ const ME_QUERY = gql`
       isEmailVerified
       familyId
       roleInFamily
+      language
       lastLoginAt
       createdAt
       telegram {
@@ -40,6 +43,7 @@ const LOGIN_MUTATION = gql`
         email
         familyId
         roleInFamily
+        language
       }
     }
   }
@@ -116,6 +120,14 @@ export const AuthProvider = ({ children }) => {
 
   // Get user from query data directly (reactive!)
   const user = userData?.me || null;
+
+  // The stored language wins over the browser's saved choice once the user is known
+  const { setLanguage } = useLanguage();
+  useEffect(() => {
+    if (user?.language) {
+      setLanguage(user.language);
+    }
+  }, [user?.id, user?.language, setLanguage]);
 
   // Login mutation
   const [loginMutation] = useMutation(LOGIN_MUTATION, {

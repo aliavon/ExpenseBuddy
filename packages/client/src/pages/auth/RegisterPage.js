@@ -12,6 +12,7 @@ import { HeadingXLarge, ParagraphMedium, LabelMedium } from 'baseui/typography';
 import { toaster } from 'baseui/toast';
 
 import { REGISTER_MUTATION } from '../../gql/auth';
+import LanguageSelect from '../../components/profile/LanguageSelect';
 
 const buildValidationSchema = t => Yup.object({
   firstName: Yup.string()
@@ -99,6 +100,12 @@ const RegisterPage = () => {
         boxShadow="0 4px 6px rgba(0, 0, 0, 0.1)"
       >
         <Block padding="scale800">
+          <Block
+            display="flex" justifyContent="flex-end"
+            marginBottom="scale400">
+            <LanguageSelect />
+          </Block>
+
           {/* Header */}
           <Block
             marginBottom="scale800"
