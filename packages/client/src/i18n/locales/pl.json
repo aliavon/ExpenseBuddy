@@ -372,7 +372,75 @@
     }
   },
   "shoppingLists": {
-    "title": "Listy zakupów"
+    "title": "Listy zakupów",
+    "priorities": {
+      "LOW": "Niski",
+      "MEDIUM": "Średni",
+      "HIGH": "Wysoki"
+    },
+    "overview": {
+      "loadFailed": "Nie udało się wczytać list: {{message}}",
+      "new": "Nowa lista",
+      "intro": "Utwórz listę, dodawaj pozycje ręcznie lub otwórz listę i użyj „Uzupełnij z niskiego stanu” (korzysta z zapasów poniżej progu minimalnego).",
+      "updated": "Zaktualizowano {{date}}",
+      "open": "Otwórz",
+      "delete": "Usuń",
+      "empty": "Brak list — utwórz pierwszą, aby zacząć."
+    },
+    "detail": {
+      "notFound": "Nie znaleziono listy.",
+      "backToAll": "Wróć do wszystkich list",
+      "allLists": "← Wszystkie listy",
+      "addLine": "Dodaj pozycję",
+      "fillLowStock": "Uzupełnij z niskiego stanu",
+      "archive": "Archiwizuj",
+      "restore": "Przywróć",
+      "deleteList": "Usuń listę",
+      "archivedNotice": "Ta lista jest zarchiwizowana i tylko do odczytu. Przywróć ją, aby wprowadzać zmiany.",
+      "remove": "Usuń",
+      "emptyLines": "Brak pozycji. Dodaj ręcznie lub użyj „Uzupełnij z niskiego stanu”."
+    },
+    "create": {
+      "title": "Nowa lista zakupów",
+      "name": "Nazwa",
+      "namePlaceholder": "np. Cotygodniowe zakupy",
+      "create": "Utwórz",
+      "created": "Lista zakupów została utworzona",
+      "nameRequired": "Nazwa jest wymagana"
+    },
+    "deleteList": {
+      "title": "Usunąć listę zakupów?",
+      "message": "Spowoduje to usunięcie listy <bold>{{name}}</bold> i wszystkich jej pozycji. Tej operacji nie można cofnąć.",
+      "deleted": "Lista została usunięta"
+    },
+    "deleteLine": {
+      "title": "Usunąć pozycję?",
+      "message": "Usunąć <bold>{{name}}</bold> ({{quantity}} {{unit}}) z tej listy?",
+      "removed": "Pozycja została usunięta"
+    },
+    "populate": {
+      "title": "Uzupełnij z niskiego stanu",
+      "description": "Dodaje sugerowane ilości dla pozycji na poziomie progu minimalnego lub poniżej.",
+      "merge": "Połącz z istniejącymi pozycjami (ta sama pozycja katalogu)",
+      "submit": "Uzupełnij",
+      "done": "Lista została uzupełniona z niskiego stanu"
+    },
+    "addLine": {
+      "title": "Dodaj pozycję",
+      "catalogItem": "Pozycja katalogu (opcjonalnie)",
+      "catalogCaption": "Jeśli wybrana, nazwa zostanie wzięta z pozycji",
+      "catalogPlaceholder": "Brak — nazwa ręcznie poniżej",
+      "name": "Nazwa na liście",
+      "namePlaceholder": "Nazwa produktu",
+      "quantity": "Ilość",
+      "unit": "Jednostka",
+      "priority": "Priorytet",
+      "submit": "Dodaj",
+      "added": "Pozycja została dodana",
+      "nameRequired": "Nazwa jest wymagana (wybierz pozycję lub wpisz nazwę)",
+      "quantityInvalid": "Ilość musi być liczbą dodatnią",
+      "unitRequired": "Jednostka jest wymagana"
+    }
   },
   "family": {
     "title": "Rodzina",
@@ -579,6 +647,20 @@
     }
   },
   "errors": {
-    "generic": "Coś poszło nie tak"
+    "generic": "Coś poszło nie tak",
+    "link": {
+      "authRequired": "Wymagane uwierzytelnienie. Zaloguj się ponownie.",
+      "forbidden": "Odmowa dostępu. Nie masz uprawnień do tej czynności.",
+      "validation": "Walidacja nie powiodła się: {{message}}",
+      "rateLimited": "Zbyt wiele żądań. Poczekaj chwilę i spróbuj ponownie.",
+      "authOperationFailed": "Operacja uwierzytelniania nie powiodła się. Spróbuj ponownie.",
+      "familyOperationFailed": "Operacja na rodzinie nie powiodła się. Spróbuj ponownie.",
+      "serverError": "Błąd serwera. Spróbuj ponownie później.",
+      "genericError": "Wystąpił błąd. Spróbuj ponownie.",
+      "sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
+      "serverErrorStatus": "Błąd serwera ({{status}}). Spróbuj ponownie później.",
+      "offline": "Utracono połączenie z siecią. Sprawdź połączenie z internetem.",
+      "connection": "Błąd połączenia. Spróbuj ponownie."
+    }
   }
 }

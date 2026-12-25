@@ -3,6 +3,8 @@ import { onError } from '@apollo/client/link/error';
 import { from } from '@apollo/client';
 import { toaster } from 'baseui/toast';
 
+import i18n from '../i18n';
+
 /**
  * Auth context function for JWT token addition
  */
@@ -107,7 +109,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         console.warn('Authentication error - user needs to login');
 
         toaster.negative(
-          'Authentication required. Please log in again.',
+          i18n.t('errors.link.authRequired'),
           { autoHideDuration: 6000 }
         );
 
@@ -118,7 +120,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         console.warn('Authorization error - insufficient permissions');
 
         toaster.negative(
-          'Access denied. You don\'t have permission for this action.',
+          i18n.t('errors.link.forbidden'),
           { autoHideDuration: 5000 }
         );
 
@@ -129,7 +131,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         console.warn('Validation error:', message);
 
         toaster.negative(
-          `Validation failed: ${message}`,
+          i18n.t('errors.link.validation', { message }),
           { autoHideDuration: 4000 }
         );
         break;
@@ -138,7 +140,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         console.warn('Rate limit exceeded');
 
         toaster.warning(
-          'Too many requests. Please wait a moment before trying again.',
+          i18n.t('errors.link.rateLimited'),
           { autoHideDuration: 6000 }
         );
         break;
@@ -149,7 +151,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         console.warn('Authentication operation failed:', message);
 
         toaster.negative(
-          message || 'Authentication operation failed. Please try again.',
+          message || i18n.t('errors.link.authOperationFailed'),
           { autoHideDuration: 6000 }
         );
         break;
@@ -158,7 +160,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         console.warn('Family operation failed:', message);
 
         toaster.negative(
-          message || 'Family operation failed. Please try again.',
+          message || i18n.t('errors.link.familyOperationFailed'),
           { autoHideDuration: 5000 }
         );
         break;
@@ -167,7 +169,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         console.error('Server error:', message);
 
         toaster.negative(
-          'Server error. Please try again later.',
+          i18n.t('errors.link.serverError'),
           { autoHideDuration: 5000 }
         );
         break;
@@ -179,7 +181,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         // Only show toast for non-trivial errors
         if (message && !message.includes('duplicate') && !message.includes('not found')) {
           toaster.negative(
-            message.length > 100 ? 'An error occurred. Please try again.' : message,
+            message.length > 100 ? i18n.t('errors.link.genericError') : message,
             { autoHideDuration: 4000 }
           );
         }
@@ -197,7 +199,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
       console.warn('Network authentication error (401)');
 
       toaster.negative(
-        'Session expired. Please log in again.',
+        i18n.t('errors.link.sessionExpired'),
         { autoHideDuration: 6000 }
       );
 
@@ -206,21 +208,21 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
       console.warn('Network authorization error (403)');
 
       toaster.negative(
-        'Access denied. You don\'t have permission for this action.',
+        i18n.t('errors.link.forbidden'),
         { autoHideDuration: 5000 }
       );
     } else if (networkError.statusCode >= 500) {
       console.error('Server error:', networkError);
 
       toaster.negative(
-        `Server error (${networkError.statusCode}). Please try again later.`,
+        i18n.t('errors.link.serverErrorStatus', { status: networkError.statusCode }),
         { autoHideDuration: 6000 }
       );
     } else if (networkError.name === 'NetworkError' || !navigator.onLine) {
       console.error('Network connectivity error');
 
       toaster.warning(
-        'Network connection lost. Please check your internet connection.',
+        i18n.t('errors.link.offline'),
         { autoHideDuration: 8000 }
       );
     } else {
@@ -228,7 +230,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
       console.error('Unhandled network error:', networkError);
 
       toaster.negative(
-        'Connection error. Please try again.',
+        i18n.t('errors.link.connection'),
         { autoHideDuration: 4000 }
       );
     }

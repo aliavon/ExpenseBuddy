@@ -10,6 +10,7 @@ import {
 import { ParagraphSmall } from 'baseui/typography';
 import { useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { Trans, useTranslation } from 'react-i18next';
 
 import {
   DELETE_SHOPPING_LIST_MUTATION,
@@ -23,11 +24,12 @@ const DeleteShoppingListDialog = ({
   refetch,
   onDeleted,
 }) => {
+  const { t } = useTranslation();
   const [deleteList, { loading }] = useMutation(DELETE_SHOPPING_LIST_MUTATION, {
     refetchQueries: [{ query: GET_SHOPPING_LISTS_OVERVIEW_QUERY }],
     awaitRefetchQueries: true,
     onCompleted: () => {
-      toaster.positive('List deleted', {});
+      toaster.positive(t('shoppingLists.deleteList.deleted'), {});
       refetch();
       if (onDeleted) {
         onDeleted();
@@ -58,24 +60,24 @@ const DeleteShoppingListDialog = ({
       closeable
       animate
     >
-      <ModalHeader>Delete shopping list?</ModalHeader>
+      <ModalHeader>{t('shoppingLists.deleteList.title')}</ModalHeader>
       <ModalBody>
         <ParagraphSmall>
-          This will remove
-          {' '}
-          <strong>{list.name}</strong>
-          {' '}
-          and all its lines. This cannot be undone.
+          <Trans
+            i18nKey="shoppingLists.deleteList.message"
+            values={{ name: list.name }}
+            components={{ bold: <strong /> }}
+          />
         </ParagraphSmall>
       </ModalBody>
       <ModalFooter>
         <ModalButton
           kind="tertiary" onClick={onClose}
           disabled={loading}>
-          Cancel
+          {t('common.cancel')}
         </ModalButton>
         <ModalButton onClick={handleDelete} isLoading={loading}>
-          Delete
+          {t('common.delete')}
         </ModalButton>
       </ModalFooter>
     </Modal>

@@ -372,7 +372,75 @@
     }
   },
   "shoppingLists": {
-    "title": "Shopping lists"
+    "title": "Shopping lists",
+    "priorities": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High"
+    },
+    "overview": {
+      "loadFailed": "Failed to load lists: {{message}}",
+      "new": "New list",
+      "intro": "Create a list, add lines manually, or open a list and use Fill from low stock (uses inventory below min threshold).",
+      "updated": "Updated {{date}}",
+      "open": "Open",
+      "delete": "Delete",
+      "empty": "No lists yet — create one to get started."
+    },
+    "detail": {
+      "notFound": "List not found.",
+      "backToAll": "Back to all lists",
+      "allLists": "← All lists",
+      "addLine": "Add line",
+      "fillLowStock": "Fill from low stock",
+      "archive": "Archive",
+      "restore": "Restore",
+      "deleteList": "Delete list",
+      "archivedNotice": "This list is archived and read-only. Restore it to make changes.",
+      "remove": "Remove",
+      "emptyLines": "No lines yet. Add manually or use “Fill from low stock”."
+    },
+    "create": {
+      "title": "New shopping list",
+      "name": "Name",
+      "namePlaceholder": "e.g. Weekly groceries",
+      "create": "Create",
+      "created": "Shopping list created",
+      "nameRequired": "Name is required"
+    },
+    "deleteList": {
+      "title": "Delete shopping list?",
+      "message": "This will remove <bold>{{name}}</bold> and all its lines. This cannot be undone.",
+      "deleted": "List deleted"
+    },
+    "deleteLine": {
+      "title": "Remove line?",
+      "message": "Remove <bold>{{name}}</bold> ({{quantity}} {{unit}}) from this list?",
+      "removed": "Line removed"
+    },
+    "populate": {
+      "title": "Fill from low stock",
+      "description": "Adds suggested quantities for items at or below their min threshold.",
+      "merge": "Merge with existing lines (same catalog item)",
+      "submit": "Populate",
+      "done": "List updated from low stock"
+    },
+    "addLine": {
+      "title": "Add line",
+      "catalogItem": "Catalog item (optional)",
+      "catalogCaption": "If set, name is taken from the item",
+      "catalogPlaceholder": "None — manual name below",
+      "name": "Name on list",
+      "namePlaceholder": "Product name",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "priority": "Priority",
+      "submit": "Add",
+      "added": "Item added",
+      "nameRequired": "Name is required (pick an item or type a name)",
+      "quantityInvalid": "Quantity must be a positive number",
+      "unitRequired": "Unit is required"
+    }
   },
   "family": {
     "title": "Family",
@@ -575,6 +643,20 @@
     }
   },
   "errors": {
-    "generic": "Something went wrong"
+    "generic": "Something went wrong",
+    "link": {
+      "authRequired": "Authentication required. Please log in again.",
+      "forbidden": "Access denied. You don't have permission for this action.",
+      "validation": "Validation failed: {{message}}",
+      "rateLimited": "Too many requests. Please wait a moment before trying again.",
+      "authOperationFailed": "Authentication operation failed. Please try again.",
+      "familyOperationFailed": "Family operation failed. Please try again.",
+      "serverError": "Server error. Please try again later.",
+      "genericError": "An error occurred. Please try again.",
+      "sessionExpired": "Session expired. Please log in again.",
+      "serverErrorStatus": "Server error ({{status}}). Please try again later.",
+      "offline": "Network connection lost. Please check your internet connection.",
+      "connection": "Connection error. Please try again."
+    }
   }
 }

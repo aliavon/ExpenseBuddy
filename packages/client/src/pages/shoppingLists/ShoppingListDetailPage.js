@@ -6,6 +6,7 @@ import { Button, SIZE } from 'baseui/button';
 import { Checkbox } from 'baseui/checkbox';
 import { Spinner } from 'baseui/spinner';
 import { LabelLarge, ParagraphSmall } from 'baseui/typography';
+import { useTranslation } from 'react-i18next';
 
 import {
   AddShoppingListItemModal,
@@ -14,6 +15,7 @@ import {
   DeleteShoppingListLineDialog,
 } from '../../components/ShoppingList';
 import routes from '../../constants/routes';
+import { getPriorityLabelKey } from '../../constants/shoppingListPriorities';
 import {
   GET_SHOPPING_LIST_QUERY,
   UPDATE_SHOPPING_LIST_ITEMS_MUTATION,
@@ -21,6 +23,7 @@ import {
 } from '../../gql/shoppingLists';
 
 const ShoppingListDetailPage = () => {
+  const { t } = useTranslation();
   const { listId } = useParams();
   const navigate = useNavigate();
   const [addOpen, setAddOpen] = useState(false);
@@ -90,9 +93,9 @@ const ShoppingListDetailPage = () => {
   if (!list) {
     return (
       <Block padding="scale800" testid="shopping-list-detail-missing">
-        <ParagraphSmall>List not found.</ParagraphSmall>
+        <ParagraphSmall>{t('shoppingLists.detail.notFound')}</ParagraphSmall>
         <Block marginTop="scale400">
-          <Link to={routes.shoppingLists}>Back to all lists</Link>
+          <Link to={routes.shoppingLists}>{t('shoppingLists.detail.backToAll')}</Link>
         </Block>
       </Block>
     );
@@ -104,7 +107,7 @@ const ShoppingListDetailPage = () => {
   return (
     <Block padding="scale800" testid="shopping-list-detail-page">
       <Block marginBottom="scale500">
-        <Link to={routes.shoppingLists}>← All lists</Link>
+        <Link to={routes.shoppingLists}>{t('shoppingLists.detail.allLists')}</Link>
       </Block>
 
       <Block
@@ -123,7 +126,7 @@ const ShoppingListDetailPage = () => {
             disabled={archived}
             onClick={() => setAddOpen(true)}
           >
-            Add line
+            {t('shoppingLists.detail.addLine')}
           </Button>
           <Button
             size={SIZE.compact}
@@ -131,7 +134,7 @@ const ShoppingListDetailPage = () => {
             disabled={archived}
             onClick={() => setPopulateOpen(true)}
           >
-            Fill from low stock
+            {t('shoppingLists.detail.fillLowStock')}
           </Button>
           <Button
             size={SIZE.compact}
@@ -139,14 +142,14 @@ const ShoppingListDetailPage = () => {
             isLoading={archiving}
             onClick={() => setArchived(!archived)}
           >
-            {archived ? 'Restore' : 'Archive'}
+            {archived ? t('shoppingLists.detail.restore') : t('shoppingLists.detail.archive')}
           </Button>
           <Button
             size={SIZE.compact}
             kind="tertiary"
             onClick={() => setDeleteListOpen(true)}
           >
-            Delete list
+            {t('shoppingLists.detail.deleteList')}
           </Button>
         </Block>
       </Block>
@@ -154,7 +157,7 @@ const ShoppingListDetailPage = () => {
       {archived && (
         <Block marginBottom="scale400" testid="shopping-list-archived-notice">
           <ParagraphSmall color="contentSecondary">
-            This list is archived and read-only. Restore it to make changes.
+            {t('shoppingLists.detail.archivedNotice')}
           </ParagraphSmall>
         </Block>
       )}
@@ -182,7 +185,7 @@ const ShoppingListDetailPage = () => {
               {' '}
               {item.unit}
               {' · '}
-              {item.priority}
+              {t(getPriorityLabelKey(item.priority), { defaultValue: item.priority })}
               {item.note ? ` — ${item.note}` : ''}
             </Checkbox>
             <Button
@@ -190,7 +193,7 @@ const ShoppingListDetailPage = () => {
               kind="tertiary"
               onClick={() => setLineToDelete(item)}
             >
-              Remove
+              {t('shoppingLists.detail.remove')}
             </Button>
           </li>
         ))}
@@ -198,7 +201,7 @@ const ShoppingListDetailPage = () => {
 
       {items.length === 0 && (
         <ParagraphSmall color="contentSecondary">
-          No lines yet. Add manually or use “Fill from low stock”.
+          {t('shoppingLists.detail.emptyLines')}
         </ParagraphSmall>
       )}
 

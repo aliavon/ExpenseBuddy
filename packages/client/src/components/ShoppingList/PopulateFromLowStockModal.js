@@ -11,6 +11,7 @@ import { Checkbox } from 'baseui/checkbox';
 import { ParagraphSmall } from 'baseui/typography';
 import { useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { POPULATE_SHOPPING_LIST_FROM_LOW_STOCK_MUTATION } from '../../gql/shoppingLists';
 
@@ -20,6 +21,7 @@ const PopulateFromLowStockModal = ({
   refetch,
   shoppingListId,
 }) => {
+  const { t } = useTranslation();
   const [mergeExisting, setMergeExisting] = useState(true);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ const PopulateFromLowStockModal = ({
     POPULATE_SHOPPING_LIST_FROM_LOW_STOCK_MUTATION,
     {
       onCompleted: () => {
-        toaster.positive('List updated from low stock', {});
+        toaster.positive(t('shoppingLists.populate.done'), {});
         refetch();
         onClose();
       },
@@ -62,30 +64,30 @@ const PopulateFromLowStockModal = ({
       autoFocus={false}
       animate
     >
-      <ModalHeader>Fill from low stock</ModalHeader>
+      <ModalHeader>{t('shoppingLists.populate.title')}</ModalHeader>
       <ModalBody>
         <ParagraphSmall marginBottom="scale500">
-          Adds suggested quantities for items at or below their min threshold.
+          {t('shoppingLists.populate.description')}
         </ParagraphSmall>
         <Checkbox
           checked={mergeExisting}
           onChange={e => setMergeExisting(e.target.checked)}
         >
-          Merge with existing lines (same catalog item)
+          {t('shoppingLists.populate.merge')}
         </Checkbox>
       </ModalBody>
       <ModalFooter>
         <Button
           kind="tertiary" onClick={onClose}
           size={BTN_SIZE.compact}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           onClick={handleSubmit}
           isLoading={loading}
           size={BTN_SIZE.compact}
         >
-          Populate
+          {t('shoppingLists.populate.submit')}
         </Button>
       </ModalFooter>
     </Modal>
