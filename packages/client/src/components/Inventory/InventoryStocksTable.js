@@ -2,12 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   StatefulDataTable,
   StringColumn,
-  NumericalColumn,
 } from 'baseui/data-table';
 import { Block } from 'baseui/block';
 import { useTranslation } from 'react-i18next';
 import { Eye, Pencil, Plus } from '../../icons';
 import useBreakpoint from '../../hooks/use-breakpoint';
+import useFormat from '../../hooks/use-format';
+import FormattedNumberColumn from '../data-table/formatted-number-column';
 import { BREAKPOINT } from '../../constants/breakpoints';
 import InventoryStockCards from './InventoryStockCards';
 
@@ -18,6 +19,7 @@ const InventoryStocksTable = ({
   onShowMovements,
 }) => {
   const { t } = useTranslation();
+  const { formatNumber } = useFormat();
   const isMobile = useBreakpoint() === BREAKPOINT.MOBILE;
   const [rows, setRows] = useState([]);
 
@@ -41,25 +43,27 @@ const InventoryStocksTable = ({
       title: t('inventory.table.category'),
       mapDataToValue: row => row.item?.category || '—',
     }),
-    NumericalColumn({
+    FormattedNumberColumn({
       title: t('inventory.table.qty'),
+      fillWidth: true,
       mapDataToValue: row => row.currentQuantity,
-      precision: 3,
+      formatValue: value => formatNumber(value, { maximumFractionDigits: 3 }),
     }),
     StringColumn({
       title: t('inventory.table.unit'),
       mapDataToValue: row => row.unit,
     }),
-    NumericalColumn({
+    FormattedNumberColumn({
       title: t('inventory.table.min'),
+      fillWidth: true,
       mapDataToValue: row => row.minThreshold,
-      precision: 3,
+      formatValue: value => formatNumber(value, { maximumFractionDigits: 3 }),
     }),
     StringColumn({
       title: t('inventory.table.status'),
       mapDataToValue: row => (row.isLowStock ? t('inventory.table.lowStock') : t('inventory.table.ok')),
     }),
-  ], [t]);
+  ], [t, formatNumber]);
 
   const rowActions = [
     {

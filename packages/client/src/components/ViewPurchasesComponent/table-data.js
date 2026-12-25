@@ -4,10 +4,7 @@ import { gql, useMutation } from '@apollo/client';
 import {
   StatefulDataTable,
   CategoricalColumn,
-  NumericalColumn,
   StringColumn,
-  NUMERICAL_FORMATS,
-  DatetimeColumn,
 } from 'baseui/data-table';
 import { toaster } from 'baseui/toast';
 import { Button, SIZE } from 'baseui/button';
@@ -25,17 +22,20 @@ import EditPurchase from './edit-purchase';
 import EditItemCategoryModal from './EditItemCategoryModal';
 import PurchaseCardList from './PurchaseCardList';
 
-const defaultFormatMoney = value => Number(value).toFixed(2);
+const defaultFormatters = {
+  formatMoney: value => Number(value).toFixed(2),
+  formatNumber: value => String(value),
+  formatDate: value => new Date(value).toLocaleDateString(),
+};
 
-export const buildColumns = (t, formatMoney = defaultFormatMoney) => [
+export const buildColumns = (t, formatters = defaultFormatters) => [
   StringColumn({
     title: t('purchases.view.columns.name'),
     mapDataToValue: data => data.item.name,
   }),
-  NumericalColumn({
+  FormattedNumberColumn({
     title: t('purchases.view.columns.quantity'),
-    fillWidth: false,
-    precision: 3,
+    formatValue: value => formatters.formatNumber(value, { maximumFractionDigits: 3 }),
     mapDataToValue: data => data.quantity,
   }),
   StringColumn({
@@ -45,7 +45,7 @@ export const buildColumns = (t, formatMoney = defaultFormatMoney) => [
   }),
   FormattedNumberColumn({
     title: t('purchases.view.columns.price'),
-    formatValue: formatMoney,
+    formatValue: value => formatters.formatMoney(value),
     mapDataToValue: data => data.price,
   }),
   CategoricalColumn({
@@ -53,19 +53,16 @@ export const buildColumns = (t, formatMoney = defaultFormatMoney) => [
     fillWidth: false,
     mapDataToValue: data => data.item.category,
   }),
-  NumericalColumn({
+  FormattedNumberColumn({
     title: t('purchases.view.columns.discount'),
-    fillWidth: false,
-    format: NUMERICAL_FORMATS.PERCENTAGE,
-    precision: 0,
+    formatValue: value => `${formatters.formatNumber(value, { maximumFractionDigits: 0 })}%`,
     mapDataToValue: data => data.discount,
   }),
-  DatetimeColumn({
+  FormattedNumberColumn({
     title: t('purchases.view.columns.date'),
-    fillWidth: false,
+    align: 'left',
+    formatValue: value => formatters.formatDate(value),
     mapDataToValue: data => +data.date,
-    formatString: t('purchases.view.dateFormat'),
-    filterable: false,
   }),
   StringColumn({
     title: t('purchases.view.columns.note'),
@@ -86,10 +83,10 @@ const DELETE_PURCHASES = gql`
 
 export default function Table({ data }) {
   const { t } = useTranslation();
-  const { formatMoney } = useFormat();
+  const formatters = useFormat();
   const breakpoint = useBreakpoint();
   const isMobile = breakpoint === BREAKPOINT.MOBILE;
-  const columns = useMemo(() => buildColumns(t, formatMoney), [t, formatMoney]);
+  const columns = useMemo(() => buildColumns(t, formatters), [t, formatters]);
   const ref = useRef();
   const [editRow, setEditRow] = useState(null);
   const [editItems, setEditItems] = useState(null);

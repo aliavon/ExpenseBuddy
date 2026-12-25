@@ -5,9 +5,13 @@ async (page, { base, saveShot }) => {
   const PHONE = 375;
   const WIDTHS = [375, 768, 1280];
   const PAGES = ["add", "view", "income", "inventory", "shopping-lists"];
-  const result = { overflow: [], missingRows: [], shots: 0 };
+  const result = { overflow: [], missingRows: [], badPickers: [], shots: 0 };
   // Text of a seeded record that is only rendered when the page gives its table or card list a height.
-  const SEEDED_ROW = { view: "Milk", income: "Salary", inventory: "Milk" };
+  const SEEDED_ROW = { view: "Milk", income: "Salary", inventory: "Milk", "shopping-lists": "Weekly shopping" };
+  const RANGE_FORMAT = {
+    pl: /^\d{2}\.\d{2}\.\d{4} – \d{2}\.\d{2}\.\d{4}$/,
+    en: /^\d{2}\/\d{2}\/\d{4} – \d{2}\/\d{2}\/\d{4}$/,
+  };
 
   const text = () => page.evaluate(() => document.body.innerText);
   const lang = () => page.evaluate(() => document.documentElement.lang);
@@ -54,6 +58,15 @@ async (page, { base, saveShot }) => {
           const shown = await row.waitFor({ timeout: 5000 }).then(() => true, () => false);
           if (!shown) result.missingRows.push(`${language} ${width} ${name}`);
         }
+        if (/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(await text())) result.badPickers.push(`${language} ${width} ${name}: raw ISO timestamp on the page`);
+        if (name === "view" || name === "income") {
+          const range = await page.evaluate(() =>
+            [...document.querySelectorAll("input")].map(i => i.value).find(v => /\d{2}\D\d{2}\D\d{4}/.test(v))
+          );
+          if (!RANGE_FORMAT[language].test(range || "")) {
+            result.badPickers.push(`${language} ${width} ${name}: ${range}`);
+          }
+        }
         // The global stylesheet hides overflow on html/body; measure without it.
         await page.addStyleTag({ content: "html,body{overflow-x:visible !important}" });
         const m = await page.evaluate(() => ({
@@ -90,5 +103,6 @@ async (page, { base, saveShot }) => {
 
   assert(result.overflow.length === 0, "horizontal page scroll: " + result.overflow.join("; "));
   assert(result.missingRows.length === 0, "no data row visible: " + result.missingRows.join("; "));
-  return JSON.stringify({ shots: result.shots, overflow: result.overflow, missingRows: result.missingRows, language: "pl persisted, en restored" });
+  assert(result.badPickers.length === 0, "date range not in the language format: " + result.badPickers.join("; "));
+  return JSON.stringify({ shots: result.shots, overflow: result.overflow, missingRows: result.missingRows, badPickers: result.badPickers, language: "pl persisted, en restored" });
 }

@@ -15,9 +15,11 @@ import {
 import { Plus } from '../../icons';
 import { shoppingListDetailPath } from '../../constants/routes';
 import { GET_SHOPPING_LISTS_OVERVIEW_QUERY } from '../../gql/shoppingLists';
+import useFormat from '../../hooks/use-format';
 
 const ShoppingListsPage = () => {
   const { t } = useTranslation();
+  const { formatDate } = useFormat();
   const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -90,7 +92,7 @@ const ShoppingListsPage = () => {
                   <strong>{list.name}</strong>
                 </ParagraphSmall>
                 <ParagraphSmall color="contentSecondary">
-                  {t('shoppingLists.overview.updated', { date: list.updatedAt })}
+                  {t('shoppingLists.overview.updated', { date: formatDate(list.updatedAt) })}
                 </ParagraphSmall>
               </Block>
               <Block

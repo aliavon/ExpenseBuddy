@@ -10,6 +10,8 @@
     },
     "languageSaveFailed": "Nie udało się zapisać preferowanego języka",
     "currencySymbol": "zł",
+    "dateFormat": "dd.MM.yyyy",
+    "dateMask": "99.99.9999",
     "form": {
       "categoryPlaceholder": "Wybierz lub utwórz kategorię",
       "namePlaceholder": "Wybierz lub dodaj nazwę"
@@ -175,7 +177,6 @@
       "dateRange": "Wybierz zakres dat",
       "sum": "Suma:",
       "last": "Ostatni: ",
-      "dateFormat": "dd.MM.yyyy",
       "columns": {
         "name": "Nazwa",
         "quantity": "Ilość",
@@ -241,8 +242,7 @@
       "periodicity": "Okresowość",
       "note": "Notatka",
       "edit": "Edytuj",
-      "delete": "Usuń",
-      "dateFormat": "dd.MM.yyyy"
+      "delete": "Usuń"
     },
     "periodicity": {
       "ONE_TIME": "Jednorazowo",
