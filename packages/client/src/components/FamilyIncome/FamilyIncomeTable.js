@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Block } from 'baseui/block';
 import { Button, SIZE } from 'baseui/button';
 import {
@@ -8,9 +8,11 @@ import {
   DatetimeColumn,
   CategoricalColumn,
 } from 'baseui/data-table';
+import { useTranslation } from 'react-i18next';
 import { Pencil, Trash } from '../../icons';
 
 const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
@@ -24,9 +26,9 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
     }
   }, [data]);
 
-  const columns = [
+  const columns = useMemo(() => [
     DatetimeColumn({
-      title: 'Date',
+      title: t('income.table.date'),
       mapDataToValue: data => {
         // Handle both ISO string and timestamp
         const dateValue = data.date;
@@ -37,44 +39,44 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
         // If it's a timestamp string, convert to number
         return +dateValue;
       },
-      formatString: 'yyyy-MM-dd',
+      formatString: t('income.table.dateFormat'),
     }),
     NumericalColumn({
-      title: 'Amount',
+      title: t('income.table.amount'),
       mapDataToValue: data => data.amount,
       precision: 2,
     }),
     StringColumn({
-      title: 'Currency',
+      title: t('income.table.currency'),
       mapDataToValue: data => data.currency?.code || '-',
     }),
     CategoricalColumn({
-      title: 'Type',
+      title: t('income.table.type'),
       mapDataToValue: data => data.type?.name || '-',
     }),
     StringColumn({
-      title: 'Contributor',
+      title: t('income.table.contributor'),
       mapDataToValue: data => data.contributor?.fullName || '-',
     }),
     CategoricalColumn({
-      title: 'Periodicity',
-      mapDataToValue: data => data.periodicity,
+      title: t('income.table.periodicity'),
+      mapDataToValue: data => t(`income.periodicity.${data.periodicity}`, { defaultValue: data.periodicity }),
     }),
     StringColumn({
-      title: 'Note',
+      title: t('income.table.note'),
       mapDataToValue: data => data.note || '-',
     }),
-  ];
+  ], [t]);
 
   const rowActions = [
     {
-      label: 'Edit',
+      label: t('income.table.edit'),
       onClick: ({ row }) => onEdit(row.data),
       renderIcon: function RenderEditIcon({ size }) {
         return <Pencil size={size} />;
       },
     }, {
-      label: 'Delete',
+      label: t('income.table.delete'),
       onClick: ({ row }) => onDelete(row.data),
       renderIcon: function RenderDeleteIcon({ size }) {
         return <Trash size={size} />;

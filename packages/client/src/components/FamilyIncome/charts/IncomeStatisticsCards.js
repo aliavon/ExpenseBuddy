@@ -4,7 +4,9 @@ import { Card } from 'baseui/card';
 import { HeadingXLarge, LabelMedium } from 'baseui/typography';
 import { Spinner } from 'baseui/spinner';
 import { useQuery } from '@apollo/client';
+import { useTranslation } from 'react-i18next';
 import { GET_INCOME_STATISTICS_QUERY } from '../../../gql/income';
+import useFormat from '../../../hooks/use-format';
 
 const StatCard = ({ title, value, loading }) => (
   <Card>
@@ -26,6 +28,8 @@ const StatCard = ({ title, value, loading }) => (
 );
 
 const IncomeStatisticsCards = ({ dateFrom, dateTo }) => {
+  const { t } = useTranslation();
+  const { formatMoney } = useFormat();
   const { data, loading, error } = useQuery(GET_INCOME_STATISTICS_QUERY, {
     variables: { dateFrom, dateTo },
     skip: !dateFrom || !dateTo,
@@ -34,9 +38,7 @@ const IncomeStatisticsCards = ({ dateFrom, dateTo }) => {
   if (error) {
     return (
       <LabelMedium color="negative">
-        Failed to load statistics:
-        {' '}
-        {error.message}
+        {t('income.stats.loadFailed', { message: error.message })}
       </LabelMedium>
     );
   }
@@ -56,26 +58,26 @@ const IncomeStatisticsCards = ({ dateFrom, dateTo }) => {
       marginBottom="scale800"
     >
       <StatCard
-        title="Total Income"
-        value={stats ? `$${stats.totalIncome.toFixed(2)}` : '-'}
+        title={t('income.stats.total')}
+        value={stats ? `$${formatMoney(stats.totalIncome)}` : '-'}
         loading={loading}
       />
       <StatCard
-        title="Average Income"
-        value={stats ? `$${stats.averageIncome.toFixed(2)}` : '-'}
+        title={t('income.stats.average')}
+        value={stats ? `$${formatMoney(stats.averageIncome)}` : '-'}
         loading={loading}
       />
       <StatCard
-        title="Income Count"
+        title={t('income.stats.count')}
         value={stats?.incomeCount || '-'}
         loading={loading}
       />
       <StatCard
-        title="Top Contributor"
+        title={t('income.stats.top')}
         value={
           stats?.topContributor
             ? `${stats.topContributor.firstName} ${stats.topContributor.lastName}`
-            : 'N/A'
+            : t('income.stats.na')
         }
         loading={loading}
       />

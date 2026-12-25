@@ -3,8 +3,10 @@ import { Block } from 'baseui/block';
 import { FormControl } from 'baseui/form-control';
 import { Datepicker } from 'baseui/datepicker';
 import { Button } from 'baseui/button';
+import { useTranslation } from 'react-i18next';
 
 const FamilyIncomeFilters = ({ initialFilters, onFilterChange }) => {
+  const { t } = useTranslation();
   // Initialize from parent's filters
   const [dateRange, setDateRange] = useState(() => {
     if (initialFilters?.dateFrom && initialFilters?.dateTo) {
@@ -33,18 +35,18 @@ const FamilyIncomeFilters = ({ initialFilters, onFilterChange }) => {
       gridGap="scale600"
     >
       <Block width="100%">
-        <FormControl label="Date Range">
+        <FormControl label={t('income.filters.dateRange')}>
           <Datepicker
             value={dateRange}
             onChange={({ date }) => setDateRange(date)}
             range
             formatString="yyyy-MM-dd"
-            placeholder="Select date range"
+            placeholder={t('income.filters.placeholder')}
           />
         </FormControl>
       </Block>
 
-      <Button onClick={handleApply}>Apply Filters</Button>
+      <Button onClick={handleApply}>{t('income.filters.apply')}</Button>
     </Block>
   );
 };

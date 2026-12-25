@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import FamilyIncomeDashboard, { getDefaultDateRange } from '../FamilyIncomeDashboard';
 import { GET_FAMILY_INCOME_RECORDS_QUERY } from '../../../gql/income';
@@ -159,7 +160,7 @@ describe('FamilyIncomeDashboard', () => {
     it('shows spinner when loading', () => {
       const mocks = [];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks} addTypename={false}>
           <FamilyIncomeDashboard />
         </MockedProvider>
@@ -189,7 +190,7 @@ describe('FamilyIncomeDashboard', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks} addTypename={false}>
           <FamilyIncomeDashboard />
         </MockedProvider>
@@ -233,7 +234,7 @@ describe('FamilyIncomeDashboard', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={emptyMocks} addTypename={false}>
           <FamilyIncomeDashboard />
         </MockedProvider>
@@ -275,7 +276,7 @@ describe('FamilyIncomeDashboard', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={nullItemsMocks} addTypename={false}>
           <FamilyIncomeDashboard />
         </MockedProvider>
@@ -309,7 +310,7 @@ describe('FamilyIncomeDashboard', () => {
         },
       ];
 
-      render(
+      renderWithI18n(
         <MockedProvider mocks={mocks} addTypename={false}>
           <FamilyIncomeDashboard />
         </MockedProvider>

@@ -3,17 +3,21 @@ import { Modal, ModalHeader, ModalBody, ModalFooter, ModalButton, SIZE } from 'b
 import { ParagraphSmall } from 'baseui/typography';
 import { useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { Trans, useTranslation } from 'react-i18next';
 import { DELETE_FAMILY_INCOME_MUTATION } from '../../gql/income';
+import useFormat from '../../hooks/use-format';
 
 const DeleteIncomeDialog = ({ income, isOpen, onClose, refetch }) => {
+  const { t } = useTranslation();
+  const { formatDate, formatMoney } = useFormat();
   const [deleteIncome, { loading }] = useMutation(DELETE_FAMILY_INCOME_MUTATION, {
     onCompleted: () => {
-      toaster.positive('Income deleted successfully', {});
+      toaster.positive(t('income.delete.deleted'), {});
       refetch();
       onClose();
     },
     onError: err => {
-      toaster.negative(`Failed to delete income: ${err.message}`, {});
+      toaster.negative(t('income.delete.failed', { message: err.message }), {});
     },
   });
 
@@ -34,34 +38,33 @@ const DeleteIncomeDialog = ({ income, isOpen, onClose, refetch }) => {
       onClose={onClose} isOpen={isOpen}
       size={SIZE.default} closeable
       animate>
-      <ModalHeader>Delete Income?</ModalHeader>
+      <ModalHeader>{t('income.delete.title')}</ModalHeader>
       <ModalBody>
         <ParagraphSmall>
-          Are you sure you want to delete this income record?
+          {t('income.delete.question')}
           <br />
           <br />
-          <strong>
-            {income.amount}
-            {' '}
-            {income.currency?.symbol || ''}
-            {' '}
-          </strong>
-          on
-          {' '}
-          {new Date(income.date).toLocaleDateString()}
+          <Trans
+            i18nKey="income.delete.details"
+            values={{
+              amount: formatMoney(income.amount, income.currency?.code),
+              date: formatDate(income.date),
+            }}
+            components={{ bold: <strong /> }}
+          />
           <br />
           <br />
-          This action cannot be undone.
+          {t('income.delete.undone')}
         </ParagraphSmall>
       </ModalBody>
       <ModalFooter>
         <ModalButton
           kind="tertiary" onClick={onClose}
           disabled={loading}>
-          Cancel
+          {t('common.cancel')}
         </ModalButton>
         <ModalButton onClick={handleDelete} isLoading={loading}>
-          Delete
+          {t('common.delete')}
         </ModalButton>
       </ModalFooter>
     </Modal>

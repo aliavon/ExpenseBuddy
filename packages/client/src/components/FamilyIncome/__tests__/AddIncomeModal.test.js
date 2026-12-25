@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import { toaster } from 'baseui/toast';
 import AddIncomeModal from '../AddIncomeModal';
@@ -33,7 +34,7 @@ describe('AddIncomeModal', () => {
   });
 
   it('renders modal when isOpen is true', () => {
-    render(
+    renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <AddIncomeModal
           isOpen={true}
@@ -47,7 +48,7 @@ describe('AddIncomeModal', () => {
   });
 
   it('does not render when isOpen is false', () => {
-    const { container } = render(
+    const { container } = renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <AddIncomeModal
           isOpen={false}
@@ -77,7 +78,7 @@ describe('AddIncomeModal', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <AddIncomeModal
           isOpen={true}
@@ -111,7 +112,7 @@ describe('AddIncomeModal', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <AddIncomeModal
           isOpen={true}
@@ -136,7 +137,7 @@ describe('AddIncomeModal', () => {
   });
 
   it('calls onClose when modal is closed', () => {
-    render(
+    renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <AddIncomeModal
           isOpen={true}

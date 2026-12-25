@@ -13,7 +13,8 @@
     "form": {
       "categoryPlaceholder": "Wybierz lub utwórz kategorię",
       "namePlaceholder": "Wybierz lub dodaj nazwę"
-    }
+    },
+    "delete": "Usuń"
   },
   "nav": {
     "purchases": "Zakupy",
@@ -205,7 +206,100 @@
     }
   },
   "income": {
-    "title": "Dochody rodziny"
+    "title": "Dochody rodziny",
+    "tabs": {
+      "records": "Rekordy",
+      "analytics": "Analityka"
+    },
+    "dashboard": {
+      "loadFailed": "Nie udało się wczytać dochodów: {{message}}",
+      "selectRange": "Wybierz zakres dat, aby zobaczyć analitykę."
+    },
+    "filters": {
+      "dateRange": "Zakres dat",
+      "placeholder": "Wybierz zakres dat",
+      "apply": "Zastosuj filtry"
+    },
+    "table": {
+      "date": "Data",
+      "amount": "Kwota",
+      "currency": "Waluta",
+      "type": "Typ",
+      "contributor": "Wpłacający",
+      "periodicity": "Okresowość",
+      "note": "Notatka",
+      "edit": "Edytuj",
+      "delete": "Usuń",
+      "dateFormat": "dd.MM.yyyy"
+    },
+    "periodicity": {
+      "ONE_TIME": "Jednorazowo",
+      "WEEKLY": "Co tydzień",
+      "MONTHLY": "Co miesiąc",
+      "QUARTERLY": "Co kwartał",
+      "YEARLY": "Co rok"
+    },
+    "add": {
+      "title": "Dodaj dochód",
+      "added": "Dochód został dodany",
+      "failed": "Nie udało się dodać dochodu: {{message}}"
+    },
+    "edit": {
+      "title": "Edytuj dochód",
+      "updated": "Dochód został zaktualizowany",
+      "failed": "Nie udało się zaktualizować dochodu: {{message}}"
+    },
+    "delete": {
+      "title": "Usunąć dochód?",
+      "question": "Czy na pewno chcesz usunąć ten rekord dochodu?",
+      "details": "<bold>{{amount}}</bold>, data: {{date}}",
+      "undone": "Tej operacji nie można cofnąć.",
+      "deleted": "Dochód został usunięty",
+      "failed": "Nie udało się usunąć dochodu: {{message}}"
+    },
+    "form": {
+      "date": "Data *",
+      "datePlaceholder": "RRRR-MM-DD",
+      "amount": "Kwota *",
+      "amountPlaceholder": "0,00",
+      "currency": "Waluta *",
+      "currencyCaption": "Wpisz kod, np. USD ($), lub wybierz istniejącą",
+      "currencyPlaceholder": "Wybierz lub utwórz walutę",
+      "type": "Typ dochodu *",
+      "typeCaption": "Wpisz, aby utworzyć nowy, lub wybierz istniejący",
+      "typePlaceholder": "Wybierz lub utwórz typ",
+      "contributor": "Wpłacający *",
+      "contributorPlaceholder": "Wybierz wpłacającego",
+      "periodicity": "Okresowość",
+      "note": "Notatka (opcjonalnie)",
+      "notePlaceholder": "Dodaj notatkę...",
+      "validation": {
+        "amount": "Kwota musi być większa niż 0",
+        "date": "Data jest wymagana",
+        "type": "Typ dochodu jest wymagany",
+        "currency": "Waluta jest wymagana",
+        "contributor": "Wpłacający jest wymagany"
+      },
+      "submitFailed": "Nie udało się wysłać: {{message}}",
+      "typeCreated": "Utworzono typ dochodu „{{name}}”",
+      "typeFailed": "Nie udało się utworzyć typu: {{message}}",
+      "currencyCreated": "Utworzono walutę „{{name}}”",
+      "currencyFailed": "Nie udało się utworzyć waluty: {{message}}"
+    },
+    "stats": {
+      "total": "Łączny dochód",
+      "average": "Średni dochód",
+      "count": "Liczba dochodów",
+      "top": "Najwięcej wpłacił(a)",
+      "na": "brak",
+      "loadFailed": "Nie udało się wczytać statystyk: {{message}}"
+    },
+    "charts": {
+      "byType": "Dochód według typu",
+      "byContributor": "Dochód według wpłacającego",
+      "empty": "Brak danych dla wybranego okresu",
+      "loadFailed": "Nie udało się wczytać wykresu: {{message}}"
+    }
   },
   "inventory": {
     "title": "Zapasy"

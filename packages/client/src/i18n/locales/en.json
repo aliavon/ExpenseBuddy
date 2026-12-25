@@ -13,7 +13,8 @@
     "form": {
       "categoryPlaceholder": "Select or create a category",
       "namePlaceholder": "Select or add Name"
-    }
+    },
+    "delete": "Delete"
   },
   "nav": {
     "purchases": "Purchases",
@@ -205,7 +206,100 @@
     }
   },
   "income": {
-    "title": "Family income"
+    "title": "Family income",
+    "tabs": {
+      "records": "Records",
+      "analytics": "Analytics"
+    },
+    "dashboard": {
+      "loadFailed": "Failed to load income records: {{message}}",
+      "selectRange": "Please select a date range to view analytics."
+    },
+    "filters": {
+      "dateRange": "Date Range",
+      "placeholder": "Select date range",
+      "apply": "Apply Filters"
+    },
+    "table": {
+      "date": "Date",
+      "amount": "Amount",
+      "currency": "Currency",
+      "type": "Type",
+      "contributor": "Contributor",
+      "periodicity": "Periodicity",
+      "note": "Note",
+      "edit": "Edit",
+      "delete": "Delete",
+      "dateFormat": "yyyy-MM-dd"
+    },
+    "periodicity": {
+      "ONE_TIME": "One-time",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "QUARTERLY": "Quarterly",
+      "YEARLY": "Yearly"
+    },
+    "add": {
+      "title": "Add Income",
+      "added": "Income added successfully",
+      "failed": "Failed to add income: {{message}}"
+    },
+    "edit": {
+      "title": "Edit Income",
+      "updated": "Income updated successfully",
+      "failed": "Failed to update income: {{message}}"
+    },
+    "delete": {
+      "title": "Delete Income?",
+      "question": "Are you sure you want to delete this income record?",
+      "details": "<bold>{{amount}}</bold> on {{date}}",
+      "undone": "This action cannot be undone.",
+      "deleted": "Income deleted successfully",
+      "failed": "Failed to delete income: {{message}}"
+    },
+    "form": {
+      "date": "Date *",
+      "datePlaceholder": "YYYY-MM-DD",
+      "amount": "Amount *",
+      "amountPlaceholder": "0.00",
+      "currency": "Currency *",
+      "currencyCaption": "Type code like USD ($) or select existing",
+      "currencyPlaceholder": "Select or create currency",
+      "type": "Income Type *",
+      "typeCaption": "Type to create new or select existing",
+      "typePlaceholder": "Select or create type",
+      "contributor": "Contributor *",
+      "contributorPlaceholder": "Select contributor",
+      "periodicity": "Periodicity",
+      "note": "Note (optional)",
+      "notePlaceholder": "Add a note...",
+      "validation": {
+        "amount": "Amount must be greater than 0",
+        "date": "Date is required",
+        "type": "Income type is required",
+        "currency": "Currency is required",
+        "contributor": "Contributor is required"
+      },
+      "submitFailed": "Failed to submit: {{message}}",
+      "typeCreated": "Income type \"{{name}}\" created",
+      "typeFailed": "Failed to create type: {{message}}",
+      "currencyCreated": "Currency \"{{name}}\" created",
+      "currencyFailed": "Failed to create currency: {{message}}"
+    },
+    "stats": {
+      "total": "Total Income",
+      "average": "Average Income",
+      "count": "Income Count",
+      "top": "Top Contributor",
+      "na": "N/A",
+      "loadFailed": "Failed to load statistics: {{message}}"
+    },
+    "charts": {
+      "byType": "Income by Type",
+      "byContributor": "Income by Contributor",
+      "empty": "No data available for selected period",
+      "loadFailed": "Failed to load chart: {{message}}"
+    }
   },
   "inventory": {
     "title": "Inventory"

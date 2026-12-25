@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import renderWithI18n from '../../../test-utils/render-with-i18n';
 import { MockedProvider } from '@apollo/client/testing';
 import { toaster } from 'baseui/toast';
 import EditIncomeModal from '../EditIncomeModal';
@@ -45,7 +46,7 @@ describe('EditIncomeModal', () => {
   });
 
   it('returns null when income is not provided', () => {
-    const { container } = render(
+    const { container } = renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <EditIncomeModal
           income={null}
@@ -60,7 +61,7 @@ describe('EditIncomeModal', () => {
   });
 
   it('renders modal when income is provided', () => {
-    render(
+    renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <EditIncomeModal
           income={mockIncome}
@@ -76,7 +77,7 @@ describe('EditIncomeModal', () => {
   });
 
   it('does not render when isOpen is false', () => {
-    const { container } = render(
+    const { container } = renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <EditIncomeModal
           income={mockIncome}
@@ -91,7 +92,7 @@ describe('EditIncomeModal', () => {
   });
 
   it('prepares initial values correctly', () => {
-    render(
+    renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <EditIncomeModal
           income={mockIncome}
@@ -117,7 +118,7 @@ describe('EditIncomeModal', () => {
       contributor: null,
     };
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <EditIncomeModal
           income={minimalIncome}
@@ -148,7 +149,7 @@ describe('EditIncomeModal', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <EditIncomeModal
           income={mockIncome}
@@ -183,7 +184,7 @@ describe('EditIncomeModal', () => {
       },
     ];
 
-    render(
+    renderWithI18n(
       <MockedProvider mocks={mocks} addTypename={false}>
         <EditIncomeModal
           income={mockIncome}
@@ -209,7 +210,7 @@ describe('EditIncomeModal', () => {
   });
 
   it('calls onClose when modal is closed', () => {
-    render(
+    renderWithI18n(
       <MockedProvider mocks={[]} addTypename={false}>
         <EditIncomeModal
           income={mockIncome}

@@ -5,7 +5,9 @@ import { HeadingSmall, LabelMedium } from 'baseui/typography';
 import { Spinner } from 'baseui/spinner';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { useQuery } from '@apollo/client';
+import { useTranslation } from 'react-i18next';
 import { GET_INCOME_BY_CONTRIBUTOR_QUERY } from '../../../gql/income';
+import useFormat from '../../../hooks/use-format';
 
 const COLORS = [
   '#0088FE',
@@ -17,6 +19,8 @@ const COLORS = [
 ];
 
 const IncomeByContributorChart = ({ dateFrom, dateTo }) => {
+  const { t } = useTranslation();
+  const { formatMoney, formatNumber } = useFormat();
   const { data, loading, error } = useQuery(GET_INCOME_BY_CONTRIBUTOR_QUERY, {
     variables: { dateFrom, dateTo },
     skip: !dateFrom || !dateTo,
@@ -38,8 +42,7 @@ const IncomeByContributorChart = ({ dateFrom, dateTo }) => {
     return (
       <Card>
         <LabelMedium color="negative">
-          Failed to load chart:
-          {error.message}
+          {t('income.charts.loadFailed', { message: error.message })}
         </LabelMedium>
       </Card>
     );
@@ -51,9 +54,9 @@ const IncomeByContributorChart = ({ dateFrom, dateTo }) => {
     return (
       <Card>
         <HeadingSmall marginTop="0" marginBottom="scale300">
-          Income by Contributor
+          {t('income.charts.byContributor')}
         </HeadingSmall>
-        <LabelMedium color="contentSecondary">No data available for selected period</LabelMedium>
+        <LabelMedium color="contentSecondary">{t('income.charts.empty')}</LabelMedium>
       </Card>
     );
   }
@@ -67,7 +70,7 @@ const IncomeByContributorChart = ({ dateFrom, dateTo }) => {
   return (
     <Card>
       <HeadingSmall marginTop="0" marginBottom="scale600">
-        Income by Contributor
+        {t('income.charts.byContributor')}
       </HeadingSmall>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart
@@ -77,14 +80,14 @@ const IncomeByContributorChart = ({ dateFrom, dateTo }) => {
         >
           <XAxis
             type="number"
-            tickFormatter={value => `$${value}`}
+            tickFormatter={value => `$${formatNumber(value)}`}
           />
           <YAxis
             dataKey="name"
             type="category"
             width={100}
           />
-          <Tooltip formatter={value => `$${value.toFixed(2)}`} />
+          <Tooltip formatter={value => `$${formatMoney(value)}`} />
           <Bar dataKey="value">
             {formattedData.map((entry, index) => (
               <Cell
