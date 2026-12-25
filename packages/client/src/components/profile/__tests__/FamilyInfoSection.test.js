@@ -30,7 +30,7 @@ describe('FamilyInfoSection', () => {
 
     expect(screen.getByText('Current Family')).toBeInTheDocument();
     expect(screen.getByText('Family Member')).toBeInTheDocument();
-    expect(screen.getByText('Your role: OWNER')).toBeInTheDocument();
+    expect(screen.getByText('Your role: Owner')).toBeInTheDocument();
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });
 
@@ -58,7 +58,7 @@ describe('FamilyInfoSection', () => {
 
     renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithAdminRole} />);
 
-    expect(screen.getByText('Your role: ADMIN')).toBeInTheDocument();
+    expect(screen.getByText('Your role: Admin')).toBeInTheDocument();
   });
 
   it('displays member role correctly', () => {
@@ -69,7 +69,7 @@ describe('FamilyInfoSection', () => {
 
     renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithMemberRole} />);
 
-    expect(screen.getByText('Your role: MEMBER')).toBeInTheDocument();
+    expect(screen.getByText('Your role: Member')).toBeInTheDocument();
   });
 
   it('does not render when user has no family', () => {
@@ -124,7 +124,7 @@ describe('FamilyInfoSection', () => {
 
     // Should still render because family object exists (even if empty)
     expect(screen.getByText('Current Family')).toBeInTheDocument();
-    expect(screen.getByText('Your role: OWNER')).toBeInTheDocument();
+    expect(screen.getByText('Your role: Owner')).toBeInTheDocument();
   });
 
   it('handles missing roleInFamily', () => {
@@ -166,7 +166,7 @@ describe('FamilyInfoSection', () => {
 
     renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithDifferentFamily} />);
 
-    expect(screen.getByText('Your role: MEMBER')).toBeInTheDocument();
+    expect(screen.getByText('Your role: Member')).toBeInTheDocument();
     // Family name is not shown in this component, only the role
   });
 

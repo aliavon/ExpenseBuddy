@@ -175,7 +175,7 @@
       "dateRange": "Select Date Range",
       "sum": "Sum:",
       "last": "Last: ",
-      "dateFormat": "MM-dd-yyyy",
+      "dateFormat": "MM/dd/yyyy",
       "columns": {
         "name": "Name",
         "quantity": "Quantity",
@@ -242,7 +242,7 @@
       "note": "Note",
       "edit": "Edit",
       "delete": "Delete",
-      "dateFormat": "yyyy-MM-dd"
+      "dateFormat": "MM/dd/yyyy"
     },
     "periodicity": {
       "ONE_TIME": "One-time",
@@ -569,9 +569,9 @@
       "role": "Your role:",
       "dashboard": "Dashboard",
       "roles": {
-        "OWNER": "OWNER",
-        "ADMIN": "ADMIN",
-        "MEMBER": "MEMBER"
+        "OWNER": "Owner",
+        "ADMIN": "Admin",
+        "MEMBER": "Member"
       }
     },
     "settings": {

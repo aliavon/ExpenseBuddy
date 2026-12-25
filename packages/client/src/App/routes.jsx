@@ -47,7 +47,7 @@ const RootRoutes = () => {
       padding={isAuthenticated ? 'scale700' : '0'}
       width="100%"
       minWidth="0"
-      overrides={{ Block: { style: { boxSizing: 'border-box', overflowX: 'auto' } } }}
+      overrides={{ Block: { style: { boxSizing: 'border-box', overflowX: 'auto', flex: '1 1 auto', minHeight: 0 } } }}
     >
       <Routes>
         {/* Public routes - Auth */}

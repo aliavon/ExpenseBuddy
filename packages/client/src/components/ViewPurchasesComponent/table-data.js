@@ -12,20 +12,22 @@ import {
 import { toaster } from 'baseui/toast';
 import { Button, SIZE } from 'baseui/button';
 import { Drawer } from 'baseui/drawer';
-import { LabelMedium } from 'baseui/typography';
 import { useTranslation } from 'react-i18next';
 // import {TableBuilder, TableBuilderColumn} from 'baseui/table-semantic';
 // todo: refactor to use TableBuilder
 
 import useFormat from '../../hooks/use-format';
 import useBreakpoint from '../../hooks/use-breakpoint';
+import FormattedNumberColumn from '../data-table/formatted-number-column';
 import { BREAKPOINT } from '../../constants/breakpoints';
 import { Pencil, Tag } from '../../icons';
 import EditPurchase from './edit-purchase';
 import EditItemCategoryModal from './EditItemCategoryModal';
 import PurchaseCardList from './PurchaseCardList';
 
-export const buildColumns = t => [
+const defaultFormatMoney = value => Number(value).toFixed(2);
+
+export const buildColumns = (t, formatMoney = defaultFormatMoney) => [
   StringColumn({
     title: t('purchases.view.columns.name'),
     mapDataToValue: data => data.item.name,
@@ -41,10 +43,9 @@ export const buildColumns = t => [
     fillWidth: false,
     mapDataToValue: data => data.unit,
   }),
-  NumericalColumn({
+  FormattedNumberColumn({
     title: t('purchases.view.columns.price'),
-    precision: 3,
-    fillWidth: false,
+    formatValue: formatMoney,
     mapDataToValue: data => data.price,
   }),
   CategoricalColumn({
@@ -88,9 +89,8 @@ export default function Table({ data }) {
   const { formatMoney } = useFormat();
   const breakpoint = useBreakpoint();
   const isMobile = breakpoint === BREAKPOINT.MOBILE;
-  const columns = useMemo(() => buildColumns(t), [t]);
+  const columns = useMemo(() => buildColumns(t, formatMoney), [t, formatMoney]);
   const ref = useRef();
-  const [sum, setSum] = useState(0);
   const [editRow, setEditRow] = useState(null);
   const [editItems, setEditItems] = useState(null);
   const [rows, setRows] = useState([]);
@@ -102,23 +102,6 @@ export default function Table({ data }) {
   useEffect(() => {
     data && setRows(handleInitialData(data));
   }, [data]);
-
-  useEffect(() => {
-    if (isMobile) {
-      return undefined;
-    }
-    const calculateSum = () => {
-      const rows = ref.current?.getRows ? ref.current.getRows() : [];
-      const total = rows.reduce((acc, row) => acc + (row.data.price || 0), 0);
-      setSum(total);
-    };
-
-    const intervalId = setInterval(calculateSum, 1000);
-
-    return () => clearInterval(intervalId);
-  }, [isMobile]);
-
-  const mobileSum = useMemo(() => (data || []).reduce((acc, r) => acc + (r.price || 0), 0), [data]);
 
   const batchActions = [
     {
@@ -223,10 +206,6 @@ export default function Table({ data }) {
           testid="purchases-table"
           overrides={{ Block: { style: { overflowX: 'auto', maxWidth: '100%' } } }}
         >
-          <LabelMedium>
-            {t('purchases.view.sum')}
-            {` ${formatMoney(sum)} ${t('common.currencySymbol')}`}
-          </LabelMedium>
           <StatefulDataTable
             onSelectionChange={() => {}}
             initialSortDirection="DESC"

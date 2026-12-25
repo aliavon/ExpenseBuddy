@@ -140,7 +140,7 @@ describe('SideNav Component', () => {
     
     expect(screen.getByText('John Doe')).toBeInTheDocument();
     expect(screen.getByText('In Family')).toBeInTheDocument();
-    expect(screen.getByText('OWNER')).toBeInTheDocument();
+    expect(screen.getByText('Owner')).toBeInTheDocument();
   });
 
   it('renders user without family correctly', () => {
@@ -311,7 +311,7 @@ describe('SideNav Component', () => {
     
     render(<SideNav />);
     
-    expect(screen.getByText('MEMBER')).toBeInTheDocument();
+    expect(screen.getByText('Member')).toBeInTheDocument();
   });
 
   it('renders user without roleInFamily', () => {
