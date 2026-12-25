@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { ADD_PURCHASES_QUERY, GET_ITEMS_BY_NAMES_QUERY, ADD_ITEMS_MUTATION } from '../../gql';
 
 export const useSavePurchases = () => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [addPurchases] = useMutation(ADD_PURCHASES_QUERY);
   const [addItems] = useMutation(ADD_ITEMS_MUTATION);
@@ -49,14 +51,19 @@ export const useSavePurchases = () => {
       }));
 
       await addPurchases({ variables: { purchases: purchasesToCreate } });
-      toaster.positive('Purchases saved successfully!', { autoHideDuration: 3000 });
+      toaster.positive(t('purchases.add.saved'), { autoHideDuration: 3000 });
     } catch (error) {
       toaster.negative(error.message, { autoHideDuration: 3000 });
       console.error('Error saving purchases:', error);
     } finally {
       setLoading(false);
     }
-  }, [getItems, addItems, addPurchases]);
+  }, [
+    getItems,
+    addItems,
+    addPurchases,
+    t,
+  ]);
 
   return [savePurchases, { loading }];
 };

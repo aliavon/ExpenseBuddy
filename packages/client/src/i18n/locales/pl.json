@@ -8,7 +8,8 @@
       "en": "English",
       "pl": "Polski"
     },
-    "languageSaveFailed": "Nie udało się zapisać preferowanego języka"
+    "languageSaveFailed": "Nie udało się zapisać preferowanego języka",
+    "currencySymbol": "zł"
   },
   "nav": {
     "purchases": "Zakupy",
@@ -124,7 +125,34 @@
     }
   },
   "purchases": {
-    "title": "Zakupy"
+    "title": "Zakupy",
+    "add": {
+      "title": "Dodaj zakupy",
+      "intro": "Wgraj plik csv lub zdjęcie paragonu zgodnie z wybranym typem. Wgranie pliku zastąpi bieżące dane",
+      "fileType": "Wybierz typ pliku",
+      "fileTypePlaceholder": "Wybierz typ pliku",
+      "guessCategories": "Zgadnij kategorie",
+      "save": "Zapisz",
+      "columns": {
+        "category": "Kategoria",
+        "name": "Nazwa*",
+        "quantity": "Ilość*",
+        "unit": "Jednostka*",
+        "price": "Cena(zł)*",
+        "discount": "Rabat(%)",
+        "date": "Data*",
+        "note": "Notatka",
+        "stock": "Zapas"
+      },
+      "copy": "kopiuj",
+      "add": "dodaj",
+      "addToInventory": "Dodaj do zapasów",
+      "inventoryHint": "Dodaj do zapasów: księguje tę pozycję w rodzinnym zapasie danego produktu. Jednostka musi zgadzać się z jednostką zapasu, w przeciwnym razie serwer odrzuci pozycję.",
+      "parsed": "Plik wczytano i przetworzono w {{seconds}} s",
+      "saved": "Zakupy zostały zapisane!",
+      "categoriesPopulated": "Kategorie uzupełnione!",
+      "categoriesPopulatedCount": "Uzupełnione kategorie: {{found}}"
+    }
   },
   "income": {
     "title": "Dochody rodziny"

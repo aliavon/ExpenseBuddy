@@ -7,6 +7,9 @@ import { Block } from 'baseui/block';
 import { LabelMedium, LabelLarge, ParagraphSmall } from 'baseui/typography';
 import { Checkbox } from 'baseui/checkbox';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
+
+import useFormat from '../../hooks/use-format';
 
 import CategorySelect from '../form/category-select';
 import NameSelect from '../form/name-select';
@@ -17,6 +20,8 @@ import { useSavePurchases } from './use-save-purchases';
 import { usePopulateCategories } from './use-populate-categories';
 
 const AddPurchasesComponent = () => {
+  const { t } = useTranslation();
+  const { formatMoney } = useFormat();
   const [purchases, setPurchases] = useState([getEmptyPurchase()]);
   const [csvType, setCsvType] = useState([fileUploadOptions[0]]);
   const [isFileParsing, setIsFileParsing] = useState(false);
@@ -72,7 +77,7 @@ const AddPurchasesComponent = () => {
           parsedPurchases = csvParser(reader.result);
         }
         setPurchases(parsedPurchases);
-        toaster.positive(`File loaded and parsed in ${(new Date().getTime() - beforeLoadTime) / 1000} seconds`);
+        toaster.positive(t('purchases.add.parsed', { seconds: (new Date().getTime() - beforeLoadTime) / 1000 }));
       } catch (error) {
         toaster.negative(error.message);
       }
@@ -105,8 +110,8 @@ const AddPurchasesComponent = () => {
       flexDirection="column"
       alignItems="stretch"
     >
-      <LabelLarge>Add Purchases</LabelLarge>
-      <ParagraphSmall>Upload a csv file, or receipt image based on selected type. Uploading a file will override current data</ParagraphSmall>
+      <LabelLarge>{t('purchases.add.title')}</LabelLarge>
+      <ParagraphSmall>{t('purchases.add.intro')}</ParagraphSmall>
       <Block
         marginTop="16px"
         display="flex"
@@ -122,13 +127,13 @@ const AddPurchasesComponent = () => {
               marginBottom="4px"
               marginTop="2px"
             >
-              Select a file type
+              {t('purchases.add.fileType')}
             </LabelMedium>
             <Select
               disabled={isFileParsing}
               options={fileUploadOptions}
               value={csvType}
-              placeholder="Select a file type"
+              placeholder={t('purchases.add.fileTypePlaceholder')}
               onChange={params => setCsvType(params.value)}
               clearable={false}
             />
@@ -153,7 +158,7 @@ const AddPurchasesComponent = () => {
             kind="secondary"
             size='large'
           >
-            Guess Categories
+            {t('purchases.add.guessCategories')}
           </Button>
 
           <Button
@@ -162,8 +167,8 @@ const AddPurchasesComponent = () => {
             isLoading={loading}
             size='large'
           >
-            Save
-            {` ${totalSpending.toFixed(2)} zł`}
+            {t('purchases.add.save')}
+            {` ${formatMoney(totalSpending)} ${t('common.currencySymbol')}`}
           </Button>
         </Block>
       </Block>
@@ -178,15 +183,15 @@ const AddPurchasesComponent = () => {
         alignItems="center"
       >
         <div />
-        <LabelMedium>Category</LabelMedium>
-        <LabelMedium>Name*</LabelMedium>
-        <LabelMedium>Quantity*</LabelMedium>
-        <LabelMedium>Unit*</LabelMedium>
-        <LabelMedium>Price(zł)*</LabelMedium>
-        <LabelMedium>Discount(%)</LabelMedium>
-        <LabelMedium>Date*</LabelMedium>
-        <LabelMedium>Note</LabelMedium>
-        <LabelMedium>Stock</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.category')}</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.name')}</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.quantity')}</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.unit')}</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.price')}</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.discount')}</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.date')}</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.note')}</LabelMedium>
+        <LabelMedium>{t('purchases.add.columns.stock')}</LabelMedium>
         <div />
 
         {!isFileParsing && purchases.map((p, index) => (
@@ -195,7 +200,7 @@ const AddPurchasesComponent = () => {
               onClick={getHandleAddRow(p, index)}
               size={SIZE.compact}
             >
-              copy
+              {t('purchases.add.copy')}
             </Button>
             <CategorySelect
               size={INPUT_SIZE.mini}
@@ -248,7 +253,7 @@ const AddPurchasesComponent = () => {
               checked={Boolean(p.applyToInventory)}
               onChange={e => handleInputChange('applyToInventory', e.target.checked, index)}
             >
-              Add to inventory
+              {t('purchases.add.addToInventory')}
             </Checkbox>
             <Button
               onClick={getHandleRemoveRow(index)}
@@ -266,12 +271,11 @@ const AddPurchasesComponent = () => {
           onClick={getHandleAddRow()}
           size={SIZE.compact}
         >
-          add
+          {t('purchases.add.add')}
         </Button>
       </Block>
       <ParagraphSmall marginTop="scale300" color="contentSecondary">
-        Add to inventory: posts this line to family stock for that item. Unit must match the stock
-        unit or the server rejects the line.
+        {t('purchases.add.inventoryHint')}
       </ParagraphSmall>
     </Block>
   );

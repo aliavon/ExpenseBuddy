@@ -8,7 +8,8 @@
       "en": "English",
       "pl": "Polski"
     },
-    "languageSaveFailed": "Could not save your language preference"
+    "languageSaveFailed": "Could not save your language preference",
+    "currencySymbol": "zł"
   },
   "nav": {
     "purchases": "Purchases",
@@ -124,7 +125,34 @@
     }
   },
   "purchases": {
-    "title": "Purchases"
+    "title": "Purchases",
+    "add": {
+      "title": "Add Purchases",
+      "intro": "Upload a csv file, or receipt image based on selected type. Uploading a file will override current data",
+      "fileType": "Select a file type",
+      "fileTypePlaceholder": "Select a file type",
+      "guessCategories": "Guess Categories",
+      "save": "Save",
+      "columns": {
+        "category": "Category",
+        "name": "Name*",
+        "quantity": "Quantity*",
+        "unit": "Unit*",
+        "price": "Price(zł)*",
+        "discount": "Discount(%)",
+        "date": "Date*",
+        "note": "Note",
+        "stock": "Stock"
+      },
+      "copy": "copy",
+      "add": "add",
+      "addToInventory": "Add to inventory",
+      "inventoryHint": "Add to inventory: posts this line to family stock for that item. Unit must match the stock unit or the server rejects the line.",
+      "parsed": "File loaded and parsed in {{seconds}} seconds",
+      "saved": "Purchases saved successfully!",
+      "categoriesPopulated": "Categories populated!",
+      "categoriesPopulatedCount": "{{found}} Categories populated!"
+    }
   },
   "income": {
     "title": "Family income"
