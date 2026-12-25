@@ -9,7 +9,11 @@
       "pl": "Polski"
     },
     "languageSaveFailed": "Could not save your language preference",
-    "currencySymbol": "zł"
+    "currencySymbol": "zł",
+    "form": {
+      "categoryPlaceholder": "Select or create a category",
+      "namePlaceholder": "Select or add Name"
+    }
   },
   "nav": {
     "purchases": "Purchases",
@@ -152,6 +156,52 @@
       "saved": "Purchases saved successfully!",
       "categoriesPopulated": "Categories populated!",
       "categoriesPopulatedCount": "{{found}} Categories populated!"
+    },
+    "view": {
+      "title": "View Purchases",
+      "dateRange": "Select Date Range",
+      "sum": "Sum:",
+      "last": "Last: ",
+      "dateFormat": "MM-dd-yyyy",
+      "columns": {
+        "name": "Name",
+        "quantity": "Quantity",
+        "unit": "Unit",
+        "price": "Price (zł)",
+        "category": "Category",
+        "discount": "Discount",
+        "date": "Date",
+        "note": "Note"
+      },
+      "batch": {
+        "deleteSelected": "Delete selected",
+        "editCategory": "Edit Category",
+        "confirmDelete": "Confirm Delete of {{total}} items!",
+        "okay": "Okay",
+        "deleted": "Selected purchases deleted successfully!"
+      },
+      "rowActions": {
+        "editPurchase": "Edit Purchase",
+        "editCategory": "Edit Category"
+      },
+      "editPurchase": {
+        "title": "Edit Purchase",
+        "quantity": "Quantity",
+        "unit": "Unit",
+        "price": "Price",
+        "category": "Update category via update Category func",
+        "discount": "Discount",
+        "note": "Note",
+        "save": "Save",
+        "cancel": "Cancel",
+        "updated": "Purchase updated successfully!"
+      },
+      "categoryModal": {
+        "titleOne": "Edit Category for {{name}}",
+        "titleMany": "Edit Category for {{total}} items",
+        "updated": "Category updated to {{category}}",
+        "save": "Save"
+      }
     }
   },
   "income": {

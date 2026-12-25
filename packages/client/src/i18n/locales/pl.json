@@ -9,7 +9,11 @@
       "pl": "Polski"
     },
     "languageSaveFailed": "Nie udało się zapisać preferowanego języka",
-    "currencySymbol": "zł"
+    "currencySymbol": "zł",
+    "form": {
+      "categoryPlaceholder": "Wybierz lub utwórz kategorię",
+      "namePlaceholder": "Wybierz lub dodaj nazwę"
+    }
   },
   "nav": {
     "purchases": "Zakupy",
@@ -152,6 +156,52 @@
       "saved": "Zakupy zostały zapisane!",
       "categoriesPopulated": "Kategorie uzupełnione!",
       "categoriesPopulatedCount": "Uzupełnione kategorie: {{found}}"
+    },
+    "view": {
+      "title": "Przeglądaj zakupy",
+      "dateRange": "Wybierz zakres dat",
+      "sum": "Suma:",
+      "last": "Ostatni: ",
+      "dateFormat": "dd.MM.yyyy",
+      "columns": {
+        "name": "Nazwa",
+        "quantity": "Ilość",
+        "unit": "Jednostka",
+        "price": "Cena (zł)",
+        "category": "Kategoria",
+        "discount": "Rabat",
+        "date": "Data",
+        "note": "Notatka"
+      },
+      "batch": {
+        "deleteSelected": "Usuń zaznaczone",
+        "editCategory": "Edytuj kategorię",
+        "confirmDelete": "Potwierdź usunięcie elementów: {{total}}!",
+        "okay": "OK",
+        "deleted": "Zaznaczone zakupy zostały usunięte!"
+      },
+      "rowActions": {
+        "editPurchase": "Edytuj zakup",
+        "editCategory": "Edytuj kategorię"
+      },
+      "editPurchase": {
+        "title": "Edytuj zakup",
+        "quantity": "Ilość",
+        "unit": "Jednostka",
+        "price": "Cena",
+        "category": "Zmień kategorię przez funkcję zmiany kategorii",
+        "discount": "Rabat",
+        "note": "Notatka",
+        "save": "Zapisz",
+        "cancel": "Anuluj",
+        "updated": "Zakup został zaktualizowany!"
+      },
+      "categoryModal": {
+        "titleOne": "Edytuj kategorię dla: {{name}}",
+        "titleMany": "Edytuj kategorię (liczba elementów: {{total}})",
+        "updated": "Kategoria zmieniona na: {{category}}",
+        "save": "Zapisz"
+      }
     }
   },
   "income": {

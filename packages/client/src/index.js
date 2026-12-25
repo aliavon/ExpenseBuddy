@@ -12,6 +12,7 @@ import { ToasterContainer, PLACEMENT } from 'baseui/toast';
 import App from './App';
 import authLink from './apollo/authLink';
 import { AuthProvider } from './contexts/AuthContext';
+import BaseuiLocale from './i18n/BaseuiLocale';
 import 'reset-css';
 import './i18n';
 
@@ -52,13 +53,15 @@ root.render(
       <StyletronProvider value={engine}>
         <BaseProvider theme={LightTheme}>
           <AuthProvider>
-            <Centered>
-              <App />
-            </Centered>
-            <ToasterContainer
-              autoHideDuration={5000}
-              placement={PLACEMENT.topRight}
-            />
+            <BaseuiLocale>
+              <Centered>
+                <App />
+              </Centered>
+              <ToasterContainer
+                autoHideDuration={5000}
+                placement={PLACEMENT.topRight}
+              />
+            </BaseuiLocale>
           </AuthProvider>
         </BaseProvider>
       </StyletronProvider>

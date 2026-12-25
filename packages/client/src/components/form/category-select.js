@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { Select } from 'baseui/select';
+import { useTranslation } from 'react-i18next';
 
 import { GET_CATEGORIES } from '../../gql';
 
 const CategorySelect = ({ value, onChange, ...restProps }) => {
+  const { t } = useTranslation();
   const [options, setOptions] = useState([]);
   const { loading, error } = useQuery(GET_CATEGORIES, {
     fetchPolicy: 'cache-and-network',
@@ -29,7 +31,7 @@ const CategorySelect = ({ value, onChange, ...restProps }) => {
       onChange={params => {
         onChange(params?.option?.id);
       }}
-      placeholder="Select or create a category"
+      placeholder={t('common.form.categoryPlaceholder')}
       creatable
       isLoading={loading}
       clearable

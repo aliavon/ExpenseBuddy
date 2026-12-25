@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Block } from 'baseui/block';
 import { gql, useMutation } from '@apollo/client';
 import {
@@ -13,56 +13,58 @@ import { toaster } from 'baseui/toast';
 import { Button, SIZE } from 'baseui/button';
 import { Drawer } from 'baseui/drawer';
 import { LabelMedium } from 'baseui/typography';
+import { useTranslation } from 'react-i18next';
 // import {TableBuilder, TableBuilderColumn} from 'baseui/table-semantic';
 // todo: refactor to use TableBuilder
 
+import useFormat from '../../hooks/use-format';
 import { Pencil, Tag } from '../../icons';
 import EditPurchase from './edit-purchase';
 import EditItemCategoryModal from './EditItemCategoryModal';
 
-const columns = [
+export const buildColumns = t => [
   StringColumn({
-    title: 'Name',
+    title: t('purchases.view.columns.name'),
     mapDataToValue: data => data.item.name,
   }),
   NumericalColumn({
-    title: 'Quantity',
+    title: t('purchases.view.columns.quantity'),
     fillWidth: false,
     precision: 3,
     mapDataToValue: data => data.quantity,
   }),
   StringColumn({
-    title: 'Unit',
+    title: t('purchases.view.columns.unit'),
     fillWidth: false,
     mapDataToValue: data => data.unit,
   }),
   NumericalColumn({
-    title: 'Price (zł)',
+    title: t('purchases.view.columns.price'),
     precision: 3,
     fillWidth: false,
     mapDataToValue: data => data.price,
   }),
   CategoricalColumn({
-    title: 'Category',
+    title: t('purchases.view.columns.category'),
     fillWidth: false,
     mapDataToValue: data => data.item.category,
   }),
   NumericalColumn({
-    title: 'Discount',
+    title: t('purchases.view.columns.discount'),
     fillWidth: false,
     format: NUMERICAL_FORMATS.PERCENTAGE,
     precision: 0,
     mapDataToValue: data => data.discount,
   }),
   DatetimeColumn({
-    title: 'Date',
+    title: t('purchases.view.columns.date'),
     fillWidth: false,
     mapDataToValue: data => +data.date,
-    formatString: 'MM-dd-yyyy',
+    formatString: t('purchases.view.dateFormat'),
     filterable: false,
   }),
   StringColumn({
-    title: 'Note',
+    title: t('purchases.view.columns.note'),
     mapDataToValue: data => data.note,
   }),
 ];
@@ -79,6 +81,9 @@ const DELETE_PURCHASES = gql`
 `;
 
 export default function Table({ data }) {
+  const { t } = useTranslation();
+  const { formatMoney } = useFormat();
+  const columns = useMemo(() => buildColumns(t), [t]);
   const ref = useRef();
   const [sum, setSum] = useState(0);
   const [editRow, setEditRow] = useState(null);
@@ -107,13 +112,13 @@ export default function Table({ data }) {
 
   const batchActions = [
     {
-      label: 'Delete selected',
+      label: t('purchases.view.batch.deleteSelected'),
       onClick: async ({ clearSelection, selection }) => {
         const ids = selection.map(s => s.id);
         const toasterKey = toaster.warning(
           <Block>
             <Block>
-              {`Confirm Delete of ${ids.length} items!`}
+              {t('purchases.view.batch.confirmDelete', { total: ids.length })}
             </Block>
             <Button
               onClick={() => {
@@ -122,13 +127,13 @@ export default function Table({ data }) {
                   onCompleted: () => {
                     toaster.clear(toasterKey);
                     clearSelection();
-                    toaster.positive('Selected purchases deleted successfully!', { autoHideDuration: 3000 });
+                    toaster.positive(t('purchases.view.batch.deleted'), { autoHideDuration: 3000 });
                   },
                 });
               }}
               size={SIZE.mini}
             >
-              Okay
+              {t('purchases.view.batch.okay')}
             </Button>
           </Block>, {
             closeable: true,
@@ -136,7 +141,7 @@ export default function Table({ data }) {
           });
       },
     }, {
-      label: 'Edit Category',
+      label: t('purchases.view.batch.editCategory'),
       onClick: async ({ selection }) => {
         setEditItems(selection.map(i => i.data.item));
       },
@@ -145,20 +150,20 @@ export default function Table({ data }) {
 
   const rowActions = [
     {
-      label: 'Edit Purchase',
+      label: t('purchases.view.rowActions.editPurchase'),
       onClick: ({ row: { data: { __typename, ...data } } }) => setEditRow(data),
       renderIcon: props => (
         <Pencil
-          title="Edit Purchase"
+          title={t('purchases.view.rowActions.editPurchase')}
           {...props}
         />
       ),
     }, {
-      label: 'Edit Category',
+      label: t('purchases.view.rowActions.editCategory'),
       onClick: ({ row: { data } }) => setEditItems([data.item]),
       renderIcon: props => (
         <Tag
-          title="Edit Category"
+          title={t('purchases.view.rowActions.editCategory')}
           {...props}
         />
       ),
@@ -198,8 +203,8 @@ export default function Table({ data }) {
         flexWrap
       >
         <LabelMedium>
-          Sum:
-          {` ${sum.toFixed(2)} zł`}
+          {t('purchases.view.sum')}
+          {` ${formatMoney(sum)} ${t('common.currencySymbol')}`}
         </LabelMedium>
         <StatefulDataTable
           onSelectionChange={() => {}}
