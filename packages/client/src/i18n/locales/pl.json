@@ -1,12 +1,142 @@
 {
-  "common": { "save": "Zapisz", "cancel": "Anuluj", "language": "Język" },
-  "nav": { "purchases": "Zakupy", "income": "Dochody", "inventory": "Zapasy", "shoppingLists": "Listy zakupów" },
-  "auth": { "login": "Zaloguj się", "logout": "Wyloguj się" },
-  "purchases": { "title": "Zakupy" },
-  "income": { "title": "Dochody rodziny" },
-  "inventory": { "title": "Zapasy" },
-  "shoppingLists": { "title": "Listy zakupów" },
-  "family": { "title": "Rodzina" },
-  "profile": { "title": "Profil" },
-  "errors": { "generic": "Coś poszło nie tak" }
+  "common": {
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "language": "Język",
+    "loading": "Ładowanie..."
+  },
+  "nav": {
+    "purchases": "Zakupy",
+    "income": "Dochody",
+    "inventory": "Zapasy",
+    "shoppingLists": "Listy zakupów"
+  },
+  "auth": {
+    "login": "Zaloguj się",
+    "logout": "Wyloguj się",
+    "accessDenied": "Brak wystarczających uprawnień",
+    "fields": {
+      "email": "Adres e-mail",
+      "emailPlaceholder": "Wpisz swój adres e-mail",
+      "password": "Hasło",
+      "passwordPlaceholder": "Wpisz hasło",
+      "passwordPlaceholderMin6": "Wpisz hasło (min. 6 znaków)",
+      "confirmPassword": "Potwierdź hasło",
+      "confirmPasswordPlaceholder": "Potwierdź swoje hasło",
+      "firstName": "Imię",
+      "firstNamePlaceholder": "Wpisz swoje imię",
+      "lastName": "Nazwisko",
+      "lastNamePlaceholder": "Wpisz swoje nazwisko",
+      "middleName": "Drugie imię (opcjonalnie)",
+      "middleNamePlaceholder": "Wpisz swoje drugie imię",
+      "newPassword": "Nowe hasło",
+      "newPasswordPlaceholder": "Wpisz nowe hasło",
+      "confirmNewPasswordPlaceholder": "Potwierdź nowe hasło"
+    },
+    "validation": {
+      "emailInvalid": "Nieprawidłowy format adresu e-mail",
+      "emailRequired": "Adres e-mail jest wymagany",
+      "passwordMin": "Minimalna liczba znaków: {{min}}",
+      "passwordRequired": "Hasło jest wymagane",
+      "firstNameRequired": "Imię jest wymagane",
+      "lastNameRequired": "Nazwisko jest wymagane",
+      "nameMin": "Minimalna liczba znaków: {{min}}",
+      "passwordsMustMatch": "Hasła muszą być takie same",
+      "confirmRequired": "Potwierdź swoje hasło",
+      "newPasswordMin": "Hasło musi mieć co najmniej {{min}} znaków",
+      "newPasswordRequired": "Nowe hasło jest wymagane"
+    },
+    "signIn": {
+      "title": "Logowanie",
+      "subtitle": "Zaloguj się, aby uzyskać dostęp do swoich danych w ExpenseBuddy",
+      "button": "Zaloguj się",
+      "buttonLoading": "Logowanie...",
+      "invalidCredentials": "Nieprawidłowy adres e-mail lub hasło",
+      "forgot": "Nie pamiętasz hasła?",
+      "noAccount": "Nie masz konta?",
+      "createAccount": "Utwórz konto"
+    },
+    "register": {
+      "title": "Utwórz konto",
+      "subtitle": "Dołącz do ExpenseBuddy i zacznij zarządzać swoimi wydatkami",
+      "personalInfo": "Dane osobowe",
+      "accountInfo": "Dane konta",
+      "button": "Utwórz konto",
+      "buttonLoading": "Tworzenie konta...",
+      "haveAccount": "Masz już konto?",
+      "signIn": "Zaloguj się",
+      "success": "Rejestracja zakończona! Sprawdź swoją skrzynkę e-mail (także folder spam), aby aktywować konto.",
+      "toastExists": "Użytkownik z tym adresem e-mail już istnieje. Spróbuj się zalogować.",
+      "failed": "Rejestracja nie powiodła się. Spróbuj ponownie.",
+      "fieldExists": "Użytkownik z tym adresem e-mail już istnieje"
+    },
+    "requestReset": {
+      "title": "Resetowanie hasła",
+      "subtitle": "Podaj swój adres e-mail, a wyślemy Ci instrukcję resetowania hasła.",
+      "button": "Wyślij instrukcję resetowania",
+      "buttonLoading": "Wysyłanie...",
+      "remember": "Pamiętasz hasło?",
+      "back": "Wróć do logowania",
+      "sent": "Instrukcja resetowania hasła została wysłana! Sprawdź swoją skrzynkę e-mail (także folder spam).",
+      "failed": "Nie udało się wysłać instrukcji resetowania. Spróbuj ponownie później."
+    },
+    "resetPassword": {
+      "title": "Ustaw nowe hasło",
+      "subtitle": "Wpisz poniżej nowe hasło. Musi mieć co najmniej {{min}} znaków.",
+      "button": "Zmień hasło",
+      "buttonLoading": "Zmiana hasła...",
+      "back": "Wróć do logowania",
+      "invalidToken": "Nieprawidłowy lub brakujący token resetowania",
+      "success": "Hasło zostało zmienione! Możesz się teraz zalogować nowym hasłem.",
+      "expired": "Link do resetowania wygasł lub jest nieprawidłowy. Poproś o nowy.",
+      "failed": "Nie udało się zmienić hasła. Spróbuj ponownie."
+    },
+    "verifyEmail": {
+      "verifyingTitle": "Weryfikacja adresu e-mail",
+      "verifyingText": "Poczekaj, aż zweryfikujemy Twój adres e-mail...",
+      "successTitle": "Adres e-mail zweryfikowany!",
+      "successText": "Twój adres e-mail został pomyślnie zweryfikowany. Możesz się teraz zalogować na swoje konto.",
+      "failTitle": "Weryfikacja nie powiodła się",
+      "failText": "Link weryfikacyjny jest nieprawidłowy lub wygasł. Sprawdź skrzynkę e-mail, aby znaleźć nowy link, lub skontaktuj się z pomocą techniczną.",
+      "goToLogin": "Przejdź do logowania",
+      "registerAgain": "Zarejestruj się ponownie",
+      "successToast": "Adres e-mail został zweryfikowany! Możesz się teraz zalogować.",
+      "failedToast": "Weryfikacja adresu e-mail nie powiodła się. Spróbuj ponownie.",
+      "expiredToast": "Link weryfikacyjny jest nieprawidłowy lub wygasł. Poproś o nową wiadomość weryfikacyjną.",
+      "missingToken": "Nieprawidłowy link weryfikacyjny. Brak tokenu."
+    },
+    "confirmEmailChange": {
+      "loadingTitle": "Potwierdzanie zmiany adresu e-mail",
+      "loadingText": "Poczekaj, aż przetworzymy Twoją prośbę o zmianę adresu e-mail...",
+      "successTitle": "Adres e-mail został zmieniony!",
+      "successText": "Twój adres e-mail został pomyślnie zaktualizowany. Ze względów bezpieczeństwa zostałeś wylogowany i musisz zalogować się ponownie przy użyciu nowego adresu.",
+      "successToast": "Adres e-mail został zmieniony! Zaloguj się ponownie.",
+      "failTitle": "Zmiana adresu e-mail nie powiodła się",
+      "failText": "Wystąpił błąd podczas przetwarzania prośby o zmianę adresu e-mail.",
+      "failedToast": "Zmiana adresu e-mail nie powiodła się: {{message}}",
+      "missingToken": "Nieprawidłowy link zmiany adresu e-mail - brak tokenu",
+      "goToLogin": "Przejdź do logowania"
+    }
+  },
+  "purchases": {
+    "title": "Zakupy"
+  },
+  "income": {
+    "title": "Dochody rodziny"
+  },
+  "inventory": {
+    "title": "Zapasy"
+  },
+  "shoppingLists": {
+    "title": "Listy zakupów"
+  },
+  "family": {
+    "title": "Rodzina"
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak"
+  }
 }

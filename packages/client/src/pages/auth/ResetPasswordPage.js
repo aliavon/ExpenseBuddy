@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
+import { useTranslation } from 'react-i18next';
 import { useMutation } from '@apollo/client';
 import { Block } from 'baseui/block';
 import { FormControl } from 'baseui/form-control';
@@ -12,40 +13,43 @@ import { toaster } from 'baseui/toast';
 
 import { RESET_PASSWORD } from '../../gql/auth';
 
-// Validation schema
-const validationSchema = Yup.object({
+const MIN_PASSWORD_LENGTH = 8;
+
+const buildValidationSchema = t => Yup.object({
   newPassword: Yup.string()
-    .min(8, 'Password must be at least 8 characters')
-    .required('New password is required'),
+    .min(MIN_PASSWORD_LENGTH, t('auth.validation.newPasswordMin', { min: MIN_PASSWORD_LENGTH }))
+    .required(t('auth.validation.newPasswordRequired')),
   confirmPassword: Yup.string()
-    .oneOf([Yup.ref('newPassword')], 'Passwords must match')
-    .required('Please confirm your password'),
+    .oneOf([Yup.ref('newPassword')], t('auth.validation.passwordsMustMatch'))
+    .required(t('auth.validation.confirmRequired')),
 });
 
 const ResetPasswordPage = () => {
+  const { t, i18n } = useTranslation();
+  const validationSchema = useMemo(() => buildValidationSchema(t), [t]);
   const navigate = useNavigate();
   const { token } = useParams();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (!token) {
-      toaster.negative('Invalid or missing reset token');
+      toaster.negative(i18n.t('auth.resetPassword.invalidToken'));
       navigate('/auth/login');
     }
-  }, [token, navigate]);
+  }, [token, navigate, i18n]);
 
   const [resetPassword] = useMutation(RESET_PASSWORD, {
     onCompleted: () => {
-      toaster.positive('Password reset successful! You can now sign in with your new password.');
+      toaster.positive(t('auth.resetPassword.success'));
       // Redirect to login after success
       setTimeout(() => navigate('/auth/login'), 2000);
     },
     onError: error => {
       console.error('Reset password error:', error);
       if (error.message.includes('Invalid or expired')) {
-        toaster.negative('Reset link has expired or is invalid. Please request a new one.');
+        toaster.negative(t('auth.resetPassword.expired'));
       } else {
-        toaster.negative('Failed to reset password. Please try again.');
+        toaster.negative(t('auth.resetPassword.failed'));
       }
     },
   });
@@ -99,10 +103,10 @@ const ResetPasswordPage = () => {
       >
         <Block marginBottom="scale800">
           <HeadingXLarge marginBottom="scale400">
-            Set New Password
+            {t('auth.resetPassword.title')}
           </HeadingXLarge>
           <ParagraphMedium color="contentSecondary">
-            Enter your new password below. Make sure it&apos;s at least 8 characters long.
+            {t('auth.resetPassword.subtitle', { min: MIN_PASSWORD_LENGTH })}
           </ParagraphMedium>
         </Block>
 
@@ -115,13 +119,13 @@ const ResetPasswordPage = () => {
             <form onSubmit={handleSubmit}>
               <Block marginBottom="scale600">
                 <FormControl
-                  label="New Password"
+                  label={t('auth.fields.newPassword')}
                   error={touched.newPassword && errors.newPassword ? errors.newPassword : null}
                 >
                   <Input
                     name="newPassword"
                     type="password"
-                    placeholder="Enter new password"
+                    placeholder={t('auth.fields.newPasswordPlaceholder')}
                     value={values.newPassword}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -132,13 +136,13 @@ const ResetPasswordPage = () => {
 
               <Block marginBottom="scale600">
                 <FormControl
-                  label="Confirm Password"
+                  label={t('auth.fields.confirmPassword')}
                   error={touched.confirmPassword && errors.confirmPassword ? errors.confirmPassword : null}
                 >
                   <Input
                     name="confirmPassword"
                     type="password"
-                    placeholder="Confirm new password"
+                    placeholder={t('auth.fields.confirmNewPasswordPlaceholder')}
                     value={values.confirmPassword}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -160,14 +164,14 @@ const ResetPasswordPage = () => {
                     },
                   }}
                 >
-                  {isLoading ? 'Updating Password...' : 'Update Password'}
+                  {isLoading ? t('auth.resetPassword.buttonLoading') : t('auth.resetPassword.button')}
                 </Button>
               </Block>
 
               <Block textAlign="center">
                 <ParagraphMedium>
                   <Link to="/auth/login" style={{ color: '#0070f3', textDecoration: 'none' }}>
-                    Back to Sign In
+                    {t('auth.resetPassword.back')}
                   </Link>
                 </ParagraphMedium>
               </Block>

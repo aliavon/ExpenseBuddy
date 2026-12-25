@@ -6,21 +6,24 @@ import { HeadingLarge, ParagraphMedium } from 'baseui/typography';
 import { Button } from 'baseui/button';
 import { Spinner } from 'baseui/spinner';
 import { toaster } from 'baseui/toast';
+import { useTranslation } from 'react-i18next';
 
 import { CONFIRM_EMAIL_CHANGE_MUTATION } from '../../gql/auth';
 import { useAuth } from '../../contexts/AuthContext';
 
 const ConfirmEmailChangePage = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [status, setStatus] = useState('loading'); // loading, success, error
   const [errorMessage, setErrorMessage] = useState('');
+  const [isMissingToken, setIsMissingToken] = useState(false);
 
   const [confirmEmailChange] = useMutation(CONFIRM_EMAIL_CHANGE_MUTATION, {
     onCompleted: async () => {
       setStatus('success');
-      toaster.positive('Email address changed successfully! Please log in again.');
+      toaster.positive(t('auth.confirmEmailChange.successToast'));
 
       // Logout user to clear old authentication with previous email
       try {
@@ -39,7 +42,7 @@ const ConfirmEmailChangePage = () => {
       console.error('Email change confirmation error:', error);
       setStatus('error');
       setErrorMessage(error.message);
-      toaster.negative(`Email change failed: ${error.message}`);
+      toaster.negative(t('auth.confirmEmailChange.failedToast', { message: error.message }));
     },
   });
 
@@ -48,7 +51,7 @@ const ConfirmEmailChangePage = () => {
 
     if (!token) {
       setStatus('error');
-      setErrorMessage('Invalid email change link - missing token');
+      setIsMissingToken(true);
       return;
     }
 
@@ -82,10 +85,10 @@ const ConfirmEmailChangePage = () => {
           <>
             <Spinner size="scale1200" />
             <HeadingLarge marginTop="scale600" marginBottom="scale400">
-              Confirming Email Change
+              {t('auth.confirmEmailChange.loadingTitle')}
             </HeadingLarge>
             <ParagraphMedium color="contentSecondary">
-              Please wait while we process your email change request...
+              {t('auth.confirmEmailChange.loadingText')}
             </ParagraphMedium>
           </>
         )}
@@ -96,13 +99,13 @@ const ConfirmEmailChangePage = () => {
               ✅
             </Block>
             <HeadingLarge marginBottom="scale400" color="positive">
-              Email Changed Successfully!
+              {t('auth.confirmEmailChange.successTitle')}
             </HeadingLarge>
             <ParagraphMedium marginBottom="scale600" color="contentSecondary">
-              Your email address has been successfully updated. For security reasons, you have been logged out and need to sign in again with your new email.
+              {t('auth.confirmEmailChange.successText')}
             </ParagraphMedium>
             <Button onClick={handleReturnToLogin}>
-              Go to Login
+              {t('auth.confirmEmailChange.goToLogin')}
             </Button>
           </>
         )}
@@ -113,16 +116,18 @@ const ConfirmEmailChangePage = () => {
               ❌
             </Block>
             <HeadingLarge marginBottom="scale400" color="negative">
-              Email Change Failed
+              {t('auth.confirmEmailChange.failTitle')}
             </HeadingLarge>
             <ParagraphMedium marginBottom="scale600" color="contentSecondary">
-              {errorMessage || 'An error occurred while processing your email change request.'}
+              {errorMessage || (isMissingToken
+                ? t('auth.confirmEmailChange.missingToken')
+                : t('auth.confirmEmailChange.failText'))}
             </ParagraphMedium>
             <Block>
               <Button
                 onClick={handleReturnToLogin} kind="secondary"
                 size="compact">
-                Go to Login
+                {t('auth.confirmEmailChange.goToLogin')}
               </Button>
             </Block>
           </>

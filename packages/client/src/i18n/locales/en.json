@@ -1,12 +1,142 @@
 {
-  "common": { "save": "Save", "cancel": "Cancel", "language": "Language" },
-  "nav": { "purchases": "Purchases", "income": "Income", "inventory": "Inventory", "shoppingLists": "Shopping lists" },
-  "auth": { "login": "Log in", "logout": "Log out" },
-  "purchases": { "title": "Purchases" },
-  "income": { "title": "Family income" },
-  "inventory": { "title": "Inventory" },
-  "shoppingLists": { "title": "Shopping lists" },
-  "family": { "title": "Family" },
-  "profile": { "title": "Profile" },
-  "errors": { "generic": "Something went wrong" }
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "language": "Language",
+    "loading": "Loading..."
+  },
+  "nav": {
+    "purchases": "Purchases",
+    "income": "Income",
+    "inventory": "Inventory",
+    "shoppingLists": "Shopping lists"
+  },
+  "auth": {
+    "login": "Log in",
+    "logout": "Log out",
+    "accessDenied": "Insufficient access rights",
+    "fields": {
+      "email": "Email Address",
+      "emailPlaceholder": "Enter your email",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "passwordPlaceholderMin6": "Enter your password (min 6 characters)",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Confirm your password",
+      "firstName": "First Name",
+      "firstNamePlaceholder": "Enter your first name",
+      "lastName": "Last Name",
+      "lastNamePlaceholder": "Enter your last name",
+      "middleName": "Middle Name (Optional)",
+      "middleNamePlaceholder": "Enter your middle name",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmNewPasswordPlaceholder": "Confirm new password"
+    },
+    "validation": {
+      "emailInvalid": "Invalid email format",
+      "emailRequired": "Email is required",
+      "passwordMin": "Minimum {{min}} characters",
+      "passwordRequired": "Password is required",
+      "firstNameRequired": "First name is required",
+      "lastNameRequired": "Last name is required",
+      "nameMin": "Minimum {{min}} characters",
+      "passwordsMustMatch": "Passwords must match",
+      "confirmRequired": "Please confirm your password",
+      "newPasswordMin": "Password must be at least {{min}} characters",
+      "newPasswordRequired": "New password is required"
+    },
+    "signIn": {
+      "title": "Sign In",
+      "subtitle": "Sign in to access your ExpenseBuddy data",
+      "button": "Sign In",
+      "buttonLoading": "Signing In...",
+      "invalidCredentials": "Invalid email or password",
+      "forgot": "Forgot your password?",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create Account"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Join ExpenseBuddy and start managing your expenses",
+      "personalInfo": "Personal Information",
+      "accountInfo": "Account Information",
+      "button": "Create Account",
+      "buttonLoading": "Creating Account...",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign In",
+      "success": "Registration successful! Please check your email (including spam folder) to activate your account.",
+      "toastExists": "User with this email already exists. Try logging in instead.",
+      "failed": "Registration failed. Please try again.",
+      "fieldExists": "User with this email already exists"
+    },
+    "requestReset": {
+      "title": "Reset Password",
+      "subtitle": "Enter your email address and we'll send you instructions to reset your password.",
+      "button": "Send Reset Instructions",
+      "buttonLoading": "Sending...",
+      "remember": "Remember your password?",
+      "back": "Back to Sign In",
+      "sent": "Password reset instructions sent! Check your email (including spam folder).",
+      "failed": "Failed to send reset instructions. Try again later."
+    },
+    "resetPassword": {
+      "title": "Set New Password",
+      "subtitle": "Enter your new password below. Make sure it's at least {{min}} characters long.",
+      "button": "Update Password",
+      "buttonLoading": "Updating Password...",
+      "back": "Back to Sign In",
+      "invalidToken": "Invalid or missing reset token",
+      "success": "Password reset successful! You can now sign in with your new password.",
+      "expired": "Reset link has expired or is invalid. Please request a new one.",
+      "failed": "Failed to reset password. Please try again."
+    },
+    "verifyEmail": {
+      "verifyingTitle": "Verifying Your Email",
+      "verifyingText": "Please wait while we verify your email address...",
+      "successTitle": "Email Verified!",
+      "successText": "Your email has been successfully verified. You can now log in to your account.",
+      "failTitle": "Verification Failed",
+      "failText": "The verification link is invalid or expired. Please check your email for a new verification link or contact support.",
+      "goToLogin": "Go to Login",
+      "registerAgain": "Register Again",
+      "successToast": "Email verified successfully! You can now log in.",
+      "failedToast": "Email verification failed. Please try again.",
+      "expiredToast": "Verification link is invalid or expired. Please request a new verification email.",
+      "missingToken": "Invalid verification link. Missing token."
+    },
+    "confirmEmailChange": {
+      "loadingTitle": "Confirming Email Change",
+      "loadingText": "Please wait while we process your email change request...",
+      "successTitle": "Email Changed Successfully!",
+      "successText": "Your email address has been successfully updated. For security reasons, you have been logged out and need to sign in again with your new email.",
+      "successToast": "Email address changed successfully! Please log in again.",
+      "failTitle": "Email Change Failed",
+      "failText": "An error occurred while processing your email change request.",
+      "failedToast": "Email change failed: {{message}}",
+      "missingToken": "Invalid email change link - missing token",
+      "goToLogin": "Go to Login"
+    }
+  },
+  "purchases": {
+    "title": "Purchases"
+  },
+  "income": {
+    "title": "Family income"
+  },
+  "inventory": {
+    "title": "Inventory"
+  },
+  "shoppingLists": {
+    "title": "Shopping lists"
+  },
+  "family": {
+    "title": "Family"
+  },
+  "profile": {
+    "title": "Profile"
+  },
+  "errors": {
+    "generic": "Something went wrong"
+  }
 }
