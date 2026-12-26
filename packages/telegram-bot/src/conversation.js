@@ -345,6 +345,17 @@ async function handleCallback(data, { api, sessions, chatId }) {
   }
 
   if (data === "ok") {
+    // Only a draft waiting on the check screen is created. The step is taken for the duration
+    // of the request, so a second press (a stale Create button, a double tap) finds nothing
+    // to confirm.
+    if (session.step !== "confirm") {
+      return {
+        text: "This purchase is already handled. Start a new one from the menu.",
+        reply_markup: backToMenuKeyboard(),
+      };
+    }
+    session.step = "creating";
+    sessions.set(chatId, session);
     const result = await api.createPurchase({
       chatId,
       itemId: session.itemId,
@@ -355,10 +366,13 @@ async function handleCallback(data, { api, sessions, chatId }) {
       note: session.note || "",
     });
     if (!result.ok) {
+      session.step = "confirm";
+      sessions.set(chatId, session);
       return { text: result.error.message, reply_markup: backToMenuKeyboard() };
     }
+    // the day and category stay for "Same day & category"; the rest of the draft goes
+    resetDraft(session, { category: session.category, date: session.date });
     session.step = "done";
-    session.awaiting = null;
     sessions.set(chatId, session);
     return {
       text: [
