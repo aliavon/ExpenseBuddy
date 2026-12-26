@@ -8,6 +8,7 @@ const {
   getBlacklistStats,
   disconnectRedis,
   redisHealthCheck,
+  RedisUnavailableError,
 } = require("../redisClient");
 
 // Mock Redis client to avoid actual Redis dependency in tests
@@ -68,9 +69,8 @@ describe("Redis Client", () => {
         url: "redis://localhost:6379",
         socket: {
           connectTimeout: 5000,
-          lazyConnect: true,
+          reconnectStrategy: expect.any(Function),
         },
-        retry_strategy: expect.any(Function),
       });
 
       expect(mockClient.connect).toHaveBeenCalled();
@@ -147,61 +147,31 @@ describe("Redis Client", () => {
       consoleLogSpy.mockRestore();
     });
 
-    it("should handle ECONNREFUSED in retry_strategy", async () => {
+    it("backs off linearly between reconnect attempts and caps the delay at 3000ms", async () => {
       await connectRedis();
 
-      const retryStrategy = redis.createClient.mock.calls[0][0].retry_strategy;
+      const { reconnectStrategy } = redis.createClient.mock.calls[0][0].socket;
 
-      const result = retryStrategy({
-        error: { code: "ECONNREFUSED" },
-        attempt: 1,
-        total_retry_time: 0,
-      });
-
-      expect(result).toBeInstanceOf(Error);
-      expect(result.message).toBe("Redis server connection refused");
+      expect(reconnectStrategy(1)).toBe(100);
+      expect(reconnectStrategy(5)).toBe(500);
+      expect(reconnectStrategy(30)).toBe(3000);
+      expect(reconnectStrategy(1000)).toBe(3000);
     });
 
-    it("should handle max retry time in retry_strategy", async () => {
+    it("never gives up reconnecting on its own (a delay, never an Error)", async () => {
       await connectRedis();
 
-      const retryStrategy = redis.createClient.mock.calls[0][0].retry_strategy;
+      const { reconnectStrategy } = redis.createClient.mock.calls[0][0].socket;
 
-      const result = retryStrategy({
-        attempt: 1,
-        total_retry_time: 1000 * 60 * 60 + 1, // Over 1 hour
-      });
-
-      expect(result).toBeInstanceOf(Error);
-      expect(result.message).toBe("Redis retry time exhausted");
+      expect(typeof reconnectStrategy(100000)).toBe("number");
     });
 
-    it("should return undefined for max attempts in retry_strategy", async () => {
+    it("does not pass the node-redis v3 options that v5 ignores", async () => {
       await connectRedis();
 
-      const retryStrategy = redis.createClient.mock.calls[0][0].retry_strategy;
-
-      const result = retryStrategy({
-        attempt: 11, // More than 10
-        total_retry_time: 0,
-      });
-
-      expect(result).toBeUndefined();
-    });
-
-    it("should use exponential backoff in retry_strategy with cap at 3000ms", async () => {
-      await connectRedis();
-
-      const retryStrategy = redis.createClient.mock.calls[0][0].retry_strategy;
-
-      // Test exponential backoff
-      expect(retryStrategy({ attempt: 1, total_retry_time: 0 })).toBe(100);
-      expect(retryStrategy({ attempt: 5, total_retry_time: 0 })).toBe(500);
-      expect(retryStrategy({ attempt: 10, total_retry_time: 0 })).toBe(1000);
-
-      // Test cap - anything >= 30 * 100 = 3000ms should be capped
-      // But attempt > 10 returns undefined, so test with attempt 10 max
-      expect(retryStrategy({ attempt: 10, total_retry_time: 0 })).toBe(1000);
+      const options = redis.createClient.mock.calls[0][0];
+      expect(options.retry_strategy).toBeUndefined();
+      expect(options.socket.lazyConnect).toBeUndefined();
     });
 
     it("should use environment REDIS_URL", async () => {
@@ -327,13 +297,77 @@ describe("Redis Client", () => {
       expect(result).toBe(false);
     });
 
-    it("should fail safely on Redis error", async () => {
-      const token = "test.token";
+    it("throws RedisUnavailableError instead of answering 'not blacklisted' when the lookup fails", async () => {
       mockClient.exists.mockRejectedValue(new Error("Redis down"));
+      const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 
-      const result = await isTokenBlacklisted(token);
+      await expect(isTokenBlacklisted("test.token")).rejects.toThrow(
+        RedisUnavailableError
+      );
 
-      expect(result).toBe(false); // Fail safely
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("throws RedisUnavailableError when the client is not ready", async () => {
+      mockClient.isReady = false;
+
+      await expect(isTokenBlacklisted("test.token")).rejects.toThrow(
+        RedisUnavailableError
+      );
+      expect(mockClient.exists).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Recovery after a failed first connect", () => {
+    let consoleErrorSpy;
+    beforeEach(() => {
+      consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
+      jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate"] });
+    });
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+      jest.useRealTimers();
+    });
+
+    it("drops the never-connected client so the next request connects again", async () => {
+      mockClient.connect.mockRejectedValueOnce(new Error("Connection failed"));
+      await expect(connectRedis()).rejects.toThrow("Connection failed");
+      expect(() => getRedisClient()).toThrow("Redis client not initialized");
+
+      // first request after the failure: cooldown not over, nothing is attempted
+      await expect(isTokenBlacklisted("t")).rejects.toThrow(
+        RedisUnavailableError
+      );
+
+      // Redis is back and the cooldown has passed
+      jest.advanceTimersByTime(6000);
+      mockClient.exists.mockResolvedValue(0);
+      await expect(isTokenBlacklisted("t")).resolves.toBe(false);
+      expect(mockClient.connect).toHaveBeenCalledTimes(2);
+    });
+
+    it("starts one connection for concurrent requests", async () => {
+      let release;
+      mockClient.connect.mockReturnValue(
+        new Promise((resolve) => {
+          release = () => {
+            mockClient.isReady = true;
+            resolve(true);
+          };
+        })
+      );
+      mockClient.isReady = false;
+      mockClient.exists.mockResolvedValue(0);
+
+      const first = isTokenBlacklisted("a");
+      const second = isTokenBlacklisted("b");
+      release();
+
+      await expect(Promise.all([first, second])).resolves.toEqual([
+        false,
+        false,
+      ]);
+      expect(redis.createClient).toHaveBeenCalledTimes(1);
     });
   });
 

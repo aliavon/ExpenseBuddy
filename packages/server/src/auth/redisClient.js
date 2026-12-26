@@ -2,6 +2,18 @@ const redis = require("redis");
 const { getTokenTTL } = require("./jwtUtils");
 
 let redisClient = null;
+let connecting = null;
+let lastConnectFailure = 0;
+
+const RECONNECT_COOLDOWN_MS = 5000;
+const CONNECT_WAIT_MS = 1000;
+
+class RedisUnavailableError extends Error {
+  constructor(message = "Redis is unavailable") {
+    super(message);
+    this.name = "RedisUnavailableError";
+  }
+}
 
 /**
  * Initialize Redis connection
@@ -13,51 +25,84 @@ async function connectRedis() {
 
   const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
 
-  redisClient = redis.createClient({
+  const client = redis.createClient({
     url: redisUrl,
     socket: {
       connectTimeout: 5000,
-      lazyConnect: true,
-    },
-    retry_strategy: (options) => {
-      if (options.error?.code === "ECONNREFUSED") {
-        console.error("Redis connection refused");
-        return new Error("Redis server connection refused");
-      }
-      if (options.total_retry_time > 1000 * 60 * 60) {
-        return new Error("Redis retry time exhausted");
-      }
-      if (options.attempt > 10) {
-        return undefined;
-      }
-      // Exponential backoff
-      return Math.min(options.attempt * 100, 3000);
+      // node-redis 5 reads reconnectStrategy (retries so far -> delay in ms);
+      // the v3 options retry_strategy and lazyConnect are ignored
+      reconnectStrategy: (retries) => Math.min(retries * 100, 3000),
     },
   });
+  redisClient = client;
 
-  redisClient.on("error", (err) => {
+  client.on("error", (err) => {
     console.error("Redis Client Error:", err);
   });
 
-  redisClient.on("connect", () => {
+  client.on("connect", () => {
     console.log("Redis Client connected");
   });
 
-  redisClient.on("ready", () => {
+  client.on("ready", () => {
     console.log("Redis Client ready");
   });
 
-  redisClient.on("end", () => {
+  client.on("end", () => {
     console.log("Redis Client disconnected");
   });
 
   try {
-    await redisClient.connect();
-    return redisClient;
+    await client.connect();
+    return client;
   } catch (error) {
     console.error("Failed to connect to Redis:", error);
+    // a client that never connected must not stay as the singleton
+    if (redisClient === client) {
+      redisClient = null;
+    }
+    lastConnectFailure = Date.now();
     throw error;
   }
+}
+
+/**
+ * Client that is connected right now. With no client, a connection is started
+ * (at most one at a time, not more often than the cooldown) and waited for a
+ * short time; a client that is reconnecting by itself is not waited for.
+ * Throws RedisUnavailableError when Redis cannot be reached.
+ */
+async function getReadyClient() {
+  if (redisClient && redisClient.isReady) {
+    return redisClient;
+  }
+
+  if (
+    !redisClient &&
+    !connecting &&
+    Date.now() - lastConnectFailure >= RECONNECT_COOLDOWN_MS
+  ) {
+    connecting = connectRedis()
+      .catch(() => {})
+      .finally(() => {
+        connecting = null;
+      });
+  }
+
+  if (connecting) {
+    let timer;
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(resolve, CONNECT_WAIT_MS);
+      timer.unref?.();
+    });
+    await Promise.race([connecting, timeout]);
+    clearTimeout(timer);
+  }
+
+  if (redisClient && redisClient.isReady) {
+    return redisClient;
+  }
+  throw new RedisUnavailableError();
 }
 
 /**
@@ -75,7 +120,7 @@ function getRedisClient() {
  */
 async function blacklistToken(token, reason = "logout") {
   try {
-    const client = getRedisClient();
+    const client = await getReadyClient();
 
     // Get token TTL for Redis expiry
     const ttl = getTokenTTL(token);
@@ -103,20 +148,18 @@ async function blacklistToken(token, reason = "logout") {
 }
 
 /**
- * Check if token is blacklisted
+ * Check if token is blacklisted. Throws RedisUnavailableError when the
+ * blacklist cannot be consulted: whether to accept the token then is the
+ * caller's policy (REVOCATION_FAIL_MODE), not a silent "not blacklisted".
  */
 async function isTokenBlacklisted(token) {
+  const client = await getReadyClient();
   try {
-    const client = getRedisClient();
-    const key = `blacklist:${token}`;
-
-    const result = await client.exists(key);
+    const result = await client.exists(`blacklist:${token}`);
     return result === 1;
   } catch (error) {
     console.error("Error checking token blacklist:", error);
-    // Fail safely - if Redis is down, allow token validation
-    // but log the error for monitoring
-    return false;
+    throw new RedisUnavailableError(error.message);
   }
 }
 
@@ -210,6 +253,7 @@ async function getBlacklistStats() {
  * Disconnect Redis client
  */
 async function disconnectRedis() {
+  lastConnectFailure = 0;
   if (redisClient) {
     try {
       await redisClient.quit();
@@ -239,6 +283,7 @@ async function redisHealthCheck() {
 }
 
 module.exports = {
+  RedisUnavailableError,
   connectRedis,
   getRedisClient,
   blacklistToken,

@@ -53,8 +53,31 @@ describe("loadAuthConfig", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["production", "closed"],
+    ["development", "open"],
+    ["test", "open"],
+  ])("defaults the revocation fail mode in %s to %s", (NODE_ENV, mode) => {
+    const env =
+      NODE_ENV === "production" ? { NODE_ENV, ...REAL } : { NODE_ENV };
+    expect(loadAuthConfig(env).revocationFailMode).toBe(mode);
+  });
+
+  it("lets REVOCATION_FAIL_MODE override the default and rejects other values", () => {
+    expect(
+      loadAuthConfig({ NODE_ENV: "test", REVOCATION_FAIL_MODE: "closed" })
+        .revocationFailMode
+    ).toBe("closed");
+    expect(() =>
+      loadAuthConfig({ NODE_ENV: "test", REVOCATION_FAIL_MODE: "maybe" })
+    ).toThrow(/REVOCATION_FAIL_MODE/);
+  });
+
   it("reads token lifetimes with defaults", () => {
-    const config = loadAuthConfig({ NODE_ENV: "test", JWT_ACCESS_EXPIRY: "5m" });
+    const config = loadAuthConfig({
+      NODE_ENV: "test",
+      JWT_ACCESS_EXPIRY: "5m",
+    });
     expect(config.accessTokenExpiry).toBe("5m");
     expect(config.refreshTokenExpiry).toBe("7d");
   });
