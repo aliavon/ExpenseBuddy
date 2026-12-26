@@ -1,8 +1,8 @@
-const { google } = require("googleapis");
 const fs = require("fs");
 const path = require("path");
 const GoogleDriveManager = require('./src/GoogleDriveManager');
 const DatabaseManager = require('./src/DatabaseManager');
+const { getDriveConfig } = require('./src/config');
 
 async function restore(backupFileName) {
   if (!backupFileName) {
@@ -15,16 +15,11 @@ async function restore(backupFileName) {
   let tempFileExists = false;
 
   try {
-    const googleDriveManager = new GoogleDriveManager();
+    const driveConfig = getDriveConfig();
+    const googleDriveManager = new GoogleDriveManager(driveConfig);
     const databaseManager = new DatabaseManager();
 
-    const drive = google.drive({ version: "v3", auth: await googleDriveManager.authenticate() });
-    const folderId = await googleDriveManager.getFolderId(drive, 'backups');
-
-    if (!folderId) {
-      console.error('Backups folder not found!');
-      process.exit(1);
-    }
+    const { drive, folderId } = await googleDriveManager.connect(driveConfig);
 
     // Find file by name
     const fileData = await googleDriveManager.getFileData(drive, backupFileName, folderId);

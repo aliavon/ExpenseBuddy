@@ -62,3 +62,12 @@ test('requires the encryption key and a database in the URI', () => {
       /must name a database/.test(error.message)
   );
 });
+
+test('getDriveConfig needs no MongoDB or key settings', () => {
+  const { getDriveConfig } = require('../src/config');
+  assert.deepStrictEqual(getDriveConfig({}), {
+    driveFolder: 'backups',
+    driveFolderId: null,
+    credentialsPath: './credentials.json',
+  });
+});

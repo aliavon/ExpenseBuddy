@@ -1,28 +1,63 @@
 const fs = require("fs");
 const { google } = require("googleapis");
 
+const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
+
+// Drive query strings treat backslash and single quote as special inside '...'.
+function escapeQueryValue(value) {
+  return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
 class GoogleDriveManager {
-  constructor() {
+  // `drive` injects a ready client (tests, demo); otherwise connect() authenticates.
+  constructor({ credentialsPath = './credentials.json', drive } = {}) {
     this.SCOPES = ["https://www.googleapis.com/auth/drive.file"];
+    this.credentialsPath = credentialsPath;
+    this.drive = drive;
   }
 
   async authenticate() {
     const auth = new google.auth.GoogleAuth({
-      keyFile: "credentials.json",
+      keyFile: this.credentialsPath,
       scopes: this.SCOPES,
     });
 
     return auth.getClient();
   }
 
+  // The one Drive bootstrap every entry point uses. Rejects when the folder is
+  // missing, so callers never carry an undefined folder id into a query.
+  async connect({ driveFolder, driveFolderId } = {}) {
+    const drive =
+      this.drive || google.drive({ version: "v3", auth: await this.authenticate() });
+
+    if (driveFolderId) {
+      return { drive, folderId: driveFolderId };
+    }
+
+    const folderId = await this.getFolderId(drive, driveFolder);
+    if (!folderId) {
+      throw new Error(`Backups folder "${driveFolder}" not found in Google Drive`);
+    }
+    return { drive, folderId };
+  }
+
   async getFolderId(drive, folderName) {
-    const response = await drive.files.list({q: `name = '${folderName}'`});
+    const response = await drive.files.list({
+      q:
+        `name = '${escapeQueryValue(folderName)}'` +
+        ` and mimeType = '${FOLDER_MIME_TYPE}' and trashed = false`,
+    });
     return response.data.files[0]?.id;
   }
 
   async getFileData(drive, fileName, folderId) {
-    const folderPrefix = folderId ? `'${folderId}' in parents and ` : '';
-    const response = await drive.files.list({q: `${folderPrefix}name = '${fileName}'`});
+    const folderPrefix = folderId
+      ? `'${escapeQueryValue(folderId)}' in parents and `
+      : '';
+    const response = await drive.files.list({
+      q: `${folderPrefix}name = '${escapeQueryValue(fileName)}' and trashed = false`,
+    });
     return response.data.files[0];
   }
 
@@ -47,7 +82,7 @@ class GoogleDriveManager {
 
   async listBackups(drive, folderId) {
     const response = await drive.files.list({
-      q: `'${folderId}' in parents and trashed = false`,
+      q: `'${escapeQueryValue(folderId)}' in parents and trashed = false`,
       fields: 'files(id, name, createdTime, size)',
       orderBy: 'createdTime desc'
     });
@@ -73,7 +108,7 @@ class GoogleDriveManager {
             .pipe(writeStream);
         })
         .catch(handleError);
-      
+
       writeStream.on('error', handleError);
       writeStream.on('finish', () => {
         if (!hasError) {
@@ -84,4 +119,5 @@ class GoogleDriveManager {
   }
 }
 
-module.exports = GoogleDriveManager; 
+module.exports = GoogleDriveManager;
+module.exports.escapeQueryValue = escapeQueryValue;

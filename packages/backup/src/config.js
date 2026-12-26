@@ -13,6 +13,15 @@ function databaseNameFromUri(uri) {
   return withoutScheme.slice(slash + 1).split('?')[0];
 }
 
+// The Drive settings alone, for scripts that never touch MongoDB (list-backups).
+function getDriveConfig(env = process.env) {
+  return {
+    driveFolder: env.BACKUP_DRIVE_FOLDER || DEFAULT_FOLDER,
+    driveFolderId: env.BACKUP_DRIVE_FOLDER_ID || null,
+    credentialsPath: env.GOOGLE_CREDENTIALS_PATH || DEFAULT_CREDENTIALS_PATH,
+  };
+}
+
 function getConfig(env = process.env) {
   const problems = [];
 
@@ -52,11 +61,9 @@ function getConfig(env = process.env) {
     mongoUri,
     databaseName,
     schedule,
-    driveFolder: env.BACKUP_DRIVE_FOLDER || DEFAULT_FOLDER,
-    driveFolderId: env.BACKUP_DRIVE_FOLDER_ID || null,
     encryptionKey,
-    credentialsPath: env.GOOGLE_CREDENTIALS_PATH || DEFAULT_CREDENTIALS_PATH,
+    ...getDriveConfig(env),
   };
 }
 
-module.exports = { getConfig, DEFAULT_SCHEDULE };
+module.exports = { getConfig, getDriveConfig, DEFAULT_SCHEDULE };
