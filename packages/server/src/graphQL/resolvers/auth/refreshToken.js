@@ -56,6 +56,12 @@ async function refreshToken(parent, args) {
     });
   }
 
+  if ((decoded.tokenVersion || 0) !== (user.tokenVersion || 0)) {
+    throw new GraphQLError("Invalid or expired refresh token", {
+      extensions: { code: ERROR_CODES.INVALID_REFRESH_TOKEN },
+    });
+  }
+
   // Rotation: the presented refresh token is single-use
   await blacklistToken(token, "refresh_rotated");
 

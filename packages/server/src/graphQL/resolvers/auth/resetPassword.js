@@ -28,10 +28,18 @@ async function resetPass(parent, args) {
       });
     }
 
-    // Find user by token data
-    const user = await User.findById(decodedToken.userId);
+    // The link is valid only while it is the one most recently issued
+    const user = await User.findById(decodedToken.userId).select(
+      "+passwordResetToken +passwordResetExpires"
+    );
 
-    if (!user || !user.isActive) {
+    if (
+      !user ||
+      !user.isActive ||
+      user.passwordResetToken !== cleanToken ||
+      !user.passwordResetExpires ||
+      user.passwordResetExpires <= new Date()
+    ) {
       throw new GraphQLError("Invalid or expired reset token", {
         extensions: { code: "PASSWORD_RESET_FAILED" },
       });
@@ -40,10 +48,12 @@ async function resetPass(parent, args) {
     // Hash the new password
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
-    // Update user's password
+    // Single use: the stored token is cleared, and bumping tokenVersion ends
+    // every session issued before the reset
     await User.findByIdAndUpdate(user._id, {
-      password: hashedPassword,
-      updatedAt: new Date(),
+      $set: { password: hashedPassword, updatedAt: new Date() },
+      $unset: { passwordResetToken: "", passwordResetExpires: "" },
+      $inc: { tokenVersion: 1 },
     });
 
     return true;

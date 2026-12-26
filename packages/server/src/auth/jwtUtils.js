@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 
 const {
@@ -94,7 +95,8 @@ function generatePasswordResetToken(payload) {
     { ...payload, type: TOKEN_TYPES.PASSWORD_RESET },
     ACCESS_TOKEN_SECRET,
     {
-      expiresIn: "1h", // Short expiry for security
+      jwtid: crypto.randomUUID(), // two requests in one second must not mint the same token
+    expiresIn: "1h", // Short expiry for security
       issuer: "expense-buddy",
       audience: "expense-buddy-password-reset",
     }

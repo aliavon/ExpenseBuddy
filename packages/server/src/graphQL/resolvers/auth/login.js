@@ -4,6 +4,7 @@ const {
   generateAccessToken,
   generateRefreshToken,
 } = require("../../../auth/jwtUtils");
+const { buildTokenPayload } = require("../../../auth/tokenPayload");
 const { User } = require("../../../database/schemas");
 const { withValidationCurried, loginSchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
@@ -50,12 +51,7 @@ async function login(parent, args) {
   await user.save();
 
   // Generate JWT tokens
-  const tokenPayload = {
-    userId: user._id.toString(),
-    email: user.email,
-    familyId: user.familyId,
-    roleInFamily: user.roleInFamily,
-  };
+  const tokenPayload = buildTokenPayload(user);
   const accessToken = generateAccessToken(tokenPayload);
   const refreshToken = generateRefreshToken(tokenPayload);
 

@@ -79,14 +79,16 @@ describe("login resolver", () => {
       expect(generateAccessToken).toHaveBeenCalledWith({
         userId: mockUser._id.toString(),
         email: mockUser.email,
-        familyId: mockUser.familyId,
+        familyId: null,
         roleInFamily: mockUser.roleInFamily,
+        tokenVersion: 0,
       });
       expect(generateRefreshToken).toHaveBeenCalledWith({
         userId: mockUser._id.toString(),
         email: mockUser.email,
-        familyId: mockUser.familyId,
+        familyId: null,
         roleInFamily: mockUser.roleInFamily,
+        tokenVersion: 0,
       });
 
       expect(result).toEqual({

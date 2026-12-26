@@ -85,6 +85,10 @@ async function enhanceContextWithAuth(params, baseContext) {
       throw new Error("User account is deactivated");
     }
 
+    if ((payload.tokenVersion || 0) !== (user.tokenVersion || 0)) {
+      throw new Error("Session has been invalidated");
+    }
+
     authContext.isAuthenticated = true;
     // a lean document has no `id` virtual; resolvers read auth.user.id and
     // new ObjectId(undefined) silently yields a random id

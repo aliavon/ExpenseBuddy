@@ -86,6 +86,7 @@ describe("refreshToken resolver", () => {
         email: "john@example.com",
         familyId: "family-id",
         roleInFamily: undefined,
+        tokenVersion: 0,
       };
       expect(generateAccessToken).toHaveBeenCalledWith(payload);
       expect(generateRefreshToken).toHaveBeenCalledWith(payload);
@@ -291,6 +292,7 @@ describe("refreshToken resolver", () => {
         email: "john@example.com",
         familyId: null,
         roleInFamily: undefined,
+        tokenVersion: 0,
       };
       expect(generateAccessToken).toHaveBeenCalledWith(payload);
       expect(generateRefreshToken).toHaveBeenCalledWith(payload);

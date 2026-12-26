@@ -47,6 +47,13 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
+    // Bumped when every session of the user must end (password reset); tokens
+    // carry the value they were issued under, a missing value counts as 0
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+
     // Password reset
     passwordResetToken: {
       type: String,

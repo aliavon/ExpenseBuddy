@@ -7,6 +7,7 @@ function buildTokenPayload(user) {
     email: user.email,
     familyId,
     roleInFamily: user.roleInFamily,
+    tokenVersion: user.tokenVersion || 0,
   };
 }
 
