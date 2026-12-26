@@ -28,7 +28,7 @@ describe('createGraphqlLink', () => {
     createGraphqlLink(undefined);
 
     expect(createUploadLink).toHaveBeenCalledWith(
-      expect.objectContaining({ uri: '/graphql' })
+      expect.objectContaining({ uri: '/graphql', credentials: 'same-origin' })
     );
   });
 

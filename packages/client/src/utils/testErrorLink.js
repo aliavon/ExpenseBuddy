@@ -5,6 +5,7 @@
 
 import { gql, createHttpLink, ApolloClient, InMemoryCache } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
+import { getAccessToken } from '../apollo/tokenStore';
 
 // Real GraphQL queries/mutations for testing
 const ME_QUERY = gql`
@@ -86,7 +87,7 @@ export const testErrorScenarios = {
     console.log('🧪 Testing FORBIDDEN error scenario');
     console.log('Attempting admin action without permissions...');
 
-    const currentToken = localStorage.getItem('accessToken');
+    const currentToken = getAccessToken();
     if (!currentToken) {
       console.log('❌ Need to be logged in first for this test');
       return;
@@ -203,14 +204,12 @@ export const testErrorScenarios = {
  * Helper to check current auth state
  */
 export const checkAuthState = () => {
-  const accessToken = localStorage.getItem('accessToken');
-  const refreshToken = localStorage.getItem('refreshToken');
+  // the refresh token is an httpOnly cookie: a script cannot see it
+  const accessToken = getAccessToken();
 
   const authState = {
     hasAccessToken: !!accessToken,
-    hasRefreshToken: !!refreshToken,
     accessTokenLength: accessToken?.length || 0,
-    refreshTokenLength: refreshToken?.length || 0,
     currentPath: window.location.pathname,
     timestamp: new Date().toISOString(),
   };

@@ -3,6 +3,11 @@ import { useQuery, useMutation, gql } from '@apollo/client';
 import { jwtDecode } from 'jwt-decode';
 import { toaster } from 'baseui/toast';
 import { setGlobalLogout } from '../apollo/authLink';
+import {
+  setAccessToken,
+  clearAccessToken,
+  purgeLegacyTokens,
+} from '../apollo/tokenStore';
 import '../i18n';
 import useLanguage from '../hooks/use-language';
 
@@ -34,7 +39,6 @@ const LOGIN_MUTATION = gql`
   mutation Login($input: LoginInput!) {
     login(input: $input) {
       accessToken
-      refreshToken
       user {
         id
         firstName
@@ -49,9 +53,18 @@ const LOGIN_MUTATION = gql`
   }
 `;
 
+// The refresh token is an httpOnly cookie: it is neither sent nor returned in the body.
+const REFRESH_MUTATION = gql`
+  mutation RefreshToken {
+    refreshToken {
+      accessToken
+    }
+  }
+`;
+
 const LOGOUT_MUTATION = gql`
-  mutation Logout($refreshToken: String) {
-    logout(refreshToken: $refreshToken)
+  mutation Logout {
+    logout
   }
 `;
 
@@ -75,32 +88,35 @@ export const useAuth = () => {
   return context;
 };
 
-// Utility function to check token validity
-const isTokenValid = token => {
-  if (!token) {
-    return false;
-  }
-
+// Seconds-since-epoch expiry of an access token, or null when it cannot be read
+const tokenExpiry = token => {
   try {
-    const decoded = jwtDecode(token);
-    const currentTime = Date.now() / 1000;
-    return decoded.exp > currentTime;
+    return jwtDecode(token).exp || null;
   } catch (error) {
     console.error('Error decoding token:', error);
-    return false;
+    return null;
   }
 };
 
+// A new access token is requested this long before the current one runs out
+const REFRESH_AHEAD_MS = 60 * 1000;
+const MIN_REFRESH_DELAY_MS = 5 * 1000;
+
 // Auth Provider component
 export const AuthProvider = ({ children }) => {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isRestoring, setIsRestoring] = useState(true);
   const [error, setError] = useState(null);
 
-  // Check if there's a valid token on initialization
-  const [hasValidToken, setHasValidToken] = useState(() => {
-    const token = localStorage.getItem('accessToken');
-    return isTokenValid(token);
-  });
+  // The access token is in memory only (see tokenStore); a reload starts without one and asks the
+  // refresh cookie for a new one
+  const [hasValidToken, setHasValidToken] = useState(false);
+  const [accessExpiry, setAccessExpiry] = useState(null);
+
+  const applyAccessToken = token => {
+    setAccessToken(token);
+    setAccessExpiry(tokenExpiry(token));
+    setHasValidToken(true);
+  };
 
   // Query to get current user (only if there's a valid token)
   const { data: userData, loading: userLoading, refetch: refetchUser } = useQuery(ME_QUERY, {
@@ -136,12 +152,7 @@ export const AuthProvider = ({ children }) => {
   // Login mutation
   const [loginMutation] = useMutation(LOGIN_MUTATION, {
     onCompleted: data => {
-      // Save tokens
-      localStorage.setItem('accessToken', data.login.accessToken);
-      localStorage.setItem('refreshToken', data.login.refreshToken);
-
-      // Update token state
-      setHasValidToken(true);
+      applyAccessToken(data.login.accessToken);
       setError(null);
 
       // Show success toast after login mutation completes
@@ -178,30 +189,34 @@ export const AuthProvider = ({ children }) => {
     },
   });
 
+  const [refreshMutation] = useMutation(REFRESH_MUTATION);
+
+  // Trades the refresh cookie for a new access token; rejects when the cookie is missing, expired
+  // or revoked
+  const refreshSession = async () => {
+    const { data } = await refreshMutation();
+    const token = data?.refreshToken?.accessToken;
+    if (!token) {
+      throw new Error('No access token in the refresh response');
+    }
+    applyAccessToken(token);
+  };
+
   // Login function - supports both traditional login and post-registration login
   const login = async (email, password, preAuthData = null) => {
     try {
       setError(null);
 
-      // Clear any existing tokens before attempting login
-      // This prevents ME_QUERY from running with stale tokens
+      // Drop any session before attempting login, so ME_QUERY does not run with a stale token
       if (!preAuthData) {
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
+        clearAccessToken();
         setHasValidToken(false);
       }
 
       if (preAuthData) {
         // Post-registration login with pre-authenticated data
-        const { accessToken, refreshToken } = preAuthData;
-
-        // Save tokens
-        localStorage.setItem('accessToken', accessToken);
-        localStorage.setItem('refreshToken', refreshToken);
-
-        // Update token state - ME_QUERY will automatically run when hasValidToken becomes true
-        setHasValidToken(true);
-        setIsLoading(false);
+        applyAccessToken(preAuthData.accessToken);
+        setIsRestoring(false);
 
         return true;
       } else {
@@ -231,43 +246,50 @@ export const AuthProvider = ({ children }) => {
 
   // Logout function
   const handleLogout = () => {
-    // Clear localStorage
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+    clearAccessToken();
 
     // Clear state (user will be null automatically when hasValidToken is false)
     setHasValidToken(false);
+    setAccessExpiry(null);
     setError(null);
   };
 
   const logout = useCallback(async () => {
-    await logoutMutation({
-      variables: { refreshToken: localStorage.getItem('refreshToken') },
-    });
+    await logoutMutation();
   }, [logoutMutation]);
 
-  // Effect for state initialization
+  // On load: remove tokens an earlier version left in localStorage, then restore the session from
+  // the refresh cookie. A ref keeps a remounted provider from spending the cookie twice: a refresh
+  // token is single-use.
+  const restoreStarted = useRef(false);
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-
-    if (!isTokenValid(token)) {
-      // Token is invalid, clear
-      handleLogout();
-      setIsLoading(false);
-    } else {
-      // Token is valid, user data will load through ME_QUERY
-      setHasValidToken(true);
+    if (restoreStarted.current) {
+      return;
     }
+    restoreStarted.current = true;
+    purgeLegacyTokens();
+    refreshSession()
+      .catch(() => handleLogout())
+      .finally(() => setIsRestoring(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Update isLoading based on query state
+  // Ask for the next access token shortly before this one expires
+  const refreshSessionRef = useRef(refreshSession);
+  refreshSessionRef.current = refreshSession;
   useEffect(() => {
-    if (hasValidToken) {
-      setIsLoading(userLoading);
-    } else {
-      setIsLoading(false);
+    if (!hasValidToken || !accessExpiry) {
+      return undefined;
     }
-  }, [hasValidToken, userLoading]);
+    const delay = Math.max(accessExpiry * 1000 - Date.now() - REFRESH_AHEAD_MS, MIN_REFRESH_DELAY_MS);
+    const timer = setTimeout(() => {
+      refreshSessionRef.current().catch(() => handleLogout());
+    }, delay);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasValidToken, accessExpiry]);
+
+  const isLoading = isRestoring || (hasValidToken && userLoading);
 
   // Register logout function with errorLink for automatic logout on auth errors
   useEffect(() => {

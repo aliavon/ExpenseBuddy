@@ -17,7 +17,6 @@ const LOGIN_MUTATION = gql`
   mutation Login($input: LoginInput!) {
     login(input: $input) {
       accessToken
-      refreshToken
       user {
         id
         firstName
@@ -32,11 +31,27 @@ const LOGIN_MUTATION = gql`
   }
 `;
 
+const REFRESH_MUTATION = gql`
+  mutation RefreshToken {
+    refreshToken {
+      accessToken
+    }
+  }
+`;
+
+// On load the provider tries to restore a session from the refresh cookie; here there is none
+const noSession = {
+  request: { query: REFRESH_MUTATION },
+  result: {
+    errors: [new GraphQLError('Invalid refresh token', { extensions: { code: 'INVALID_REFRESH_TOKEN' } })],
+  },
+};
+
 const variables = { input: { email: 'ann@example.com', password: 'wrong-password' } };
 
 function renderLogin(mock) {
   return renderWithI18n(
-    <MockedProvider mocks={[mock]} addTypename={false}>
+    <MockedProvider mocks={[noSession, mock]} addTypename={false}>
       <AuthProvider>
         <MemoryRouter initialEntries={['/login']}>
           <Routes>

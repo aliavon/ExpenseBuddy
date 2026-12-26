@@ -1,4 +1,5 @@
 import { testErrorScenarios, testAllScenarios, checkAuthState, createTestClient } from '../testErrorLink';
+import { setAccessToken } from '../../apollo/tokenStore';
 
 // Mock Apollo Client and dependencies
 jest.mock('@apollo/client', () => ({
@@ -34,14 +35,6 @@ afterAll(() => {
   console.error = originalConsoleError;
 });
 
-// Mock localStorage
-const mockLocalStorage = {
-  getItem: jest.fn(),
-  setItem: jest.fn(),
-  removeItem: jest.fn(),
-};
-Object.defineProperty(global, 'localStorage', { value: mockLocalStorage });
-
 // Mock window.location
 const mockLocation = {
   href: '',
@@ -58,7 +51,7 @@ process.env.REACT_APP_SERVER_PORT = '8000';
 describe('testErrorLink', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockLocalStorage.getItem.mockReturnValue('mock-token');
+    setAccessToken('mock-token');
   });
 
   describe('testErrorScenarios.unauthenticated', () => {
@@ -88,7 +81,7 @@ describe('testErrorLink', () => {
 
   describe('testErrorScenarios.forbidden', () => {
     it('should test forbidden error scenario when logged in', async () => {
-      mockLocalStorage.getItem.mockReturnValue('valid-token');
+      setAccessToken('valid-token');
       
       await testErrorScenarios.forbidden();
       
@@ -98,7 +91,7 @@ describe('testErrorLink', () => {
     });
 
     it('should handle case when not logged in', async () => {
-      mockLocalStorage.getItem.mockReturnValue(null);
+      setAccessToken(null);
       
       await testErrorScenarios.forbidden();
       
@@ -106,7 +99,7 @@ describe('testErrorLink', () => {
     });
 
     it('should handle successful mutation', async () => {
-      mockLocalStorage.getItem.mockReturnValue('valid-token');
+      setAccessToken('valid-token');
       
       // Mock successful mutation
       const { ApolloClient } = require('@apollo/client');
@@ -122,8 +115,8 @@ describe('testErrorLink', () => {
     });
 
     it('should handle FORBIDDEN error successfully - lines 104-105', async () => {
-      // Mock localStorage to have token and Apollo Client to throw FORBIDDEN error
-      mockLocalStorage.getItem.mockReturnValue('valid-token');
+      // Keep a token in memory and mock Apollo Client to throw FORBIDDEN error
+      setAccessToken('valid-token');
       const { ApolloClient } = require('@apollo/client');
       ApolloClient.mockImplementation(function() {
         this.mutate = jest.fn().mockRejectedValue({
@@ -340,7 +333,7 @@ describe('testErrorLink', () => {
 
   describe('helper functions', () => {
     it('should test checkAuthState function', async () => {
-      mockLocalStorage.getItem.mockReturnValue('test-token');
+      setAccessToken('test-token');
       
       // Import the module to access helper functions
       const testErrorLink = require('../testErrorLink');
@@ -501,27 +494,21 @@ describe('testErrorLink', () => {
 
   describe('branch coverage for checkAuthState', () => {
     it('should handle null/undefined tokens - lines 212-213', () => {
-      // Store original localStorage
-      const originalGetItem = mockLocalStorage.getItem;
-      
       // Test with null tokens
-      mockLocalStorage.getItem.mockReturnValue(null);
+      setAccessToken(null);
       
       const authState = checkAuthState();
       
       // Should handle accessToken?.length when accessToken is null
       expect(authState.accessTokenLength).toBe(0);
-      expect(authState.refreshTokenLength).toBe(0);
+      expect(authState.hasRefreshToken).toBeUndefined();
       
       // Test with undefined tokens  
-      mockLocalStorage.getItem.mockReturnValue(undefined);
+      setAccessToken(undefined);
       
       const authStateUndefined = checkAuthState();
       expect(authStateUndefined.accessTokenLength).toBe(0);
-      expect(authStateUndefined.refreshTokenLength).toBe(0);
-      
-      // Restore mock
-      mockLocalStorage.getItem = originalGetItem;
+      expect(authStateUndefined.hasRefreshToken).toBeUndefined();
     });
   });
 

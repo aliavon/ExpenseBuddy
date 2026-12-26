@@ -11,5 +11,7 @@ export const graphqlUri = (configured = process.env.REACT_APP_GRAPHQL_URL) => {
 export const createGraphqlLink = configured =>
   createUploadLink({
     uri: graphqlUri(configured),
+    // the refresh cookie is httpOnly and Strict: the browser sends it with same-origin requests
+    credentials: 'same-origin',
     headers: { 'Apollo-Require-Preflight': 'true' },
   });

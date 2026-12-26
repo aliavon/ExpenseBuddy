@@ -5,13 +5,13 @@ import { toaster } from 'baseui/toast';
 
 import i18n from '../i18n';
 import routes, { authPaths } from '../constants/routes';
+import { getAccessToken, clearAccessToken } from './tokenStore';
 
 /**
  * Auth context function for JWT token addition
  */
 export const authContextFn = (_, { headers }) => {
-  // Get token from localStorage
-  const token = localStorage.getItem('accessToken');
+  const token = getAccessToken();
 
   return {
     headers: {
@@ -47,11 +47,9 @@ export const getGlobalLogout = () => globalLogoutFn;
 export const handleAuthError = () => {
   console.log('Handling authentication error...');
 
-  // Clear tokens from localStorage
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
+  clearAccessToken();
 
-  // Call global logout function if available (cleaner than direct localStorage)
+  // Call global logout function if available
   if (globalLogoutFn) {
     try {
       globalLogoutFn();
@@ -82,6 +80,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
     'Login',
     'Register',
     'Logout',
+    'RefreshToken',
     'Me',
   ];
   if (skipOperations.includes(operation.operationName)) {

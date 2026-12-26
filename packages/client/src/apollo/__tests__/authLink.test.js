@@ -1,10 +1,3 @@
-// Mock localStorage
-const mockLocalStorage = {
-  getItem: jest.fn(),
-  removeItem: jest.fn()
-};
-Object.defineProperty(global, 'localStorage', { value: mockLocalStorage });
-
 // Mock window.location
 const mockLocation = {
   pathname: '/dashboard',
@@ -45,12 +38,12 @@ import {
   handleAuthError, 
   errorHandlerFn 
 } from '../authLink';
+import { getAccessToken, setAccessToken } from '../tokenStore';
 
 describe('authLink', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockLocalStorage.getItem.mockClear();
-    mockLocalStorage.removeItem.mockClear();
+    setAccessToken(null);
     toaster.negative.mockClear();
     toaster.warning.mockClear();
     console.error.mockClear();
@@ -91,11 +84,10 @@ describe('authLink', () => {
 
   describe('authContextFn', () => {
     it('should add Bearer token when accessToken exists', () => {
-      mockLocalStorage.getItem.mockReturnValue('test-token-123');
+      setAccessToken('test-token-123');
       
       const result = authContextFn(undefined, { headers: { 'Content-Type': 'application/json' } });
       
-      expect(mockLocalStorage.getItem).toHaveBeenCalledWith('accessToken');
       expect(result).toEqual({
         headers: {
           'Content-Type': 'application/json',
@@ -105,11 +97,10 @@ describe('authLink', () => {
     });
 
     it('should not add authorization header when no token exists', () => {
-      mockLocalStorage.getItem.mockReturnValue(null);
+      setAccessToken(null);
       
       const result = authContextFn(undefined, { headers: { 'Content-Type': 'application/json' } });
       
-      expect(mockLocalStorage.getItem).toHaveBeenCalledWith('accessToken');
       expect(result).toEqual({
         headers: {
           'Content-Type': 'application/json'
@@ -118,7 +109,7 @@ describe('authLink', () => {
     });
 
     it('should handle empty headers object', () => {
-      mockLocalStorage.getItem.mockReturnValue('token-456');
+      setAccessToken('token-456');
       
       const result = authContextFn(undefined, { headers: {} });
       
@@ -130,7 +121,7 @@ describe('authLink', () => {
     });
 
     it('should handle missing headers completely', () => {
-      mockLocalStorage.getItem.mockReturnValue('token-789');
+      setAccessToken('token-789');
       
       const result = authContextFn(undefined, {});
       
@@ -142,7 +133,7 @@ describe('authLink', () => {
     });
 
     it('should handle empty string token', () => {
-      mockLocalStorage.getItem.mockReturnValue('');
+      setAccessToken('');
       
       const result = authContextFn(undefined, { headers: { 'X-Test': 'value' } });
       
@@ -154,7 +145,7 @@ describe('authLink', () => {
     });
 
     it('should handle falsy token values', () => {
-      mockLocalStorage.getItem.mockReturnValue(undefined);
+      setAccessToken(undefined);
       
       const result = authContextFn(undefined, { headers: { 'X-Test': 'value' } });
       
@@ -168,14 +159,14 @@ describe('authLink', () => {
 
   describe('handleAuthError', () => {
     it('should clear tokens and call logout function successfully', () => {
+      setAccessToken('stale');
       const mockLogout = jest.fn();
       setGlobalLogout(mockLogout);
       
       handleAuthError();
       
       expect(console.log).toHaveBeenCalledWith('Handling authentication error...');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+      expect(getAccessToken()).toBeFalsy();
       expect(mockLogout).toHaveBeenCalled();
       expect(console.log).toHaveBeenCalledWith('Called global logout function');
     });
@@ -191,13 +182,13 @@ describe('authLink', () => {
     });
 
     it('should handle missing global logout function', () => {
+      setAccessToken('stale');
       setGlobalLogout(null);
       
       handleAuthError();
       
       expect(console.log).toHaveBeenCalledWith('Handling authentication error...');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+      expect(getAccessToken()).toBeFalsy();
       expect(console.log).not.toHaveBeenCalledWith('Called global logout function');
     });
 
