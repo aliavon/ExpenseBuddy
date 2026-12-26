@@ -50,8 +50,8 @@ const LOGIN_MUTATION = gql`
 `;
 
 const LOGOUT_MUTATION = gql`
-  mutation Logout {
-    logout
+  mutation Logout($refreshToken: String) {
+    logout(refreshToken: $refreshToken)
   }
 `;
 
@@ -236,7 +236,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = useCallback(async () => {
-    await logoutMutation();
+    await logoutMutation({
+      variables: { refreshToken: localStorage.getItem('refreshToken') },
+    });
   }, [logoutMutation]);
 
   // Effect for state initialization

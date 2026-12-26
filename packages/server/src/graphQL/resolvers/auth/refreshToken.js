@@ -1,11 +1,14 @@
 const { GraphQLError } = require("graphql");
 const {
-  verifyToken,
+  verifyRefreshToken,
   generateAccessToken,
   generateRefreshToken,
 } = require("../../../auth/jwtUtils");
-const { refreshTokenSecret } = require("../../../auth/authConfig");
-const { isTokenBlacklisted } = require("../../../auth/redisClient");
+const { buildTokenPayload } = require("../../../auth/tokenPayload");
+const {
+  isTokenBlacklisted,
+  blacklistToken,
+} = require("../../../auth/redisClient");
 const { User } = require("../../../database/schemas");
 const { withValidationCurried, refreshTokenSchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
@@ -34,7 +37,7 @@ async function refreshToken(parent, args) {
   // Verify refresh token
   let decoded;
   try {
-    decoded = verifyToken(token, refreshTokenSecret);
+    decoded = verifyRefreshToken(token);
   } catch (error) {
     throw new GraphQLError("Invalid or expired refresh token", {
       extensions: { code: ERROR_CODES.INVALID_REFRESH_TOKEN },
@@ -53,14 +56,24 @@ async function refreshToken(parent, args) {
     });
   }
 
-  // Generate new tokens
-  const newAccessToken = generateAccessToken(user);
-  const newRefreshToken = generateRefreshToken(user);
+  // Rotation: the presented refresh token is single-use
+  await blacklistToken(token, "refresh_rotated");
+
+  const tokenPayload = buildTokenPayload(user);
+  const newAccessToken = generateAccessToken(tokenPayload);
+  const newRefreshToken = generateRefreshToken(tokenPayload);
+
+  const userPlain =
+    typeof user.toObject === "function" ? user.toObject() : user;
 
   return {
     accessToken: newAccessToken,
     refreshToken: newRefreshToken,
-    user,
+    user: {
+      ...userPlain,
+      id: String(user._id),
+      familyId: tokenPayload.familyId,
+    },
   };
 }
 

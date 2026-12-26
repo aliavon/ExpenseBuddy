@@ -183,35 +183,23 @@ describe("Authentication Validation Schemas", () => {
 
   describe("refreshTokenSchema", () => {
     it("should validate valid refresh token input", () => {
-      const validInput = {
-        input: {
-          refreshToken: "valid.jwt.token",
-        },
-      };
-      const { error } = refreshTokenSchema.validate(validInput);
+      const { error } = refreshTokenSchema.validate({ token: "valid.jwt.token" });
       expect(error).toBeUndefined();
     });
 
-    it("should reject missing refreshToken", () => {
-      const input = {
-        input: {},
-      };
-      const { error } = refreshTokenSchema.validate(input);
+    it("should reject missing token", () => {
+      const { error } = refreshTokenSchema.validate({});
       expect(error).toBeDefined();
-      expect(error.details[0].path).toEqual(["input", "refreshToken"]);
+      expect(error.details[0].path).toEqual(["token"]);
     });
 
-    it("should reject empty refreshToken", () => {
-      const input = {
-        input: {
-          refreshToken: "",
-        },
-      };
-      const { error } = refreshTokenSchema.validate(input);
+    it("should reject empty token", () => {
+      const { error } = refreshTokenSchema.validate({ token: "" });
       expect(error).toBeDefined();
-      expect(error.details[0].message).toBe('"refreshToken" cannot be empty');
+      expect(error.details[0].message).toBe('"token" cannot be empty');
     });
   });
+
 
   describe("resetPasswordSchema", () => {
     it("should validate valid reset password input", () => {
@@ -424,7 +412,6 @@ describe("Authentication Validation Schemas", () => {
       const inputWrapperSchemas = [
         registerSchema,
         loginSchema,
-        refreshTokenSchema,
         resetPasswordSchema,
         changePasswordSchema,
         createFamilySchema,
@@ -456,7 +443,6 @@ describe("Authentication Validation Schemas", () => {
       const inputWrapperSchemas = [
         registerSchema,
         loginSchema,
-        refreshTokenSchema,
         resetPasswordSchema,
         changePasswordSchema,
         createFamilySchema,

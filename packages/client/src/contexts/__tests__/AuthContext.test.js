@@ -53,8 +53,8 @@ const LOGIN_MUTATION = gql`
 `;
 
 const LOGOUT_MUTATION = gql`
-  mutation Logout {
-    logout
+  mutation Logout($refreshToken: String) {
+    logout(refreshToken: $refreshToken)
   }
 `;
 
@@ -570,7 +570,10 @@ describe('AuthContext', () => {
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     const LOGOUT_SUCCESS_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+        variables: { refreshToken: 'valid-token' }
+      },
       result: { data: { logout: true } }
     };
 
@@ -610,7 +613,10 @@ describe('AuthContext', () => {
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     const LOGOUT_ERROR_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+        variables: { refreshToken: 'valid-token' }
+      },
       error: new Error('Server error during logout')
     };
 
@@ -852,7 +858,10 @@ describe('AuthContext', () => {
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     const LOGOUT_CALLBACK_ERROR_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+        variables: { refreshToken: 'valid-token' }
+      },
       error: new Error('Logout callback server error')
     };
 
@@ -913,7 +922,10 @@ describe('AuthContext', () => {
 
     // Mock a failing logout mutation
     const LOGOUT_MUTATION_ERROR_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+        variables: { refreshToken: 'valid-token' }
+      },
       error: new Error('Network error in logout mutation')
     };
 
@@ -957,7 +969,10 @@ describe('AuthContext', () => {
 
     // Create a mock that throws a rejected promise that would reach catch block
     const COMPLEX_LOGOUT_ERROR_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+        variables: { refreshToken: 'valid-token' }
+      },
       error: new Error('Complex network error during logout')
     };
 

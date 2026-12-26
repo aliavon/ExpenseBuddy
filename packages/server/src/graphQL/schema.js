@@ -121,8 +121,8 @@ module.exports = `
     # Refresh access token using refresh token
     refreshToken(token: String!): AuthPayload!
     
-    # Logout current user (blacklists tokens)
-    logout: Boolean!
+    # Logout current user: blacklists the access token and, when given, the refresh token
+    logout(refreshToken: String): Boolean!
     
     # Email verification
     sendVerificationEmail(email: String!): Boolean!
