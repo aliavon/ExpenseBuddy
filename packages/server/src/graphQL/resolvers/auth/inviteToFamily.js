@@ -1,6 +1,6 @@
 const { GraphQLError } = require("graphql");
 const { sendFamilyInvitationEmail } = require("../../../auth/emailService");
-const { generateAccessToken } = require("../../../auth/jwtUtils");
+const { generateInvitationToken } = require("../../../auth/jwtUtils");
 const { Family, User } = require("../../../database/schemas");
 const {
   withValidationCurried,
@@ -100,13 +100,12 @@ async function inviteToFamily(parent, args, context) {
     }
 
     // Generate invitation token
-    const invitationToken = generateAccessToken({
+    const invitationToken = generateInvitationToken({
       inviteeEmail: normalizedEmail,
       familyId: family._id,
       familyName: family.name,
       role: input.role,
       invitedBy: user._id,
-      type: "family_invitation",
     });
 
     // Send invitation email (graceful degradation if email fails)

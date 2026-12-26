@@ -42,4 +42,17 @@ function loadAuthConfig(env = process.env) {
   });
 }
 
-module.exports = Object.freeze({ ...loadAuthConfig(), loadAuthConfig });
+// "24h" -> "24 hours", for text shown to users next to a token's real lifetime
+function describeLifetime(expiry) {
+  const match = /^(\d+)\s*([smhd])$/.exec(String(expiry));
+  if (!match) return String(expiry);
+  const units = { s: "second", m: "minute", h: "hour", d: "day" };
+  const count = Number(match[1]);
+  return `${count} ${units[match[2]]}${count === 1 ? "" : "s"}`;
+}
+
+module.exports = Object.freeze({
+  ...loadAuthConfig(),
+  loadAuthConfig,
+  describeLifetime,
+});

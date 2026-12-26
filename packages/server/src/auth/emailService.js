@@ -1,4 +1,12 @@
 const nodemailer = require("nodemailer");
+const {
+  describeLifetime,
+  verificationTokenExpiry,
+  invitationTokenExpiry,
+} = require("./authConfig");
+
+const VERIFICATION_LIFETIME = describeLifetime(verificationTokenExpiry);
+const INVITATION_LIFETIME = describeLifetime(invitationTokenExpiry);
 
 // Email configuration from environment
 const EMAIL_CONFIG = {
@@ -84,7 +92,7 @@ async function sendVerificationEmail(to, verificationToken, firstName) {
             <a href="${verificationUrl}" class="button">Verify Email Address</a>
             <p>Or copy and paste this link in your browser:</p>
             <p><a href="${verificationUrl}">${verificationUrl}</a></p>
-            <p>This verification link will expire in 24 hours.</p>
+            <p>This verification link will expire in ${VERIFICATION_LIFETIME}.</p>
             <p>If you didn't create this account, please ignore this email.</p>
           </div>
           <div class="footer">
@@ -103,7 +111,7 @@ async function sendVerificationEmail(to, verificationToken, firstName) {
       
       Click this link to verify: ${verificationUrl}
       
-      This verification link will expire in 24 hours.
+      This verification link will expire in ${VERIFICATION_LIFETIME}.
       
       If you didn't create this account, please ignore this email.
     `,
@@ -271,7 +279,7 @@ async function sendFamilyInvitationEmail(
             <p><strong>What's ${APP_NAME}?</strong></p>
             <p>It's a family expense tracking app that helps you manage your household budget together!</p>
             
-            <p><em>This invitation will expire in 24 hours.</em></p>
+            <p><em>This invitation will expire in ${INVITATION_LIFETIME}.</em></p>
           </div>
           <div class="footer">
             <p>&copy; 2024 ${APP_NAME}. All rights reserved.</p>
@@ -294,7 +302,7 @@ async function sendFamilyInvitationEmail(
       
       What's ${APP_NAME}? It's a family expense tracking app that helps you manage your household budget together!
       
-      This invitation will expire in 24 hours.
+      This invitation will expire in ${INVITATION_LIFETIME}.
     `,
   };
 

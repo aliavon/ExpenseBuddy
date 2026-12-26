@@ -1,5 +1,5 @@
 const { GraphQLError } = require("graphql");
-const { generateAccessToken } = require("../../../auth/jwtUtils");
+const { generateVerificationToken } = require("../../../auth/jwtUtils");
 const { sendVerificationEmail } = require("../../../auth/emailService");
 const { User } = require("../../../database/schemas");
 const {
@@ -34,10 +34,9 @@ async function sendEmail(parent, args) {
     }
 
     // Generate verification token
-    const verificationToken = generateAccessToken({
+    const verificationToken = generateVerificationToken({
       userId: user._id,
       email: user.email,
-      type: "email_verification",
     });
 
     // Set expiration to 24 hours from now

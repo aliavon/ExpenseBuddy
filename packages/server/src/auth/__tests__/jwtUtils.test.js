@@ -233,7 +233,7 @@ describe("JWT Utils", () => {
       const verificationPayload = {
         userId: testPayload.userId,
         email: testPayload.email,
-        type: "email-verification",
+        type: "email_verification",
       };
 
       const token = generateVerificationToken(verificationPayload);
@@ -247,7 +247,7 @@ describe("JWT Utils", () => {
       const resetPayload = {
         userId: testPayload.userId,
         email: testPayload.email,
-        type: "password-reset",
+        type: "password_reset",
       };
 
       const token = generatePasswordResetToken(resetPayload);
