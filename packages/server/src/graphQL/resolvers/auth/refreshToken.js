@@ -56,6 +56,12 @@ async function refreshToken(parent, args) {
     });
   }
 
+  if (user.mustResetPassword) {
+    throw new GraphQLError("Password reset required before logging in", {
+      extensions: { code: ERROR_CODES.PASSWORD_RESET_REQUIRED },
+    });
+  }
+
   if ((decoded.tokenVersion || 0) !== (user.tokenVersion || 0)) {
     throw new GraphQLError("Invalid or expired refresh token", {
       extensions: { code: ERROR_CODES.INVALID_REFRESH_TOKEN },

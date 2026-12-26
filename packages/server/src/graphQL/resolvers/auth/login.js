@@ -53,6 +53,12 @@ async function login(parent, args, context) {
 
   await clearEmail("login", who.email);
 
+  if (user.mustResetPassword) {
+    throw new GraphQLError("Password reset required before logging in", {
+      extensions: { code: ERROR_CODES.PASSWORD_RESET_REQUIRED },
+    });
+  }
+
   // Check if account is deactivated
   if (!user.isActive) {
     throw new GraphQLError("Account is deactivated", {

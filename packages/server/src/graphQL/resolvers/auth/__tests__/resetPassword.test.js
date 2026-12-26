@@ -70,7 +70,11 @@ describe("resetPassword resolver", () => {
       expect(User.findById).toHaveBeenCalledWith("user-id");
       expect(bcrypt.hash).toHaveBeenCalledWith(newPassword, 12);
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith("user-id", {
-        $set: { password: hashedPassword, updatedAt: expect.any(Date) },
+        $set: {
+          password: hashedPassword,
+          mustResetPassword: false,
+          updatedAt: expect.any(Date),
+        },
         $unset: { passwordResetToken: "", passwordResetExpires: "" },
         $inc: { tokenVersion: 1 },
       });
@@ -347,7 +351,11 @@ describe("resetPassword resolver", () => {
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         "user-id",
         expect.objectContaining({
-          $set: { password: hashedPassword, updatedAt: expect.any(Date) },
+          $set: {
+            password: hashedPassword,
+            mustResetPassword: false,
+            updatedAt: expect.any(Date),
+          },
         })
       );
     });

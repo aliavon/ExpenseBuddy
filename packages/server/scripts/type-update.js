@@ -2,8 +2,10 @@
 
 const mongoose = require("mongoose");
 const Purchase = require("../src/database/schemas/Purchase");
-const DATABASE_URL = "mongodb://localhost:27017/server";
-const { mongooseConfig } = require("../src/config");
+const { mongooseConfig, DATABASE_URL } = require("../src/config");
+
+// Repairs purchases whose itemId was stored as a string. It covers every family on purpose.
+const UNSCOPED = { skipTenantScope: true };
 
 async function runMigration() {
   try {
@@ -11,16 +13,18 @@ async function runMigration() {
     await mongoose.connect(DATABASE_URL, mongooseConfig);
     console.log("Connected to database");
 
-    const purchases = await Purchase.find({ itemId: { $type: "string" } });
+    const purchases = await Purchase.find({
+      itemId: { $type: "string" },
+    }).setOptions(UNSCOPED);
     console.log(`Found ${purchases.length} purchases with itemId as string`);
 
     for (const purchase of purchases) {
       try {
-        const newItemId = mongoose.Types.ObjectId(purchase.itemId);
+        const newItemId = new mongoose.Types.ObjectId(purchase.itemId);
         await Purchase.updateOne(
           { _id: purchase._id },
           { $set: { itemId: newItemId } }
-        );
+        ).setOptions(UNSCOPED);
         console.log(
           `Updated purchase ${purchase._id} with new itemId ${newItemId}`
         );
@@ -34,10 +38,15 @@ async function runMigration() {
     console.log("Migration completed successfully.");
   } catch (err) {
     console.error("Migration failed:", err);
+    process.exitCode = 1;
   } finally {
     await mongoose.disconnect();
     console.log("Disconnected from database.");
   }
 }
 
-runMigration();
+module.exports = { runMigration };
+
+if (require.main === module) {
+  runMigration();
+}

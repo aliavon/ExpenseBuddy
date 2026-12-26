@@ -89,6 +89,10 @@ async function enhanceContextWithAuth(params, baseContext) {
       throw new Error("Session has been invalidated");
     }
 
+    if (user.mustResetPassword) {
+      throw new Error("Password reset required");
+    }
+
     authContext.isAuthenticated = true;
     // a lean document has no `id` virtual; resolvers read auth.user.id and
     // new ObjectId(undefined) silently yields a random id

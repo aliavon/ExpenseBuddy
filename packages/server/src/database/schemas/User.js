@@ -54,6 +54,13 @@ const userSchema = new mongoose.Schema(
       default: 0,
     },
 
+    // Set by the legacy migration: the stored password is random and nobody knows it, so the
+    // account can only be used after a password reset
+    mustResetPassword: {
+      type: Boolean,
+      default: false,
+    },
+
     // Password reset
     passwordResetToken: {
       type: String,

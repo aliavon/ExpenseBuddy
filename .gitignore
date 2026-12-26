@@ -63,3 +63,6 @@ node_modules/
 /.ai/**/help.db
 packages/backup/safety-dumps/
 packages/backup/secrets/
+
+# migration checkpoints hold user data
+packages/server/scripts/checkpoints/

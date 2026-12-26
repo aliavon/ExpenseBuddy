@@ -55,7 +55,11 @@ async function resetPass(parent, args, context) {
     // Single use: the stored token is cleared, and bumping tokenVersion ends
     // every session issued before the reset
     await User.findByIdAndUpdate(user._id, {
-      $set: { password: hashedPassword, updatedAt: new Date() },
+      $set: {
+        password: hashedPassword,
+        mustResetPassword: false,
+        updatedAt: new Date(),
+      },
       $unset: { passwordResetToken: "", passwordResetExpires: "" },
       $inc: { tokenVersion: 1 },
     });

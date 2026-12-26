@@ -67,7 +67,7 @@ async function changePass(parent, args, context) {
     // Update user password
     await User.findByIdAndUpdate(
       user._id,
-      { password: hashedNewPassword },
+      { password: hashedNewPassword, mustResetPassword: false },
       { new: true }
     );
 

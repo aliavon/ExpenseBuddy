@@ -2,81 +2,93 @@
 
 const mongoose = require("mongoose");
 const { Purchase, Item } = require("../src/database/schemas");
-const { mongooseConfig } = require("../src/config");
+const { mongooseConfig, DATABASE_URL } = require("../src/config");
 
-const DATABASE_URL = "mongodb://localhost:27017/server";
+// Reads every family's purchases on purpose: it turns the legacy per-purchase name and
+// category into Items, one per family and name.
+const UNSCOPED = { skipTenantScope: true };
+
+function chooseCategory(group) {
+  const categories = group
+    .map((p) => p.category)
+    .filter((cat) => cat && cat.trim() !== "");
+  const distinct = [...new Set(categories)];
+  if (distinct.length <= 1) return distinct[0] || "";
+
+  const frequency = {};
+  categories.forEach((cat) => {
+    frequency[cat] = (frequency[cat] || 0) + 1;
+  });
+  return Object.keys(frequency).reduce((a, b) =>
+    frequency[a] > frequency[b] ? a : b
+  );
+}
 
 async function runMigration() {
   try {
-    console.log("DATABASE_URL", DATABASE_URL);
-
+    console.log("Connecting to database...");
     await mongoose.connect(DATABASE_URL, mongooseConfig);
     console.log("Connected to database");
 
-    const purchases = await Purchase.find();
+    // lean: name and category are legacy fields the schema no longer has
+    const purchases = await Purchase.find({}).setOptions(UNSCOPED).lean();
     console.log(`Found ${purchases.length} purchases`);
 
-    const groupedPurchases = {};
-    purchases.forEach((purchase) => {
-      const name = purchase.name;
-      if (!groupedPurchases[name]) {
-        groupedPurchases[name] = [];
+    const grouped = new Map();
+    let withoutFamily = 0;
+    for (const purchase of purchases) {
+      if (!purchase.name) continue;
+      if (!purchase.familyId) {
+        withoutFamily += 1;
+        continue;
       }
-      groupedPurchases[name].push(purchase);
-    });
+      const key = `${purchase.familyId}:${purchase.name}`;
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(purchase);
+    }
+    if (withoutFamily) {
+      console.warn(
+        `${withoutFamily} purchase(s) have no familyId and were skipped: run backfill-family-ids.js first`
+      );
+    }
 
-    for (const name in groupedPurchases) {
-      const group = groupedPurchases[name];
+    for (const group of grouped.values()) {
+      const { familyId, name } = group[0];
+      const chosenCategory = chooseCategory(group);
 
-      const categories = group
-        .map((p) => p.category)
-        .filter((cat) => cat && cat.trim() !== "");
-      const distinctCategories = [...new Set(categories)];
-
-      let chosenCategory = "";
-      if (distinctCategories.length === 1) {
-        chosenCategory = distinctCategories[0];
-      } else if (distinctCategories.length > 1) {
-        const frequency = {};
-        categories.forEach((cat) => {
-          frequency[cat] = (frequency[cat] || 0) + 1;
-        });
-        chosenCategory = Object.keys(frequency).reduce((a, b) =>
-          frequency[a] > frequency[b] ? a : b
-        );
-      }
-
-      let item = await Item.findOne({ name });
+      let item = await Item.findOne({ name, familyId });
       if (!item) {
-        item = await Item.create({ name, category: chosenCategory });
+        item = await Item.create({ familyId, name, category: chosenCategory });
         console.log(
           `Created item for '${name}' with category '${chosenCategory}'`
         );
-      } else {
-        if (item.category !== chosenCategory) {
-          item.category = chosenCategory;
-          await item.save();
-          console.log(
-            `Updated item for '${name}' with new category '${chosenCategory}'`
-          );
-        }
+      } else if (item.category !== chosenCategory) {
+        item.category = chosenCategory;
+        await item.save();
+        console.log(
+          `Updated item for '${name}' with new category '${chosenCategory}'`
+        );
       }
 
-      const purchaseIds = group.map((p) => p._id);
       await Purchase.updateMany(
-        { _id: { $in: purchaseIds } },
-        { $set: { itemId: item._id.toString() } }
-      );
+        { _id: { $in: group.map((p) => p._id) } },
+        { $set: { itemId: item._id } }
+      ).setOptions(UNSCOPED);
       console.log(`Updated ${group.length} purchases for item '${name}'`);
     }
 
     console.log("Migration completed successfully.");
   } catch (err) {
     console.error("Migration failed:", err);
+    process.exitCode = 1;
   } finally {
     await mongoose.disconnect();
     console.log("Disconnected from database");
   }
 }
 
-runMigration();
+module.exports = { runMigration, chooseCategory };
+
+if (require.main === module) {
+  runMigration();
+}
