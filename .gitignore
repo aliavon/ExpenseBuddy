@@ -61,3 +61,5 @@ node_modules/
 /.ai/**/README.md
 /.ai/**/help/
 /.ai/**/help.db
+packages/backup/safety-dumps/
+packages/backup/secrets/

@@ -1,7 +1,7 @@
-const { google } = require("googleapis");
 const fs = require("fs");
 const path = require("path");
 const GoogleDriveManager = require('./src/GoogleDriveManager');
+const { getDriveConfig } = require('./src/config');
 
 async function testRestore(backupFileName) {
   console.log('🧪 Testing restore functionality (NON-DESTRUCTIVE)\n');
@@ -10,18 +10,11 @@ async function testRestore(backupFileName) {
   let tempFileExists = false;
 
   try {
-    console.log('1️⃣  Testing Google Drive authentication...');
-    const googleDriveManager = new GoogleDriveManager();
-    const drive = google.drive({ version: "v3", auth: await googleDriveManager.authenticate() });
-    console.log('✅ Authentication successful\n');
-
-    console.log('2️⃣  Finding backups folder...');
-    const folderId = await googleDriveManager.getFolderId(drive, 'backups');
-    if (!folderId) {
-      console.error('❌ Backups folder not found!');
-      process.exit(1);
-    }
-    console.log(`✅ Folder found: ${folderId}\n`);
+    console.log('1️⃣  Connecting to Google Drive and finding the backups folder...');
+    const driveConfig = getDriveConfig();
+    const googleDriveManager = new GoogleDriveManager(driveConfig);
+    const { drive, folderId } = await googleDriveManager.connect(driveConfig);
+    console.log(`✅ Connected, folder found: ${folderId}\n`);
 
     console.log('3️⃣  Getting list of backups...');
     const backups = await googleDriveManager.listBackups(drive, folderId);

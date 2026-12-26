@@ -1,16 +1,11 @@
-const { google } = require("googleapis");
 const GoogleDriveManager = require('./src/GoogleDriveManager');
+const { getDriveConfig } = require('./src/config');
 
 async function listBackups() {
   try {
-    const googleDriveManager = new GoogleDriveManager();
-    const drive = google.drive({ version: "v3", auth: await googleDriveManager.authenticate() });
-    const folderId = await googleDriveManager.getFolderId(drive, 'backups');
-
-    if (!folderId) {
-      console.error('Backups folder not found!');
-      return;
-    }
+    const driveConfig = getDriveConfig();
+    const googleDriveManager = new GoogleDriveManager(driveConfig);
+    const { drive, folderId } = await googleDriveManager.connect(driveConfig);
 
     const backups = await googleDriveManager.listBackups(drive, folderId);
 

@@ -1,12 +1,9 @@
-FROM node:18-slim
+FROM node:22-slim
 
 WORKDIR /usr/src/app
-COPY package.json .
-COPY yarn.lock .
+COPY package.json yarn.lock ./
 
-RUN yarn config set strict-ssl false
-RUN yarn config set enableStrictSsl false
-RUN yarn
+RUN yarn install --frozen-lockfile --production
 COPY . .
 
-CMD yarn start
+CMD ["node", "index.js"]

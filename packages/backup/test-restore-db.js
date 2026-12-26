@@ -1,8 +1,8 @@
-const { google } = require("googleapis");
 const { MongoClient } = require('mongodb');
 const fs = require("fs");
 const path = require("path");
 const GoogleDriveManager = require('./src/GoogleDriveManager');
+const { getDriveConfig } = require('./src/config');
 
 const TEST_DB_NAME = 'server_test';
 // Try to detect if running in docker or locally
@@ -21,18 +21,11 @@ async function testRestoreToDB(backupFileName) {
   });
 
   try {
-    console.log('1️⃣  Testing Google Drive authentication...');
-    const googleDriveManager = new GoogleDriveManager();
-    const drive = google.drive({ version: "v3", auth: await googleDriveManager.authenticate() });
-    console.log('✅ Authentication successful\n');
-
-    console.log('2️⃣  Finding backups folder...');
-    const folderId = await googleDriveManager.getFolderId(drive, 'backups');
-    if (!folderId) {
-      console.error('❌ Backups folder not found!');
-      process.exit(1);
-    }
-    console.log(`✅ Folder found: ${folderId}\n`);
+    console.log('1️⃣  Connecting to Google Drive and finding the backups folder...');
+    const driveConfig = getDriveConfig();
+    const googleDriveManager = new GoogleDriveManager(driveConfig);
+    const { drive, folderId } = await googleDriveManager.connect(driveConfig);
+    console.log(`✅ Connected, folder found: ${folderId}\n`);
 
     // Find file
     let fileData;
