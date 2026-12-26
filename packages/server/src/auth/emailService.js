@@ -1,4 +1,5 @@
 const nodemailer = require("nodemailer");
+const { escapeHtml, stripLineBreaks } = require("../utils/escapeHtml");
 const {
   describeLifetime,
   verificationTokenExpiry,
@@ -33,6 +34,20 @@ function createTransporter() {
     transporter = nodemailer.createTransport(EMAIL_CONFIG);
   }
   return transporter;
+}
+
+const HEADER_FIELDS = ["from", "to", "cc", "bcc", "replyTo", "subject"];
+
+// Every message leaves through here: header values never carry a line break, whatever
+// user text (a family name, an address) was put into them.
+function deliver(mailOptions) {
+  const safe = { ...mailOptions };
+  for (const field of HEADER_FIELDS) {
+    if (typeof safe[field] === "string") {
+      safe[field] = stripLineBreaks(safe[field]);
+    }
+  }
+  return createTransporter().sendMail(safe);
 }
 
 /**
@@ -86,7 +101,7 @@ async function sendVerificationEmail(to, verificationToken, firstName) {
             <h1>${APP_NAME}</h1>
           </div>
           <div class="content">
-            <h2>Welcome ${firstName}!</h2>
+            <h2>Welcome ${escapeHtml(firstName)}!</h2>
             <p>Thanks for joining ${APP_NAME}. To complete your registration, please verify your email address.</p>
             <p>Click the button below to verify your email:</p>
             <a href="${verificationUrl}" class="button">Verify Email Address</a>
@@ -118,8 +133,7 @@ async function sendVerificationEmail(to, verificationToken, firstName) {
   };
 
   try {
-    const transport = createTransporter();
-    const result = await transport.sendMail(mailOptions);
+    const result = await deliver(mailOptions);
     console.log(`Verification email sent to ${to}`);
     return result;
   } catch (error) {
@@ -165,7 +179,7 @@ async function sendPasswordResetEmail(to, resetToken, firstName) {
             <h1>Password Reset</h1>
           </div>
           <div class="content">
-            <h2>Hi ${firstName},</h2>
+            <h2>Hi ${escapeHtml(firstName)},</h2>
             <p>We received a request to reset your password for your ${APP_NAME} account.</p>
             <p>Click the button below to reset your password:</p>
             <a href="${resetUrl}" class="button">Reset Password</a>
@@ -204,8 +218,7 @@ async function sendPasswordResetEmail(to, resetToken, firstName) {
   };
 
   try {
-    const transport = createTransporter();
-    const result = await transport.sendMail(mailOptions);
+    const result = await deliver(mailOptions);
     console.log(`Password reset email sent to ${to}`);
     return result;
   } catch (error) {
@@ -261,13 +274,13 @@ async function sendFamilyInvitationEmail(
           </div>
           <div class="content">
             <h2>You're Invited!</h2>
-            <p><strong>${inviterName}</strong> has invited you to join their family on ${APP_NAME}.</p>
+            <p><strong>${escapeHtml(inviterName)}</strong> has invited you to join their family on ${APP_NAME}.</p>
             
             <div class="family-info">
               <h3>Invitation Details:</h3>
-              <p><strong>Family:</strong> ${familyName}</p>
-              <p><strong>Your Role:</strong> ${roleDisplayName}</p>
-              <p><strong>Invited by:</strong> ${inviterName}</p>
+              <p><strong>Family:</strong> ${escapeHtml(familyName)}</p>
+              <p><strong>Your Role:</strong> ${escapeHtml(roleDisplayName)}</p>
+              <p><strong>Invited by:</strong> ${escapeHtml(inviterName)}</p>
             </div>
             
             <p>Click the button below to accept this invitation:</p>
@@ -307,8 +320,7 @@ async function sendFamilyInvitationEmail(
   };
 
   try {
-    const transport = createTransporter();
-    const result = await transport.sendMail(mailOptions);
+    const result = await deliver(mailOptions);
     console.log(`Family invitation sent to ${to} for family "${familyName}"`);
     return result;
   } catch (error) {
@@ -334,8 +346,7 @@ async function sendTestEmail(to) {
   };
 
   try {
-    const transport = createTransporter();
-    const result = await transport.sendMail(mailOptions);
+    const result = await deliver(mailOptions);
     console.log(`Test email sent to ${to}`);
     return result;
   } catch (error) {
@@ -389,15 +400,15 @@ async function sendFamilyJoinRequestEmail(
             <h1>Family Join Request</h1>
           </div>
           <div class="content">
-            <h2>Hi ${ownerFirstName},</h2>
+            <h2>Hi ${escapeHtml(ownerFirstName)},</h2>
             <p>Someone would like to join your family on ${APP_NAME}!</p>
             
             <div class="info-box">
               <strong>Requesting User:</strong><br>
-              Name: ${requestingUser.firstName} ${requestingUser.lastName}<br>
-              Email: ${requestingUser.email}<br>
+              Name: ${escapeHtml(requestingUser.firstName)} ${escapeHtml(requestingUser.lastName)}<br>
+              Email: ${escapeHtml(requestingUser.email)}<br>
               <br>
-              <strong>Your Family:</strong> ${familyName}
+              <strong>Your Family:</strong> ${escapeHtml(familyName)}
             </div>
 
             <p>If you know this person and would like to add them to your family, please log in to ${APP_NAME} and send them a family invitation.</p>
@@ -416,8 +427,7 @@ async function sendFamilyJoinRequestEmail(
   };
 
   try {
-    const transporter = createTransporter();
-    const result = await transporter.sendMail(mailOptions);
+    const result = await deliver(mailOptions);
     console.log(`Family join request sent to ${to} for family "${familyName}"`);
     return result;
   } catch (error) {
@@ -483,10 +493,10 @@ async function sendFamilyJoinResponseEmail(
           </div>
           <div class="content">
             <h2>Hi there!</h2>
-            <p>We have an update on your request to join "${familyName}".</p>
+            <p>We have an update on your request to join "${escapeHtml(familyName)}".</p>
 
             <div class="status-box">
-              <strong>Status:</strong> Your request has been <strong>${statusText}</strong> by ${ownerName}.
+              <strong>Status:</strong> Your request has been <strong>${statusText}</strong> by ${escapeHtml(ownerName)}.
             </div>
 
             ${
@@ -494,7 +504,7 @@ async function sendFamilyJoinResponseEmail(
                 ? `
               <div class="status-box">
                 <strong>Message from Family Owner:</strong><br>
-                "${responseMessage}"
+                "${escapeHtml(responseMessage)}"
               </div>
             `
                 : ""
@@ -503,12 +513,12 @@ async function sendFamilyJoinResponseEmail(
             ${
               isApproved
                 ? `
-              <p>🎉 Congratulations! You are now a member of "${familyName}". You can start tracking expenses with your family right away.</p>
+              <p>🎉 Congratulations! You are now a member of "${escapeHtml(familyName)}". You can start tracking expenses with your family right away.</p>
               
               <a href="${CLIENT_URL}/auth/login" class="button">Login to ${APP_NAME}</a>
             `
                 : `
-              <p>Unfortunately, your request to join "${familyName}" was not approved at this time. You can try looking for other families or create your own.</p>
+              <p>Unfortunately, your request to join "${escapeHtml(familyName)}" was not approved at this time. You can try looking for other families or create your own.</p>
               
               <a href="${CLIENT_URL}/family-setup" class="button">Find Another Family</a>
             `
@@ -525,8 +535,7 @@ async function sendFamilyJoinResponseEmail(
   };
 
   try {
-    const transporter = createTransporter();
-    const result = await transporter.sendMail(mailOptions);
+    const result = await deliver(mailOptions);
     console.log(`Family join response email sent to ${to} (${statusText})`);
     return result;
   } catch (error) {
@@ -562,8 +571,8 @@ async function sendEmailChangeRequestEmail(to, firstName, newEmail) {
           </div>
           <div class="content">
             <h2>Email Change Request</h2>
-            <p>Hi ${firstName},</p>
-            <p>You have requested to change your email address from <strong>${to}</strong> to <strong>${newEmail}</strong>.</p>
+            <p>Hi ${escapeHtml(firstName)},</p>
+            <p>You have requested to change your email address from <strong>${escapeHtml(to)}</strong> to <strong>${escapeHtml(newEmail)}</strong>.</p>
             
             <div class="warning">
               <strong>⚠️ Security Notice:</strong><br>
@@ -572,7 +581,7 @@ async function sendEmailChangeRequestEmail(to, firstName, newEmail) {
 
             <p>To complete the email change, you need to:</p>
             <ol>
-              <li>Check your new email address (<strong>${newEmail}</strong>) for a verification link</li>
+              <li>Check your new email address (<strong>${escapeHtml(newEmail)}</strong>) for a verification link</li>
               <li>Click the verification link to confirm the change</li>
             </ol>
 
@@ -590,8 +599,7 @@ async function sendEmailChangeRequestEmail(to, firstName, newEmail) {
   };
 
   try {
-    const transporter = createTransporter();
-    const result = await transporter.sendMail(mailOptions);
+    const result = await deliver(mailOptions);
     console.log(`Email change request notification sent to ${to}`);
     return result;
   } catch (error) {
@@ -643,7 +651,7 @@ async function sendEmailChangeConfirmationEmail(
           </div>
           <div class="content">
             <h2>Confirm Your New Email Address</h2>
-            <p>Hi ${firstName},</p>
+            <p>Hi ${escapeHtml(firstName)},</p>
             <p>Please confirm that you want to change your ${APP_NAME} account email to this address.</p>
             
             <div style="text-align: center;">
@@ -669,8 +677,7 @@ async function sendEmailChangeConfirmationEmail(
   };
 
   try {
-    const transporter = createTransporter();
-    const result = await transporter.sendMail(mailOptions);
+    const result = await deliver(mailOptions);
     console.log(`Email change confirmation sent to ${to}`);
     return result;
   } catch (error) {
@@ -691,6 +698,7 @@ module.exports = {
   sendEmailChangeRequestEmail,
   sendEmailChangeConfirmationEmail,
   sendTestEmail,
+  deliver,
 
   // Constants for testing
   CLIENT_URL,
