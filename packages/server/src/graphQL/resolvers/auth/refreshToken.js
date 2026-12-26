@@ -85,8 +85,8 @@ async function refreshToken(parent, args) {
 
 // Export wrapped function as default
 const wrappedRefreshToken = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.REFRESH_TOKEN_FAILED,
-  errorMessage: "Token refresh failed",
+  defaultErrorCode: ERROR_CODES.REFRESH_TOKEN_FAILED,
+  defaultErrorMessage: "Token refresh failed",
 })(withValidationCurried(refreshTokenSchema)(refreshToken));
 
 module.exports = wrappedRefreshToken;

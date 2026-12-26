@@ -59,8 +59,8 @@ async function familyMembers(parent, args, context) {
 
 // Export wrapped function
 const wrappedFamilyMembers = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.GET_FAMILY_MEMBERS_FAILED,
-  errorMessage: "Failed to fetch family members",
+  defaultErrorCode: ERROR_CODES.GET_FAMILY_MEMBERS_FAILED,
+  defaultErrorMessage: "Failed to fetch family members",
 })(familyMembers);
 
 module.exports = wrappedFamilyMembers;

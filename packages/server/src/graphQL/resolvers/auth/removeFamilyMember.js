@@ -83,8 +83,8 @@ async function removeFamilyMember(parent, args, context) {
 
 // Export wrapped function
 const wrappedRemoveFamilyMember = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.REMOVE_FAMILY_MEMBER_FAILED,
-  errorMessage: "Failed to remove family member",
+  defaultErrorCode: ERROR_CODES.REMOVE_FAMILY_MEMBER_FAILED,
+  defaultErrorMessage: "Failed to remove family member",
 })(removeFamilyMember);
 
 module.exports = wrappedRemoveFamilyMember;

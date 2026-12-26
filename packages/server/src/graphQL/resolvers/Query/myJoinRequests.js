@@ -38,8 +38,8 @@ async function myJoinRequests(parent, args, context) {
 
 // Export wrapped function
 const wrappedMyJoinRequests = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.GET_FAMILY_REQUESTS_FAILED,
-  errorMessage: "Failed to fetch family join requests",
+  defaultErrorCode: ERROR_CODES.GET_FAMILY_REQUESTS_FAILED,
+  defaultErrorMessage: "Failed to fetch family join requests",
 })(myJoinRequests);
 
 module.exports = wrappedMyJoinRequests;

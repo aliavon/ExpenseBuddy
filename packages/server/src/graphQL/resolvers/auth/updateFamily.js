@@ -92,8 +92,8 @@ async function updateFamily(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedUpdateFamily = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
-  errorMessage: "Failed to update family",
+  defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+  defaultErrorMessage: "Failed to update family",
 })(withValidationCurried(updateFamilySchema)(updateFamily));
 
 module.exports = wrappedUpdateFamily;

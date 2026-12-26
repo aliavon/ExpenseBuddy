@@ -87,8 +87,8 @@ async function createFamily(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedCreateFamily = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
-  errorMessage: "Failed to create family",
+  defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+  defaultErrorMessage: "Failed to create family",
 })(withValidationCurried(createFamilySchema)(createFamily));
 
 module.exports = wrappedCreateFamily;

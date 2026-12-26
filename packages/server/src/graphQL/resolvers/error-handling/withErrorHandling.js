@@ -6,14 +6,16 @@ const DomainError = require("../../../utils/DomainError");
  * A generic wrapper for error handling in resolvers.
  * @param {Function} resolver - The original resolver function.
  * @param {Object} options - Options for error handling.
- * @param {string} options.defaultErrorCode - The default error code.
- * @param {string} options.defaultErrorMessage - The default error message.
+ * @param {string} options.defaultErrorCode - The default error code (alias: errorCode).
+ * @param {string} options.defaultErrorMessage - The default error message (alias: errorMessage).
  * @returns {Function} - A new resolver wrapped with error handling.
  */
-const withErrorHandling = (
-  resolver,
-  { defaultErrorCode, defaultErrorMessage } = {}
-) => {
+const withErrorHandling = (resolver, options = {}) => {
+  // Callers pass either key set; the default* keys win when both are present.
+  const defaultErrorCode = options.defaultErrorCode ?? options.errorCode;
+  const defaultErrorMessage =
+    options.defaultErrorMessage ?? options.errorMessage;
+
   return async (parent, args, context, info) => {
     try {
       return await resolver(parent, args, context, info);
@@ -51,7 +53,10 @@ const withErrorHandling = (
       throw new GraphQLError(defaultErrorMessage || "An error occurred", {
         extensions: {
           code: defaultErrorCode || ERROR_CODES.INTERNAL_SERVER_ERROR,
-          detailedMessage: error?.message,
+          // driver and Mongoose messages name collections and indexes
+          ...(process.env.NODE_ENV === "production"
+            ? {}
+            : { detailedMessage: error?.message }),
         },
       });
     }

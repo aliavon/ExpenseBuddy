@@ -15,7 +15,66 @@ function getSystemAdminEmails() {
     .filter(Boolean);
 }
 
+function listFromEnv(name) {
+  return (process.env[name] || "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
+function intFromEnv(name, fallback) {
+  const value = parseInt(process.env[name], 10);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+// Origins that may call the API from a browser. Without CORS_ORIGIN only the client's own
+// origin (CLIENT_URL) is allowed; the production client reaches the API through nginx on the
+// same origin and does not need CORS at all.
+function getCorsOrigins() {
+  const configured = listFromEnv("CORS_ORIGIN");
+  if (configured.length > 0) return configured;
+  return [process.env.CLIENT_URL || "http://localhost:3000"];
+}
+
+function getGraphqlMaxDepth() {
+  return intFromEnv("GRAPHQL_MAX_DEPTH", 10);
+}
+
+function isProduction() {
+  return process.env.NODE_ENV === "production";
+}
+
+// Whether X-Forwarded-For can be believed: only behind a proxy that appends the address it saw
+function trustsProxy() {
+  return process.env.TRUST_PROXY === "true";
+}
+
+// Failures (login) or attempts (register, password reset) allowed in a window, per client
+// address and per email
+function getRateLimits() {
+  return {
+    windowSeconds: intFromEnv("RATE_LIMIT_WINDOW_SECONDS", 900),
+    login: {
+      perAddress: intFromEnv("RATE_LIMIT_LOGIN_PER_ADDRESS", 10),
+      perEmail: intFromEnv("RATE_LIMIT_LOGIN_PER_EMAIL", 10),
+    },
+    register: {
+      perAddress: intFromEnv("RATE_LIMIT_REGISTER_PER_ADDRESS", 10),
+      perEmail: intFromEnv("RATE_LIMIT_REGISTER_PER_EMAIL", 3),
+    },
+    passwordReset: {
+      perAddress: intFromEnv("RATE_LIMIT_RESET_PER_ADDRESS", 10),
+      perEmail: intFromEnv("RATE_LIMIT_RESET_PER_EMAIL", 3),
+    },
+  };
+}
+
 module.exports = {
+  getCorsOrigins,
+  getGraphqlMaxDepth,
+  getRateLimits,
+  isProduction,
+  trustsProxy,
   getSystemAdminEmails,
   APP_CLIENT_PORT: process.env.APP_CLIENT_PORT,
   APP_SERVER_PORT: process.env.APP_SERVER_PORT || 8000,

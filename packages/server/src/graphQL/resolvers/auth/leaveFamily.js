@@ -69,8 +69,8 @@ async function leaveFamilyResolver(parent, args, context) {
 
 // Export wrapped function as default (no validation needed for this resolver)
 const wrappedLeaveFamily = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
-  errorMessage: "Failed to leave family",
+  defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+  defaultErrorMessage: "Failed to leave family",
 })(leaveFamilyResolver);
 
 module.exports = wrappedLeaveFamily;

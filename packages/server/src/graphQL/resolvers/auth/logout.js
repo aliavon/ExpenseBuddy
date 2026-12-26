@@ -54,8 +54,8 @@ async function revokeRefreshToken(refreshToken, user) {
 
 // Export wrapped function as default
 const wrappedLogout = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.LOGOUT_FAILED,
-  errorMessage: "User logout failed",
+  defaultErrorCode: ERROR_CODES.LOGOUT_FAILED,
+  defaultErrorMessage: "User logout failed",
 })(logout);
 
 module.exports = wrappedLogout;

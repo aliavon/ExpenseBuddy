@@ -5,6 +5,11 @@ const {
   generateRefreshToken,
 } = require("../../../auth/jwtUtils");
 const { buildTokenPayload } = require("../../../auth/tokenPayload");
+const {
+  assertNotLimited,
+  recordFailure,
+  clearEmail,
+} = require("../../../auth/rateLimiter");
 const { User } = require("../../../database/schemas");
 const { withValidationCurried, loginSchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
@@ -13,9 +18,14 @@ const ERROR_CODES = require("../../../constants/errorCodes");
 /**
  * Login user with email and password
  */
-async function login(parent, args) {
+async function login(parent, args, context) {
   const { input } = args;
   const { email, password } = input;
+  const who = { address: context?.clientAddress, email: email.toLowerCase() };
+
+  // Failed attempts are counted per address and per email; once either is over its limit
+  // even a correct password is refused until the window ends.
+  await assertNotLimited("login", who);
 
   // Find user by email
   const user = await User.findOne({
@@ -26,6 +36,7 @@ async function login(parent, args) {
     .populate("familyId");
 
   if (!user) {
+    await recordFailure("login", who);
     throw new GraphQLError("Invalid email or password", {
       extensions: { code: ERROR_CODES.INVALID_CREDENTIALS },
     });
@@ -34,10 +45,13 @@ async function login(parent, args) {
   // Check password
   const isValidPassword = await bcrypt.compare(password, user.password);
   if (!isValidPassword) {
+    await recordFailure("login", who);
     throw new GraphQLError("Invalid email or password", {
       extensions: { code: ERROR_CODES.INVALID_CREDENTIALS },
     });
   }
+
+  await clearEmail("login", who.email);
 
   // Check if account is deactivated
   if (!user.isActive) {
@@ -73,8 +87,8 @@ async function login(parent, args) {
 
 // Export wrapped function as default
 const wrappedLogin = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.LOGIN_FAILED,
-  errorMessage: "User login failed",
+  defaultErrorCode: ERROR_CODES.LOGIN_FAILED,
+  defaultErrorMessage: "User login failed",
 })(withValidationCurried(loginSchema)(login));
 
 module.exports = wrappedLogin;

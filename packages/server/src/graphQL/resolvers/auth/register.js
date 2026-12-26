@@ -6,6 +6,7 @@ const {
   verifyInvitationToken,
 } = require("../../../auth/jwtUtils");
 const { FAMILY_ROLES } = require("../../../auth/familyRole");
+const { consume } = require("../../../auth/rateLimiter");
 const { sendVerificationEmail } = require("../../../auth/emailService");
 const { User, Family, Currency } = require("../../../database/schemas");
 const { withValidationCurried, registerSchema } = require("../validation");
@@ -57,7 +58,7 @@ async function resolveInvitation(invitationToken, email) {
  * A registration for an already used email returns the same response as a new one and sends
  * nothing, so the endpoint does not reveal which emails have accounts.
  */
-async function register(parent, args) {
+async function register(parent, args, context) {
   const { input } = args;
   const {
     firstName,
@@ -69,6 +70,8 @@ async function register(parent, args) {
     invitationToken,
   } = input;
   const email = input.email.toLowerCase();
+
+  await consume("register", { address: context?.clientAddress, email });
 
   // Everything that can reject the request runs before the existing-email check, so a
   // rejection does not depend on whether the email is registered.
@@ -168,8 +171,8 @@ async function register(parent, args) {
 
 // Export wrapped function as default
 const wrappedRegister = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.REGISTER_FAILED,
-  errorMessage: "User registration failed",
+  defaultErrorCode: ERROR_CODES.REGISTER_FAILED,
+  defaultErrorMessage: "User registration failed",
 })(withValidationCurried(registerSchema)(register));
 
 module.exports = wrappedRegister;

@@ -1,6 +1,7 @@
 const { GraphQLError } = require("graphql");
 const bcrypt = require("bcryptjs");
 const { verifyPasswordResetToken } = require("../../../auth/jwtUtils");
+const { consume } = require("../../../auth/rateLimiter");
 const { User } = require("../../../database/schemas");
 const { withValidationCurried, resetPasswordSchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
@@ -8,8 +9,11 @@ const { withErrorHandlingCurried } = require("../error-handling");
 /**
  * Reset user password with reset token
  */
-async function resetPass(parent, args) {
+async function resetPass(parent, args, context) {
   const { token, newPassword } = args.input;
+
+  // by address only: the token, not an email, identifies the account
+  await consume("passwordReset", { address: context?.clientAddress });
 
   try {
     // Clean token from invisible characters that might be added during copy/paste
@@ -80,8 +84,8 @@ async function resetPass(parent, args) {
 
 // Export wrapped function as default
 const wrappedResetPassword = withErrorHandlingCurried({
-  errorCode: "PASSWORD_RESET_FAILED",
-  errorMessage: "Password reset failed",
+  defaultErrorCode: "PASSWORD_RESET_FAILED",
+  defaultErrorMessage: "Password reset failed",
 })(withValidationCurried(resetPasswordSchema)(resetPass));
 
 module.exports = wrappedResetPassword;

@@ -76,8 +76,8 @@ async function sendEmail(parent, args) {
 
 // Export wrapped function as default
 const wrappedSendVerificationEmail = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.SEND_VERIFICATION_EMAIL_FAILED,
-  errorMessage: "Failed to send verification email",
+  defaultErrorCode: ERROR_CODES.SEND_VERIFICATION_EMAIL_FAILED,
+  defaultErrorMessage: "Failed to send verification email",
 })(withValidationCurried(sendVerificationEmailSchema)(sendEmail));
 
 module.exports = wrappedSendVerificationEmail;

@@ -87,8 +87,8 @@ async function changePass(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedChangePassword = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.CHANGE_PASSWORD_FAILED,
-  errorMessage: "Password change failed",
+  defaultErrorCode: ERROR_CODES.CHANGE_PASSWORD_FAILED,
+  defaultErrorMessage: "Password change failed",
 })(withValidationCurried(changePasswordSchema)(changePass));
 
 module.exports = wrappedChangePassword;

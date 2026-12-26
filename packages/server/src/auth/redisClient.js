@@ -286,6 +286,7 @@ module.exports = {
   RedisUnavailableError,
   connectRedis,
   getRedisClient,
+  getReadyClient,
   blacklistToken,
   isTokenBlacklisted,
   getBlacklistInfo,

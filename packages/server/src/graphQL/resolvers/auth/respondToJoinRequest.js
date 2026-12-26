@@ -123,8 +123,8 @@ async function respondToJoinRequest(parent, args, context) {
 
 // Export wrapped function
 const wrappedRespondToJoinRequest = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.FAMILY_JOIN_REQUEST_FAILED,
-  errorMessage: "Failed to respond to join request",
+  defaultErrorCode: ERROR_CODES.FAMILY_JOIN_REQUEST_FAILED,
+  defaultErrorMessage: "Failed to respond to join request",
 })(respondToJoinRequest);
 
 module.exports = wrappedRespondToJoinRequest;

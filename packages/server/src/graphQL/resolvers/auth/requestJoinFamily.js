@@ -109,8 +109,8 @@ async function requestJoinFamily(parent, args, context) {
 
 // Export wrapped function
 const wrappedRequestJoinFamily = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.FAMILY_JOIN_REQUEST_FAILED,
-  errorMessage: "Join request failed",
+  defaultErrorCode: ERROR_CODES.FAMILY_JOIN_REQUEST_FAILED,
+  defaultErrorMessage: "Join request failed",
 })(requestJoinFamily);
 
 module.exports = wrappedRequestJoinFamily;

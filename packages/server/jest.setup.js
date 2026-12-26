@@ -128,4 +128,12 @@ global.createMockContext = (overrides = {}) => ({
     },
   },
   ...overrides,
-}); 
+});
+
+// The rate limiter talks to Redis; unit tests run without one. Its own test unmocks it.
+jest.mock("./src/auth/rateLimiter", () => ({
+  consume: jest.fn(async () => {}),
+  assertNotLimited: jest.fn(async () => {}),
+  recordFailure: jest.fn(async () => {}),
+  clearEmail: jest.fn(async () => {}),
+}));

@@ -141,8 +141,8 @@ async function inviteToFamily(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedInviteToFamily = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
-  errorMessage: "Failed to send family invitation",
+  defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+  defaultErrorMessage: "Failed to send family invitation",
 })(withValidationCurried(inviteToFamilySchema)(inviteToFamily));
 
 module.exports = wrappedInviteToFamily;

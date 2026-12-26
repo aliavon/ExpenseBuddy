@@ -86,8 +86,8 @@ async function joinFamilyByCodeResolver(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedJoinFamilyByCode = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
-  errorMessage: "Failed to join family",
+  defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+  defaultErrorMessage: "Failed to join family",
 })(withValidationCurried(joinFamilyByCodeSchema)(joinFamilyByCodeResolver));
 
 module.exports = wrappedJoinFamilyByCode;

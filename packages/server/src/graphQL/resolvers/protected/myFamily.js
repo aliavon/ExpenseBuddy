@@ -35,8 +35,8 @@ async function myFamily(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedMyFamily = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.GET_FAMILY_FAILED,
-  errorMessage: "Failed to get family information",
+  defaultErrorCode: ERROR_CODES.GET_FAMILY_FAILED,
+  defaultErrorMessage: "Failed to get family information",
 })(myFamily);
 
 module.exports = wrappedMyFamily;
