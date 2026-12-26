@@ -15,8 +15,8 @@ const {
   isTokenExpired,
   getTokenExpiry,
   getTokenTTL,
-  ACCESS_TOKEN_SECRET,
 } = require("../jwtUtils");
+const { accessTokenSecret: ACCESS_TOKEN_SECRET } = require("../authConfig");
 
 describe("JWT Utils", () => {
   const testPayload = {

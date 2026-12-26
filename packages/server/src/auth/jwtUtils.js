@@ -1,14 +1,13 @@
 const jwt = require("jsonwebtoken");
 
-// JWT configuration
-const ACCESS_TOKEN_SECRET =
-  process.env.JWT_ACCESS_SECRET || "dev-access-secret-change-in-production";
-const REFRESH_TOKEN_SECRET =
-  process.env.JWT_REFRESH_SECRET || "dev-refresh-secret-change-in-production";
-const ACCESS_TOKEN_EXPIRY = process.env.JWT_ACCESS_EXPIRY || "1h";
-const REFRESH_TOKEN_EXPIRY = process.env.JWT_REFRESH_EXPIRY || "7d";
-const INVITATION_TOKEN_EXPIRY = process.env.JWT_INVITATION_EXPIRY || "24h";
-const VERIFICATION_TOKEN_EXPIRY = process.env.JWT_VERIFICATION_EXPIRY || "24h";
+const {
+  accessTokenSecret: ACCESS_TOKEN_SECRET,
+  refreshTokenSecret: REFRESH_TOKEN_SECRET,
+  accessTokenExpiry: ACCESS_TOKEN_EXPIRY,
+  refreshTokenExpiry: REFRESH_TOKEN_EXPIRY,
+  invitationTokenExpiry: INVITATION_TOKEN_EXPIRY,
+  verificationTokenExpiry: VERIFICATION_TOKEN_EXPIRY,
+} = require("./authConfig");
 
 /**
  * Generate access token for authenticated user
@@ -242,8 +241,6 @@ module.exports = {
   getTokenTTL,
 
   // Constants for tests
-  ACCESS_TOKEN_SECRET,
-  REFRESH_TOKEN_SECRET,
   ACCESS_TOKEN_EXPIRY,
   REFRESH_TOKEN_EXPIRY,
 };

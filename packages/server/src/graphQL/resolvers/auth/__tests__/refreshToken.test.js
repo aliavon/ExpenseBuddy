@@ -4,6 +4,7 @@ const {
   generateAccessToken,
   generateRefreshToken,
 } = require("../../../../auth/jwtUtils");
+const { refreshTokenSecret } = require("../../../../auth/authConfig");
 const { isTokenBlacklisted } = require("../../../../auth/redisClient");
 const { User } = require("../../../../database/schemas");
 
@@ -72,7 +73,7 @@ describe("refreshToken resolver", () => {
       expect(isTokenBlacklisted).toHaveBeenCalledWith(refreshTokenInput);
       expect(verifyToken).toHaveBeenCalledWith(
         refreshTokenInput,
-        process.env.JWT_REFRESH_SECRET
+        refreshTokenSecret
       );
 
       expect(User.findOne).toHaveBeenCalledWith({
@@ -136,7 +137,7 @@ describe("refreshToken resolver", () => {
       expect(isTokenBlacklisted).toHaveBeenCalledWith(refreshTokenInput);
       expect(verifyToken).toHaveBeenCalledWith(
         refreshTokenInput,
-        process.env.JWT_REFRESH_SECRET
+        refreshTokenSecret
       );
     });
   });
@@ -256,7 +257,7 @@ describe("refreshToken resolver", () => {
 
       expect(verifyToken).toHaveBeenCalledWith(
         refreshTokenInput,
-        process.env.JWT_REFRESH_SECRET
+        refreshTokenSecret
       );
     });
 

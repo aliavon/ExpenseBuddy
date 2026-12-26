@@ -4,6 +4,7 @@ const {
   generateAccessToken,
   generateRefreshToken,
 } = require("../../../auth/jwtUtils");
+const { refreshTokenSecret } = require("../../../auth/authConfig");
 const { isTokenBlacklisted } = require("../../../auth/redisClient");
 const { User } = require("../../../database/schemas");
 const { withValidationCurried, refreshTokenSchema } = require("../validation");
@@ -33,7 +34,7 @@ async function refreshToken(parent, args) {
   // Verify refresh token
   let decoded;
   try {
-    decoded = verifyToken(token, process.env.JWT_REFRESH_SECRET);
+    decoded = verifyToken(token, refreshTokenSecret);
   } catch (error) {
     throw new GraphQLError("Invalid or expired refresh token", {
       extensions: { code: ERROR_CODES.INVALID_REFRESH_TOKEN },
