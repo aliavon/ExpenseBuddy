@@ -91,7 +91,7 @@ describe("createFamily resolver", () => {
       });
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         mockUser._id,
-        { familyId: "family-id" },
+        { familyId: "family-id", roleInFamily: "OWNER" },
         { new: true }
       );
     });

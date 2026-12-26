@@ -1,5 +1,6 @@
 const { GraphQLError } = require("graphql");
-const { FamilyJoinRequest, Family } = require("../../../database/schemas");
+const { FAMILY_ROLES, hasFamilyRole } = require("../../../auth/familyRole");
+const { FamilyJoinRequest } = require("../../../database/schemas");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
@@ -17,20 +18,11 @@ async function incomingJoinRequests(parent, args, context) {
   }
 
   try {
-    // Get all families owned by this user
-    const ownedFamilies = await Family.find({
-      ownerId: auth.user._id,
-      isActive: true,
-    })
-      .select("_id")
-      .lean();
-
-    const familyIds = ownedFamilies.map((family) => family._id);
-
-    if (familyIds.length === 0) {
-      // User doesn't own any families, return empty array
+    // Only the owner of the user's family sees its join requests
+    if (!hasFamilyRole(auth.user, auth.user.familyId, FAMILY_ROLES.OWNER)) {
       return [];
     }
+    const familyIds = [auth.user.familyId];
 
     // Get all pending join requests for user's families
     const requests = await FamilyJoinRequest.find({

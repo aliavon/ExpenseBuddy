@@ -64,7 +64,7 @@ describe("joinFamilyByCode resolver", () => {
       });
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         mockUser._id,
-        { familyId: mockFamily._id },
+        { familyId: mockFamily._id, roleInFamily: "MEMBER" },
         { new: true }
       );
     });

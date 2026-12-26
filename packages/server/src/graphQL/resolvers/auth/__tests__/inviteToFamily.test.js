@@ -38,6 +38,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -137,6 +138,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -345,6 +347,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockContext = {
@@ -373,6 +376,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -414,6 +418,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockContext = {
@@ -441,6 +446,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -479,6 +485,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {

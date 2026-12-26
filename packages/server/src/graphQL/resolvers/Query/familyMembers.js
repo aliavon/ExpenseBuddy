@@ -1,5 +1,6 @@
 const { GraphQLError } = require("graphql");
-const { User, Family } = require("../../../database/schemas");
+const { FAMILY_ROLES, hasFamilyRole } = require("../../../auth/familyRole");
+const { User } = require("../../../database/schemas");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
@@ -26,11 +27,7 @@ async function familyMembers(parent, args, context) {
 
   try {
     // Check if user is owner of the family
-    const family = await Family.findById(auth.user.familyId)
-      .select("ownerId")
-      .lean();
-
-    if (!family || family.ownerId.toString() !== auth.user._id.toString()) {
+    if (!hasFamilyRole(auth.user, auth.user.familyId, FAMILY_ROLES.OWNER)) {
       throw new GraphQLError(
         "Unauthorized: Only family owners can view members",
         {

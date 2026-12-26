@@ -1,4 +1,5 @@
 const { GraphQLError } = require("graphql");
+const { FAMILY_ROLES, joinedAs } = require("../../../auth/familyRole");
 const { generateInviteCode } = require("../../../utils/inviteCodeGenerator");
 const { Family, Currency, User } = require("../../../database/schemas");
 const { withValidationCurried, createFamilySchema } = require("../validation");
@@ -62,7 +63,7 @@ async function createFamily(parent, args, context) {
     // Update user to be a member of the new family
     await User.findByIdAndUpdate(
       user._id,
-      { familyId: newFamily._id },
+      joinedAs(newFamily._id, FAMILY_ROLES.OWNER),
       { new: true }
     );
 

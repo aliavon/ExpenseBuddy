@@ -1,4 +1,5 @@
 const { GraphQLError } = require("graphql");
+const { FAMILY_ROLES, hasFamilyRole } = require("../../../auth/familyRole");
 const { sendFamilyInvitationEmail } = require("../../../auth/emailService");
 const { generateInvitationToken } = require("../../../auth/jwtUtils");
 const { Family, User } = require("../../../database/schemas");
@@ -58,10 +59,9 @@ async function inviteToFamily(parent, args, context) {
     }
 
     // Check if user has permission to invite (OWNER or ADMIN only)
-    const isOwner = family.ownerId.toString() === user._id.toString();
-    const isAdmin = user.roleInFamily === "ADMIN";
-
-    if (!isOwner && !isAdmin) {
+    if (
+      !hasFamilyRole(user, family._id, FAMILY_ROLES.OWNER, FAMILY_ROLES.ADMIN)
+    ) {
       throw new GraphQLError(
         "Only family owner or admin can invite new members",
         {

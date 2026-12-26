@@ -1,4 +1,5 @@
 const { GraphQLError } = require("graphql");
+const { FAMILY_ROLES, joinedAs } = require("../../../auth/familyRole");
 const { Family, User } = require("../../../database/schemas");
 const {
   withValidationCurried,
@@ -58,7 +59,7 @@ async function joinFamilyByCodeResolver(parent, args, context) {
     // Update user to be a member of the family
     await User.findByIdAndUpdate(
       user._id,
-      { familyId: family._id },
+      joinedAs(family._id, FAMILY_ROLES.MEMBER),
       { new: true }
     );
 

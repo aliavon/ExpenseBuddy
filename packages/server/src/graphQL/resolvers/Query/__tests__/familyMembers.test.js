@@ -138,68 +138,59 @@ describe("familyMembers resolver", () => {
   });
 
   describe("authorization checks", () => {
-    it("should throw error when family is not found", async () => {
-      Family.findById().select().lean.mockResolvedValue(null);
-      
-      await expect(
-        familyMembersResolver(null, {}, mockContext)
-      ).rejects.toThrow("Unauthorized: Only family owners can view members");
+    const denied = "Unauthorized: Only family owners can view members";
+
+    it("should throw error when the user is a plain member", async () => {
+      mockContext.auth.user = { ...mockUser, roleInFamily: "MEMBER" };
+
+      await expect(familyMembersResolver(null, {}, mockContext)).rejects.toThrow(
+        denied
+      );
+      expect(User.find).not.toHaveBeenCalled();
     });
 
-    it("should throw error when user is not family owner", async () => {
-      const notOwnerFamily = { ...mockFamily, ownerId: "different-owner" };
-      Family.findById().select().lean.mockResolvedValue(notOwnerFamily);
-      
-      await expect(
-        familyMembersResolver(null, {}, mockContext)
-      ).rejects.toThrow("Unauthorized: Only family owners can view members");
+    it("should throw error when the user is an admin (owner-only query)", async () => {
+      mockContext.auth.user = { ...mockUser, roleInFamily: "ADMIN" };
+
+      await expect(familyMembersResolver(null, {}, mockContext)).rejects.toThrow(
+        denied
+      );
     });
 
-    it("should throw error when ownerId comparison fails due to different types", async () => {
-      const familyWithNumberId = { ...mockFamily, ownerId: 123 };
-      Family.findById().select().lean.mockResolvedValue(familyWithNumberId);
-      
-      await expect(
-        familyMembersResolver(null, {}, mockContext)
-      ).rejects.toThrow("Unauthorized: Only family owners can view members");
+    it("should throw error when the user has no role", async () => {
+      mockContext.auth.user = { ...mockUser, roleInFamily: undefined };
+
+      await expect(familyMembersResolver(null, {}, mockContext)).rejects.toThrow(
+        denied
+      );
+    });
+
+    it("should not look at Family.ownerId at all", async () => {
+      await familyMembersResolver(null, {}, mockContext);
+
+      expect(Family.findById).not.toHaveBeenCalled();
     });
   });
 
   describe("successful execution", () => {
     beforeEach(() => {
-      Family.findById().select().lean.mockResolvedValue(mockFamily);
       User.find().select().sort().lean.mockResolvedValue(mockMembers);
+      User.find.mockClear();
     });
 
     it("should return family members successfully", async () => {
       const result = await familyMembersResolver(null, {}, mockContext);
-      
+
       expect(result).toEqual(mockMembers);
-      expect(Family.findById).toHaveBeenCalledWith("family123");
       expect(User.find).toHaveBeenCalledWith({
         familyId: "family123",
-        isActive: true
+        isActive: true,
       });
-    });
-
-    it("should use correct query parameters for User.find", async () => {
-      await familyMembersResolver(null, {}, mockContext);
-      
-      expect(User.find).toHaveBeenCalledWith({
-        familyId: "family123",
-        isActive: true
-      });
-    });
-
-    it("should select correct fields for family", async () => {
-      await familyMembersResolver(null, {}, mockContext);
-      
-      expect(Family.findById().select).toHaveBeenCalledWith("ownerId");
     });
 
     it("should select correct fields for users", async () => {
       await familyMembersResolver(null, {}, mockContext);
-      
+
       expect(User.find().select).toHaveBeenCalledWith(
         "firstName lastName email roleInFamily createdAt"
       );
@@ -207,99 +198,59 @@ describe("familyMembers resolver", () => {
 
     it("should sort users correctly", async () => {
       await familyMembersResolver(null, {}, mockContext);
-      
+
       expect(User.find().select().sort).toHaveBeenCalledWith({
         roleInFamily: 1,
-        firstName: 1
+        firstName: 1,
       });
     });
 
     it("should return empty array when no members found", async () => {
       User.find().select().sort().lean.mockResolvedValue([]);
-      
+
       const result = await familyMembersResolver(null, {}, mockContext);
       expect(result).toEqual([]);
+    });
+
+    it("should accept an ObjectId-like familyId and a lower-case role", async () => {
+      mockContext.auth.user = {
+        ...mockUser,
+        familyId: { toString: () => "family123" },
+        roleInFamily: "owner",
+      };
+
+      await expect(
+        familyMembersResolver(null, {}, mockContext)
+      ).resolves.toEqual(mockMembers);
     });
   });
 
   describe("error handling", () => {
-    it("should re-throw GraphQL errors as-is", async () => {
-      const graphqlError = new GraphQLError("Custom GraphQL Error");
-      Family.findById().select().lean.mockRejectedValue(graphqlError);
-      
-      await expect(
-        familyMembersResolver(null, {}, mockContext)
-      ).rejects.toThrow("Custom GraphQL Error");
-      expect(console.error).toHaveBeenCalledWith(
-        "Error in familyMembers:",
-        graphqlError
-      );
-    });
-
     it("should wrap non-GraphQL errors", async () => {
       const dbError = new Error("Database connection failed");
-      Family.findById().select().lean.mockRejectedValue(dbError);
-      
-      await expect(
-        familyMembersResolver(null, {}, mockContext)
-      ).rejects.toThrow("Failed to fetch family members");
-      
+      User.find().select().sort().lean.mockRejectedValue(dbError);
+
+      await expect(familyMembersResolver(null, {}, mockContext)).rejects.toThrow(
+        "Failed to fetch family members"
+      );
+
       expect(console.error).toHaveBeenCalledWith(
         "Error in familyMembers:",
         dbError
       );
     });
 
-    it("should handle User.find errors", async () => {
-      Family.findById().select().lean.mockResolvedValue(mockFamily);
-      const userError = new Error("User query failed");
-      User.find().select().sort().lean.mockRejectedValue(userError);
-      
-      await expect(
-        familyMembersResolver(null, {}, mockContext)
-      ).rejects.toThrow("Failed to fetch family members");
-    });
-  });
+    it("should re-throw GraphQL errors as-is", async () => {
+      const graphqlError = new GraphQLError("Custom GraphQL Error");
+      User.find().select().sort().lean.mockRejectedValue(graphqlError);
 
-  describe("edge cases", () => {
-    it("should handle string vs ObjectId comparison correctly", async () => {
-      // Simulate MongoDB ObjectId toString() behavior
-      const familyWithObjectId = {
-        ...mockFamily,
-        ownerId: {
-          toString: () => "user123"
-        }
-      };
-      const userWithObjectId = {
-        ...mockUser,
-        _id: {
-          toString: () => "user123"
-        }
-      };
-
-      mockContext.auth.user = userWithObjectId;
-      Family.findById().select().lean.mockResolvedValue(familyWithObjectId);
-      User.find().select().sort().lean.mockResolvedValue(mockMembers);
-      
-      const result = await familyMembersResolver(null, {}, mockContext);
-      expect(result).toEqual(mockMembers);
-    });
-
-    it("should handle empty family result", async () => {
-      Family.findById().select().lean.mockResolvedValue({});
-      
-      await expect(
-        familyMembersResolver(null, {}, mockContext)
-      ).rejects.toThrow("Failed to fetch family members");
-    });
-
-    it("should handle null ownerId", async () => {
-      const familyWithNullOwner = { ...mockFamily, ownerId: null };
-      Family.findById().select().lean.mockResolvedValue(familyWithNullOwner);
-      
-      await expect(
-        familyMembersResolver(null, {}, mockContext)
-      ).rejects.toThrow("Failed to fetch family members");
+      await expect(familyMembersResolver(null, {}, mockContext)).rejects.toThrow(
+        "Custom GraphQL Error"
+      );
+      expect(console.error).toHaveBeenCalledWith(
+        "Error in familyMembers:",
+        graphqlError
+      );
     });
   });
 });

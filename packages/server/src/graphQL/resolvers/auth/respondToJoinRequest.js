@@ -1,4 +1,9 @@
 const { GraphQLError } = require("graphql");
+const {
+  FAMILY_ROLES,
+  hasFamilyRole,
+  joinedAs,
+} = require("../../../auth/familyRole");
 const { FamilyJoinRequest, User } = require("../../../database/schemas");
 const { sendFamilyJoinResponseEmail } = require("../../../auth/emailService");
 const { withErrorHandlingCurried } = require("../error-handling");
@@ -33,7 +38,9 @@ async function respondToJoinRequest(parent, args, context) {
     }
 
     // Check if the current user is the owner of the family
-    if (!joinRequest.familyId.ownerId.equals(auth.user._id)) {
+    if (
+      !hasFamilyRole(auth.user, joinRequest.familyId._id, FAMILY_ROLES.OWNER)
+    ) {
       throw new GraphQLError(
         "Only family owners can respond to join requests",
         {
@@ -68,10 +75,10 @@ async function respondToJoinRequest(parent, args, context) {
 
     // If approved, add user to the family
     if (response === "APPROVE") {
-      await User.findByIdAndUpdate(joinRequest.userId._id, {
-        familyId: joinRequest.familyId._id,
-        roleInFamily: "MEMBER",
-      });
+      await User.findByIdAndUpdate(
+        joinRequest.userId._id,
+        joinedAs(joinRequest.familyId._id, FAMILY_ROLES.MEMBER)
+      );
     }
 
     // Send notification email to the user about the response

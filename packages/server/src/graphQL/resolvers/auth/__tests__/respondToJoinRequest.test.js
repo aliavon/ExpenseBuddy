@@ -35,17 +35,19 @@ describe("respondToJoinRequest", () => {
       },
       familyId: {
         _id: "family123",
-        name: "Test Family",
-        ownerId: {
-          equals: jest.fn().mockReturnValue(true)
-        }
+        name: "Test Family"
       }
     };
 
     mockContext = {
       auth: {
         isAuthenticated: true,
-        user: { _id: "owner123", email: "owner@example.com" }
+        user: {
+          _id: "owner123",
+          email: "owner@example.com",
+          familyId: "family123",
+          roleInFamily: "OWNER"
+        }
       }
     };
 
@@ -183,8 +185,19 @@ describe("respondToJoinRequest", () => {
       ).rejects.toThrow("Join request has already been responded to");
     });
 
-    it("should fail when user is not family owner", async () => {
-      mockJoinRequest.familyId.ownerId.equals.mockReturnValue(false);
+    it.each(["MEMBER", "ADMIN", undefined])(
+      "should fail when the user's role is %s",
+      async role => {
+        mockContext.auth.user.roleInFamily = role;
+
+        await expect(
+          respondToJoinRequest(null, mockArgs, mockContext)
+        ).rejects.toThrow("Only family owners can respond to join requests");
+      }
+    );
+
+    it("should fail when the user is the owner of another family", async () => {
+      mockContext.auth.user.familyId = "another-family";
 
       await expect(
         respondToJoinRequest(null, mockArgs, mockContext)

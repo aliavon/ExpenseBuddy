@@ -30,6 +30,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -83,6 +84,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -138,6 +140,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -252,6 +255,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockInactiveFamily = {
@@ -273,6 +277,29 @@ describe("updateFamily resolver", () => {
         updateFamilyResolver(null, { input }, mockContext)
       ).rejects.toThrow("Family is not active");
 
+      expect(Family.findByIdAndUpdate).not.toHaveBeenCalled();
+    });
+
+    it("should throw error when the user is Family.ownerId but has no OWNER role", async () => {
+      const input = { familyId: "family-id", name: "New Name" };
+      const mockContext = {
+        auth: {
+          user: {
+            _id: "owner-id",
+            familyId: "family-id",
+            roleInFamily: "MEMBER",
+          },
+        },
+      };
+      Family.findById.mockResolvedValue({
+        _id: "family-id",
+        ownerId: "owner-id",
+        isActive: true,
+      });
+
+      await expect(
+        updateFamilyResolver(null, { input }, mockContext)
+      ).rejects.toThrow("Only family owner can update family settings");
       expect(Family.findByIdAndUpdate).not.toHaveBeenCalled();
     });
 
@@ -354,6 +381,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -391,6 +419,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -436,6 +465,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockContext = {
@@ -463,6 +493,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -501,6 +532,7 @@ describe("updateFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {

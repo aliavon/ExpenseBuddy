@@ -1,4 +1,5 @@
 const { GraphQLError } = require("graphql");
+const { leftFamily } = require("../../../auth/familyRole");
 const { Family, User } = require("../../../database/schemas");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
@@ -50,7 +51,7 @@ async function leaveFamilyResolver(parent, args, context) {
     }
 
     // Remove user from family
-    await User.findByIdAndUpdate(user._id, { familyId: null }, { new: true });
+    await User.findByIdAndUpdate(user._id, leftFamily(), { new: true });
 
     return true;
   } catch (error) {

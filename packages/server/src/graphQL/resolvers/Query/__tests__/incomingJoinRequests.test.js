@@ -1,6 +1,6 @@
 const { GraphQLError } = require("graphql");
 const incomingJoinRequests = require("../incomingJoinRequests");
-const { FamilyJoinRequest, Family } = require("../../../../database/schemas");
+const { FamilyJoinRequest } = require("../../../../database/schemas");
 const ERROR_CODES = require("../../../../constants/errorCodes");
 
 // Mock dependencies
@@ -18,7 +18,9 @@ describe("incomingJoinRequests", () => {
 
     mockOwner = {
       _id: "owner123",
-      email: "owner@example.com"
+      email: "owner@example.com",
+      familyId: "family1",
+      roleInFamily: "OWNER"
     };
 
     mockContext = {
@@ -29,15 +31,6 @@ describe("incomingJoinRequests", () => {
     };
 
     // Simple working mocks
-    Family.find = jest.fn().mockReturnValue({
-      select: jest.fn().mockReturnValue({
-        lean: jest.fn().mockResolvedValue([
-          { _id: "family1" },
-          { _id: "family2" }
-        ])
-      })
-    });
-
     FamilyJoinRequest.find = jest.fn().mockReturnValue({
       populate: jest.fn().mockReturnValue({
         populate: jest.fn().mockReturnValue({
@@ -90,33 +83,39 @@ describe("incomingJoinRequests", () => {
       expect(result[0]._id).toBe("request1");
     });
 
-    it("should query families owned by user", async () => {
+    it("should query the pending requests of the user's own family", async () => {
       await incomingJoinRequests(null, {}, mockContext);
 
-      expect(Family.find).toHaveBeenCalledWith({
-        ownerId: "owner123",
+      expect(FamilyJoinRequest.find).toHaveBeenCalledWith({
+        familyId: { $in: ["family1"] },
+        status: "PENDING",
         isActive: true
       });
     });
 
-    it("should return empty array when no families owned", async () => {
-      Family.find().select().lean.mockResolvedValue([]);
+    it.each(["MEMBER", "ADMIN", undefined])(
+      "should return an empty array for role %s (owner-only)",
+      async role => {
+        mockContext.auth.user = { ...mockOwner, roleInFamily: role };
+
+        const result = await incomingJoinRequests(null, {}, mockContext);
+
+        expect(result).toEqual([]);
+        expect(FamilyJoinRequest.find).not.toHaveBeenCalled();
+      }
+    );
+
+    it("should return an empty array for a user without a family", async () => {
+      mockContext.auth.user = { ...mockOwner, familyId: null };
 
       const result = await incomingJoinRequests(null, {}, mockContext);
 
       expect(result).toEqual([]);
+      expect(FamilyJoinRequest.find).not.toHaveBeenCalled();
     });
   });
 
   describe("error handling", () => {
-    it("should handle family query errors", async () => {
-      Family.find().select().lean.mockRejectedValue(new Error("DB error"));
-
-      await expect(
-        incomingJoinRequests(null, {}, mockContext)
-      ).rejects.toThrow("Failed to fetch incoming join requests");
-    });
-
     it("should handle join request query errors", async () => {
       FamilyJoinRequest.find().populate().populate().sort().lean.mockRejectedValue(new Error("DB error"));
 
