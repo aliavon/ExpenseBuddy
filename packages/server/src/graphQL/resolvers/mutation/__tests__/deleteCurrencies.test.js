@@ -6,7 +6,7 @@ const ERROR_CODES = require("../../../../constants/errorCodes");
 describe("deleteCurrencies mutation", () => {
   beforeEach(async () => {
     await Currency.deleteMany({});
-    await FamilyIncome.deleteMany({});
+    await FamilyIncome.deleteMany({}, { skipTenantScope: true });
     currencyCounter = 0; // Reset counter for each test
   });
 
@@ -172,7 +172,7 @@ describe("deleteCurrencies mutation", () => {
     // Verify other FamilyIncome record still exists
     const remainingIncome = await FamilyIncome.findOne({
       currencyId: otherCurrencyId,
-    });
+    }).setOptions({ skipTenantScope: true });
     expect(remainingIncome).not.toBeNull();
   });
 
@@ -362,9 +362,9 @@ describe("deleteCurrencies mutation", () => {
 
     // Mock FamilyIncome.countDocuments to throw an error
     const originalCountDocuments = FamilyIncome.countDocuments;
-    FamilyIncome.countDocuments = jest
-      .fn()
-      .mockRejectedValue(new Error("Database connection failed"));
+    FamilyIncome.countDocuments = jest.fn(() => ({
+      setOptions: () => Promise.reject(new Error("Database connection failed")),
+    }));
 
     await expect(
       deleteCurrencies(null, { ids: [currency._id] }, context)

@@ -31,7 +31,11 @@ async function assertShoppingListInFamily(
   session,
   { allowArchived = false } = {}
 ) {
-  const list = await ShoppingList.findById(shoppingListId).session(session);
+  // looked up by id alone on purpose: "not found" and "somebody else's" are different
+  // errors, and the family is compared right below
+  const list = await ShoppingList.findById(shoppingListId)
+    .setOptions({ skipTenantScope: true })
+    .session(session);
   if (!list) {
     throw new DomainError(
       ERROR_CODES.SHOPPING_LIST_NOT_FOUND,
@@ -74,7 +78,9 @@ async function addItems({ familyId, items }) {
 
       let nameSnapshot = row.nameSnapshot;
       if (row.itemId) {
-        const item = await Item.findById(row.itemId).session(session);
+        const item = await Item.findById(row.itemId)
+          .setOptions({ skipTenantScope: true })
+          .session(session);
         if (!item) {
           throw new DomainError(ERROR_CODES.ITEM_NOT_FOUND, "Item not found");
         }
@@ -126,7 +132,9 @@ async function populateFromLowStock({
     const lowStocks = await listLowStock(famOid);
 
     for (const stock of lowStocks) {
-      const item = await Item.findById(stock.itemId).session(session);
+      const item = await Item.findOne({ _id: stock.itemId, familyId: famOid }).session(
+        session
+      );
       const nameSnapshot = item ? item.name : "Item";
       const qty = suggestedQuantityFromLowStock(
         stock.currentQuantity,
@@ -163,7 +171,9 @@ async function populateFromLowStock({
       );
     }
 
-    return ShoppingList.findById(listOid).session(session);
+    return ShoppingList.findOne({ _id: listOid, familyId: famOid }).session(
+      session
+    );
   });
 }
 
@@ -195,17 +205,21 @@ async function deleteList({ familyId, id }) {
     });
     const listOid = toObjectId(id);
     await ShoppingListItem.deleteMany({ shoppingListId: listOid }, { session });
-    await ShoppingList.deleteOne({ _id: listOid }, { session });
+    await ShoppingList.deleteOne(
+      { _id: listOid, familyId: famOid },
+      { session }
+    );
     return true;
   });
 }
 
 // Net quantity this line has booked into stock: unchecking reverses exactly
 // that, even when the line quantity was edited while it was checked.
-async function bookedQuantity(lineId, session) {
+async function bookedQuantity(lineId, famOid, session) {
   const [row] = await InventoryMovement.aggregate([
     {
       $match: {
+        familyId: famOid,
         shoppingListItemId: lineId,
         reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
       },
@@ -258,7 +272,7 @@ async function updateItems({ familyId, userId, updates }) {
             session,
           });
         } else {
-          const booked = await bookedQuantity(line._id, session);
+          const booked = await bookedQuantity(line._id, famOid, session);
           if (booked > 0) {
             await applyListCheckout({
               familyId: famOid,

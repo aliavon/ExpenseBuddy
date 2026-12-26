@@ -75,7 +75,7 @@ describe("Item Schema", () => {
       { familyId: testFamily._id, name: "Item 3", category: "Electronics" },
     ]);
 
-    const electronics = await Item.find({ category: "Electronics" });
+    const electronics = await Item.find({ category: "Electronics" }).setOptions({ skipTenantScope: true });
     expect(electronics).toHaveLength(2);
   });
 
@@ -86,7 +86,7 @@ describe("Item Schema", () => {
       { familyId: testFamily._id, name: "Item 3", category: "Electronics" },
     ]);
 
-    const items = await Item.find({ name: { $in: ["Item 1", "Item 3"] } });
+    const items = await Item.find({ name: { $in: ["Item 1", "Item 3"] } }).setOptions({ skipTenantScope: true });
     expect(items).toHaveLength(2);
   });
 });

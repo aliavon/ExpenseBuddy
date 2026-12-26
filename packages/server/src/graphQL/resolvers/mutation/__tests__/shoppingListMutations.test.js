@@ -58,10 +58,10 @@ async function realAuthContext() {
 describe("shopping list mutations", () => {
   beforeEach(async () => {
     await ShoppingListItem.deleteMany({});
-    await ShoppingList.deleteMany({});
-    await Item.deleteMany({});
-    await InventoryStock.deleteMany({});
-    await InventoryMovement.deleteMany({});
+    await ShoppingList.deleteMany({}, { skipTenantScope: true });
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryStock.deleteMany({}, { skipTenantScope: true });
+    await InventoryMovement.deleteMany({}, { skipTenantScope: true });
   });
 
   it("createShoppingList sets createdByUserId from lean user (_id only, no id virtual)", async () => {
@@ -268,7 +268,7 @@ describe("shopping list mutations", () => {
       context
     );
 
-    const movement = await InventoryMovement.findOne({ itemId: item._id });
+    const movement = await InventoryMovement.findOne({ itemId: item._id }).setOptions({ skipTenantScope: true });
     expect(movement).not.toBeNull();
     expect(movement.createdByUserId.toString()).toBe(user._id.toString());
   });
@@ -300,7 +300,7 @@ describe("shopping list mutations", () => {
       shoppingListId: list._id,
     });
     expect(items).toHaveLength(0);
-    expect(await ShoppingList.findById(list._id)).toBeNull();
+    expect(await ShoppingList.findById(list._id).setOptions({ skipTenantScope: true })).toBeNull();
   });
 
   it("populateShoppingListFromLowStock with mergeExisting", async () => {

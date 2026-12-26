@@ -53,10 +53,10 @@ async function realAuthContext() {
 
 describe("addPurchases mutation", () => {
   beforeEach(async () => {
-    await Purchase.deleteMany({});
-    await Item.deleteMany({});
-    await InventoryStock.deleteMany({});
-    await InventoryMovement.deleteMany({});
+    await Purchase.deleteMany({}, { skipTenantScope: true });
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryStock.deleteMany({}, { skipTenantScope: true });
+    await InventoryMovement.deleteMany({}, { skipTenantScope: true });
   });
 
   const createPurchaseData = (overrides = {}) => ({

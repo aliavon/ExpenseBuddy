@@ -3,7 +3,7 @@ const IncomeType = require("../../../../database/schemas/IncomeType");
 
 describe("getIncomeTypes resolver", () => {
   beforeEach(async () => {
-    await IncomeType.deleteMany({});
+    await IncomeType.deleteMany({}, { skipTenantScope: true });
     jest.clearAllMocks();
   });
 

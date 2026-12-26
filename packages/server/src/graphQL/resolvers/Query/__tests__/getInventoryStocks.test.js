@@ -6,8 +6,8 @@ const {
 
 describe("getInventoryStocks resolver", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
-    await InventoryStock.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryStock.deleteMany({}, { skipTenantScope: true });
   });
 
   it("returns paginated stocks for family", async () => {

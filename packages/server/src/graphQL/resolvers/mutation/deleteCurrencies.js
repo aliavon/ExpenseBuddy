@@ -17,7 +17,10 @@ module.exports = async (_, { ids }, context) => {
   // Check if any of these currencies are in use by any family
   const [usedByFamilies, usedByIncomes] = await Promise.all([
     Family.countDocuments({ currency: { $in: objectIds } }),
-    FamilyIncome.countDocuments({ currencyId: { $in: objectIds } }),
+    // currencies are global: usage in any family blocks the delete
+    FamilyIncome.countDocuments({ currencyId: { $in: objectIds } }).setOptions({
+      skipTenantScope: true,
+    }),
   ]);
   const usedCount = usedByFamilies + usedByIncomes;
 

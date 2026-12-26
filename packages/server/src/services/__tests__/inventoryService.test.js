@@ -72,7 +72,7 @@ describe("inventoryService", () => {
       const movements = await InventoryMovement.find({
         itemId,
         reason: INVENTORY_MOVEMENT_REASON.INITIAL,
-      });
+      }).setOptions({ skipTenantScope: true });
       expect(movements).toHaveLength(1);
       expect(movements[0].delta).toBe(5);
       expect(movements[0].resultingQuantity).toBe(5);
@@ -103,7 +103,7 @@ describe("inventoryService", () => {
 
       const adjust = await InventoryMovement.find({
         reason: INVENTORY_MOVEMENT_REASON.MANUAL_ADJUST,
-      });
+      }).setOptions({ skipTenantScope: true });
       expect(adjust).toHaveLength(1);
       expect(adjust[0].delta).toBe(6);
     });
@@ -169,7 +169,7 @@ describe("inventoryService", () => {
       expect(stock.currentQuantity).toBe(3);
       const m = await InventoryMovement.findOne({
         reason: INVENTORY_MOVEMENT_REASON.CONSUMPTION,
-      });
+      }).setOptions({ skipTenantScope: true });
       expect(m.delta).toBe(-2);
       expect(m.resultingQuantity).toBe(3);
       expect(m.note).toBe("baked");
@@ -227,7 +227,7 @@ describe("inventoryService", () => {
       const movements = await InventoryMovement.find({
         purchaseId: purchase._id,
         reason: INVENTORY_MOVEMENT_REASON.PURCHASE,
-      });
+      }).setOptions({ skipTenantScope: true });
       expect(movements).toHaveLength(1);
     });
 
@@ -317,7 +317,7 @@ describe("inventoryService", () => {
 
       const stock = await InventoryStock.findOne({ familyId, itemId });
       expect(stock.currentQuantity).toBe(5);
-      expect(await InventoryMovement.countDocuments({ itemId })).toBe(1);
+      expect(await InventoryMovement.countDocuments({ itemId }).setOptions({ skipTenantScope: true })).toBe(1);
     });
 
     it("applyPurchaseToInventory writes neither stock nor movement when the movement insert fails", async () => {
@@ -339,7 +339,7 @@ describe("inventoryService", () => {
       ).rejects.toThrow("insert failed");
 
       expect(await InventoryStock.countDocuments({ familyId, itemId })).toBe(0);
-      expect(await InventoryMovement.countDocuments({ itemId })).toBe(0);
+      expect(await InventoryMovement.countDocuments({ itemId }).setOptions({ skipTenantScope: true })).toBe(0);
     });
   });
 
@@ -373,7 +373,7 @@ describe("inventoryService", () => {
       expect(stock.currentQuantity).toBe(5);
       const movement = await InventoryMovement.findOne({
         reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
-      });
+      }).setOptions({ skipTenantScope: true });
       expect(movement.delta).toBe(3);
       expect(movement.resultingQuantity).toBe(5);
       expect(movement.shoppingListId.toString()).toBe(
@@ -424,7 +424,7 @@ describe("inventoryService", () => {
       expect(
         await InventoryMovement.countDocuments({
           reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
-        })
+        }).setOptions({ skipTenantScope: true })
       ).toBe(0);
     });
 

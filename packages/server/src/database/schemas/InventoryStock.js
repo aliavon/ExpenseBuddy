@@ -1,13 +1,13 @@
 const mongoose = require("mongoose");
 const modelNames = require("../modelNames");
+const tenantScoped = require("../plugins/tenantScoped");
 
 const inventoryStockSchema = new mongoose.Schema(
   {
     familyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: modelNames.Family,
-      required: false,
-      default: null,
+      required: true,
       index: true,
     },
     itemId: {
@@ -29,6 +29,8 @@ const inventoryStockSchema = new mongoose.Schema(
 );
 
 inventoryStockSchema.index({ familyId: 1, itemId: 1 }, { unique: true });
+
+inventoryStockSchema.plugin(tenantScoped);
 
 module.exports = mongoose.model(
   modelNames.InventoryStock,

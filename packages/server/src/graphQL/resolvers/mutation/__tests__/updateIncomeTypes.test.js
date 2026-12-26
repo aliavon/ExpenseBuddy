@@ -3,7 +3,7 @@ const { IncomeType } = require("../../../../database/schemas");
 
 describe("updateIncomeTypes mutation", () => {
   beforeEach(async () => {
-    await IncomeType.deleteMany({});
+    await IncomeType.deleteMany({}, { skipTenantScope: true });
     incomeTypeCounter = 0; // Reset counter for each test
   });
 
@@ -328,7 +328,7 @@ describe("updateIncomeTypes mutation", () => {
     await updateIncomeTypes(null, { updates }, context);
 
     // Verify changes were persisted
-    const updatedIncomeType = await IncomeType.findById(incomeType._id);
+    const updatedIncomeType = await IncomeType.findById(incomeType._id).setOptions({ skipTenantScope: true });
     expect(updatedIncomeType.name).toBe("Persisted Update");
     expect(updatedIncomeType.description).toBe("Persisted description");
   });

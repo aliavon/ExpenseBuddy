@@ -8,8 +8,8 @@ describe("getIncomeByType resolver", () => {
   let type1, type2, type3;
 
   beforeEach(async () => {
-    await FamilyIncome.deleteMany({});
-    await IncomeType.deleteMany({});
+    await FamilyIncome.deleteMany({}, { skipTenantScope: true });
+    await IncomeType.deleteMany({}, { skipTenantScope: true });
 
     context = global.createMockContext();
     familyId = new mongoose.Types.ObjectId(context.auth.user.familyId);

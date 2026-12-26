@@ -1,13 +1,13 @@
 const mongoose = require("mongoose");
 const modelNames = require("../modelNames");
+const tenantScoped = require("../plugins/tenantScoped");
 
 const purchaseSchema = new mongoose.Schema({
   // Family context for multi-family support
   familyId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.Family,
-    required: false, // TODO: make required after auth implementation
-    default: null,
+    required: true,
     index: true,
   },
 
@@ -37,5 +37,7 @@ const purchaseSchema = new mongoose.Schema({
 purchaseSchema.index({ familyId: 1, date: -1 });
 purchaseSchema.index({ familyId: 1, createdByUserId: 1 });
 purchaseSchema.index({ date: 1 }); // Keep existing index
+
+purchaseSchema.plugin(tenantScoped);
 
 module.exports = mongoose.model(modelNames.Purchase, purchaseSchema);

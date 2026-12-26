@@ -7,9 +7,9 @@ const {
 
 describe("upsertInventoryStock resolver", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
-    await InventoryStock.deleteMany({});
-    await InventoryMovement.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryStock.deleteMany({}, { skipTenantScope: true });
+    await InventoryMovement.deleteMany({}, { skipTenantScope: true });
   });
 
   it("creates stock via service", async () => {

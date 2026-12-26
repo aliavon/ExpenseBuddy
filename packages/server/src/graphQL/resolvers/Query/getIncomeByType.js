@@ -46,7 +46,7 @@ const getIncomeByType = async (_, { dateFrom, dateTo }, context) => {
     results
       .filter((item) => item._id) // Filter out any null _id
       .map(async (item) => {
-        const type = await IncomeType.findById(item._id).lean();
+        const type = await IncomeType.findOne({ _id: item._id, familyId }).lean();
         if (!type) {
           logger.warn({ typeId: item._id }, "IncomeType not found");
           return null;

@@ -3,7 +3,7 @@ const { Purchase } = require("../../../../database/schemas");
 
 describe("deletePurchases mutation", () => {
   beforeEach(async () => {
-    await Purchase.deleteMany({});
+    await Purchase.deleteMany({}, { skipTenantScope: true });
   });
 
   const createPurchaseData = (overrides = {}) => ({
@@ -50,7 +50,7 @@ describe("deletePurchases mutation", () => {
     );
 
     // Verify purchase was actually deleted
-    const deletedPurchase = await Purchase.findById(purchase._id);
+    const deletedPurchase = await Purchase.findById(purchase._id).setOptions({ skipTenantScope: true });
     expect(deletedPurchase).toBeNull();
   });
 
@@ -76,7 +76,7 @@ describe("deletePurchases mutation", () => {
     );
 
     // Verify all purchases were actually deleted
-    const remainingPurchases = await Purchase.find({ _id: { $in: ids } });
+    const remainingPurchases = await Purchase.find({ _id: { $in: ids } }).setOptions({ skipTenantScope: true });
     expect(remainingPurchases).toHaveLength(0);
   });
 
@@ -146,8 +146,8 @@ describe("deletePurchases mutation", () => {
     );
 
     // Verify existing purchases were deleted
-    const deletedPurchase1 = await Purchase.findById(existingPurchase1._id);
-    const deletedPurchase2 = await Purchase.findById(existingPurchase2._id);
+    const deletedPurchase1 = await Purchase.findById(existingPurchase1._id).setOptions({ skipTenantScope: true });
+    const deletedPurchase2 = await Purchase.findById(existingPurchase2._id).setOptions({ skipTenantScope: true });
     expect(deletedPurchase1).toBeNull();
     expect(deletedPurchase2).toBeNull();
   });
@@ -188,7 +188,7 @@ describe("deletePurchases mutation", () => {
     );
 
     // Verify all purchases were deleted
-    const remainingPurchases = await Purchase.find({ _id: { $in: ids } });
+    const remainingPurchases = await Purchase.find({ _id: { $in: ids } }).setOptions({ skipTenantScope: true });
     expect(remainingPurchases).toHaveLength(0);
   });
 
@@ -212,7 +212,7 @@ describe("deletePurchases mutation", () => {
     );
 
     // Verify purchase was deleted (only once, despite multiple IDs)
-    const deletedPurchase = await Purchase.findById(purchase._id);
+    const deletedPurchase = await Purchase.findById(purchase._id).setOptions({ skipTenantScope: true });
     expect(deletedPurchase).toBeNull();
   });
 
@@ -225,9 +225,9 @@ describe("deletePurchases mutation", () => {
     await deletePurchases(null, { ids: [purchaseToDelete._id] }, context);
 
     // Verify only the targeted purchase was deleted
-    const deletedPurchase = await Purchase.findById(purchaseToDelete._id);
-    const keptPurchase1 = await Purchase.findById(purchaseToKeep1._id);
-    const keptPurchase2 = await Purchase.findById(purchaseToKeep2._id);
+    const deletedPurchase = await Purchase.findById(purchaseToDelete._id).setOptions({ skipTenantScope: true });
+    const keptPurchase1 = await Purchase.findById(purchaseToKeep1._id).setOptions({ skipTenantScope: true });
+    const keptPurchase2 = await Purchase.findById(purchaseToKeep2._id).setOptions({ skipTenantScope: true });
 
     expect(deletedPurchase).toBeNull();
     expect(keptPurchase1).not.toBeNull();
@@ -273,7 +273,7 @@ describe("deletePurchases mutation", () => {
 
     // Verify all were deleted regardless of their data
     for (const purchase of purchases) {
-      const deletedPurchase = await Purchase.findById(purchase._id);
+      const deletedPurchase = await Purchase.findById(purchase._id).setOptions({ skipTenantScope: true });
       expect(deletedPurchase).toBeNull();
     }
   });
@@ -330,7 +330,7 @@ describe("deletePurchases mutation", () => {
 
     // Verify existing purchases were deleted
     for (const purchase of existingPurchases) {
-      const deletedPurchase = await Purchase.findById(purchase._id);
+      const deletedPurchase = await Purchase.findById(purchase._id).setOptions({ skipTenantScope: true });
       expect(deletedPurchase).toBeNull();
     }
   });
@@ -360,8 +360,8 @@ describe("deletePurchases mutation", () => {
     );
 
     // Verify both were deleted
-    const deletedPurchase1 = await Purchase.findById(purchase1._id);
-    const deletedPurchase2 = await Purchase.findById(purchase2._id);
+    const deletedPurchase1 = await Purchase.findById(purchase1._id).setOptions({ skipTenantScope: true });
+    const deletedPurchase2 = await Purchase.findById(purchase2._id).setOptions({ skipTenantScope: true });
     expect(deletedPurchase1).toBeNull();
     expect(deletedPurchase2).toBeNull();
   });

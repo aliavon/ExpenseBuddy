@@ -47,7 +47,7 @@ describe("shopping list resolvers keep family isolation", () => {
       await expect(cases[name](noFamilyContext())).rejects.toThrow(
         "Family membership required"
       );
-      expect(await ShoppingList.countDocuments()).toBe(0);
+      expect(await ShoppingList.countDocuments().setOptions({ skipTenantScope: true })).toBe(0);
     });
   });
 
@@ -102,14 +102,14 @@ describe("shopping list resolvers keep family isolation", () => {
           context
         )
       ).rejects.toMatchObject(wrongFamily);
-      expect((await ShoppingList.findById(alienList._id)).name).toBe("Alien");
+      expect((await ShoppingList.findById(alienList._id).setOptions({ skipTenantScope: true })).name).toBe("Alien");
     });
 
     it("deleteShoppingList rejects and keeps the list and its lines", async () => {
       await expect(
         deleteShoppingList(null, { id: alienList._id.toString() }, context)
       ).rejects.toMatchObject(wrongFamily);
-      expect(await ShoppingList.countDocuments({ _id: alienList._id })).toBe(1);
+      expect(await ShoppingList.countDocuments({ _id: alienList._id }).setOptions({ skipTenantScope: true })).toBe(1);
       expect(
         await ShoppingListItem.countDocuments({ shoppingListId: alienList._id })
       ).toBe(1);

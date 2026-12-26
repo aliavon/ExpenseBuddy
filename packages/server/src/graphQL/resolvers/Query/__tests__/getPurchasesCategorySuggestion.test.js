@@ -3,7 +3,7 @@ const { Item } = require("../../../../database/schemas");
 
 describe("getPurchasesCategorySuggestion resolver", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
     jest.clearAllMocks();
   });
 

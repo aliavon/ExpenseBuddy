@@ -7,8 +7,8 @@ const { INVENTORY_MOVEMENT_REASON } = require("../../../../constants/inventoryEn
 
 describe("getInventoryMovements resolver", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
-    await InventoryMovement.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryMovement.deleteMany({}, { skipTenantScope: true });
   });
 
   it("returns movements for family ordered by createdAt desc by default", async () => {

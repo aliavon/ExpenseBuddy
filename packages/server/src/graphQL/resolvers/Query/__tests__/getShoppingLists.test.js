@@ -3,7 +3,7 @@ const { ShoppingList } = require("../../../../database/schemas");
 
 describe("getShoppingLists resolver", () => {
   beforeEach(async () => {
-    await ShoppingList.deleteMany({});
+    await ShoppingList.deleteMany({}, { skipTenantScope: true });
   });
 
   it("returns lists for authenticated family", async () => {

@@ -11,7 +11,7 @@ const mongoose = require("mongoose");
 describe("getShoppingList resolver", () => {
   beforeEach(async () => {
     await ShoppingListItem.deleteMany({});
-    await ShoppingList.deleteMany({});
+    await ShoppingList.deleteMany({}, { skipTenantScope: true });
     await Family.deleteMany({});
     await User.deleteMany({});
     await Currency.deleteMany({});
@@ -24,7 +24,7 @@ describe("getShoppingList resolver", () => {
     expect(result).toBeNull();
   });
 
-  it("throws when list belongs to another family", async () => {
+  it("returns null for a list of another family", async () => {
     const currency = await Currency.create({
       name: "USD",
       code: "USD",
@@ -50,7 +50,7 @@ describe("getShoppingList resolver", () => {
     const context = global.createMockContext();
     await expect(
       getShoppingList(null, { id: list._id.toString() }, context)
-    ).rejects.toThrow("Shopping list does not belong to this family");
+    ).resolves.toBeNull();
   });
 
   it("returns list for same family", async () => {

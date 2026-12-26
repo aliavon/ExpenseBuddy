@@ -3,7 +3,7 @@ const { Purchase } = require("../../../../database/schemas");
 
 describe("updatePurchases mutation", () => {
   beforeEach(async () => {
-    await Purchase.deleteMany({});
+    await Purchase.deleteMany({}, { skipTenantScope: true });
   });
 
   const createPurchaseData = (overrides = {}) => ({

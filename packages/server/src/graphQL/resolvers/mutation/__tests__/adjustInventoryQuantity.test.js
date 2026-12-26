@@ -9,9 +9,9 @@ const { INVENTORY_MOVEMENT_REASON } = require("../../../../constants/inventoryEn
 
 describe("adjustInventoryQuantity resolver", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
-    await InventoryStock.deleteMany({});
-    await InventoryMovement.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryStock.deleteMany({}, { skipTenantScope: true });
+    await InventoryMovement.deleteMany({}, { skipTenantScope: true });
   });
 
   it("adjusts quantity after upsert", async () => {

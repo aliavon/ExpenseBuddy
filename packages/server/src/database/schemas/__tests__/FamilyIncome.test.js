@@ -231,8 +231,8 @@ describe("FamilyIncome Schema", () => {
       currencyId: testCurrency._id,
     });
 
-    const populatedIncome = await FamilyIncome.findById(familyIncome._id)
-      .populate("typeId")
+    const populatedIncome = await FamilyIncome.findById(familyIncome._id).setOptions({ skipTenantScope: true })
+      .populate({ path: "typeId", options: { skipTenantScope: true } })
       .populate("contributorId")
       .populate("currencyId");
 
@@ -275,7 +275,7 @@ describe("FamilyIncome Schema", () => {
 
     const incomes = await FamilyIncome.find({
       date: { $gte: startDate, $lte: endDate },
-    });
+    }).setOptions({ skipTenantScope: true });
 
     expect(incomes).toHaveLength(2);
   });
@@ -311,7 +311,7 @@ describe("FamilyIncome Schema", () => {
 
     const johnsIncomes = await FamilyIncome.find({
       contributorId: testUser._id,
-    });
+    }).setOptions({ skipTenantScope: true });
     expect(johnsIncomes).toHaveLength(1);
     expect(johnsIncomes[0].amount).toBe(1000);
   });
@@ -331,7 +331,7 @@ describe("FamilyIncome Schema", () => {
 
     await FamilyIncome.create(incomes);
 
-    const sortedIncomes = await FamilyIncome.find({}).sort({ date: 1 });
+    const sortedIncomes = await FamilyIncome.find({}).setOptions({ skipTenantScope: true }).sort({ date: 1 });
 
     for (let i = 1; i < sortedIncomes.length; i++) {
       expect(sortedIncomes[i].date.getTime()).toBeGreaterThanOrEqual(

@@ -4,14 +4,14 @@ const {
   PERIODICITY_VALUES,
 } = require("../../constants/familyIncomeEnums");
 const modelNames = require("../modelNames");
+const tenantScoped = require("../plugins/tenantScoped");
 
 const familyIncomeSchema = new mongoose.Schema({
   // Family context for multi-family support
   familyId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.Family,
-    required: false, // TODO: make required after auth implementation
-    default: null,
+    required: true,
     index: true,
   },
 
@@ -55,5 +55,7 @@ const familyIncomeSchema = new mongoose.Schema({
 familyIncomeSchema.index({ familyId: 1, date: -1 });
 familyIncomeSchema.index({ familyId: 1, contributorId: 1 });
 familyIncomeSchema.index({ date: 1 }); // Keep existing index
+
+familyIncomeSchema.plugin(tenantScoped);
 
 module.exports = mongoose.model(modelNames.FamilyIncome, familyIncomeSchema);

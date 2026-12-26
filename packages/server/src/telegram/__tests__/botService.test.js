@@ -61,7 +61,7 @@ describe("botService", () => {
     });
 
     expect(created.price).toBe(8);
-    const stored = await Purchase.findById(created.id);
+    const stored = await Purchase.findById(created.id).setOptions({ skipTenantScope: true });
     expect(stored.discount).toBe(0);
     expect(stored.createdByUserId.toString()).toBe(owner._id.toString());
     expect(stored.quantity).toBe(2);

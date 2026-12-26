@@ -2,8 +2,12 @@ const DataLoader = require("dataloader");
 const { IncomeType } = require("../database/schemas");
 const logger = require("../logger");
 
-async function batchIncomeTypes(ids) {
-  const incomeTypes = await IncomeType.find({ _id: { $in: ids } });
+// Loads only the given family's income types: a row that points at another family's type gets null
+async function batchIncomeTypes(ids, familyId) {
+  if (!familyId) {
+    return ids.map(() => null);
+  }
+  const incomeTypes = await IncomeType.find({ _id: { $in: ids }, familyId });
   logger.debug(
     { batchSize: ids.length, loadedCount: incomeTypes.length },
     "Batch loaded income types"
@@ -15,5 +19,8 @@ async function batchIncomeTypes(ids) {
   return ids.map((id) => incomeTypeMap[id.toString()] || null);
 }
 
-module.exports = () =>
-  new DataLoader(batchIncomeTypes, { maxBatchSize: 1000, cache: false });
+module.exports = (familyId) =>
+  new DataLoader((ids) => batchIncomeTypes(ids, familyId), {
+    maxBatchSize: 1000,
+    cache: false,
+  });

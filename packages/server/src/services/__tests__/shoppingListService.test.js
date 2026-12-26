@@ -226,7 +226,7 @@ describe("shoppingListService", () => {
 
     it("can still be deleted", async () => {
       await expect(deleteList({ familyId, id: list._id })).resolves.toBe(true);
-      expect(await ShoppingList.countDocuments({ _id: list._id })).toBe(0);
+      expect(await ShoppingList.countDocuments({ _id: list._id }).setOptions({ skipTenantScope: true })).toBe(0);
       expect(
         await ShoppingListItem.countDocuments({ shoppingListId: list._id })
       ).toBe(0);
@@ -294,7 +294,7 @@ describe("shoppingListService", () => {
     const checkoutMovements = () =>
       InventoryMovement.find({
         reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
-      }).sort({ createdAt: 1, _id: 1 });
+      }).setOptions({ skipTenantScope: true }).sort({ createdAt: 1, _id: 1 });
     const setChecked = (checked, id = line._id) =>
       updateItems({ familyId, userId, updates: [{ id, checked }] });
 

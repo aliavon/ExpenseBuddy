@@ -111,7 +111,7 @@ describe("IncomeType Schema", () => {
       },
     ]);
 
-    const salary = await IncomeType.findOne({ name: "Salary" });
+    const salary = await IncomeType.findOne({ name: "Salary" }).setOptions({ skipTenantScope: true });
     expect(salary.description).toBe("Monthly salary");
   });
 

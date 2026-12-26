@@ -1,13 +1,13 @@
 const mongoose = require("mongoose");
 const modelNames = require("../modelNames");
+const tenantScoped = require("../plugins/tenantScoped");
 
 const itemSchema = new mongoose.Schema({
   // Family context for multi-family support
   familyId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.Family,
-    required: false, // TODO: make required after auth implementation
-    default: null,
+    required: true,
     index: true,
   },
 
@@ -17,5 +17,7 @@ const itemSchema = new mongoose.Schema({
 
 // Compound index to prevent duplicate items per family
 itemSchema.index({ familyId: 1, name: 1 }, { unique: true });
+
+itemSchema.plugin(tenantScoped);
 
 module.exports = mongoose.model(modelNames.Item, itemSchema);

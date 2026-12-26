@@ -19,21 +19,24 @@ module.exports = createYoga({
   graphiql: () => !isProduction(),
   plugins: [useHardening()],
   context: async (params) => {
-    // Base context with existing services
     const baseContext = {
       schemas,
       logger,
       clientAddress: clientAddress(params),
-      loaders: {
-        itemLoader: createItemLoader(),
-        incomeTypeLoader: createIncomeTypeLoader(),
-        userLoader: createUserLoader(),
-        currencyLoader: createCurrencyLoader(),
-      },
     };
 
     // Enhance context with authentication
-    return enhanceContextWithAuth(params, baseContext);
+    const context = await enhanceContextWithAuth(params, baseContext);
+
+    // Family-scoped loaders need to know the family, which only authentication tells
+    const familyId = context.auth?.user?.familyId;
+    context.loaders = {
+      itemLoader: createItemLoader(familyId),
+      incomeTypeLoader: createIncomeTypeLoader(familyId),
+      userLoader: createUserLoader(),
+      currencyLoader: createCurrencyLoader(),
+    };
+    return context;
   },
   schema: createSchema({
     typeDefs,

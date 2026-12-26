@@ -3,7 +3,7 @@ const { Purchase } = require("../../../../database/schemas");
 
 describe("getPurchases resolver", () => {
   beforeEach(async () => {
-    await Purchase.deleteMany({});
+    await Purchase.deleteMany({}, { skipTenantScope: true });
   });
 
   it("should return empty array when no purchases exist in date range", async () => {
@@ -255,9 +255,11 @@ describe("getPurchases resolver", () => {
   it("should handle reversed date range", async () => {
     const itemId = global.createMockId();
 
+    const context = global.createMockContext();
     await Purchase.create([
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 1,
         unit: "kg",
         price: 10,
@@ -265,7 +267,6 @@ describe("getPurchases resolver", () => {
       },
     ]);
 
-    const context = global.createMockContext();
     const result = await getPurchases(
       null,
       {

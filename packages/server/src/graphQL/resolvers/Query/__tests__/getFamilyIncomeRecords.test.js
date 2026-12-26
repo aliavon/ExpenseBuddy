@@ -3,7 +3,7 @@ const { FamilyIncome } = require("../../../../database/schemas");
 
 describe("getFamilyIncomeRecords resolver", () => {
   beforeEach(async () => {
-    await FamilyIncome.deleteMany({});
+    await FamilyIncome.deleteMany({}, { skipTenantScope: true });
   });
 
   const createFamilyIncomeRecord = (familyId, overrides = {}) => ({

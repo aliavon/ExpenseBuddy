@@ -45,7 +45,10 @@ module.exports = {
       return null;
     }
     try {
-      return await Purchase.findById(parent.purchaseId);
+      return await Purchase.findOne({
+        _id: parent.purchaseId,
+        familyId: parent.familyId,
+      });
     } catch (error) {
       logger.error(
         { err: error, purchaseId: parent.purchaseId },
@@ -60,7 +63,10 @@ module.exports = {
       return null;
     }
     try {
-      return await ShoppingList.findById(parent.shoppingListId);
+      return await ShoppingList.findOne({
+        _id: parent.shoppingListId,
+        familyId: parent.familyId,
+      });
     } catch (error) {
       logger.error(
         { err: error, shoppingListId: parent.shoppingListId },
