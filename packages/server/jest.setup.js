@@ -91,6 +91,9 @@ global.createMockUser = (overrides = {}) => ({
   ...overrides,
 });
 
+// The default mock user is a system administrator unless a test says otherwise
+process.env.SYSTEM_ADMIN_EMAILS = "test@example.com";
+
 // Create mock family for testing
 global.createMockFamily = (overrides = {}) => ({
   id: new mongoose.Types.ObjectId().toString(),

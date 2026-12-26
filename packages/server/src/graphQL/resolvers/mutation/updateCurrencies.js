@@ -1,4 +1,4 @@
-const { requireAuth } = require("../../../auth");
+const { requireSystemAdmin } = require("../../../auth/systemAdmin");
 const mongoose = require("mongoose");
 
 module.exports = async (_, { updates }, context) => {
@@ -7,8 +7,8 @@ module.exports = async (_, { updates }, context) => {
     logger,
   } = context;
 
-  // Require authentication (currencies are global system data)
-  const auth = requireAuth(context);
+  // Currencies are global data shared by every family
+  const auth = requireSystemAdmin(context);
 
   const bulkOperations = updates.map((update) => {
     const { id, ...fields } = update;

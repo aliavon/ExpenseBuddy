@@ -1,23 +1,25 @@
 const { GraphQLError } = require("graphql");
 const ERROR_CODES = require("../../../constants/errorCodes");
-const { requireAuth } = require("../../../auth");
+const { requireSystemAdmin } = require("../../../auth/systemAdmin");
 const mongoose = require("mongoose");
 
 module.exports = async (_, { ids }, context) => {
   const {
-    schemas: { Currency, FamilyIncome },
+    schemas: { Currency, Family, FamilyIncome },
     logger,
   } = context;
 
-  // Require authentication (currencies are global system data)
-  const auth = requireAuth(context);
+  // Currencies are global data shared by every family
+  const auth = requireSystemAdmin(context);
 
   const objectIds = ids.map((id) => new mongoose.Types.ObjectId(id));
 
   // Check if any of these currencies are in use by any family
-  const usedCount = await FamilyIncome.countDocuments({
-    currencyId: { $in: objectIds },
-  });
+  const [usedByFamilies, usedByIncomes] = await Promise.all([
+    Family.countDocuments({ currency: { $in: objectIds } }),
+    FamilyIncome.countDocuments({ currencyId: { $in: objectIds } }),
+  ]);
+  const usedCount = usedByFamilies + usedByIncomes;
 
   if (usedCount > 0) {
     throw new GraphQLError(

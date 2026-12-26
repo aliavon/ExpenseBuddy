@@ -1,4 +1,4 @@
-const { requireAuth } = require("../../../auth");
+const { requireSystemAdmin } = require("../../../auth/systemAdmin");
 
 module.exports = async (_, { currencies }, context) => {
   const {
@@ -6,8 +6,8 @@ module.exports = async (_, { currencies }, context) => {
     logger,
   } = context;
 
-  // Require authentication (currencies are global system data)
-  const auth = requireAuth(context);
+  // Currencies are global data shared by every family
+  const auth = requireSystemAdmin(context);
 
   const newCurrencies = await Currency.insertMany(currencies);
 

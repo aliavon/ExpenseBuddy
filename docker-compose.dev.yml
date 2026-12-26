@@ -38,6 +38,7 @@ services:
       - SMTP_PASS=${SMTP_PASS}
       - FROM_EMAIL=${FROM_EMAIL}
       - CLIENT_URL=${CLIENT_URL}
+      - SYSTEM_ADMIN_EMAILS=${SYSTEM_ADMIN_EMAILS}
       - APP_NAME=${APP_NAME}
       # JWT Configuration
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
