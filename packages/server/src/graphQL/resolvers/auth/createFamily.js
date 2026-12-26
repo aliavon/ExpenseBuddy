@@ -1,6 +1,9 @@
 const { GraphQLError } = require("graphql");
 const { FAMILY_ROLES, joinedAs } = require("../../../auth/familyRole");
-const { generateInviteCode } = require("../../../utils/inviteCodeGenerator");
+const {
+  generateInviteCode,
+  inviteCodeExpiry,
+} = require("../../../utils/inviteCodeGenerator");
 const { Family, Currency, User } = require("../../../database/schemas");
 const { withValidationCurried, createFamilySchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
@@ -55,6 +58,7 @@ async function createFamily(parent, args, context) {
       timezone: input.timezone || "UTC",
       ownerId: user._id,
       inviteCode,
+      inviteCodeExpires: inviteCodeExpiry(),
       isActive: true,
     };
 

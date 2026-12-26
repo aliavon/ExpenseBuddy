@@ -1,80 +1,39 @@
-const { generateInviteCode } = require("../inviteCodeGenerator");
+const crypto = require("crypto");
+const {
+  generateInviteCode,
+  inviteCodeExpiry,
+  INVITE_CODE_TTL_MS,
+} = require("../inviteCodeGenerator");
 
 describe("generateInviteCode", () => {
-  it("should generate a string", () => {
-    const code = generateInviteCode();
-    expect(typeof code).toBe("string");
+  it("returns 16 uppercase hex characters, the shape the join validators accept", () => {
+    expect(generateInviteCode()).toMatch(/^[A-F0-9]{16}$/);
   });
 
-  it("should generate a code with exactly 6 characters", () => {
-    const code = generateInviteCode();
-    expect(code).toHaveLength(6);
+  it("draws from crypto, not Math.random", () => {
+    const random = jest.spyOn(Math, "random");
+    const bytes = jest.spyOn(crypto, "randomBytes");
+
+    generateInviteCode();
+
+    expect(random).not.toHaveBeenCalled();
+    expect(bytes).toHaveBeenCalledWith(8);
+    jest.restoreAllMocks();
   });
 
-  it("should only contain alphanumeric uppercase characters", () => {
-    const code = generateInviteCode();
-    const validPattern = /^[A-Z0-9]{6}$/;
-    expect(code).toMatch(validPattern);
+  it("does not repeat over many calls", () => {
+    const codes = new Set(Array.from({ length: 2000 }, generateInviteCode));
+    expect(codes.size).toBe(2000);
+  });
+});
+
+describe("inviteCodeExpiry", () => {
+  it("is 30 days after the given time", () => {
+    expect(inviteCodeExpiry(1000).getTime()).toBe(1000 + INVITE_CODE_TTL_MS);
+    expect(INVITE_CODE_TTL_MS).toBe(30 * 24 * 60 * 60 * 1000);
   });
 
-  it("should generate different codes on multiple calls", () => {
-    const codes = new Set();
-    // Generate 100 codes to test randomness
-    for (let i = 0; i < 100; i++) {
-      codes.add(generateInviteCode());
-    }
-    // Should have high uniqueness (at least 95% unique)
-    expect(codes.size).toBeGreaterThan(95);
-  });
-
-  it("should be able to generate all possible characters", () => {
-    const expectedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    const foundChars = new Set();
-    
-    // Generate many codes to find all possible characters
-    for (let i = 0; i < 1000; i++) {
-      const code = generateInviteCode();
-      for (const char of code) {
-        foundChars.add(char);
-      }
-    }
-
-    // Should find most of the possible characters (at least 30 out of 36)
-    expect(foundChars.size).toBeGreaterThan(30);
-    
-    // All found characters should be valid
-    for (const char of foundChars) {
-      expect(expectedChars).toContain(char);
-    }
-  });
-
-  it("should handle multiple consecutive calls", () => {
-    const codes = [];
-    for (let i = 0; i < 10; i++) {
-      codes.push(generateInviteCode());
-    }
-
-    // All should be valid 6-character codes
-    codes.forEach(code => {
-      expect(code).toHaveLength(6);
-      expect(code).toMatch(/^[A-Z0-9]{6}$/);
-    });
-
-    // All should be strings
-    codes.forEach(code => {
-      expect(typeof code).toBe("string");
-    });
-  });
-
-  it("should use all 36 possible characters from the character set", () => {
-    const expectedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    expect(expectedChars).toHaveLength(36);
-    
-    // Verify character set includes A-Z (26 chars) and 0-9 (10 chars)
-    const letters = expectedChars.match(/[A-Z]/g);
-    const numbers = expectedChars.match(/[0-9]/g);
-    
-    expect(letters).toHaveLength(26);
-    expect(numbers).toHaveLength(10);
+  it("defaults to a moment in the future", () => {
+    expect(inviteCodeExpiry().getTime()).toBeGreaterThan(Date.now());
   });
 });

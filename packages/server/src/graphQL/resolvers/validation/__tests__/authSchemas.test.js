@@ -362,30 +362,20 @@ describe("Authentication Validation Schemas", () => {
 
   describe("joinFamilyByCodeSchema", () => {
     it("should validate valid join family input", () => {
-      const validInput = {
-        input: {
-          inviteCode: "ABCDEF1234567890",
-        },
-      };
+      const validInput = { inviteCode: "ABCDEF1234567890" };
       const { error } = joinFamilyByCodeSchema.validate(validInput);
       expect(error).toBeUndefined();
     });
 
     it("should reject missing inviteCode", () => {
-      const input = {
-        input: {},
-      };
+      const input = {};
       const { error } = joinFamilyByCodeSchema.validate(input);
       expect(error).toBeDefined();
-      expect(error.details[0].path).toEqual(["input", "inviteCode"]);
+      expect(error.details[0].path).toEqual(["inviteCode"]);
     });
 
     it("should reject short inviteCode", () => {
-      const input = {
-        input: {
-          inviteCode: "ABC123",
-        },
-      };
+      const input = { inviteCode: "ABC123" };
       const { error } = joinFamilyByCodeSchema.validate(input);
       expect(error).toBeDefined();
       expect(error.details[0].message).toBe(
@@ -394,11 +384,7 @@ describe("Authentication Validation Schemas", () => {
     });
 
     it("should reject lowercase inviteCode", () => {
-      const input = {
-        input: {
-          inviteCode: "abcdef1234567890",
-        },
-      };
+      const input = { inviteCode: "abcdef1234567890" };
       const { error } = joinFamilyByCodeSchema.validate(input);
       expect(error).toBeDefined();
       expect(error.details[0].message).toBe(
@@ -416,7 +402,6 @@ describe("Authentication Validation Schemas", () => {
         changePasswordSchema,
         createFamilySchema,
         updateFamilySchema,
-        joinFamilyByCodeSchema,
       ];
 
       inputWrapperSchemas.forEach((schema) => {
@@ -447,7 +432,6 @@ describe("Authentication Validation Schemas", () => {
         changePasswordSchema,
         createFamilySchema,
         updateFamilySchema,
-        joinFamilyByCodeSchema,
       ];
 
       inputWrapperSchemas.forEach((schema) => {

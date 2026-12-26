@@ -1,6 +1,10 @@
 const Family = require("../Family");
 const User = require("../User");
 const Currency = require("../Currency");
+const {
+  generateInviteCode,
+  inviteCodeExpiry,
+} = require("../../../utils/inviteCodeGenerator");
 
 describe("Family Schema", () => {
   let testUser, testCurrency;
@@ -111,14 +115,16 @@ describe("Family Schema", () => {
     expect(error.errors.currency).toBeDefined();
   });
 
-  it("should generate invite code", async () => {
+  it("should store a generated invite code", async () => {
     const family = await Family.create({
       name: "Test Family",
       ownerId: testUser._id,
       currency: testCurrency._id,
     });
 
-    const inviteCode = family.generateInviteCode();
+    const inviteCode = generateInviteCode();
+    family.inviteCode = inviteCode;
+    family.inviteCodeExpires = inviteCodeExpiry();
     const savedFamily = await family.save();
 
     expect(inviteCode).toMatch(/^[A-F0-9]{16}$/); // 16 uppercase hex chars
@@ -138,7 +144,8 @@ describe("Family Schema", () => {
     expect(family.isInviteCodeValid()).toBeFalsy();
 
     // Generate invite code
-    family.generateInviteCode();
+    family.inviteCode = generateInviteCode();
+    family.inviteCodeExpires = inviteCodeExpiry();
     await family.save();
     expect(family.isInviteCodeValid()).toBe(true);
 

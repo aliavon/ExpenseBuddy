@@ -1,18 +1,18 @@
-/**
- * Generates a unique invite code for family invitations
- * Format: 6-character alphanumeric uppercase string
- */
+const crypto = require("crypto");
+
+const INVITE_CODE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+// 16 uppercase hex characters: the join and register validators accept exactly this shape.
 function generateInviteCode() {
-  const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let result = "";
+  return crypto.randomBytes(8).toString("hex").toUpperCase();
+}
 
-  for (let i = 0; i < 6; i++) {
-    result += characters.charAt(Math.floor(Math.random() * characters.length));
-  }
-
-  return result;
+function inviteCodeExpiry(now = Date.now()) {
+  return new Date(now + INVITE_CODE_TTL_MS);
 }
 
 module.exports = {
   generateInviteCode,
+  inviteCodeExpiry,
+  INVITE_CODE_TTL_MS,
 };

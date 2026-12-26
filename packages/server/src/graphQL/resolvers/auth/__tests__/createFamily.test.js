@@ -5,6 +5,7 @@ const { Family, Currency, User } = require("../../../../database/schemas");
 // Mock external dependencies
 jest.mock("../../../../utils/inviteCodeGenerator", () => ({
   generateInviteCode: jest.fn(),
+  inviteCodeExpiry: jest.fn(() => new Date("2030-01-01T00:00:00Z")),
 }));
 
 jest.mock("../../../../database/schemas", () => ({
@@ -87,6 +88,7 @@ describe("createFamily resolver", () => {
         timezone: input.timezone,
         ownerId: mockUser._id,
         inviteCode: mockInviteCode,
+        inviteCodeExpires: new Date("2030-01-01T00:00:00Z"),
         isActive: true,
       });
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(

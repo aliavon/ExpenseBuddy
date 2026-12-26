@@ -46,6 +46,13 @@ async function joinFamilyByCodeResolver(parent, args, context) {
       });
     }
 
+    // a code without an expiry date is treated as expired
+    if (!family.isInviteCodeValid()) {
+      throw new GraphQLError("Invite code has expired", {
+        extensions: { code: ERROR_CODES.INVITE_CODE_EXPIRED },
+      });
+    }
+
     // Prevent users from joining their own family via invite code
     if (family.ownerId.toString() === user._id.toString()) {
       throw new GraphQLError(

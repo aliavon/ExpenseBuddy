@@ -167,6 +167,7 @@ describe("register resolver", () => {
       expect(Family.findOne).toHaveBeenCalledWith({
         inviteCode: "INVITE123",
         isActive: true,
+        inviteCodeExpires: { $gt: expect.any(Date) },
       });
 
       expect(User.create).toHaveBeenCalledWith({

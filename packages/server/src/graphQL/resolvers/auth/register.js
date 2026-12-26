@@ -61,7 +61,11 @@ async function register(parent, args) {
     roleInFamily = "OWNER";
   } else if (inviteCode) {
     // Join existing family by invite code
-    const family = await Family.findOne({ inviteCode, isActive: true });
+    const family = await Family.findOne({
+      inviteCode,
+      isActive: true,
+      inviteCodeExpires: { $gt: new Date() },
+    });
     if (!family) {
       throw new GraphQLError("Invalid or expired invite code", {
         extensions: { code: ERROR_CODES.INVALID_INVITE_CODE },
