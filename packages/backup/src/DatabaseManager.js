@@ -1,4 +1,5 @@
 const { MongoClient, ObjectId, BSON } = require('mongodb');
+const { getConfig } = require('./config');
 
 const { EJSON } = BSON;
 
@@ -108,14 +109,23 @@ function parseBackupPayload(backupData) {
 }
 
 class DatabaseManager {
-  constructor() {
-    this.databaseName = 'server';
-    this.MONGO_URI = `mongodb://expenseBuddyMongoDB:27017/${this.databaseName}`;
+  // Without options the connection settings come from the environment via getConfig,
+  // which also requires the other backup variables.
+  constructor({ mongoUri, databaseName, MongoClientImpl = MongoClient } = {}) {
+    if (!mongoUri) {
+      ({ mongoUri, databaseName } = getConfig());
+    }
+    this.MONGO_URI = mongoUri;
+    this.databaseName = databaseName;
+    this.MongoClientImpl = MongoClientImpl;
   }
 
+  // Throws on any read error and on a database with no documents; an empty dump
+  // must never be uploaded as a successful backup.
   async getMongoData() {
-    let backupData = {};
-    const client = new MongoClient(this.MONGO_URI);
+    const backupData = {};
+    let documentCount = 0;
+    const client = new this.MongoClientImpl(this.MONGO_URI);
 
     try {
       await client.connect();
@@ -126,12 +136,17 @@ class DatabaseManager {
         const collectionName = collection.name;
         const data = await database.collection(collectionName).find({}).toArray();
         backupData[collectionName] = data;
+        documentCount += data.length;
         console.log(`Collection "${collectionName}" extracted`);
       }
-    } catch (error) {
-      console.error('Error exporting database:', error);
     } finally {
       await client.close();
+    }
+
+    if (documentCount === 0) {
+      throw new Error(
+        `Empty export: database "${this.databaseName}" has no documents to back up`
+      );
     }
 
     // Extended JSON keeps ObjectId / Date types across backup round-trips
@@ -139,7 +154,7 @@ class DatabaseManager {
   }
 
   async restoreFromBackup(backupData) {
-    const client = new MongoClient(this.MONGO_URI);
+    const client = new this.MongoClientImpl(this.MONGO_URI);
     const data = parseBackupPayload(backupData);
 
     try {
