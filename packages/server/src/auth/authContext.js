@@ -93,20 +93,11 @@ async function enhanceContextWithAuth(params, baseContext) {
       throw new Error("Password reset required");
     }
 
-    authContext.isAuthenticated = true;
-    // a lean document has no `id` virtual; resolvers read auth.user.id and
-    // new ObjectId(undefined) silently yields a random id
-    authContext.user = { ...user, id: user._id.toString() };
+    const family = user.familyId
+      ? await Family.findById(user.familyId).lean()
+      : null;
+    authContext = buildAuthContext(user, family);
     authContext.token = token;
-
-    // Load family if user has one
-    if (user.familyId) {
-      const family = await Family.findById(user.familyId).lean();
-      if (family && family.isActive) {
-        authContext.family = family;
-        authContext.permissions = calculatePermissions(user.roleInFamily);
-      }
-    }
   } catch (error) {
     console.warn("Auth context error:", error.message);
     // Return unauthenticated context on any auth error
@@ -126,6 +117,26 @@ async function enhanceContextWithAuth(params, baseContext) {
   }
 
   return { ...baseContext, auth: authContext };
+}
+
+/**
+ * The authenticated auth context for a loaded user and their family. The test context uses the
+ * same function, so a test sees the shape a request gets.
+ */
+function buildAuthContext(user, family) {
+  const authContext = {
+    isAuthenticated: true,
+    // a lean document has no `id` virtual; resolvers read auth.user.id and
+    // new ObjectId(undefined) silently yields a random id
+    user: { ...user, id: user._id.toString() },
+    family: null,
+    permissions: calculatePermissions(null),
+  };
+  if (family && family.isActive) {
+    authContext.family = family;
+    authContext.permissions = calculatePermissions(user.roleInFamily);
+  }
+  return authContext;
 }
 
 /**
@@ -305,6 +316,7 @@ function getOptionalAuth(context) {
 module.exports = {
   // Main context enhancer
   enhanceContextWithAuth,
+  buildAuthContext,
 
   // Permission calculation
   calculatePermissions,

@@ -1,6 +1,10 @@
 const DATABASE_PORT = process.env.DATABASE_PORT || 27017;
 const DATABASE_HOST = process.env.DATABASE_HOST;
 
+// Applied with mongoose.set by the server entry point and by the test setup, so tests run with
+// the query semantics production has: strictQuery true drops filter keys the schema lacks.
+const mongooseGlobals = { strictQuery: true };
+
 const mongooseConfig = {
   autoIndex: false,
   useNewUrlParser: true,
@@ -84,4 +88,5 @@ module.exports = {
   DATABASE_URL:
     DATABASE_HOST || `mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server`,
   mongooseConfig,
+  mongooseGlobals,
 };

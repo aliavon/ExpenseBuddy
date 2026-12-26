@@ -12,9 +12,10 @@ const {
   APP_SERVER_PORT,
   DATABASE_URL,
   mongooseConfig,
+  mongooseGlobals,
 } = require("./src/config");
 
-mongoose.set("strictQuery", true);
+mongoose.set("strictQuery", mongooseGlobals.strictQuery);
 
 mongoose.connect(DATABASE_URL, mongooseConfig).catch((e) => console.error(e));
 
