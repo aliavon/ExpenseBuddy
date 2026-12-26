@@ -275,6 +275,29 @@ describe("confirming a purchase", () => {
     assert.equal(session.date, "2026-08-20");
   });
 
+  it("tells the user when the purchase was saved but stock was not updated", async () => {
+    const sessions = createSessionStore();
+    readyDraft(sessions);
+    const api = {
+      createPurchase: async () => ({
+        ok: true,
+        data: {
+          itemName: "Bread",
+          quantity: 2,
+          unit: "pcs",
+          price: 8,
+          inventoryApplied: false,
+          inventoryError: "Unit does not match the stock unit",
+        },
+      }),
+    };
+
+    const result = await handleCallback("ok", { api, sessions, chatId: 11 });
+
+    assert.match(result.text, /Added Bread/);
+    assert.match(result.text, /Stock was not updated: Unit does not match/);
+  });
+
   it("a failed create leaves the draft on the confirm step so Create can be retried", async () => {
     const sessions = createSessionStore();
     readyDraft(sessions);

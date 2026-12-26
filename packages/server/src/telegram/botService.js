@@ -3,6 +3,7 @@ const { Purchase, Item, FamilyIncome } = require("../database/schemas");
 const ERROR_CODES = require("../constants/errorCodes");
 const { TelegramLinkError } = require("./errors");
 const { resolveActor, requireFamilyActor } = require("./actor");
+const { createPurchases } = require("../services/purchaseService");
 const { snapshotRanges, dayRange } = require("./dateRanges");
 
 const PAGE_SIZE = 6;
@@ -293,16 +294,27 @@ async function createPurchase({
   }
 
   const purchaseDate = parseIsoDate(date, actor.timeZone);
-  const created = await Purchase.create({
-    itemId: item._id,
-    quantity: qty,
-    unit: trimmedUnit,
-    price: roundMoney(total),
-    discount: 0,
-    date: purchaseDate,
-    note: String(note || "").trim(),
+  // A purchase from chat is stock coming in, like a purchase from the app with "add to
+  // inventory" ticked.
+  const {
+    purchases: [created],
+    outcomes: [outcome],
+  } = await createPurchases({
     familyId: actor.familyId,
-    createdByUserId: actor.user._id,
+    userId: actor.user._id,
+    onInventoryError: "collect",
+    purchases: [
+      {
+        itemId: item._id,
+        quantity: qty,
+        unit: trimmedUnit,
+        price: roundMoney(total),
+        discount: 0,
+        date: purchaseDate,
+        note: String(note || "").trim(),
+        applyToInventory: true,
+      },
+    ],
   });
 
   return {
@@ -314,6 +326,8 @@ async function createPurchase({
     price: created.price,
     date,
     note: created.note,
+    inventoryApplied: outcome.applied,
+    ...(outcome.error ? { inventoryError: outcome.error.message } : {}),
   };
 }
 

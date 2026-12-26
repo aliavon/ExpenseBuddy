@@ -374,9 +374,13 @@ async function handleCallback(data, { api, sessions, chatId }) {
     resetDraft(session, { category: session.category, date: session.date });
     session.step = "done";
     sessions.set(chatId, session);
+    const stockNote = result.data.inventoryError
+      ? [`Stock was not updated: ${result.data.inventoryError}`, ""]
+      : [];
     return {
       text: [
         `Added ${result.data.itemName} · ${result.data.quantity} ${result.data.unit} · ${formatZloty(result.data.price)}`,
+        ...stockNote,
         "",
         "Add another purchase?",
       ].join("\n"),
