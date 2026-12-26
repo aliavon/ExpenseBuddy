@@ -68,8 +68,23 @@ async function createList({ familyId, userId, name }) {
   });
 }
 
+// A line needs a name, either its own or the one of the catalog item it points at. Checked for
+// the whole batch before anything is written.
+function assertBatchHasNames(items) {
+  for (const row of items) {
+    const ownName = row.nameSnapshot && String(row.nameSnapshot).trim();
+    if (!ownName && !row.itemId) {
+      throw new DomainError(
+        ERROR_CODES.VALIDATION_ERROR,
+        "A shopping list line needs a name or an item"
+      );
+    }
+  }
+}
+
 async function addItems({ familyId, items }) {
   const famOid = toObjectId(familyId);
+  assertBatchHasNames(items);
 
   return withTransaction(async (session) => {
     const results = [];
@@ -132,9 +147,10 @@ async function populateFromLowStock({
     const lowStocks = await listLowStock(famOid);
 
     for (const stock of lowStocks) {
-      const item = await Item.findOne({ _id: stock.itemId, familyId: famOid }).session(
-        session
-      );
+      const item = await Item.findOne({
+        _id: stock.itemId,
+        familyId: famOid,
+      }).session(session);
       const nameSnapshot = item ? item.name : "Item";
       const qty = suggestedQuantityFromLowStock(
         stock.currentQuantity,
@@ -204,11 +220,12 @@ async function deleteList({ familyId, id }) {
       allowArchived: true,
     });
     const listOid = toObjectId(id);
-    await ShoppingListItem.deleteMany({ shoppingListId: listOid }, { session });
+    // the list first: a line without a list is an orphan, a list without lines is only empty
     await ShoppingList.deleteOne(
       { _id: listOid, familyId: famOid },
       { session }
     );
+    await ShoppingListItem.deleteMany({ shoppingListId: listOid }, { session });
     return true;
   });
 }
@@ -299,7 +316,10 @@ async function updateItems({ familyId, userId, updates }) {
 
 async function deleteItems({ familyId, ids }) {
   const famOid = toObjectId(familyId);
-  const oids = ids.map((x) => toObjectId(x));
+  // a repeated id is one line, not a missing one
+  const oids = [...new Set(ids.map((x) => toObjectId(x).toString()))].map((x) =>
+    toObjectId(x)
+  );
 
   return withTransaction(async (session) => {
     const lines = await ShoppingListItem.find({ _id: { $in: oids } }).session(

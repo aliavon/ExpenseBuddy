@@ -7,11 +7,16 @@ const ERROR_CODES = require("../../../../constants/errorCodes");
 // Mock dependencies
 jest.mock("../../../../database/schemas");
 jest.mock("../../../../auth/emailService");
+// the transaction body runs against the mocked models
+jest.mock("../../../../database/withTransaction", () =>
+  jest.fn(async (fn) => fn({ fake: "session" }))
+);
 
 describe("respondToJoinRequest", () => {
   let mockContext;
   let mockArgs;
   let mockJoinRequest;
+  let finalRequest;
   let consoleErrorSpy;
   let consoleLogSpy;
   let consoleWarnSpy;
@@ -59,25 +64,20 @@ describe("respondToJoinRequest", () => {
       }
     };
 
-    // Working mocks
+    // Working mocks: findById reads the request; the claimed document is populated after the
+    // update
+    finalRequest = { ...mockJoinRequest, status: "APPROVED" };
     FamilyJoinRequest.findById = jest.fn().mockReturnValue({
       populate: jest.fn().mockReturnValue({
         populate: jest.fn().mockResolvedValue(mockJoinRequest)
       })
     });
 
-    FamilyJoinRequest.findByIdAndUpdate = jest.fn().mockReturnValue({
-      populate: jest.fn().mockReturnValue({
-        populate: jest.fn().mockReturnValue({
-          populate: jest.fn().mockResolvedValue({
-            ...mockJoinRequest,
-            status: "APPROVED"
-          })
-        })
-      })
+    FamilyJoinRequest.findOneAndUpdate = jest.fn().mockResolvedValue({
+      populate: jest.fn().mockImplementation(async () => finalRequest)
     });
-
-    User.findByIdAndUpdate = jest.fn().mockResolvedValue({});
+    FamilyJoinRequest.updateOne = jest.fn().mockResolvedValue({});
+    User.updateOne = jest.fn().mockResolvedValue({ matchedCount: 1 });
     User.findById = jest.fn().mockReturnValue({
       select: jest.fn().mockResolvedValue({
         firstName: "John",
@@ -119,10 +119,16 @@ describe("respondToJoinRequest", () => {
     it("should add user to family when approved", async () => {
       await respondToJoinRequest(null, mockArgs, mockContext);
 
-      expect(User.findByIdAndUpdate).toHaveBeenCalledWith("user123", {
-        familyId: "family123",
-        roleInFamily: "MEMBER"
-      });
+      expect(FamilyJoinRequest.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: "request123", status: "PENDING", isActive: true },
+        expect.objectContaining({ status: "APPROVED" }),
+        expect.objectContaining({ new: true })
+      );
+      expect(User.updateOne).toHaveBeenCalledWith(
+        { _id: "user123", familyId: null },
+        { familyId: "family123", roleInFamily: "MEMBER" },
+        expect.any(Object)
+      );
     });
 
     it("should send email notification", async () => {
@@ -135,10 +141,7 @@ describe("respondToJoinRequest", () => {
   describe("successful rejection", () => {
     beforeEach(() => {
       mockArgs.input.response = "REJECT";
-      FamilyJoinRequest.findByIdAndUpdate().populate().populate().populate.mockResolvedValue({
-        ...mockJoinRequest,
-        status: "REJECTED"
-      });
+      finalRequest = { ...mockJoinRequest, status: "REJECTED" };
     });
 
     it("should reject join request", async () => {
@@ -150,7 +153,7 @@ describe("respondToJoinRequest", () => {
     it("should not add user to family when rejected", async () => {
       await respondToJoinRequest(null, mockArgs, mockContext);
 
-      expect(User.findByIdAndUpdate).not.toHaveBeenCalled();
+      expect(User.updateOne).not.toHaveBeenCalled();
     });
   });
 

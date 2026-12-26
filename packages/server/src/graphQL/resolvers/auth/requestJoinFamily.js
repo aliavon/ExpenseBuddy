@@ -52,7 +52,40 @@ async function requestJoinFamily(parent, args, context) {
       });
     }
 
-    // Send email to family owner
+    const duplicate = () =>
+      new GraphQLError("You already have a pending request for this family", {
+        extensions: { code: ERROR_CODES.DUPLICATE_FAMILY_REQUEST },
+      });
+
+    const existingRequest = await FamilyJoinRequest.findOne({
+      userId: auth.user._id,
+      familyId: familyId,
+      status: "PENDING",
+      isActive: true,
+    });
+    if (existingRequest) {
+      throw duplicate();
+    }
+
+    // The request is stored before the owner is told: a second request that loses the race on
+    // the partial unique index (userId, familyId, PENDING) is refused here, so it sends no mail.
+    try {
+      await FamilyJoinRequest.create({
+        userId: auth.user._id,
+        familyId: familyId,
+        ownerId: family.ownerId._id,
+        status: "PENDING",
+        message: "", // Can be extended to accept message from args
+        requestedAt: new Date(),
+        isActive: true,
+      });
+    } catch (createError) {
+      if (createError.code === 11000) {
+        throw duplicate();
+      }
+      throw createError;
+    }
+
     try {
       await sendFamilyJoinRequestEmail(
         family.ownerId.email,
@@ -64,34 +97,6 @@ async function requestJoinFamily(parent, args, context) {
       console.warn("Failed to send join request email:", emailError.message);
       // Don't fail the mutation if email fails - the request is still valid
     }
-
-    // Check if there's already a pending request for this user+family combination
-    const existingRequest = await FamilyJoinRequest.findOne({
-      userId: auth.user._id,
-      familyId: familyId,
-      status: "PENDING",
-      isActive: true,
-    });
-
-    if (existingRequest) {
-      throw new GraphQLError(
-        "You already have a pending request for this family",
-        {
-          extensions: { code: ERROR_CODES.DUPLICATE_FAMILY_REQUEST },
-        }
-      );
-    }
-
-    // Create the join request record
-    await FamilyJoinRequest.create({
-      userId: auth.user._id,
-      familyId: familyId,
-      ownerId: family.ownerId._id,
-      status: "PENDING",
-      message: "", // Can be extended to accept message from args
-      requestedAt: new Date(),
-      isActive: true,
-    });
 
     return true;
   } catch (error) {

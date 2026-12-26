@@ -6,6 +6,7 @@ const {
 } = require("../../../auth/familyRole");
 const { FamilyJoinRequest, User } = require("../../../database/schemas");
 const { sendFamilyJoinResponseEmail } = require("../../../auth/emailService");
+const withTransaction = require("../../../database/withTransaction");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
@@ -59,27 +60,59 @@ async function respondToJoinRequest(parent, args, context) {
     const newStatus = response === "APPROVE" ? "APPROVED" : "REJECTED";
     const now = new Date();
 
-    // Update the join request
-    const updatedRequest = await FamilyJoinRequest.findByIdAndUpdate(
-      requestId,
-      {
-        status: newStatus,
-        respondedAt: now,
-        responseMessage: message,
-      },
-      { new: true }
-    )
-      .populate("userId", "firstName lastName email")
-      .populate("familyId", "name description")
-      .populate("ownerId", "firstName lastName email");
+    // The status check above only reads. The request is claimed by an update that matches
+    // PENDING, and the user is moved only while they have no family, in one transaction: two
+    // simultaneous approvals change the membership once, and nobody is pulled out of the family
+    // they joined meanwhile.
+    const { outcome, claimed } = await withTransaction(async (session) => {
+      const claimed = await FamilyJoinRequest.findOneAndUpdate(
+        { _id: requestId, status: "PENDING", isActive: true },
+        { status: newStatus, respondedAt: now, responseMessage: message },
+        { new: true, session }
+      );
+      if (!claimed) {
+        return { outcome: "processed" };
+      }
+      if (response !== "APPROVE") {
+        return { outcome: "done", claimed };
+      }
 
-    // If approved, add user to the family
-    if (response === "APPROVE") {
-      await User.findByIdAndUpdate(
-        joinRequest.userId._id,
-        joinedAs(joinRequest.familyId._id, FAMILY_ROLES.MEMBER)
+      const moved = await User.updateOne(
+        { _id: joinRequest.userId._id, familyId: null },
+        joinedAs(joinRequest.familyId._id, FAMILY_ROLES.MEMBER),
+        { session }
+      );
+      if (moved.matchedCount === 0) {
+        await FamilyJoinRequest.updateOne(
+          { _id: requestId },
+          {
+            status: "CANCELLED",
+            responseMessage: "The user already belongs to a family",
+          },
+          { session }
+        );
+        return { outcome: "taken" };
+      }
+      return { outcome: "done", claimed };
+    });
+
+    if (outcome === "processed") {
+      throw new GraphQLError("Join request has already been responded to", {
+        extensions: { code: ERROR_CODES.REQUEST_ALREADY_PROCESSED },
+      });
+    }
+    if (outcome === "taken") {
+      throw new GraphQLError(
+        "The user already belongs to a family; the request was cancelled",
+        { extensions: { code: ERROR_CODES.USER_ALREADY_IN_FAMILY } }
       );
     }
+
+    const updatedRequest = await claimed.populate([
+      { path: "userId", select: "firstName lastName email" },
+      { path: "familyId", select: "name description" },
+      { path: "ownerId", select: "firstName lastName email" },
+    ]);
 
     // Send notification email to the user about the response
     try {
