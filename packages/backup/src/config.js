@@ -48,6 +48,11 @@ function getConfig(env = process.env) {
     );
   }
 
+  const retention = env.BACKUP_RETENTION || 'on';
+  if (retention !== 'on' && retention !== 'off') {
+    problems.push(`BACKUP_RETENTION must be "on" or "off", got: ${retention}`);
+  }
+
   const schedule = env.BACKUP_SCHEDULE || DEFAULT_SCHEDULE;
   if (!cron.validate(schedule)) {
     problems.push(`BACKUP_SCHEDULE is not a valid cron expression: ${schedule}`);
@@ -62,6 +67,7 @@ function getConfig(env = process.env) {
     databaseName,
     schedule,
     encryptionKey,
+    retentionEnabled: retention === 'on',
     ...getDriveConfig(env),
   };
 }

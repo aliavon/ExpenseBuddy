@@ -116,6 +116,7 @@ services:
       - BACKUP_DRIVE_FOLDER=${BACKUP_DRIVE_FOLDER:-}
       - BACKUP_DRIVE_FOLDER_ID=${BACKUP_DRIVE_FOLDER_ID:-}
       - BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY:-}
+      - BACKUP_RETENTION=${BACKUP_RETENTION:-}
       - GOOGLE_CREDENTIALS_PATH=/run/secrets/backup/credentials.json
       - BACKUP_SAFETY_DUMP_DIR=/usr/src/app/safety-dumps
     volumes:

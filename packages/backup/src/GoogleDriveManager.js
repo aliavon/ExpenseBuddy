@@ -90,13 +90,28 @@ class GoogleDriveManager {
     }
   }
 
+  // Follows nextPageToken: the API returns at most one page (up to 1000 files) per call,
+  // and a backup every few minutes passes that quickly.
   async listBackups(drive, folderId) {
-    const response = await drive.files.list({
-      q: `'${escapeQueryValue(folderId)}' in parents and trashed = false`,
-      fields: 'files(id, name, createdTime, size)',
-      orderBy: 'createdTime desc'
-    });
-    return response.data.files || [];
+    const backups = [];
+    let pageToken;
+    do {
+      const response = await drive.files.list({
+        q: `'${escapeQueryValue(folderId)}' in parents and trashed = false`,
+        fields: 'nextPageToken, files(id, name, createdTime, size)',
+        orderBy: 'createdTime desc',
+        pageSize: 1000,
+        pageToken,
+      });
+      backups.push(...(response.data.files || []));
+      pageToken = response.data.nextPageToken;
+    } while (pageToken);
+    return backups;
+  }
+
+  // Moves the file to the Drive trash, where it stays recoverable; nothing is deleted for good.
+  async trashBackup(drive, fileId) {
+    await drive.files.update({ fileId, requestBody: { trashed: true } });
   }
 
   async downloadFile(drive, fileId, outputPath) {
