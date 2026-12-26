@@ -134,6 +134,37 @@ userSchema.pre("save", async function (next) {
   }
 });
 
+const BCRYPT_HASH = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+
+// Update queries skip pre("save"). A value that already is a bcrypt hash (the reset and change
+// password flows write one) is kept, anything else is hashed. bulkWrite and replace
+// operations bypass these hooks.
+async function hashPasswordInUpdate(next) {
+  try {
+    const update = this.getUpdate();
+    if (!update || Array.isArray(update)) return next();
+
+    const saltRounds = parseInt(process.env.BCRYPT_ROUNDS) || 12;
+    for (const target of [update, update.$set, update.$setOnInsert]) {
+      if (
+        target &&
+        typeof target.password === "string" &&
+        !BCRYPT_HASH.test(target.password)
+      ) {
+        target.password = await bcrypt.hash(target.password, saltRounds);
+      }
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+userSchema.pre(
+  ["findOneAndUpdate", "updateOne", "updateMany"],
+  hashPasswordInUpdate
+);
+
 // Method to compare password
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);

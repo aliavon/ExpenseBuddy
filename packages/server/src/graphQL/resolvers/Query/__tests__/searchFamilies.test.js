@@ -217,7 +217,7 @@ describe("searchFamilies resolver", () => {
       await searchFamilies(null, { searchTerm: specialTerm }, mockContext);
 
       expect(Family.find).toHaveBeenCalledWith({
-        name: { $regex: specialTerm, $options: "i" },
+        name: { $regex: "test\\.family\\+name\\*", $options: "i" },
         isActive: true
       });
     });
@@ -372,15 +372,12 @@ describe("searchFamilies resolver", () => {
       expect(result[0].memberCount).toBe(0);
     });
 
-    it("should handle very long search terms", async () => {
-      const longTerm = "a".repeat(1000);
-      
-      await searchFamilies(null, { searchTerm: longTerm }, mockContext);
-
-      expect(Family.find).toHaveBeenCalledWith({
-        name: { $regex: longTerm, $options: "i" },
-        isActive: true
-      });
+    it("should reject search terms over the length cap", async () => {
+      Family.find.mockClear();
+      await expect(
+        searchFamilies(null, { searchTerm: "a".repeat(101) }, mockContext)
+      ).rejects.toMatchObject({ extensions: { code: "VALIDATION_ERROR" } });
+      expect(Family.find).not.toHaveBeenCalled();
     });
 
     it("should handle families with ObjectId _id", async () => {
