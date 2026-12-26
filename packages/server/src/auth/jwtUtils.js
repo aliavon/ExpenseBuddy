@@ -51,6 +51,9 @@ function generateRefreshToken(payload) {
     REFRESH_TOKEN_SECRET,
     {
       expiresIn: REFRESH_TOKEN_EXPIRY,
+      // Rotation revokes the presented token; without an id, a token issued in the same second
+      // as the one it replaces is the same string and is revoked with it
+      jwtid: crypto.randomUUID(),
       issuer: "expense-buddy",
       audience: "expense-buddy-app",
     }

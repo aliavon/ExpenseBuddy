@@ -5,6 +5,7 @@ const {
   generateRefreshToken,
 } = require("../../../auth/jwtUtils");
 const { buildTokenPayload } = require("../../../auth/tokenPayload");
+const { setRefreshCookie } = require("../../../auth/refreshCookie");
 const {
   assertNotLimited,
   recordFailure,
@@ -84,9 +85,13 @@ async function login(parent, args, context) {
     familyId: user.familyId ? user.familyId._id : null,
   };
 
+  // the refresh token travels as an httpOnly cookie; the body carries it only when there is no
+  // response to set a cookie on
+  const delivered = setRefreshCookie(context, refreshToken);
+
   return {
     accessToken,
-    refreshToken,
+    refreshToken: delivered ? null : refreshToken,
     user: userForResponse,
   };
 }

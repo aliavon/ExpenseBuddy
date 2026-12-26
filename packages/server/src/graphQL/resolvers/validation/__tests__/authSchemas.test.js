@@ -187,8 +187,13 @@ describe("Authentication Validation Schemas", () => {
       expect(error).toBeUndefined();
     });
 
-    it("should reject missing token", () => {
+    it("should accept a missing token: the refresh cookie is used then", () => {
       const { error } = refreshTokenSchema.validate({});
+      expect(error).toBeUndefined();
+    });
+
+    it("should reject a token that is not a string", () => {
+      const { error } = refreshTokenSchema.validate({ token: 42 });
       expect(error).toBeDefined();
       expect(error.details[0].path).toEqual(["token"]);
     });

@@ -12,12 +12,13 @@ const logger = require("../logger");
 const { enhanceContextWithAuth } = require("../auth");
 const { isProduction } = require("../config");
 const { corsFor, useHardening, clientAddress } = require("./security");
+const { useRefreshCookie } = require("../auth/refreshCookie");
 
 module.exports = createYoga({
   cors: corsFor,
   // the GraphiQL playground is a development tool
   graphiql: () => !isProduction(),
-  plugins: [useHardening()],
+  plugins: [useHardening(), useRefreshCookie()],
   context: async (params) => {
     const baseContext = {
       schemas,

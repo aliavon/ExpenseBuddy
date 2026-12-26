@@ -6,6 +6,11 @@ const {
 } = require("../../../auth/jwtUtils");
 const { buildTokenPayload } = require("../../../auth/tokenPayload");
 const {
+  readRefreshToken,
+  setRefreshCookie,
+  clearRefreshCookie,
+} = require("../../../auth/refreshCookie");
+const {
   isTokenBlacklisted,
   blacklistToken,
 } = require("../../../auth/redisClient");
@@ -15,11 +20,26 @@ const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
 /**
- * Refresh access token using refresh token
+ * Refresh access token using refresh token: the httpOnly cookie, or the `token` argument when a
+ * caller has no cookie jar. A refresh token that is refused is cleared from the browser so it is
+ * not sent again.
  */
-async function refreshToken(parent, args) {
-  const { token } = args;
+async function refreshToken(parent, args, context) {
+  try {
+    return await rotate(args?.token || readRefreshToken(context), context);
+  } catch (error) {
+    const code = error?.extensions?.code;
+    if (
+      code === ERROR_CODES.INVALID_REFRESH_TOKEN ||
+      code === ERROR_CODES.TOKEN_REVOKED
+    ) {
+      clearRefreshCookie(context);
+    }
+    throw error;
+  }
+}
 
+async function rotate(token, context) {
   if (!token) {
     throw new GraphQLError("Refresh token is required", {
       extensions: { code: ERROR_CODES.MISSING_REFRESH_TOKEN },
@@ -78,9 +98,11 @@ async function refreshToken(parent, args) {
   const userPlain =
     typeof user.toObject === "function" ? user.toObject() : user;
 
+  const delivered = setRefreshCookie(context, newRefreshToken);
+
   return {
     accessToken: newAccessToken,
-    refreshToken: newRefreshToken,
+    refreshToken: delivered ? null : newRefreshToken,
     user: {
       ...userPlain,
       id: String(user._id),

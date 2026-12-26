@@ -7,7 +7,9 @@ module.exports = `
   # AuthPayload is returned by authentication mutations (login, register, refreshToken)
   type AuthPayload {
     accessToken: String!
-    refreshToken: String!
+    # null when the server delivered the refresh token as an httpOnly cookie, which it does for
+    # every request that comes through the HTTP server
+    refreshToken: String
     user: User!
   }
 
@@ -119,7 +121,7 @@ module.exports = `
     login(input: LoginInput!): AuthPayload!
     
     # Refresh access token using refresh token
-    refreshToken(token: String!): AuthPayload!
+    refreshToken(token: String): AuthPayload!
     
     # Logout current user: blacklists the access token and, when given, the refresh token
     logout(refreshToken: String): Boolean!

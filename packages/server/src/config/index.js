@@ -12,6 +12,15 @@ const mongooseConfig = {
 };
 
 // Read on every call so a changed environment takes effect without reloading the module.
+// COOKIE_SECURE=true|false forces the Secure flag of the refresh cookie; anything else leaves it
+// to the request (Secure when it came over HTTPS).
+function getCookieSecure() {
+  const value = (process.env.COOKIE_SECURE || "").trim().toLowerCase();
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return null;
+}
+
 function getSystemAdminEmails() {
   return (process.env.SYSTEM_ADMIN_EMAILS || "")
     .split(",")
@@ -83,6 +92,7 @@ module.exports = {
   getRateLimits,
   isProduction,
   trustsProxy,
+  getCookieSecure,
   getSystemAdminEmails,
   APP_CLIENT_PORT: process.env.APP_CLIENT_PORT,
   APP_SERVER_PORT: process.env.APP_SERVER_PORT || 8000,

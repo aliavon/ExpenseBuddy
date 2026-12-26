@@ -1,20 +1,24 @@
 const { GraphQLError } = require("graphql");
 const { verifyRefreshToken } = require("../../../auth/jwtUtils");
 const { blacklistToken } = require("../../../auth/redisClient");
+const {
+  readRefreshToken,
+  clearRefreshCookie,
+} = require("../../../auth/refreshCookie");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
 /**
- * Logout: blacklists the access token of this request and, when the client
- * sends it, the refresh token of the same user.
+ * Logout: blacklists the access token of this request and the refresh token of the same user
+ * (the httpOnly cookie, or the argument), and clears the cookie. A request whose access token
+ * has already expired can still end its session by presenting a valid refresh token.
  */
 async function logout(parent, args, context) {
   const { auth } = context;
+  const refreshToken = args?.refreshToken || readRefreshToken(context);
 
   if (!auth || !auth.isAuthenticated) {
-    throw new GraphQLError("Authentication required", {
-      extensions: { code: ERROR_CODES.UNAUTHENTICATED },
-    });
+    return logoutWithRefreshTokenOnly(refreshToken, context);
   }
 
   // the auth context already extracted and verified the bearer token; the raw
@@ -28,7 +32,8 @@ async function logout(parent, args, context) {
 
   try {
     await blacklistToken(token, "user_logout");
-    await revokeRefreshToken(args?.refreshToken, auth.user);
+    await revokeRefreshToken(refreshToken, auth.user);
+    clearRefreshCookie(context);
     return true;
   } catch (error) {
     console.error("Failed to blacklist token during logout:", error);
@@ -36,6 +41,25 @@ async function logout(parent, args, context) {
       extensions: { code: ERROR_CODES.LOGOUT_FAILED },
     });
   }
+}
+
+async function logoutWithRefreshTokenOnly(refreshToken, context) {
+  let payload = null;
+  if (refreshToken) {
+    try {
+      payload = verifyRefreshToken(refreshToken);
+    } catch (error) {
+      payload = null;
+    }
+  }
+  clearRefreshCookie(context);
+  if (!payload) {
+    throw new GraphQLError("Authentication required", {
+      extensions: { code: ERROR_CODES.UNAUTHENTICATED },
+    });
+  }
+  await blacklistToken(refreshToken, "user_logout");
+  return true;
 }
 
 // A refresh token that is invalid or belongs to someone else is ignored: the
