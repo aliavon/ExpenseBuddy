@@ -1,80 +1,63 @@
-const fs = require("fs");
-const path = require("path");
+const path = require('path');
 const GoogleDriveManager = require('./src/GoogleDriveManager');
 const DatabaseManager = require('./src/DatabaseManager');
-const { getDriveConfig } = require('./src/config');
+const { getConfig } = require('./src/config');
+const { restoreBackup } = require('./src/restoreService');
 
-async function restore(backupFileName) {
-  if (!backupFileName) {
-    console.error('Usage: node restore.js <backup-file-name>');
-    console.error('Example: node restore.js a1b2c3d4e5f6...json');
-    process.exit(1);
+const USAGE = [
+  'Usage: node restore.js <backup-file-name> [--yes] [--dry-run]',
+  '       node restore.js --from-file <path> [--yes] [--dry-run]',
+  '',
+  '  --dry-run   show what the backup contains and change nothing',
+  '  --yes       confirm: write a safety dump, then replace ALL collections',
+  '  --from-file restore a local file (for example a safety dump) instead of Drive',
+].join('\n');
+
+function parseArgs(argv) {
+  const options = { confirm: false, dryRun: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--yes') options.confirm = true;
+    else if (arg === '--dry-run') options.dryRun = true;
+    else if (arg === '--from-file') options.localFile = argv[++i];
+    else if (arg.startsWith('--')) return { error: `Unknown option ${arg}` };
+    else options.fileName = arg;
+  }
+  if (!options.fileName && !options.localFile) {
+    return { error: 'A backup file name or --from-file <path> is required' };
+  }
+  return options;
+}
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.error) {
+    console.error(options.error);
+    console.error(USAGE);
+    return 1;
   }
 
-  const tempFilePath = path.join(__dirname, 'temp-restore.json');
-  let tempFileExists = false;
-
   try {
-    const driveConfig = getDriveConfig();
-    const googleDriveManager = new GoogleDriveManager(driveConfig);
-    const databaseManager = new DatabaseManager();
-
-    const { drive, folderId } = await googleDriveManager.connect(driveConfig);
-
-    // Find file by name
-    const fileData = await googleDriveManager.getFileData(drive, backupFileName, folderId);
-
-    if (!fileData) {
-      console.error(`Backup file "${backupFileName}" not found!`);
-      console.log('Use "node list-backups.js" to see available backups.');
-      process.exit(1);
-    }
-
-    console.log(`Found backup: ${fileData.name}`);
-    console.log(`Downloading...`);
-
-    // Download file
-    await googleDriveManager.downloadFile(drive, fileData.id, tempFilePath);
-    tempFileExists = true;
-    console.log('Downloaded to temporary file');
-
-    // Read and restore (wait until file is fully on disk)
-    const stats = fs.statSync(tempFilePath);
-    if (!stats.size) {
-      throw new Error('Downloaded backup file is empty');
-    }
-    console.log(`Downloaded ${stats.size} bytes`);
-
-    const backupData = fs.readFileSync(tempFilePath, 'utf8');
-    console.log('Restoring to database...');
-
-    await databaseManager.restoreFromBackup(backupData);
-
-    // Cleanup
-    if (tempFileExists && fs.existsSync(tempFilePath)) {
-      fs.unlinkSync(tempFilePath);
-      console.log('Temporary file removed');
-    }
-    console.log('Restore completed successfully!');
+    const config = getConfig();
+    const result = await restoreBackup({
+      ...options,
+      config,
+      googleDriveManager: new GoogleDriveManager(config),
+      databaseManager: new DatabaseManager({
+        mongoUri: config.mongoUri,
+        databaseName: config.databaseName,
+      }),
+      safetyDumpDir:
+        process.env.BACKUP_SAFETY_DUMP_DIR || path.join(__dirname, 'safety-dumps'),
+    });
+    if (result.status === 'restored') console.log('Restore completed successfully!');
+    return result.status === 'needs-confirmation' ? 1 : 0;
   } catch (error) {
-    console.error("Error:", error.message);
-    if (error.stack) {
-      console.error(error.stack);
-    }
-
-    // Cleanup on error
-    if (tempFileExists && fs.existsSync(tempFilePath)) {
-      try {
-        fs.unlinkSync(tempFilePath);
-        console.log('Temporary file removed');
-      } catch (cleanupError) {
-        console.error('Failed to remove temporary file:', cleanupError.message);
-      }
-    }
-
-    process.exit(1);
+    console.error('Error:', error.message);
+    return 1;
   }
 }
 
-const backupFileName = process.argv[2];
-restore(backupFileName);
+main().then((code) => {
+  process.exitCode = code;
+});
