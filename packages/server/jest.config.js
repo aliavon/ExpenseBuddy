@@ -1,5 +1,7 @@
 module.exports = {
   testEnvironment: "node",
+  // every worker starts its own MongoDB replica set; one per core exhausts memory on a big machine
+  maxWorkers: 4,
   setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
   testMatch: ["**/__tests__/**/*.test.js"],
   collectCoverageFrom: [
