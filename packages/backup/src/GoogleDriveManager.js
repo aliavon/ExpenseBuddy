@@ -66,18 +66,28 @@ class GoogleDriveManager {
       name: fileHashName,
       parents: [folderId],
     };
+    const body = fs.createReadStream(filePath);
     const media = {
       mimeType: "application/octet-stream",
-      body: fs.createReadStream(filePath),
+      body,
     };
 
-    const response = await drive.files.create({
-      resource: fileMetadata,
-      media: media,
-      fields: "id",
-    });
-    console.log("File uploaded successfully! File ID:", response.data.id);
-    return response.data.id;
+    try {
+      const response = await drive.files.create({
+        resource: fileMetadata,
+        media: media,
+        fields: "id",
+      });
+      console.log("File uploaded successfully! File ID:", response.data.id);
+      return response.data.id;
+    } finally {
+      // A create() that fails before reading leaves the stream open; the caller then
+      // deletes the file and the stream's late open error would crash the process.
+      body.destroy();
+      if (!body.closed) {
+        await new Promise((resolve) => body.once('close', resolve));
+      }
+    }
   }
 
   async listBackups(drive, folderId) {
