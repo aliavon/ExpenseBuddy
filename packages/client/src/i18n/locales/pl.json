@@ -171,6 +171,7 @@
       "inventoryHint": "Dodaj do zapasów: księguje tę pozycję w rodzinnym zapasie danego produktu. Jednostka musi zgadzać się z jednostką zapasu, w przeciwnym razie serwer odrzuci pozycję.",
       "parsed": "Plik wczytano i przetworzono w {{seconds}} s",
       "saved": "Zakupy zostały zapisane!",
+      "itemNotFound": "Nie udało się znaleźć ani utworzyć produktu \"{{name}}\" w kategorii \"{{category}}\". Nic nie zapisano.",
       "categoriesPopulated": "Kategorie uzupełnione!",
       "categoriesPopulatedCount": "Uzupełnione kategorie: {{found}}",
       "remove": "Usuń wiersz"

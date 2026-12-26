@@ -171,6 +171,7 @@
       "inventoryHint": "Add to inventory: posts this line to family stock for that item. Unit must match the stock unit or the server rejects the line.",
       "parsed": "File loaded and parsed in {{seconds}} seconds",
       "saved": "Purchases saved successfully!",
+      "itemNotFound": "Could not find or create the item \"{{name}}\" in category \"{{category}}\". Nothing was saved.",
       "categoriesPopulated": "Categories populated!",
       "categoriesPopulatedCount": "{{found}} Categories populated!",
       "remove": "Remove row"

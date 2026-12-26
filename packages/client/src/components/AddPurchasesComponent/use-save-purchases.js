@@ -4,6 +4,12 @@ import { toaster } from 'baseui/toast';
 import { useTranslation } from 'react-i18next';
 
 import { ADD_PURCHASES_QUERY, GET_ITEMS_BY_NAMES_QUERY, ADD_ITEMS_MUTATION } from '../../gql';
+import {
+  indexItems,
+  missingItems,
+  withItemIds,
+  ItemNotFoundError,
+} from './utils/item-matching';
 
 export const useSavePurchases = () => {
   const { t } = useTranslation();
@@ -12,49 +18,35 @@ export const useSavePurchases = () => {
   const [addItems] = useMutation(ADD_ITEMS_MUTATION);
   const [getItems] = useLazyQuery(GET_ITEMS_BY_NAMES_QUERY);
 
+  // Resolves true when the purchases were saved and false when they were not (the reason is
+  // shown in a toast), so the caller keeps the rows the user typed after a failure.
   const savePurchases = useCallback(async ({ purchases }) => {
     try {
       setLoading(true);
 
-      const uniqueItemsMap = {};
-      purchases.forEach(({ name, category }) => {
-        if (!uniqueItemsMap[name]) {
-          uniqueItemsMap[name] = {
-            name,
-            category,
-          };
-        }
-      });
+      const names = [...new Set(purchases.map(({ name }) => name))];
+      // network-only: a cached answer from an earlier save would not list items created since
+      const { data } = await getItems({ variables: { names }, fetchPolicy: 'network-only' });
+      const itemsByKey = indexItems(data?.items);
 
-      const names = Object.keys(uniqueItemsMap);
-      const { data } = await getItems({ variables: { names } });
-      let items = [...(data?.items || [])];
-
-      const itemsToCreate = Object.values(uniqueItemsMap).filter(item1 =>
-        !data?.items.some(item2 =>
-          item2.name === item1.name && item2.category === item1.category
-        )
-      );
+      const itemsToCreate = missingItems(purchases, itemsByKey);
       if (itemsToCreate.length) {
         const res = await addItems({ variables: { items: itemsToCreate } });
-        items = [...items, ...(res?.data?.addItems || [])];
+        indexItems(res?.data?.addItems).forEach((item, key) => itemsByKey.set(key, item));
       }
 
-      const itemsMap = items.reduce((map, obj) => ({
-        ...map,
-        [obj.name]: obj,
-      }), {});
-
-      const purchasesToCreate = purchases.map(({ name, category: _, ...rest }) => ({
-        ...rest,
-        itemId: itemsMap[name].id,
-      }));
+      const purchasesToCreate = withItemIds(purchases, itemsByKey);
 
       await addPurchases({ variables: { purchases: purchasesToCreate } });
       toaster.positive(t('purchases.add.saved'), { autoHideDuration: 3000 });
+      return true;
     } catch (error) {
-      toaster.negative(error.message, { autoHideDuration: 3000 });
+      const message = error instanceof ItemNotFoundError
+        ? t('purchases.add.itemNotFound', { name: error.itemName, category: error.category })
+        : error.message;
+      toaster.negative(message, { autoHideDuration: 5000 });
       console.error('Error saving purchases:', error);
+      return false;
     } finally {
       setLoading(false);
     }
