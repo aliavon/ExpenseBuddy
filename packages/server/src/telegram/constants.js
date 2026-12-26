@@ -14,14 +14,20 @@ const MAX_BODY_BYTES = 4096;
 
 function getLinkTtlSeconds() {
   const parsed = parseInt(process.env.TELEGRAM_LINK_TTL_SECONDS, 10);
-  if (Number.isFinite(parsed) && parsed >= MIN_TTL_SECONDS && parsed <= MAX_TTL_SECONDS) {
+  if (
+    Number.isFinite(parsed) &&
+    parsed >= MIN_TTL_SECONDS &&
+    parsed <= MAX_TTL_SECONDS
+  ) {
     return parsed;
   }
   return DEFAULT_TTL_SECONDS;
 }
 
 function getBotUsername() {
-  const raw = (process.env.TELEGRAM_BOT_USERNAME || "").trim().replace(/^@/, "");
+  const raw = (process.env.TELEGRAM_BOT_USERNAME || "")
+    .trim()
+    .replace(/^@/, "");
   if (!BOT_USERNAME_PATTERN.test(raw)) {
     return null;
   }
@@ -34,6 +40,19 @@ function getBotSecret() {
     return null;
   }
   return secret;
+}
+
+// The previous secret is accepted next to the current one for the time a rotation takes: set
+// the new value as TELEGRAM_BOT_SECRET, the old one as TELEGRAM_BOT_SECRET_PREVIOUS, restart the
+// bot with the new one, then drop the old one.
+function getBotSecrets() {
+  return [
+    process.env.TELEGRAM_BOT_SECRET,
+    process.env.TELEGRAM_BOT_SECRET_PREVIOUS,
+  ].filter(
+    (secret) =>
+      typeof secret === "string" && secret.length >= MIN_BOT_SECRET_LENGTH
+  );
 }
 
 function isTelegramLinkingConfigured() {
@@ -71,6 +90,7 @@ module.exports = {
   getLinkTtlSeconds,
   getBotUsername,
   getBotSecret,
+  getBotSecrets,
   isTelegramLinkingConfigured,
   buildDeepLink,
   tokenKey,

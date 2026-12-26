@@ -14,6 +14,9 @@ const {
   createPurchase,
 } = require("./botService");
 const { INTERNAL_PATH_PREFIX, MAX_BODY_BYTES } = require("./constants");
+const { validateBody } = require("./schemas");
+const rateLimiter = require("../auth/rateLimiter");
+const { clientAddress } = require("../server/security");
 
 const ROUTES = {
   PREVIEW: `${INTERNAL_PATH_PREFIX}/link/preview`,
@@ -56,6 +59,28 @@ function sendError(res, httpStatus, code, message) {
     ok: false,
     error: { code, message },
   });
+}
+
+// Failed secrets are counted per address; once an address is over the limit it is answered 429
+// before its secret is even compared. The limiter lets everything through while Redis is down.
+async function throttleFailedSecrets(req) {
+  const who = { address: clientAddress({ req }) };
+  try {
+    await rateLimiter.assertNotLimited("telegramAuth", who);
+  } catch (error) {
+    if (error?.extensions?.code === ERROR_CODES.RATE_LIMITED) {
+      throw new TelegramLinkError(
+        ERROR_CODES.RATE_LIMITED,
+        "Too many attempts",
+        {
+          httpStatus: 429,
+          retryAfterSeconds: error.extensions.retryAfterSeconds,
+        }
+      );
+    }
+    throw error;
+  }
+  return who;
 }
 
 function readJsonBody(req, { maxBytes = MAX_BODY_BYTES } = {}) {
@@ -120,7 +145,28 @@ function readJsonBody(req, { maxBytes = MAX_BODY_BYTES } = {}) {
   });
 }
 
-async function dispatch(pathname, body) {
+function routeKey(pathname) {
+  return pathname.startsWith(`${INTERNAL_PATH_PREFIX}/`)
+    ? pathname.slice(INTERNAL_PATH_PREFIX.length + 1)
+    : null;
+}
+
+async function dispatch(pathname, rawBody) {
+  const known = Object.values(ROUTES).includes(pathname);
+  if (!known) {
+    throw new TelegramLinkError(
+      ERROR_CODES.TELEGRAM_LINK_INVALID,
+      "Not found",
+      { httpStatus: 404 }
+    );
+  }
+  const checked = validateBody(routeKey(pathname), rawBody);
+  if (!checked.ok) {
+    throw new TelegramLinkError(ERROR_CODES.VALIDATION_ERROR, checked.message, {
+      httpStatus: 400,
+    });
+  }
+  const body = checked.value;
   switch (pathname) {
     case ROUTES.PREVIEW:
       return previewLink(body.token);
@@ -166,8 +212,12 @@ async function handleInternalTelegramRequest(req, res) {
       return;
     }
 
+    const who = await throttleFailedSecrets(req);
     const auth = authorizeInternalRequest(req.headers || {});
     if (!auth.ok) {
+      if (auth.httpStatus === 401) {
+        await rateLimiter.recordFailure("telegramAuth", who);
+      }
       sendError(res, auth.httpStatus, auth.code, auth.message);
       return;
     }
@@ -177,6 +227,9 @@ async function handleInternalTelegramRequest(req, res) {
     sendJson(res, 200, { ok: true, data });
   } catch (error) {
     if (error instanceof TelegramLinkError) {
+      if (error.retryAfterSeconds) {
+        res.setHeader?.("Retry-After", String(error.retryAfterSeconds));
+      }
       sendError(res, error.httpStatus, error.code, error.message);
       return;
     }

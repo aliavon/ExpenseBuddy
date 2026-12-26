@@ -185,6 +185,7 @@ describe("rate limiting", () => {
         login: { perAddress: 10, perEmail: 10 },
         register: { perAddress: 10, perEmail: 3 },
         passwordReset: { perAddress: 10, perEmail: 3 },
+        telegramAuth: { perAddress: 10 },
       });
     });
   });

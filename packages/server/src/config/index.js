@@ -70,6 +70,10 @@ function getRateLimits() {
       perAddress: intFromEnv("RATE_LIMIT_RESET_PER_ADDRESS", 10),
       perEmail: intFromEnv("RATE_LIMIT_RESET_PER_EMAIL", 3),
     },
+    // wrong secrets presented to /internal/telegram, per address
+    telegramAuth: {
+      perAddress: intFromEnv("RATE_LIMIT_TELEGRAM_AUTH_PER_ADDRESS", 10),
+    },
   };
 }
 
