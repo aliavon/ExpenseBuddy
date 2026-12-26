@@ -1,0 +1,10 @@
+node_modules
+tests
+secrets
+safety-dumps
+credentials.json
+*.tmp
+.env
+.env.*
+README.md
+RETENTION.md

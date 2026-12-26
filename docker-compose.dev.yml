@@ -112,6 +112,15 @@ services:
         condition: service_healthy
     environment:
       - MONGO_URI=mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server?replicaSet=rs0
+      - BACKUP_SCHEDULE=${BACKUP_SCHEDULE:-}
+      - BACKUP_DRIVE_FOLDER=${BACKUP_DRIVE_FOLDER:-}
+      - BACKUP_DRIVE_FOLDER_ID=${BACKUP_DRIVE_FOLDER_ID:-}
+      - BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY:-}
+      - GOOGLE_CREDENTIALS_PATH=/run/secrets/backup/credentials.json
+      - BACKUP_SAFETY_DUMP_DIR=/usr/src/app/safety-dumps
+    volumes:
+      - ./packages/backup/secrets:/run/secrets/backup:ro
+      - ./packages/backup/safety-dumps:/usr/src/app/safety-dumps
 
   nginx-proxy:
     container_name: expense-buddy-proxy
