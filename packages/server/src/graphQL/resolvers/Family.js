@@ -1,5 +1,4 @@
 const { User } = require("../../database/schemas");
-const userLoader = require("../../loaders/userLoader");
 
 const Family = {
   id: (family) => {
@@ -9,12 +8,13 @@ const Family = {
   /**
    * Resolve family owner
    */
-  owner: async (family) => {
+  owner: async (family, _, { loaders: { userLoader } }) => {
     if (!family.ownerId) return null;
 
     try {
-      // Use userLoader for efficient batching
-      return await userLoader.load(family.ownerId.toString());
+      // myFamily populates ownerId, so it can be a user document and not an id
+      const ownerId = family.ownerId._id || family.ownerId;
+      return await userLoader.load(ownerId.toString());
     } catch (error) {
       console.error("Error loading family owner:", error);
       return null;
