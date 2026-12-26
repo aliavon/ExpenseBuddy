@@ -76,6 +76,9 @@
       "button": "Sign In",
       "buttonLoading": "Signing In...",
       "invalidCredentials": "Invalid email or password",
+      "passwordResetRequired": "This account needs a new password. Use \"Forgot your password?\" to set one.",
+      "tooManyAttempts": "Too many attempts. Try again in a few minutes.",
+      "loginFailed": "Could not sign in. Check your connection and try again.",
       "forgot": "Forgot your password?",
       "noAccount": "Don't have an account?",
       "createAccount": "Create Account"

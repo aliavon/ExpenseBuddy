@@ -206,7 +206,9 @@ export const AuthProvider = ({ children }) => {
         return true;
       } else {
         // Traditional login
-        await loginMutation({
+        // With onError set, Apollo resolves a failed mutation with { errors } instead of
+        // rejecting, so the result has to be checked or the caller thinks the login worked.
+        const result = await loginMutation({
           variables: {
             input: {
               email,
@@ -214,6 +216,9 @@ export const AuthProvider = ({ children }) => {
             },
           },
         });
+        if (result?.errors || !result?.data?.login) {
+          throw result?.errors || new Error('Login failed');
+        }
 
         // ME_QUERY will automatically run when onCompleted sets hasValidToken to true
         return true;

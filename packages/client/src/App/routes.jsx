@@ -52,31 +52,31 @@ const RootRoutes = () => {
       <Routes>
         {/* Public routes - Auth */}
         <Route
-          path="/login"
+          path={routes.login}
           element={<LoginPage />}
         />
         <Route
-          path="/auth/login"
+          path={routes.authLogin}
           element={<LoginPage />}
         />
         <Route
-          path="/auth/register"
+          path={routes.register}
           element={<RegisterPage />}
         />
         <Route
-          path="/auth/request-reset"
+          path={routes.requestReset}
           element={<RequestPasswordResetPage />}
         />
         <Route
-          path="/auth/reset/:token"
+          path={routes.resetPassword}
           element={<ResetPasswordPage />}
         />
         <Route
-          path="/auth/verify-email"
+          path={routes.verifyEmail}
           element={<VerifyEmailPage />}
         />
         <Route
-          path="/auth/confirm-email-change"
+          path={routes.confirmEmailChange}
           element={<ConfirmEmailChangePage />}
         />
         {/* Family Setup - protected but for users without family */}

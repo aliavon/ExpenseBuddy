@@ -219,19 +219,27 @@ describe('authLink', () => {
       expect(global.setTimeout).not.toHaveBeenCalled();
     });
 
-    it('should NOT redirect from /register page', () => {
-      mockLocation.pathname = '/register';
+    it('should NOT redirect from /auth/register page', () => {
+      mockLocation.pathname = '/auth/register';
       
       handleAuthError();
       
       expect(global.setTimeout).not.toHaveBeenCalled();
     });
 
-    it('should NOT redirect from /auth/reset-password page', () => {
-      mockLocation.pathname = '/auth/reset-password';
+    it('should NOT redirect from /auth/reset/:token page', () => {
+      mockLocation.pathname = '/auth/reset/abc123';
       
       handleAuthError();
       
+      expect(global.setTimeout).not.toHaveBeenCalled();
+    });
+
+    it('should NOT redirect from /auth/request-reset page', () => {
+      mockLocation.pathname = '/auth/request-reset';
+
+      handleAuthError();
+
       expect(global.setTimeout).not.toHaveBeenCalled();
     });
 

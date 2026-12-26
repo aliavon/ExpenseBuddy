@@ -28,6 +28,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [loginError, setLoginError] = useState(null);
 
   // Redirect authenticated users
   useEffect(() => {
@@ -41,9 +42,10 @@ const LoginPage = () => {
     return null;
   }
 
-  const handleSubmit = async (values, { setSubmitting, setFieldError }) => {
+  const handleSubmit = async (values, { setSubmitting }) => {
     try {
       setIsLoading(true);
+      setLoginError(null);
       await login(values.email, values.password);
 
       // Don't show success toast immediately - wait for full auth completion
@@ -54,10 +56,17 @@ const LoginPage = () => {
     } catch (error) {
       console.error('Login failed:', error);
 
-      // Error toasts are now handled in AuthContext
-      // Only set field errors for form validation
-      if (error.message.includes('Invalid credentials') || error.message.includes('User not found')) {
-        setFieldError('password', t('auth.signIn.invalidCredentials'));
+      const code = error?.graphQLErrors?.[0]?.extensions?.code;
+      if (code === 'INVALID_CREDENTIALS') {
+        setLoginError(t('auth.signIn.invalidCredentials'));
+      } else if (code === 'PASSWORD_RESET_REQUIRED') {
+        setLoginError(t('auth.signIn.passwordResetRequired'));
+      } else if (code === 'RATE_LIMITED') {
+        setLoginError(t('auth.signIn.tooManyAttempts'));
+      } else if (error?.graphQLErrors?.length) {
+        setLoginError(error.graphQLErrors[0].message);
+      } else {
+        setLoginError(t('auth.signIn.loginFailed'));
       }
     } finally {
       setIsLoading(false);
@@ -120,6 +129,18 @@ const LoginPage = () => {
               isSubmitting,
             }) => (
               <form onSubmit={formikSubmit}>
+                {loginError && (
+                  <Block
+                    role="alert"
+                    marginBottom="scale500"
+                    padding="scale500"
+                    backgroundColor="negative50"
+                    color="negative"
+                    overrides={{ Block: { style: { borderRadius: '4px', fontSize: '14px' } } }}
+                  >
+                    {loginError}
+                  </Block>
+                )}
                 <FormControl
                   label={t('auth.fields.email')}
                   error={touched.email && errors.email ? errors.email : null}

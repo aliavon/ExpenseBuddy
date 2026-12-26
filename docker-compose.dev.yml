@@ -10,6 +10,8 @@ services:
       - PORT=${APP_CLIENT_PORT}
       - REACT_APP_MACHINE_IP=http://${MACHINE_IP}
       - REACT_APP_SERVER_PORT=${APP_SERVER_PORT}
+      # the dev server (yarn start) does not forward /graphql, so the browser calls the API directly
+      - REACT_APP_GRAPHQL_URL=http://localhost:${APP_SERVER_PORT}/graphql
       - REACT_APP_APILAYER_KEY=${REACT_APP_APILAYER_KEY}
     ports:
       - "80:80"

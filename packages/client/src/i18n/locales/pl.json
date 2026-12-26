@@ -76,6 +76,9 @@
       "button": "Zaloguj się",
       "buttonLoading": "Logowanie...",
       "invalidCredentials": "Nieprawidłowy adres e-mail lub hasło",
+      "passwordResetRequired": "To konto wymaga nowego hasła. Użyj opcji \"Nie pamiętasz hasła?\", aby je ustawić.",
+      "tooManyAttempts": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+      "loginFailed": "Nie udało się zalogować. Sprawdź połączenie i spróbuj ponownie.",
       "forgot": "Nie pamiętasz hasła?",
       "noAccount": "Nie masz konta?",
       "createAccount": "Utwórz konto"

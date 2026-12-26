@@ -4,6 +4,7 @@ import { from } from '@apollo/client';
 import { toaster } from 'baseui/toast';
 
 import i18n from '../i18n';
+import routes, { authPaths } from '../constants/routes';
 
 /**
  * Auth context function for JWT token addition
@@ -62,20 +63,12 @@ export const handleAuthError = () => {
 
   // Redirect to login if not already there
   const currentPath = window.location.pathname;
-  const authPaths = [
-    '/login',
-    '/register',
-    '/auth/reset-password',
-    '/auth/verify-email',
-    '/auth/confirm-email-change',
-  ];
-
   if (!authPaths.some(path => currentPath.startsWith(path))) {
     console.log('Redirecting to login...');
 
     // Add delay to allow toast to show
     setTimeout(() => {
-      window.location.href = '/login';
+      window.location.href = routes.login;
     }, 1000);
   }
 };
