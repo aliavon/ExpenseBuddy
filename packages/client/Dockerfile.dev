@@ -6,8 +6,6 @@ COPY package.json .
 COPY yarn.lock .
 COPY .eslintrc.json .
 
-RUN yarn config set strict-ssl false
-RUN yarn config set enableStrictSsl false
-RUN yarn
+RUN yarn install --frozen-lockfile
 
 COPY . .

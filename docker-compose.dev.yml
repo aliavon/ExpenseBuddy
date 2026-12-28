@@ -22,7 +22,9 @@ services:
 
   expense-buddy-server:
     container_name: expense-buddy-server
-    build: ./packages/server
+    build:
+      context: ./packages/server
+      target: dev
     expose:
       - ${APP_SERVER_PORT}
     environment:
