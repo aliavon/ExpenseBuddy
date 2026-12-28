@@ -42,6 +42,11 @@ for i in $(seq 1 40); do
   [ "$(curl -s -o /dev/null -w '%{http_code}' -m 4 http://localhost:8080/login)" = 200 ] && break
   sleep 3
 done
+# the dev server answers pages before webpack has compiled the bundle
+for i in $(seq 1 60); do
+  docker logs expense-buddy-client 2>&1 | grep -q "webpack compiled" && break
+  sleep 3
+done
 for c in expenseBuddyMongoDB expenseBuddyRedis expense-buddy-server; do
   [ "$(docker inspect --format '{{.State.Health.Status}}' $c)" = healthy ] || fail "$c is not healthy after start.sh --dev"
 done
