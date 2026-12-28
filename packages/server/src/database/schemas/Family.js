@@ -57,7 +57,6 @@ const familySchema = new mongoose.Schema(
 
 // Indexes for better performance
 familySchema.index({ ownerId: 1 });
-familySchema.index({ inviteCode: 1 });
 familySchema.index({ isActive: 1, createdAt: -1 });
 
 // Check if invite code is valid
