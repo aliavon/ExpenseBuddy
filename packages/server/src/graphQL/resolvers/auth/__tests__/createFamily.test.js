@@ -14,6 +14,7 @@ jest.mock("../../../../database/schemas", () => ({
   },
   Currency: {
     findById: jest.fn(),
+    findOne: jest.fn(),
   },
   User: {
     findByIdAndUpdate: jest.fn(),
@@ -26,6 +27,57 @@ describe("createFamily resolver", () => {
   });
 
   describe("successful family creation", () => {
+    it("uses the default currency when the input names none", async () => {
+      const mockContext = {
+        auth: {
+          user: { _id: "user-id", email: "a@example.com", familyId: null },
+        },
+      };
+      const sorted = { sort: jest.fn().mockResolvedValue(null) };
+      Currency.findOne
+        .mockResolvedValueOnce({ _id: "pln-id", code: "PLN", isActive: true })
+        .mockReturnValueOnce(sorted);
+      generateInviteCode.mockReturnValue("CODE");
+      Family.create.mockResolvedValue({ _id: "family-id" });
+      User.findByIdAndUpdate.mockResolvedValue({});
+
+      await createFamilyResolver(
+        null,
+        { input: { name: "No Currency" } },
+        mockContext
+      );
+
+      expect(Currency.findOne).toHaveBeenCalledWith({
+        code: "PLN",
+        isActive: true,
+      });
+      expect(Currency.findById).not.toHaveBeenCalled();
+      expect(Family.create).toHaveBeenCalledWith(
+        expect.objectContaining({ currency: "pln-id" })
+      );
+    });
+
+    it("falls back to the first active currency, and fails when there is none", async () => {
+      const mockContext = {
+        auth: {
+          user: { _id: "user-id", email: "a@example.com", familyId: null },
+        },
+      };
+      const sorted = { sort: jest.fn().mockResolvedValue(null) };
+      Currency.findOne.mockReset();
+      Currency.findOne.mockResolvedValueOnce(null).mockReturnValueOnce(sorted);
+
+      await expect(
+        createFamilyResolver(
+          null,
+          { input: { name: "No Currency" } },
+          mockContext
+        )
+      ).rejects.toThrow();
+      expect(sorted.sort).toHaveBeenCalledWith({ code: 1 });
+      expect(Family.create).not.toHaveBeenCalled();
+    });
+
     it("should create family successfully for authenticated user", async () => {
       const input = {
         name: "Smith Family",

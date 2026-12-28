@@ -104,7 +104,7 @@ function startFakeRedis(port) {
     socket.on('error', () => {});
   });
 
-  return new Promise(resolve => server.listen(port, '127.0.0.1', () => resolve({ server, data })));
+  return new Promise(resolve => server.listen(port, '127.0.0.1', () => resolve({ server, data, port: server.address().port })));
 }
 
 module.exports = { startFakeRedis };

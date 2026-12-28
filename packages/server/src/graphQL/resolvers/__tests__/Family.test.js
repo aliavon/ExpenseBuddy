@@ -190,6 +190,38 @@ describe("Family type resolver", () => {
     });
   });
 
+  describe("currency resolver", () => {
+    const currencyLoader = { load: jest.fn() };
+    const withLoader = { loaders: { currencyLoader } };
+
+    beforeEach(() => currencyLoader.load.mockReset());
+
+    it("loads the currency the family stores by id", async () => {
+      currencyLoader.load.mockResolvedValue({ code: "PLN" });
+      const result = await FamilyResolver.currency(
+        { currency: "abc" },
+        {},
+        withLoader
+      );
+      expect(currencyLoader.load).toHaveBeenCalledWith("abc");
+      expect(result).toEqual({ code: "PLN" });
+    });
+
+    it("returns an already populated currency without another lookup", async () => {
+      const populated = { _id: "abc", code: "EUR" };
+      await expect(
+        FamilyResolver.currency({ currency: populated }, {}, withLoader)
+      ).resolves.toBe(populated);
+      expect(currencyLoader.load).not.toHaveBeenCalled();
+    });
+
+    it("returns null for a family without a currency", async () => {
+      await expect(
+        FamilyResolver.currency({}, {}, withLoader)
+      ).resolves.toBeNull();
+    });
+  });
+
   describe("members resolver", () => {
     it("should return all active family members sorted correctly", async () => {
       const family = {

@@ -9,6 +9,16 @@ const { withValidationCurried, createFamilySchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
+// DEFAULT_CURRENCY_CODE names the currency; without it, or when it is missing, the first active
+// currency by code is used
+async function defaultCurrency() {
+  const code = (process.env.DEFAULT_CURRENCY_CODE || "PLN").toUpperCase();
+  return (
+    (await Currency.findOne({ code, isActive: true })) ||
+    (await Currency.findOne({ isActive: true }).sort({ code: 1 }))
+  );
+}
+
 /**
  * Create a new family (requires authentication)
  */
@@ -32,8 +42,10 @@ async function createFamily(parent, args, context) {
       });
     }
 
-    // Validate currency exists and is active
-    const currency = await Currency.findById(input.currencyId);
+    // The setup form sends no currency: the deployment default applies
+    const currency = input.currencyId
+      ? await Currency.findById(input.currencyId)
+      : await defaultCurrency();
 
     if (!currency) {
       throw new GraphQLError("Currency not found", {
@@ -54,7 +66,7 @@ async function createFamily(parent, args, context) {
     const familyData = {
       name: input.name,
       description: input.description,
-      currency: input.currencyId,
+      currency: currency._id,
       timezone: input.timezone || "UTC",
       ownerId: user._id,
       inviteCode,

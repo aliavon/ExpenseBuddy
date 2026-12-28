@@ -15,7 +15,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { createRequire } = require('node:module');
-const { startFakeRedis } = require('./fake-redis');
+const { startFakeRedis } = require('../../packages/server/test-support/fake-redis');
 
 const root = path.resolve(__dirname, '../..');
 const serverDir = path.join(root, 'packages/server');

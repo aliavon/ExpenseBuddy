@@ -13,6 +13,12 @@ const createFamilySchema = Joi.object({
       "string.base": '"description" must be a string',
       "string.max": '"description" cannot exceed 500 characters',
     }),
+    currencyId: Joi.string()
+      .pattern(/^[0-9a-fA-F]{24}$/)
+      .optional()
+      .messages({
+        "string.pattern.base": '"currencyId" must be a valid ObjectId',
+      }),
     timezone: Joi.string().optional().default("UTC").messages({
       "string.base": '"timezone" must be a string',
     }),

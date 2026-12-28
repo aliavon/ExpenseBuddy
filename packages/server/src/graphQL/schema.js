@@ -705,7 +705,7 @@ module.exports = `
   input CreateFamilyInput {
     name: String!
     description: String
-    currencyId: ID!
+    currencyId: ID            # Defaults to DEFAULT_CURRENCY_CODE (PLN) when omitted
     timezone: String
   }
 

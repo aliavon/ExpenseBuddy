@@ -22,6 +22,15 @@ const Family = {
   },
 
   /**
+   * Resolve the family's default currency; the stored field is an id, myFamily may populate it
+   */
+  currency: async (family, _, { loaders: { currencyLoader } }) => {
+    if (!family.currency) return null;
+    if (family.currency.code) return family.currency;
+    return currencyLoader.load(String(family.currency._id || family.currency));
+  },
+
+  /**
    * Resolve all family members
    */
   members: async (family) => {

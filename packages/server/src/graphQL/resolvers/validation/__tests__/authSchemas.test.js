@@ -284,6 +284,26 @@ describe("Authentication Validation Schemas", () => {
   });
 
   describe("createFamilySchema", () => {
+    it("accepts the input without a currency, as the setup form sends it", () => {
+      const { error } = createFamilySchema.validate({
+        input: { name: "Smith Family", description: "" },
+      });
+      expect(error).toBeUndefined();
+    });
+
+    it("accepts a currencyId that is an ObjectId and rejects one that is not", () => {
+      expect(
+        createFamilySchema.validate({
+          input: { name: "Smith", currencyId: "507f1f77bcf86cd799439011" },
+        }).error
+      ).toBeUndefined();
+      expect(
+        createFamilySchema.validate({
+          input: { name: "Smith", currencyId: "usd" },
+        }).error
+      ).toBeDefined();
+    });
+
     it("should validate valid create family input", () => {
       const validInput = {
         input: {
