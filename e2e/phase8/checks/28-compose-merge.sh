@@ -60,8 +60,8 @@ clear_db() {
 }
 
 clear_db
-docker cp e2e/phase5/seed-demo.js expense-buddy-server:/home/app/seed-demo.js
-docker exec expense-buddy-server node /home/app/seed-demo.js > /dev/null 2>&1 || fail "the phase 5 seed fails"
+docker cp e2e/phase5/seed-demo.js expense-buddy-server:/tmp/seed-demo.js
+docker exec expense-buddy-server node /tmp/seed-demo.js > /dev/null 2>&1 || fail "the phase 5 seed fails"
 docker exec expense-buddy-server node -e "
 const m = require('/home/app/node_modules/mongoose');
 const { Item, InventoryStock } = require('/home/app/src/database/schemas');
@@ -75,8 +75,8 @@ sh e2e/phase5/verify-flow.sh || fail "the phase 5 flow fails on the merged dev s
 echo "phase 5 flow passes on the merged dev stack"
 
 clear_db
-docker cp e2e/phase6/seed-demo.js expense-buddy-server:/home/app/seed-demo.js
-docker exec expense-buddy-server node /home/app/seed-demo.js > /dev/null 2>&1 || fail "the phase 6 seed fails"
+docker cp e2e/phase6/seed-demo.js expense-buddy-server:/tmp/seed-demo.js
+docker exec expense-buddy-server node /tmp/seed-demo.js > /dev/null 2>&1 || fail "the phase 6 seed fails"
 sh e2e/phase6/verify-flow.sh || fail "the phase 6 flow fails on the merged dev stack"
 echo "phase 6 flow passes on the merged dev stack"
 

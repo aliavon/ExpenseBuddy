@@ -1,7 +1,8 @@
 // Seeds one verified owner with a family, a currency, one item, one purchase, one income record, a
 // low-stock inventory line and a shopping list with one line (fake demo data) into the dev database.
 // Safe to run again: every record is looked up first and only created when missing.
-// Run inside the server container: docker exec <server> node /home/app/seed-demo.js
+// Run inside the server container. Copy it to /tmp: nodemon restarts the dev server for a new file in /home/app.
+// docker cp <this file> expense-buddy-server:/tmp/seed-demo.js && docker exec expense-buddy-server node /tmp/seed-demo.js
 const mongoose = require("/home/app/node_modules/mongoose");
 const {
   Currency,
