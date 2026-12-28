@@ -24,7 +24,10 @@ const PASSWORD = "Str0ng!Passw0rd";
 
 async function authFor(accessToken) {
   const request = {
-    headers: { get: (name) => (name.toLowerCase() === "authorization" ? `Bearer ${accessToken}` : null) },
+    headers: {
+      get: (name) =>
+        name.toLowerCase() === "authorization" ? `Bearer ${accessToken}` : null,
+    },
   };
   const ctx = await enhanceContextWithAuth({ request }, {});
   return ctx;

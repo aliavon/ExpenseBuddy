@@ -19,11 +19,11 @@ describe("confirmEmailChange", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Mock console methods
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-    consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
-    consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
+    consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
+    consoleWarnSpy = jest.spyOn(console, "warn").mockImplementation();
 
     // Set up environment variable
     process.env.JWT_EMAIL_SECRET = "test-email-secret";
@@ -33,19 +33,19 @@ describe("confirmEmailChange", () => {
       type: "email_change",
       userId: "user123",
       currentEmail: "old@example.com",
-      newEmail: "new@example.com"
+      newEmail: "new@example.com",
     };
 
     mockUser = {
       _id: "user123",
       email: "old@example.com",
-      isEmailVerified: false
+      isEmailVerified: false,
     };
 
     mockContext = {
       auth: {
-        token: "current-auth-token"
-      }
+        token: "current-auth-token",
+      },
     };
 
     // Default mock implementations
@@ -65,14 +65,18 @@ describe("confirmEmailChange", () => {
 
   describe("successful email change", () => {
     it("should confirm email change successfully", async () => {
-      const result = await confirmEmailChange(null, { token: mockToken }, mockContext);
+      const result = await confirmEmailChange(
+        null,
+        { token: mockToken },
+        mockContext
+      );
 
       expect(result).toBe(true);
       expect(jwt.verify).toHaveBeenCalledWith(mockToken, "test-email-secret");
       expect(User.findById).toHaveBeenCalledWith("user123");
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith("user123", {
         email: "new@example.com",
-        isEmailVerified: true
+        isEmailVerified: true,
       });
     });
 
@@ -81,7 +85,7 @@ describe("confirmEmailChange", () => {
 
       expect(User.findOne).toHaveBeenCalledWith({
         email: "new@example.com",
-        _id: { $ne: "user123" }
+        _id: { $ne: "user123" },
       });
     });
 
@@ -104,8 +108,12 @@ describe("confirmEmailChange", () => {
 
     it("should work without authenticated context", async () => {
       const contextWithoutAuth = {};
-      
-      const result = await confirmEmailChange(null, { token: mockToken }, contextWithoutAuth);
+
+      const result = await confirmEmailChange(
+        null,
+        { token: mockToken },
+        contextWithoutAuth
+      );
 
       expect(result).toBe(true);
       expect(blacklistToken).not.toHaveBeenCalled();
@@ -113,8 +121,12 @@ describe("confirmEmailChange", () => {
 
     it("should work with auth context but no token", async () => {
       const contextWithoutToken = { auth: {} };
-      
-      const result = await confirmEmailChange(null, { token: mockToken }, contextWithoutToken);
+
+      const result = await confirmEmailChange(
+        null,
+        { token: mockToken },
+        contextWithoutToken
+      );
 
       expect(result).toBe(true);
       expect(blacklistToken).not.toHaveBeenCalled();
@@ -143,7 +155,9 @@ describe("confirmEmailChange", () => {
     it("should handle JsonWebTokenError", async () => {
       const jwtError = new Error("Invalid token");
       jwtError.name = "JsonWebTokenError";
-      jwt.verify.mockImplementation(() => { throw jwtError; });
+      jwt.verify.mockImplementation(() => {
+        throw jwtError;
+      });
 
       await expect(
         confirmEmailChange(null, { token: mockToken }, mockContext)
@@ -158,7 +172,9 @@ describe("confirmEmailChange", () => {
     it("should handle TokenExpiredError", async () => {
       const expiredError = new Error("Token expired");
       expiredError.name = "TokenExpiredError";
-      jwt.verify.mockImplementation(() => { throw expiredError; });
+      jwt.verify.mockImplementation(() => {
+        throw expiredError;
+      });
 
       await expect(
         confirmEmailChange(null, { token: mockToken }, mockContext)
@@ -168,7 +184,9 @@ describe("confirmEmailChange", () => {
     it("should handle other JWT errors", async () => {
       const otherError = new Error("Some other JWT error");
       otherError.name = "SomeOtherJWTError";
-      jwt.verify.mockImplementation(() => { throw otherError; });
+      jwt.verify.mockImplementation(() => {
+        throw otherError;
+      });
 
       await expect(
         confirmEmailChange(null, { token: mockToken }, mockContext)
@@ -188,7 +206,7 @@ describe("confirmEmailChange", () => {
     it("should throw error when current email doesn't match", async () => {
       User.findById.mockResolvedValue({
         ...mockUser,
-        email: "different@example.com"
+        email: "different@example.com",
       });
 
       await expect(
@@ -199,7 +217,7 @@ describe("confirmEmailChange", () => {
     it("should throw error when new email is taken", async () => {
       User.findOne.mockResolvedValue({
         _id: "other-user",
-        email: "new@example.com"
+        email: "new@example.com",
       });
 
       await expect(
@@ -213,7 +231,11 @@ describe("confirmEmailChange", () => {
       const blacklistError = new Error("Redis connection failed");
       blacklistToken.mockRejectedValue(blacklistError);
 
-      const result = await confirmEmailChange(null, { token: mockToken }, mockContext);
+      const result = await confirmEmailChange(
+        null,
+        { token: mockToken },
+        mockContext
+      );
 
       expect(result).toBe(true);
       expect(consoleWarnSpy).toHaveBeenCalledWith(
@@ -225,8 +247,12 @@ describe("confirmEmailChange", () => {
 
     it("should handle blacklist with null token", async () => {
       const contextWithNullToken = { auth: { token: null } };
-      
-      const result = await confirmEmailChange(null, { token: mockToken }, contextWithNullToken);
+
+      const result = await confirmEmailChange(
+        null,
+        { token: mockToken },
+        contextWithNullToken
+      );
 
       expect(result).toBe(true);
       expect(blacklistToken).not.toHaveBeenCalled();
@@ -234,8 +260,12 @@ describe("confirmEmailChange", () => {
 
     it("should handle blacklist with undefined token", async () => {
       const contextWithUndefinedToken = { auth: { token: undefined } };
-      
-      const result = await confirmEmailChange(null, { token: mockToken }, contextWithUndefinedToken);
+
+      const result = await confirmEmailChange(
+        null,
+        { token: mockToken },
+        contextWithUndefinedToken
+      );
 
       expect(result).toBe(true);
       expect(blacklistToken).not.toHaveBeenCalled();
@@ -291,7 +321,7 @@ describe("confirmEmailChange", () => {
     it("should handle user with null email", async () => {
       User.findById.mockResolvedValue({
         ...mockUser,
-        email: null
+        email: null,
       });
 
       await expect(
@@ -303,27 +333,33 @@ describe("confirmEmailChange", () => {
       const sameEmailPayload = {
         ...mockPayload,
         currentEmail: "same@example.com",
-        newEmail: "same@example.com"
+        newEmail: "same@example.com",
       };
       jwt.verify.mockReturnValue(sameEmailPayload);
       User.findById.mockResolvedValue({
         ...mockUser,
-        email: "same@example.com"
+        email: "same@example.com",
       });
 
-      const result = await confirmEmailChange(null, { token: mockToken }, mockContext);
+      const result = await confirmEmailChange(
+        null,
+        { token: mockToken },
+        mockContext
+      );
 
       expect(result).toBe(true);
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith("user123", {
         email: "same@example.com",
-        isEmailVerified: true
+        isEmailVerified: true,
       });
     });
 
     it("should handle empty token string", async () => {
       const emptyTokenError = new Error("Empty token");
       emptyTokenError.name = "JsonWebTokenError";
-      jwt.verify.mockImplementation(() => { throw emptyTokenError; });
+      jwt.verify.mockImplementation(() => {
+        throw emptyTokenError;
+      });
 
       await expect(
         confirmEmailChange(null, { token: "" }, mockContext)
@@ -333,7 +369,7 @@ describe("confirmEmailChange", () => {
     it("should verify email is set to verified after change", async () => {
       const userWithUnverifiedEmail = {
         ...mockUser,
-        isEmailVerified: false
+        isEmailVerified: false,
       };
       User.findById.mockResolvedValue(userWithUnverifiedEmail);
 
@@ -341,7 +377,7 @@ describe("confirmEmailChange", () => {
 
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith("user123", {
         email: "new@example.com",
-        isEmailVerified: true
+        isEmailVerified: true,
       });
     });
   });
@@ -355,15 +391,15 @@ describe("confirmEmailChange", () => {
         currentEmail: "complex.old@example.com",
         newEmail: "complex.new@example.com",
         iat: Date.now(),
-        exp: Date.now() + 3600000
+        exp: Date.now() + 3600000,
       };
-      
+
       const complexUser = {
         _id: "complex-user-123",
         email: "complex.old@example.com",
         firstName: "John",
         lastName: "Doe",
-        isEmailVerified: true
+        isEmailVerified: true,
       };
 
       jwt.verify.mockReturnValue(complexPayload);
@@ -371,10 +407,14 @@ describe("confirmEmailChange", () => {
       User.findOne.mockResolvedValue(null);
       User.findByIdAndUpdate.mockResolvedValue({
         ...complexUser,
-        email: "complex.new@example.com"
+        email: "complex.new@example.com",
       });
 
-      const result = await confirmEmailChange(null, { token: "complex.token" }, mockContext);
+      const result = await confirmEmailChange(
+        null,
+        { token: "complex.token" },
+        mockContext
+      );
 
       expect(result).toBe(true);
       expect(blacklistToken).toHaveBeenCalled();

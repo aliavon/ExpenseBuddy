@@ -15,7 +15,8 @@
       "prettier"
     ],
     "rules": {
-      "prettier/prettier": "error"
+      "no-unused-vars": ["error", { "ignoreRestSiblings": true }],
+      "prettier/prettier": ["error", { "endOfLine": "auto" }]
     },
     "overrides": [
       {

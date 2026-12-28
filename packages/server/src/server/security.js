@@ -13,7 +13,11 @@ const {
 const CORS_METHODS = ["GET", "POST", "OPTIONS"];
 // apollo-upload-client adds apollo-require-preflight to every request, so a browser
 // preflight asks for it and is refused when it is missing from this list
-const CORS_HEADERS = ["Content-Type", "Authorization", "Apollo-Require-Preflight"];
+const CORS_HEADERS = [
+  "Content-Type",
+  "Authorization",
+  "Apollo-Require-Preflight",
+];
 
 // Browsers get CORS headers only for an allow-listed origin; any other origin gets none.
 function corsFor(request) {

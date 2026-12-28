@@ -15,7 +15,9 @@ const {
   InventoryStock,
   InventoryMovement,
 } = require("../../../../database/schemas");
-const { upsertStockForFamily } = require("../../../../services/inventoryService");
+const {
+  upsertStockForFamily,
+} = require("../../../../services/inventoryService");
 
 jest.mock("../../../../auth/jwtUtils", () => ({
   ...jest.requireActual("../../../../auth/jwtUtils"),
@@ -31,7 +33,11 @@ const { verifyAccessToken } = require("../../../../auth/jwtUtils");
 
 // Builds the context through the real auth path: a lean user from the database, no mock `id`.
 async function realAuthContext() {
-  const currency = await Currency.create({ name: "USD", code: "USD", symbol: "$" });
+  const currency = await Currency.create({
+    name: "USD",
+    code: "USD",
+    symbol: "$",
+  });
   const user = await User.create({
     firstName: "Real",
     lastName: "User",
@@ -268,7 +274,9 @@ describe("shopping list mutations", () => {
       context
     );
 
-    const movement = await InventoryMovement.findOne({ itemId: item._id }).setOptions({ skipTenantScope: true });
+    const movement = await InventoryMovement.findOne({
+      itemId: item._id,
+    }).setOptions({ skipTenantScope: true });
     expect(movement).not.toBeNull();
     expect(movement.createdByUserId.toString()).toBe(user._id.toString());
   });
@@ -300,7 +308,11 @@ describe("shopping list mutations", () => {
       shoppingListId: list._id,
     });
     expect(items).toHaveLength(0);
-    expect(await ShoppingList.findById(list._id).setOptions({ skipTenantScope: true })).toBeNull();
+    expect(
+      await ShoppingList.findById(list._id).setOptions({
+        skipTenantScope: true,
+      })
+    ).toBeNull();
   });
 
   it("populateShoppingListFromLowStock with mergeExisting", async () => {

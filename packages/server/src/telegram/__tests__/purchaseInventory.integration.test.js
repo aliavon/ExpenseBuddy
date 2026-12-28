@@ -11,9 +11,7 @@ const {
   InventoryStock,
   InventoryMovement,
 } = require("../../database/schemas");
-const {
-  INVENTORY_MOVEMENT_REASON,
-} = require("../../constants/inventoryEnums");
+const { INVENTORY_MOVEMENT_REASON } = require("../../constants/inventoryEnums");
 const { createPurchase } = require("../botService");
 const addPurchases = require("../../graphQL/resolvers/mutation/addPurchases");
 const { applyPurchaseToInventory } = require("../../services/inventoryService");

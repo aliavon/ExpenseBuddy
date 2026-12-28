@@ -27,7 +27,11 @@ const { verifyAccessToken } = require("../../../../auth/jwtUtils");
 
 // Builds the context through the real auth path: a lean user from the database, no mock `id`.
 async function realAuthContext() {
-  const currency = await Currency.create({ name: "USD", code: "USD", symbol: "$" });
+  const currency = await Currency.create({
+    name: "USD",
+    code: "USD",
+    symbol: "$",
+  });
   const user = await User.create({
     firstName: "Real",
     lastName: "User",

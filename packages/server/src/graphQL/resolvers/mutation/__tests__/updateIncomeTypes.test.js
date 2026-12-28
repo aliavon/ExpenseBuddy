@@ -328,7 +328,9 @@ describe("updateIncomeTypes mutation", () => {
     await updateIncomeTypes(null, { updates }, context);
 
     // Verify changes were persisted
-    const updatedIncomeType = await IncomeType.findById(incomeType._id).setOptions({ skipTenantScope: true });
+    const updatedIncomeType = await IncomeType.findById(
+      incomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(updatedIncomeType.name).toBe("Persisted Update");
     expect(updatedIncomeType.description).toBe("Persisted description");
   });

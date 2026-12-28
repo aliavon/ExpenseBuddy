@@ -4,7 +4,7 @@ import { Spinner } from 'baseui/spinner';
 import { Notification } from 'baseui/notification';
 import { Button, SIZE, SHAPE } from 'baseui/button';
 import { useQuery } from '@apollo/client';
-import Plus from 'baseui/icon/plus';
+import { Plus } from 'baseui/icon';
 import { Tabs, Tab } from 'baseui/tabs-motion';
 import { useTranslation } from 'react-i18next';
 import FamilyIncomeFilters from './FamilyIncomeFilters';

@@ -50,7 +50,9 @@ function startOfZonedDay(isoDate, timeZone) {
 
 function dayRange(isoDate, timeZone) {
   const start = startOfZonedDay(isoDate, timeZone);
-  const end = new Date(startOfZonedDay(addCalendarDays(isoDate, 1), timeZone).getTime() - 1);
+  const end = new Date(
+    startOfZonedDay(addCalendarDays(isoDate, 1), timeZone).getTime() - 1
+  );
   return { start, end };
 }
 

@@ -351,7 +351,9 @@ describe("updateFamilyIncomes mutation", () => {
     await updateFamilyIncomes(null, { updates }, context);
 
     // Verify changes were persisted
-    const updatedIncome = await FamilyIncome.findById(income._id).setOptions({ skipTenantScope: true });
+    const updatedIncome = await FamilyIncome.findById(income._id).setOptions({
+      skipTenantScope: true,
+    });
     expect(updatedIncome.amount).toBe(2500);
     expect(updatedIncome.note).toBe("Updated note");
   });

@@ -1,9 +1,8 @@
 const getInventoryMovements = require("../getInventoryMovements");
+const { Item, InventoryMovement } = require("../../../../database/schemas");
 const {
-  Item,
-  InventoryMovement,
-} = require("../../../../database/schemas");
-const { INVENTORY_MOVEMENT_REASON } = require("../../../../constants/inventoryEnums");
+  INVENTORY_MOVEMENT_REASON,
+} = require("../../../../constants/inventoryEnums");
 
 describe("getInventoryMovements resolver", () => {
   beforeEach(async () => {

@@ -182,7 +182,9 @@ describe("addItems mutation", () => {
     await addItems(null, { items }, context);
 
     // Verify items were persisted
-    const persistedItems = await Item.find({}).setOptions({ skipTenantScope: true });
+    const persistedItems = await Item.find({}).setOptions({
+      skipTenantScope: true,
+    });
     expect(persistedItems).toHaveLength(2);
     expect(
       persistedItems.find((item) => item.name === "Persistent Apple")

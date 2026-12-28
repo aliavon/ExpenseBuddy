@@ -24,11 +24,19 @@ function listen(listener) {
 function request(server, { method = "GET", path = "/healthz" } = {}) {
   return new Promise((resolve, reject) => {
     const req = http.request(
-      { host: "127.0.0.1", port: server.address().port, method, path, agent: false },
+      {
+        host: "127.0.0.1",
+        port: server.address().port,
+        method,
+        path,
+        agent: false,
+      },
       (res) => {
         let body = "";
         res.on("data", (chunk) => (body += chunk));
-        res.on("end", () => resolve({ status: res.statusCode, body, headers: res.headers }));
+        res.on("end", () =>
+          resolve({ status: res.statusCode, body, headers: res.headers })
+        );
       }
     );
     req.on("error", reject);
@@ -77,7 +85,11 @@ describe("server lifecycle", () => {
     });
 
     it("answers 503 when a dependency hangs past the probe timeout", async () => {
-      await serve({ pingMongo: ok, pingRedis: () => new Promise(() => {}), timeoutMs: 50 });
+      await serve({
+        pingMongo: ok,
+        pingRedis: () => new Promise(() => {}),
+        timeoutMs: 50,
+      });
 
       expect((await request(server)).status).toBe(503);
     });
@@ -129,10 +141,12 @@ describe("server lifecycle", () => {
       options.connectMongo = jest.fn(async () => order.push("mongo"));
       options.connectRedis = jest.fn(async () => order.push("redis"));
       const originalListen = http.Server.prototype.listen;
-      jest.spyOn(http.Server.prototype, "listen").mockImplementation(function (...args) {
-        order.push("listen");
-        return originalListen.apply(this, args);
-      });
+      jest
+        .spyOn(http.Server.prototype, "listen")
+        .mockImplementation(function (...args) {
+          order.push("listen");
+          return originalListen.apply(this, args);
+        });
 
       const { server, stop } = await start(options);
 
@@ -216,7 +230,12 @@ describe("server lifecycle", () => {
 
       const inFlight = request(server, { path: "/slow" });
       await new Promise((resolve) => setTimeout(resolve, 50));
-      const stopping = shutdown({ server, closeMongo, closeRedis, timeoutMs: 2000 });
+      const stopping = shutdown({
+        server,
+        closeMongo,
+        closeRedis,
+        timeoutMs: 2000,
+      });
       await new Promise((resolve) => setTimeout(resolve, 50));
 
       expect(closeMongo).not.toHaveBeenCalled();
@@ -228,7 +247,10 @@ describe("server lifecycle", () => {
 
       expect(response.status).toBe(200);
       expect(response.body).toBe("done");
-      expect(events.slice(0, 2)).toEqual(["request started", "request finished"]);
+      expect(events.slice(0, 2)).toEqual([
+        "request started",
+        "request finished",
+      ]);
       expect(events).toEqual(
         expect.arrayContaining(["mongo closed", "redis closed"])
       );

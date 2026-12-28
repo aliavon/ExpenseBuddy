@@ -1,8 +1,8 @@
-const { GraphQLError } = require("graphql");
 const respondToJoinRequest = require("../respondToJoinRequest");
 const { FamilyJoinRequest, User } = require("../../../../database/schemas");
-const { sendFamilyJoinResponseEmail } = require("../../../../auth/emailService");
-const ERROR_CODES = require("../../../../constants/errorCodes");
+const {
+  sendFamilyJoinResponseEmail,
+} = require("../../../../auth/emailService");
 
 // Mock dependencies
 jest.mock("../../../../database/schemas");
@@ -23,10 +23,10 @@ describe("respondToJoinRequest", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-    consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
-    consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+
+    consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
+    consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
+    consoleWarnSpy = jest.spyOn(console, "warn").mockImplementation();
 
     mockJoinRequest = {
       _id: "request123",
@@ -36,12 +36,12 @@ describe("respondToJoinRequest", () => {
         _id: "user123",
         firstName: "Jane",
         lastName: "Doe",
-        email: "jane@example.com"
+        email: "jane@example.com",
       },
       familyId: {
         _id: "family123",
-        name: "Test Family"
-      }
+        name: "Test Family",
+      },
     };
 
     mockContext = {
@@ -51,17 +51,17 @@ describe("respondToJoinRequest", () => {
           _id: "owner123",
           email: "owner@example.com",
           familyId: "family123",
-          roleInFamily: "OWNER"
-        }
-      }
+          roleInFamily: "OWNER",
+        },
+      },
     };
 
     mockArgs = {
       input: {
         requestId: "request123",
         response: "APPROVE",
-        message: "Welcome!"
-      }
+        message: "Welcome!",
+      },
     };
 
     // Working mocks: findById reads the request; the claimed document is populated after the
@@ -69,22 +69,22 @@ describe("respondToJoinRequest", () => {
     finalRequest = { ...mockJoinRequest, status: "APPROVED" };
     FamilyJoinRequest.findById = jest.fn().mockReturnValue({
       populate: jest.fn().mockReturnValue({
-        populate: jest.fn().mockResolvedValue(mockJoinRequest)
-      })
+        populate: jest.fn().mockResolvedValue(mockJoinRequest),
+      }),
     });
 
     FamilyJoinRequest.findOneAndUpdate = jest.fn().mockResolvedValue({
-      populate: jest.fn().mockImplementation(async () => finalRequest)
+      populate: jest.fn().mockImplementation(async () => finalRequest),
     });
     FamilyJoinRequest.updateOne = jest.fn().mockResolvedValue({});
     User.updateOne = jest.fn().mockResolvedValue({ matchedCount: 1 });
     User.findById = jest.fn().mockReturnValue({
       select: jest.fn().mockResolvedValue({
         firstName: "John",
-        lastName: "Owner"
-      })
+        lastName: "Owner",
+      }),
     });
-    
+
     sendFamilyJoinResponseEmail.mockResolvedValue(true);
   });
 
@@ -96,14 +96,16 @@ describe("respondToJoinRequest", () => {
 
   describe("authentication", () => {
     it("should require authentication", async () => {
-      await expect(
-        respondToJoinRequest(null, mockArgs, {})
-      ).rejects.toThrow("Authentication required");
+      await expect(respondToJoinRequest(null, mockArgs, {})).rejects.toThrow(
+        "Authentication required"
+      );
     });
 
     it("should require authenticated user", async () => {
       await expect(
-        respondToJoinRequest(null, mockArgs, { auth: { isAuthenticated: false }})
+        respondToJoinRequest(null, mockArgs, {
+          auth: { isAuthenticated: false },
+        })
       ).rejects.toThrow("Authentication required");
     });
   });
@@ -167,10 +169,12 @@ describe("respondToJoinRequest", () => {
     });
 
     it("should fail when request is inactive", async () => {
-      FamilyJoinRequest.findById().populate().populate.mockResolvedValue({
-        ...mockJoinRequest,
-        isActive: false
-      });
+      FamilyJoinRequest.findById()
+        .populate()
+        .populate.mockResolvedValue({
+          ...mockJoinRequest,
+          isActive: false,
+        });
 
       await expect(
         respondToJoinRequest(null, mockArgs, mockContext)
@@ -178,10 +182,12 @@ describe("respondToJoinRequest", () => {
     });
 
     it("should fail when request already processed", async () => {
-      FamilyJoinRequest.findById().populate().populate.mockResolvedValue({
-        ...mockJoinRequest,
-        status: "APPROVED"
-      });
+      FamilyJoinRequest.findById()
+        .populate()
+        .populate.mockResolvedValue({
+          ...mockJoinRequest,
+          status: "APPROVED",
+        });
 
       await expect(
         respondToJoinRequest(null, mockArgs, mockContext)
@@ -190,7 +196,7 @@ describe("respondToJoinRequest", () => {
 
     it.each(["MEMBER", "ADMIN", undefined])(
       "should fail when the user's role is %s",
-      async role => {
+      async (role) => {
         mockContext.auth.user.roleInFamily = role;
 
         await expect(
@@ -210,7 +216,9 @@ describe("respondToJoinRequest", () => {
 
   describe("error handling", () => {
     it("should handle database errors", async () => {
-      FamilyJoinRequest.findById().populate().populate.mockRejectedValue(new Error("DB error"));
+      FamilyJoinRequest.findById()
+        .populate()
+        .populate.mockRejectedValue(new Error("DB error"));
 
       await expect(
         respondToJoinRequest(null, mockArgs, mockContext)

@@ -62,7 +62,10 @@ describe("email link tokens", () => {
       currency: new mongoose.Types.ObjectId(),
       isActive: true,
     });
-    await User.updateOne({ _id: user._id }, { familyId: family._id, roleInFamily: "OWNER" });
+    await User.updateOne(
+      { _id: user._id },
+      { familyId: family._id, roleInFamily: "OWNER" }
+    );
     const owner = await User.findById(user._id).lean();
 
     await inviteToFamilyResolver(

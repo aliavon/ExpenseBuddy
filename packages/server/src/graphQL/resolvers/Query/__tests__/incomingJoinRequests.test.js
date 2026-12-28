@@ -1,7 +1,5 @@
-const { GraphQLError } = require("graphql");
 const incomingJoinRequests = require("../incomingJoinRequests");
 const { FamilyJoinRequest } = require("../../../../database/schemas");
-const ERROR_CODES = require("../../../../constants/errorCodes");
 
 // Mock dependencies
 jest.mock("../../../../database/schemas");
@@ -13,21 +11,21 @@ describe("incomingJoinRequests", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+    consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 
     mockOwner = {
       _id: "owner123",
       email: "owner@example.com",
       familyId: "family1",
-      roleInFamily: "OWNER"
+      roleInFamily: "OWNER",
     };
 
     mockContext = {
       auth: {
         isAuthenticated: true,
-        user: mockOwner
-      }
+        user: mockOwner,
+      },
     };
 
     // Simple working mocks
@@ -42,17 +40,17 @@ describe("incomingJoinRequests", () => {
                   _id: "user1",
                   firstName: "Jane",
                   lastName: "Doe",
-                  email: "jane@example.com"
+                  email: "jane@example.com",
                 },
                 familyId: {
                   _id: "family1",
-                  name: "Test Family"
-                }
-              }
-            ])
-          })
-        })
-      })
+                  name: "Test Family",
+                },
+              },
+            ]),
+          }),
+        }),
+      }),
     });
   });
 
@@ -62,14 +60,18 @@ describe("incomingJoinRequests", () => {
 
   describe("authentication", () => {
     it("should require authentication", async () => {
-      await expect(
-        incomingJoinRequests(null, {}, {})
-      ).rejects.toThrow("Authentication required");
+      await expect(incomingJoinRequests(null, {}, {})).rejects.toThrow(
+        "Authentication required"
+      );
     });
 
     it("should require authenticated user", async () => {
       await expect(
-        incomingJoinRequests(null, {}, { auth: { isAuthenticated: false, user: mockOwner }})
+        incomingJoinRequests(
+          null,
+          {},
+          { auth: { isAuthenticated: false, user: mockOwner } }
+        )
       ).rejects.toThrow("Authentication required");
     });
   });
@@ -89,13 +91,13 @@ describe("incomingJoinRequests", () => {
       expect(FamilyJoinRequest.find).toHaveBeenCalledWith({
         familyId: { $in: ["family1"] },
         status: "PENDING",
-        isActive: true
+        isActive: true,
       });
     });
 
     it.each(["MEMBER", "ADMIN", undefined])(
       "should return an empty array for role %s (owner-only)",
-      async role => {
+      async (role) => {
         mockContext.auth.user = { ...mockOwner, roleInFamily: role };
 
         const result = await incomingJoinRequests(null, {}, mockContext);
@@ -117,11 +119,15 @@ describe("incomingJoinRequests", () => {
 
   describe("error handling", () => {
     it("should handle join request query errors", async () => {
-      FamilyJoinRequest.find().populate().populate().sort().lean.mockRejectedValue(new Error("DB error"));
+      FamilyJoinRequest.find()
+        .populate()
+        .populate()
+        .sort()
+        .lean.mockRejectedValue(new Error("DB error"));
 
-      await expect(
-        incomingJoinRequests(null, {}, mockContext)
-      ).rejects.toThrow("Failed to fetch incoming join requests");
+      await expect(incomingJoinRequests(null, {}, mockContext)).rejects.toThrow(
+        "Failed to fetch incoming join requests"
+      );
     });
   });
 });

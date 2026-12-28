@@ -99,7 +99,7 @@ function generatePasswordResetToken(payload) {
     ACCESS_TOKEN_SECRET,
     {
       jwtid: crypto.randomUUID(), // two requests in one second must not mint the same token
-    expiresIn: "1h", // Short expiry for security
+      expiresIn: "1h", // Short expiry for security
       issuer: "expense-buddy",
       audience: "expense-buddy-password-reset",
     }

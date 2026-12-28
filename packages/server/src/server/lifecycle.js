@@ -20,7 +20,11 @@ function isHealthPath(url) {
 
 // True only when both probes answer. The reason stays out of the response: the endpoint is
 // public and must not tell a caller which dependency is down.
-async function checkHealth({ pingMongo, pingRedis, timeoutMs = PROBE_TIMEOUT_MS }) {
+async function checkHealth({
+  pingMongo,
+  pingRedis,
+  timeoutMs = PROBE_TIMEOUT_MS,
+}) {
   try {
     await Promise.all([
       withTimeout(pingMongo(), timeoutMs, "mongo ping"),
@@ -56,7 +60,12 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // With revocation failing closed (the production default) a server without Redis would reject
 // every authenticated request, so it waits for Redis and then gives up instead of listening.
 // With it failing open the server may start, and the Redis client keeps reconnecting by itself.
-async function connectRedisForStart({ connectRedis, failMode, timeoutMs, retryDelayMs }) {
+async function connectRedisForStart({
+  connectRedis,
+  failMode,
+  timeoutMs,
+  retryDelayMs,
+}) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     try {
@@ -64,7 +73,10 @@ async function connectRedisForStart({ connectRedis, failMode, timeoutMs, retryDe
       return;
     } catch (error) {
       if (failMode !== "closed") {
-        console.warn("Starting without Redis, token revocation is not enforced:", error.message);
+        console.warn(
+          "Starting without Redis, token revocation is not enforced:",
+          error.message
+        );
         return;
       }
       if (Date.now() + retryDelayMs >= deadline) {
@@ -77,7 +89,12 @@ async function connectRedisForStart({ connectRedis, failMode, timeoutMs, retryDe
 
 // Stops accepting connections, lets requests that are already running finish, then closes the
 // databases. Resolves when everything is closed; rejects when the deadline passes first.
-async function shutdown({ server, closeMongo, closeRedis, timeoutMs = SHUTDOWN_TIMEOUT_MS }) {
+async function shutdown({
+  server,
+  closeMongo,
+  closeRedis,
+  timeoutMs = SHUTDOWN_TIMEOUT_MS,
+}) {
   const drained = new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
     // keep-alive sockets with no request in flight would hold close() open
@@ -90,7 +107,10 @@ async function shutdown({ server, closeMongo, closeRedis, timeoutMs = SHUTDOWN_T
   );
 }
 
-function installSignalHandlers(stop, { exit = process.exit, processRef = process } = {}) {
+function installSignalHandlers(
+  stop,
+  { exit = process.exit, processRef = process } = {}
+) {
   let stopping = false;
   const handle = (signal) => {
     if (stopping) return;
@@ -139,7 +159,12 @@ async function start({
   return {
     server,
     stop: () =>
-      shutdown({ server, closeMongo, closeRedis, timeoutMs: shutdownTimeoutMs }),
+      shutdown({
+        server,
+        closeMongo,
+        closeRedis,
+        timeoutMs: shutdownTimeoutMs,
+      }),
   };
 }
 

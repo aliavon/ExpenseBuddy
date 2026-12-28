@@ -1,3 +1,5 @@
+// baseui publishes its locales only at this path
+// eslint-disable-next-line baseui/no-deep-imports
 import en from 'baseui/locale/en_US';
 
 // Component texts baseui renders on its own (table filters, select hints, pagination, upload).

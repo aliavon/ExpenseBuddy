@@ -122,7 +122,7 @@ export const AuthProvider = ({ children }) => {
   const { data: userData, loading: userLoading, refetch: refetchUser } = useQuery(ME_QUERY, {
     skip: !hasValidToken,
     errorPolicy: 'all',
-    onCompleted: data => {
+    onCompleted: () => {
       setError(null);
     },
     onError: error => {

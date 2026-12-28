@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server (lint, jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: packages/server/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      # every jest worker starts its own mongodb-memory-server replica set
+      - run: yarn test
+
+  client:
+    name: Client (lint, jest, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: packages/client/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn test
+      # CI=true (set by Actions) makes Create React App fail the build on lint warnings
+      - run: yarn build
+
+  telegram-bot:
+    name: Telegram bot (node --test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/telegram-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: packages/telegram-bot/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn test
+
+  backup:
+    name: Backup (node --test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/backup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: packages/backup/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn test
+
+  compose-and-nginx:
+    name: Compose and nginx configuration
+    runs-on: ubuntu-latest
+    # throwaway values: `docker compose config` only needs the required variables to be non-empty
+    env:
+      DATABASE_PORT: "27017"
+      APP_SERVER_PORT: "8000"
+      APP_CLIENT_PORT: "3000"
+      MONGO_ROOT_USER: ci
+      MONGO_ROOT_PASSWORD: ci-root-password
+      MONGO_APP_USER: ci
+      MONGO_APP_PASSWORD: ci-app-password
+      MONGO_KEYFILE_SECRET: cikeyfilesecret0123456789
+      REDIS_PASSWORD: ci-redis-password
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh e2e/phase8/checks/29-config-checks.sh

@@ -51,7 +51,9 @@ describe("deleteFamilyIncomes mutation", () => {
     );
 
     // Verify family income was actually deleted
-    const deletedIncome = await FamilyIncome.findById(income._id).setOptions({ skipTenantScope: true });
+    const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
+      skipTenantScope: true,
+    });
     expect(deletedIncome).toBeNull();
   });
 
@@ -77,7 +79,9 @@ describe("deleteFamilyIncomes mutation", () => {
     );
 
     // Verify all family incomes were actually deleted
-    const remainingIncomes = await FamilyIncome.find({ _id: { $in: ids } }).setOptions({ skipTenantScope: true });
+    const remainingIncomes = await FamilyIncome.find({
+      _id: { $in: ids },
+    }).setOptions({ skipTenantScope: true });
     expect(remainingIncomes).toHaveLength(0);
   });
 
@@ -147,8 +151,12 @@ describe("deleteFamilyIncomes mutation", () => {
     );
 
     // Verify existing family incomes were deleted
-    const deletedIncome1 = await FamilyIncome.findById(existingIncome1._id).setOptions({ skipTenantScope: true });
-    const deletedIncome2 = await FamilyIncome.findById(existingIncome2._id).setOptions({ skipTenantScope: true });
+    const deletedIncome1 = await FamilyIncome.findById(
+      existingIncome1._id
+    ).setOptions({ skipTenantScope: true });
+    const deletedIncome2 = await FamilyIncome.findById(
+      existingIncome2._id
+    ).setOptions({ skipTenantScope: true });
     expect(deletedIncome1).toBeNull();
     expect(deletedIncome2).toBeNull();
   });
@@ -189,7 +197,9 @@ describe("deleteFamilyIncomes mutation", () => {
     );
 
     // Verify all family incomes were deleted
-    const remainingIncomes = await FamilyIncome.find({ _id: { $in: ids } }).setOptions({ skipTenantScope: true });
+    const remainingIncomes = await FamilyIncome.find({
+      _id: { $in: ids },
+    }).setOptions({ skipTenantScope: true });
     expect(remainingIncomes).toHaveLength(0);
   });
 
@@ -213,7 +223,9 @@ describe("deleteFamilyIncomes mutation", () => {
     );
 
     // Verify family income was deleted (only once, despite multiple IDs)
-    const deletedIncome = await FamilyIncome.findById(income._id).setOptions({ skipTenantScope: true });
+    const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
+      skipTenantScope: true,
+    });
     expect(deletedIncome).toBeNull();
   });
 
@@ -235,9 +247,15 @@ describe("deleteFamilyIncomes mutation", () => {
     await deleteFamilyIncomes(null, { ids: [incomeToDelete._id] }, context);
 
     // Verify only the targeted family income was deleted
-    const deletedIncome = await FamilyIncome.findById(incomeToDelete._id).setOptions({ skipTenantScope: true });
-    const keptIncome1 = await FamilyIncome.findById(incomeToKeep1._id).setOptions({ skipTenantScope: true });
-    const keptIncome2 = await FamilyIncome.findById(incomeToKeep2._id).setOptions({ skipTenantScope: true });
+    const deletedIncome = await FamilyIncome.findById(
+      incomeToDelete._id
+    ).setOptions({ skipTenantScope: true });
+    const keptIncome1 = await FamilyIncome.findById(
+      incomeToKeep1._id
+    ).setOptions({ skipTenantScope: true });
+    const keptIncome2 = await FamilyIncome.findById(
+      incomeToKeep2._id
+    ).setOptions({ skipTenantScope: true });
 
     expect(deletedIncome).toBeNull();
     expect(keptIncome1).not.toBeNull();
@@ -283,7 +301,9 @@ describe("deleteFamilyIncomes mutation", () => {
 
     // Verify all were deleted regardless of their data
     for (const income of incomes) {
-      const deletedIncome = await FamilyIncome.findById(income._id).setOptions({ skipTenantScope: true });
+      const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
+        skipTenantScope: true,
+      });
       expect(deletedIncome).toBeNull();
     }
   });
@@ -340,7 +360,9 @@ describe("deleteFamilyIncomes mutation", () => {
 
     // Verify existing family incomes were deleted
     for (const income of existingIncomes) {
-      const deletedIncome = await FamilyIncome.findById(income._id).setOptions({ skipTenantScope: true });
+      const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
+        skipTenantScope: true,
+      });
       expect(deletedIncome).toBeNull();
     }
   });
@@ -370,8 +392,12 @@ describe("deleteFamilyIncomes mutation", () => {
     );
 
     // Verify both were deleted
-    const deletedIncome1 = await FamilyIncome.findById(income1._id).setOptions({ skipTenantScope: true });
-    const deletedIncome2 = await FamilyIncome.findById(income2._id).setOptions({ skipTenantScope: true });
+    const deletedIncome1 = await FamilyIncome.findById(income1._id).setOptions({
+      skipTenantScope: true,
+    });
+    const deletedIncome2 = await FamilyIncome.findById(income2._id).setOptions({
+      skipTenantScope: true,
+    });
     expect(deletedIncome1).toBeNull();
     expect(deletedIncome2).toBeNull();
   });
@@ -409,7 +435,9 @@ describe("deleteFamilyIncomes mutation", () => {
 
     // Verify all were deleted regardless of periodicity
     for (const income of incomes) {
-      const deletedIncome = await FamilyIncome.findById(income._id).setOptions({ skipTenantScope: true });
+      const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
+        skipTenantScope: true,
+      });
       expect(deletedIncome).toBeNull();
     }
   });
@@ -434,7 +462,9 @@ describe("deleteFamilyIncomes mutation", () => {
 
     // Verify all were deleted regardless of contributor
     for (const income of incomes) {
-      const deletedIncome = await FamilyIncome.findById(income._id).setOptions({ skipTenantScope: true });
+      const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
+        skipTenantScope: true,
+      });
       expect(deletedIncome).toBeNull();
     }
   });
@@ -457,7 +487,9 @@ describe("deleteFamilyIncomes mutation", () => {
     expect(result).toEqual([income._id]);
 
     // Verify deletion worked despite special characters
-    const deletedIncome = await FamilyIncome.findById(income._id).setOptions({ skipTenantScope: true });
+    const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
+      skipTenantScope: true,
+    });
     expect(deletedIncome).toBeNull();
   });
 });

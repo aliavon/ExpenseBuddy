@@ -46,7 +46,9 @@ describe("GraphQL endpoint hardening", () => {
         },
       });
 
-      const allowed = (response.headers.get("access-control-allow-headers") || "")
+      const allowed = (
+        response.headers.get("access-control-allow-headers") || ""
+      )
         .toLowerCase()
         .split(",")
         .map((name) => name.trim());

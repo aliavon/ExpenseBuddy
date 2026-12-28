@@ -183,7 +183,9 @@ describe("Authentication Validation Schemas", () => {
 
   describe("refreshTokenSchema", () => {
     it("should validate valid refresh token input", () => {
-      const { error } = refreshTokenSchema.validate({ token: "valid.jwt.token" });
+      const { error } = refreshTokenSchema.validate({
+        token: "valid.jwt.token",
+      });
       expect(error).toBeUndefined();
     });
 
@@ -204,7 +206,6 @@ describe("Authentication Validation Schemas", () => {
       expect(error.details[0].message).toBe('"token" cannot be empty');
     });
   });
-
 
   describe("resetPasswordSchema", () => {
     it("should validate valid reset password input", () => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Block } from 'baseui/block';
 import { Button, SIZE, KIND } from 'baseui/button';
-import { LabelMedium, ParagraphSmall, HeadingMedium } from 'baseui/typography';
+import { ParagraphSmall, HeadingMedium } from 'baseui/typography';
 import { Card, StyledBody } from 'baseui/card';
 import { Spinner, SIZE as SPINNER_SIZE } from 'baseui/spinner';
 import { Avatar } from 'baseui/avatar';

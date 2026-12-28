@@ -1,8 +1,5 @@
 const getInventoryStocks = require("../getInventoryStocks");
-const {
-  Item,
-  InventoryStock,
-} = require("../../../../database/schemas");
+const { Item, InventoryStock } = require("../../../../database/schemas");
 
 describe("getInventoryStocks resolver", () => {
   beforeEach(async () => {

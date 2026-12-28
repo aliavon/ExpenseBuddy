@@ -21,9 +21,9 @@ describe("requestEmailChange", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Mock console.error
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 
     // Set up environment variable
     process.env.JWT_EMAIL_SECRET = "test-email-secret";
@@ -32,25 +32,25 @@ describe("requestEmailChange", () => {
       _id: "user123",
       email: "current@example.com",
       firstName: "John",
-      password: "hashedPassword123"
+      password: "hashedPassword123",
     };
 
     mockContext = {
       auth: {
-        user: mockUser
-      }
+        user: mockUser,
+      },
     };
 
     mockArgs = {
       input: {
         newEmail: "new@example.com",
-        currentPassword: "currentPassword123"
-      }
+        currentPassword: "currentPassword123",
+      },
     };
 
     // Default mock implementations
     User.findById.mockReturnValue({
-      select: jest.fn().mockResolvedValue(mockUser)
+      select: jest.fn().mockResolvedValue(mockUser),
     });
     User.findOne.mockResolvedValue(null); // No existing user with new email
     bcrypt.compare.mockResolvedValue(true); // Password is valid
@@ -87,7 +87,7 @@ describe("requestEmailChange", () => {
 
       expect(User.findOne).toHaveBeenCalledWith({
         email: "new@example.com",
-        _id: { $ne: "user123" }
+        _id: { $ne: "user123" },
       });
     });
 
@@ -99,7 +99,7 @@ describe("requestEmailChange", () => {
           userId: "user123",
           currentEmail: "current@example.com",
           newEmail: "new@example.com",
-          type: "email_change"
+          type: "email_change",
         },
         "test-email-secret",
         { expiresIn: "1h" }
@@ -130,19 +130,19 @@ describe("requestEmailChange", () => {
       const argsWithUpperCase = {
         input: {
           newEmail: "NEW@EXAMPLE.COM",
-          currentPassword: "currentPassword123"
-        }
+          currentPassword: "currentPassword123",
+        },
       };
 
       await requestEmailChange(null, argsWithUpperCase, mockContext);
 
       expect(User.findOne).toHaveBeenCalledWith({
         email: "new@example.com",
-        _id: { $ne: "user123" }
+        _id: { $ne: "user123" },
       });
       expect(jwt.sign).toHaveBeenCalledWith(
         expect.objectContaining({
-          newEmail: "new@example.com"
+          newEmail: "new@example.com",
         }),
         expect.any(String),
         expect.any(Object)
@@ -234,8 +234,8 @@ describe("requestEmailChange", () => {
       const sameEmailArgs = {
         input: {
           newEmail: "current@example.com",
-          currentPassword: "currentPassword123"
-        }
+          currentPassword: "currentPassword123",
+        },
       };
 
       await expect(
@@ -247,8 +247,8 @@ describe("requestEmailChange", () => {
       const sameEmailArgs = {
         input: {
           newEmail: "CURRENT@EXAMPLE.COM",
-          currentPassword: "currentPassword123"
-        }
+          currentPassword: "currentPassword123",
+        },
       };
 
       await expect(
@@ -259,7 +259,7 @@ describe("requestEmailChange", () => {
     it("should throw error when new email is already in use", async () => {
       User.findOne.mockResolvedValue({
         _id: "otherUser123",
-        email: "new@example.com"
+        email: "new@example.com",
       });
 
       await expect(
@@ -285,7 +285,9 @@ describe("requestEmailChange", () => {
   describe("token generation", () => {
     it("should handle jwt.sign errors", async () => {
       const jwtError = new Error("JWT signing failed");
-      jwt.sign.mockImplementation(() => { throw jwtError; });
+      jwt.sign.mockImplementation(() => {
+        throw jwtError;
+      });
 
       await expect(
         requestEmailChange(null, mockArgs, mockContext)
@@ -302,7 +304,10 @@ describe("requestEmailChange", () => {
 
       const tokenPayload = jwt.sign.mock.calls[0][0];
       expect(tokenPayload).toHaveProperty("userId", "user123");
-      expect(tokenPayload).toHaveProperty("currentEmail", "current@example.com");
+      expect(tokenPayload).toHaveProperty(
+        "currentEmail",
+        "current@example.com"
+      );
       expect(tokenPayload).toHaveProperty("newEmail", "new@example.com");
       expect(tokenPayload).toHaveProperty("type", "email_change");
     });
@@ -398,13 +403,17 @@ describe("requestEmailChange", () => {
       const emptyEmailArgs = {
         input: {
           newEmail: "",
-          currentPassword: "currentPassword123"
-        }
+          currentPassword: "currentPassword123",
+        },
       };
 
       // Empty string is different from current email, so check will pass
       // and emails will be sent
-      const result = await requestEmailChange(null, emptyEmailArgs, mockContext);
+      const result = await requestEmailChange(
+        null,
+        emptyEmailArgs,
+        mockContext
+      );
       expect(result).toBe(true);
     });
 
@@ -412,8 +421,8 @@ describe("requestEmailChange", () => {
       const noPasswordArgs = {
         input: {
           newEmail: "new@example.com",
-          currentPassword: ""
-        }
+          currentPassword: "",
+        },
       };
 
       bcrypt.compare.mockResolvedValue(false); // Empty password won't match
@@ -442,8 +451,8 @@ describe("requestEmailChange", () => {
       const complexArgs = {
         input: {
           newEmail: "complex.new@example.com",
-          currentPassword: "myComplexPassword123!"
-        }
+          currentPassword: "myComplexPassword123!",
+        },
       };
 
       const complexUser = {
@@ -451,27 +460,34 @@ describe("requestEmailChange", () => {
         email: "complex.current@example.com",
         firstName: "Jane",
         lastName: "Doe",
-        password: "hashedComplexPassword"
+        password: "hashedComplexPassword",
       };
 
       const complexContext = {
         auth: {
-          user: complexUser
-        }
+          user: complexUser,
+        },
       };
 
       User.findById().select.mockResolvedValue(complexUser);
       bcrypt.compare.mockResolvedValue(true);
       jwt.sign.mockReturnValue("complex.email.change.token");
 
-      const result = await requestEmailChange(null, complexArgs, complexContext);
+      const result = await requestEmailChange(
+        null,
+        complexArgs,
+        complexContext
+      );
 
       expect(result).toBe(true);
       expect(User.findById).toHaveBeenCalledWith("complex-user-123");
-      expect(bcrypt.compare).toHaveBeenCalledWith("myComplexPassword123!", "hashedComplexPassword");
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        "myComplexPassword123!",
+        "hashedComplexPassword"
+      );
       expect(User.findOne).toHaveBeenCalledWith({
         email: "complex.new@example.com",
-        _id: { $ne: "complex-user-123" }
+        _id: { $ne: "complex-user-123" },
       });
       expect(sendEmailChangeRequestEmail).toHaveBeenCalledWith(
         "complex.current@example.com",
@@ -486,14 +502,17 @@ describe("requestEmailChange", () => {
     });
 
     it("should handle case variations in email comparison", async () => {
-      const userWithMixedCaseEmail = { ...mockUser, email: "Current@Example.Com" };
+      const userWithMixedCaseEmail = {
+        ...mockUser,
+        email: "Current@Example.Com",
+      };
       User.findById().select.mockResolvedValue(userWithMixedCaseEmail);
 
       const mixedCaseArgs = {
         input: {
           newEmail: "current@EXAMPLE.com",
-          currentPassword: "currentPassword123"
-        }
+          currentPassword: "currentPassword123",
+        },
       };
 
       await expect(

@@ -1,6 +1,3 @@
-const { GraphQLError } = require("graphql");
-const ERROR_CODES = require("../../constants/errorCodes");
-
 module.exports = {
   id: (parent) => parent.id || parent._id,
 

@@ -160,7 +160,9 @@ describe("Inventory → shopping list GraphQL flow (execute)", () => {
 
     expect(checkResult.errors).toBeUndefined();
     expect(checkResult.data.updateShoppingListItems[0].checked).toBe(true);
-    const stock = await InventoryStock.findOne({ itemId: item._id }).setOptions({ skipTenantScope: true });
+    const stock = await InventoryStock.findOne({ itemId: item._id }).setOptions(
+      { skipTenantScope: true }
+    );
     expect(stock.currentQuantity).toBe(10);
     const checkout = await InventoryMovement.find({
       itemId: item._id,

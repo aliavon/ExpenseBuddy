@@ -303,10 +303,15 @@ describe("refreshToken resolver", () => {
     it("validates the token argument declared in the SDL", async () => {
       const wrapped = require("../refreshToken");
       await expect(
-        wrapped(null, { input: { refreshToken: "x" } }, {}, {
-          parentType: "Mutation",
-          fieldName: "refreshToken",
-        })
+        wrapped(
+          null,
+          { input: { refreshToken: "x" } },
+          {},
+          {
+            parentType: "Mutation",
+            fieldName: "refreshToken",
+          }
+        )
       ).rejects.toThrow(/Validation error/);
     });
   });

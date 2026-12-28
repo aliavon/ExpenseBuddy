@@ -8,7 +8,7 @@ import { Block } from 'baseui/block';
 import { FormControl } from 'baseui/form-control';
 import { Input } from 'baseui/input';
 import { Button, SIZE } from 'baseui/button';
-import { HeadingXLarge, ParagraphMedium, LabelMedium } from 'baseui/typography';
+import { HeadingXLarge, ParagraphMedium } from 'baseui/typography';
 
 import { useAuth } from '../../contexts/AuthContext';
 import LanguageSelect from '../../components/profile/LanguageSelect';

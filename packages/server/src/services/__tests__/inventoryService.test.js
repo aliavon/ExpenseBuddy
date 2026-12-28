@@ -185,7 +185,9 @@ describe("inventoryService", () => {
           reason: INVENTORY_MOVEMENT_REASON.CONSUMPTION,
           note: "",
         })
-      ).rejects.toMatchObject({ code: ERROR_CODES.INVENTORY_NEGATIVE_QUANTITY });
+      ).rejects.toMatchObject({
+        code: ERROR_CODES.INVENTORY_NEGATIVE_QUANTITY,
+      });
     });
   });
 
@@ -317,7 +319,11 @@ describe("inventoryService", () => {
 
       const stock = await InventoryStock.findOne({ familyId, itemId });
       expect(stock.currentQuantity).toBe(5);
-      expect(await InventoryMovement.countDocuments({ itemId }).setOptions({ skipTenantScope: true })).toBe(1);
+      expect(
+        await InventoryMovement.countDocuments({ itemId }).setOptions({
+          skipTenantScope: true,
+        })
+      ).toBe(1);
     });
 
     it("applyPurchaseToInventory writes neither stock nor movement when the movement insert fails", async () => {
@@ -339,7 +345,11 @@ describe("inventoryService", () => {
       ).rejects.toThrow("insert failed");
 
       expect(await InventoryStock.countDocuments({ familyId, itemId })).toBe(0);
-      expect(await InventoryMovement.countDocuments({ itemId }).setOptions({ skipTenantScope: true })).toBe(0);
+      expect(
+        await InventoryMovement.countDocuments({ itemId }).setOptions({
+          skipTenantScope: true,
+        })
+      ).toBe(0);
     });
   });
 

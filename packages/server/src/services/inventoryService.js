@@ -289,7 +289,13 @@ async function applyPurchaseToInventory(purchaseId, familyId, userId) {
 
 // Runs inside the caller's transaction: pass the caller's `session`.
 // direction +1 books a checked line into stock, -1 reverses it.
-async function applyListCheckout({ familyId, userId, line, direction, session }) {
+async function applyListCheckout({
+  familyId,
+  userId,
+  line,
+  direction,
+  session,
+}) {
   if (!line.itemId) {
     return null;
   }

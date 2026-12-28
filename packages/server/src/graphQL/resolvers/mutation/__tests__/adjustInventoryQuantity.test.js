@@ -5,7 +5,9 @@ const {
   InventoryStock,
   InventoryMovement,
 } = require("../../../../database/schemas");
-const { INVENTORY_MOVEMENT_REASON } = require("../../../../constants/inventoryEnums");
+const {
+  INVENTORY_MOVEMENT_REASON,
+} = require("../../../../constants/inventoryEnums");
 
 describe("adjustInventoryQuantity resolver", () => {
   beforeEach(async () => {

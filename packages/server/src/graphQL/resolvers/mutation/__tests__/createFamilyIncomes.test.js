@@ -351,7 +351,9 @@ describe("createFamilyIncomes mutation", () => {
     );
 
     // Verify family income was actually saved to database
-    const savedIncome = await FamilyIncome.findById(result[0]._id).setOptions({ skipTenantScope: true });
+    const savedIncome = await FamilyIncome.findById(result[0]._id).setOptions({
+      skipTenantScope: true,
+    });
     expect(savedIncome).not.toBeNull();
     expect(savedIncome.amount).toBe(1000);
     expect(savedIncome.periodicity).toBe("MONTHLY");
@@ -403,7 +405,9 @@ describe("createFamilyIncomes mutation", () => {
     ).rejects.toThrow();
 
     // Verify no records were created
-    const count = await FamilyIncome.countDocuments().setOptions({ skipTenantScope: true });
+    const count = await FamilyIncome.countDocuments().setOptions({
+      skipTenantScope: true,
+    });
     expect(count).toBe(0);
   });
 });

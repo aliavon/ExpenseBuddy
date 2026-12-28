@@ -191,8 +191,9 @@ async function getItemsPage({ chatId, category, page = 0 }) {
 
 async function getUnits({ chatId }) {
   const actor = requireFamilyActor(await resolveActor(chatId));
-  const units = (await Purchase.distinct("unit", { familyId: actor.familyId }))
-    .filter((unit) => unit && String(unit).trim() !== "");
+  const units = (
+    await Purchase.distinct("unit", { familyId: actor.familyId })
+  ).filter((unit) => unit && String(unit).trim() !== "");
   const unique = [
     ...new Set([
       ...FALLBACK_UNITS,
@@ -264,11 +265,9 @@ async function createPurchase({
 }) {
   const actor = requireFamilyActor(await resolveActor(chatId));
   if (!mongoose.Types.ObjectId.isValid(itemId)) {
-    throw new TelegramLinkError(
-      ERROR_CODES.VALIDATION_ERROR,
-      "Invalid item",
-      { httpStatus: 400 }
-    );
+    throw new TelegramLinkError(ERROR_CODES.VALIDATION_ERROR, "Invalid item", {
+      httpStatus: 400,
+    });
   }
   const qty = Number(quantity);
   const total = Number(price);
@@ -286,11 +285,9 @@ async function createPurchase({
     familyId: actor.familyId,
   });
   if (!item) {
-    throw new TelegramLinkError(
-      ERROR_CODES.ITEM_NOT_FOUND,
-      "Item not found",
-      { httpStatus: 404 }
-    );
+    throw new TelegramLinkError(ERROR_CODES.ITEM_NOT_FOUND, "Item not found", {
+      httpStatus: 404,
+    });
   }
 
   const purchaseDate = parseIsoDate(date, actor.timeZone);

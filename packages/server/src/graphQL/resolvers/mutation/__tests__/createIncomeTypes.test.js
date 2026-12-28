@@ -25,7 +25,9 @@ describe("createIncomeTypes resolver", () => {
     expect(result[0].description).toBe("Monthly salary income");
     expect(result[0]._id).toBeDefined();
 
-    const savedIncomeType = await IncomeType.findById(result[0]._id).setOptions({ skipTenantScope: true });
+    const savedIncomeType = await IncomeType.findById(result[0]._id).setOptions(
+      { skipTenantScope: true }
+    );
     expect(savedIncomeType).toBeTruthy();
     expect(savedIncomeType.name).toBe("Salary");
   });
@@ -57,7 +59,9 @@ describe("createIncomeTypes resolver", () => {
       "Freelance",
     ]);
 
-    const savedIncomeTypes = await IncomeType.find({}).setOptions({ skipTenantScope: true });
+    const savedIncomeTypes = await IncomeType.find({}).setOptions({
+      skipTenantScope: true,
+    });
     expect(savedIncomeTypes).toHaveLength(3);
   });
 

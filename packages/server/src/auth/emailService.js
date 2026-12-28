@@ -274,7 +274,9 @@ async function sendFamilyInvitationEmail(
           </div>
           <div class="content">
             <h2>You're Invited!</h2>
-            <p><strong>${escapeHtml(inviterName)}</strong> has invited you to join their family on ${APP_NAME}.</p>
+            <p><strong>${escapeHtml(
+              inviterName
+            )}</strong> has invited you to join their family on ${APP_NAME}.</p>
             
             <div class="family-info">
               <h3>Invitation Details:</h3>
@@ -405,7 +407,9 @@ async function sendFamilyJoinRequestEmail(
             
             <div class="info-box">
               <strong>Requesting User:</strong><br>
-              Name: ${escapeHtml(requestingUser.firstName)} ${escapeHtml(requestingUser.lastName)}<br>
+              Name: ${escapeHtml(requestingUser.firstName)} ${escapeHtml(
+      requestingUser.lastName
+    )}<br>
               Email: ${escapeHtml(requestingUser.email)}<br>
               <br>
               <strong>Your Family:</strong> ${escapeHtml(familyName)}
@@ -493,10 +497,14 @@ async function sendFamilyJoinResponseEmail(
           </div>
           <div class="content">
             <h2>Hi there!</h2>
-            <p>We have an update on your request to join "${escapeHtml(familyName)}".</p>
+            <p>We have an update on your request to join "${escapeHtml(
+              familyName
+            )}".</p>
 
             <div class="status-box">
-              <strong>Status:</strong> Your request has been <strong>${statusText}</strong> by ${escapeHtml(ownerName)}.
+              <strong>Status:</strong> Your request has been <strong>${statusText}</strong> by ${escapeHtml(
+      ownerName
+    )}.
             </div>
 
             ${
@@ -513,12 +521,16 @@ async function sendFamilyJoinResponseEmail(
             ${
               isApproved
                 ? `
-              <p>🎉 Congratulations! You are now a member of "${escapeHtml(familyName)}". You can start tracking expenses with your family right away.</p>
+              <p>🎉 Congratulations! You are now a member of "${escapeHtml(
+                familyName
+              )}". You can start tracking expenses with your family right away.</p>
               
               <a href="${CLIENT_URL}/auth/login" class="button">Login to ${APP_NAME}</a>
             `
                 : `
-              <p>Unfortunately, your request to join "${escapeHtml(familyName)}" was not approved at this time. You can try looking for other families or create your own.</p>
+              <p>Unfortunately, your request to join "${escapeHtml(
+                familyName
+              )}" was not approved at this time. You can try looking for other families or create your own.</p>
               
               <a href="${CLIENT_URL}/family-setup" class="button">Find Another Family</a>
             `
@@ -572,7 +584,9 @@ async function sendEmailChangeRequestEmail(to, firstName, newEmail) {
           <div class="content">
             <h2>Email Change Request</h2>
             <p>Hi ${escapeHtml(firstName)},</p>
-            <p>You have requested to change your email address from <strong>${escapeHtml(to)}</strong> to <strong>${escapeHtml(newEmail)}</strong>.</p>
+            <p>You have requested to change your email address from <strong>${escapeHtml(
+              to
+            )}</strong> to <strong>${escapeHtml(newEmail)}</strong>.</p>
             
             <div class="warning">
               <strong>⚠️ Security Notice:</strong><br>
@@ -581,7 +595,9 @@ async function sendEmailChangeRequestEmail(to, firstName, newEmail) {
 
             <p>To complete the email change, you need to:</p>
             <ol>
-              <li>Check your new email address (<strong>${escapeHtml(newEmail)}</strong>) for a verification link</li>
+              <li>Check your new email address (<strong>${escapeHtml(
+                newEmail
+              )}</strong>) for a verification link</li>
               <li>Click the verification link to confirm the change</li>
             </ol>
 
