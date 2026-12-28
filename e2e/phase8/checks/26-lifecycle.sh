@@ -58,7 +58,7 @@ docker logs expense-buddy-server 2>&1 | grep -q "SIGTERM received" || fail "the 
 echo "docker stop -> exit code 0 after ${elapsed}s"
 docker start expense-buddy-server > /dev/null
 
-out=$(docker run --rm -v "$(pwd)/e2e/phase8/checks/26-shutdown-fixture.js:/fixture.js:ro" --entrypoint node "$(docker compose images -q server | head -1)" /fixture.js 2>&1; echo "exit=$?")
+out=$(docker run --rm -i --entrypoint node "$(docker compose images -q server | head -1)" - < e2e/phase8/checks/26-shutdown-fixture.js 2>&1; echo "exit=$?")
 echo "$out"
 echo "$out" | grep -q 'in-flight request answered 200 "finished"' || fail "the in-flight request did not finish"
 echo "$out" | grep -q "exit=0" || fail "the process did not exit with 0"

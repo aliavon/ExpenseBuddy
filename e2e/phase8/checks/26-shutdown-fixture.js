@@ -15,12 +15,23 @@ const noop = async () => {};
     closeRedis: async () => console.log("redis closed"),
     failMode: "closed",
   });
-  installSignalHandlers(stop);
+  // the client lives in this process too, so the exit waits until it has read the answer
+  let answered;
+  const reply = new Promise((resolve) => (answered = resolve));
+  installSignalHandlers(stop, {
+    exit: async (code) => {
+      await reply;
+      process.exit(code);
+    },
+  });
 
   http.get({ port: server.address().port, agent: false }, (res) => {
     let body = "";
     res.on("data", (chunk) => (body += chunk));
-    res.on("end", () => console.log(`in-flight request answered ${res.statusCode} "${body}"`));
+    res.on("end", () => {
+      console.log(`in-flight request answered ${res.statusCode} "${body}"`);
+      answered();
+    });
   });
   setTimeout(() => process.kill(process.pid, "SIGTERM"), 200);
 })();
