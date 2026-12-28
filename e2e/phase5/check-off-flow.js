@@ -60,9 +60,11 @@ async page => {
   await page.getByRole("button", { name: "Archive" }).click();
   await page.getByRole("button", { name: "Restore" }).waitFor({ timeout: 10000 });
 
+  // An archived list is read-only in the page: it shows the notice and its line cannot be ticked.
   await page.goto(listUrl);
-  await page.locator("label", { hasText: "Milk" }).first().click();
-  await page.getByText("Shopping list is archived").first().waitFor({ timeout: 10000 });
+  await page.getByText("This list is archived and read-only").first().waitFor({ timeout: 10000 });
+  const lineDisabled = await page.locator('input[type="checkbox"]').first().isDisabled();
+  assert(lineDisabled, "the line of an archived list can still be ticked");
   const afterArchivedAttempt = await quantityBecomes(before);
 
   return JSON.stringify({
@@ -70,7 +72,7 @@ async page => {
     lineQty,
     afterCheck,
     afterUncheck,
-    archivedErrorShown: true,
+    archivedLineDisabled: true,
     afterArchivedAttempt,
   });
 }
