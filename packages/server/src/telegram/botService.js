@@ -66,10 +66,20 @@ async function getSummary({ chatId }) {
   const recentDocs = await Purchase.find({ familyId: actor.familyId })
     .sort({ date: -1 })
     .limit(5)
-    .populate("itemId");
+    .lean();
+  // populate() would run Item.find without the family filter, which the tenant scope refuses
+  const recentItems = await Item.find({
+    _id: { $in: recentDocs.map((purchase) => purchase.itemId) },
+    familyId: actor.familyId,
+  })
+    .select("name")
+    .lean();
+  const nameById = new Map(
+    recentItems.map((item) => [String(item._id), item.name])
+  );
 
   const recent = recentDocs.map((purchase) => ({
-    name: purchase.itemId?.name || "Unknown",
+    name: nameById.get(String(purchase.itemId)) || "Unknown",
     quantity: purchase.quantity,
     unit: purchase.unit,
     price: roundMoney(purchase.price),

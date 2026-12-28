@@ -318,7 +318,11 @@ describe("getPurchases resolver", () => {
     const context = global.createMockContext();
     const originalFind = Purchase.find;
     const rows = Array.from({ length: 20001 }, () => ({ itemId: "x" }));
-    const chain = { sort: () => chain, limit: () => chain, lean: async () => rows };
+    const chain = {
+      sort: () => chain,
+      limit: () => chain,
+      lean: async () => rows,
+    };
     Purchase.find = jest.fn().mockReturnValue(chain);
 
     try {
@@ -341,7 +345,11 @@ describe("getPurchases resolver", () => {
     const originalFind = Purchase.find;
     const failing = Promise.reject(new Error("Database connection failed"));
     failing.catch(() => {});
-    const chain = { sort: () => chain, limit: () => chain, lean: () => failing };
+    const chain = {
+      sort: () => chain,
+      limit: () => chain,
+      lean: () => failing,
+    };
     Purchase.find = jest.fn().mockReturnValue(chain);
 
     await expect(

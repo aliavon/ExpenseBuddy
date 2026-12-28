@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const addPurchases = require("../addPurchases");
+const addPurchasesResolver = require("../addPurchases");
 const {
   Purchase,
   Item,
@@ -24,6 +24,25 @@ jest.mock("../../../../auth/redisClient", () => ({
 }));
 const { enhanceContextWithAuth } = require("../../../../auth/authContext");
 const { verifyAccessToken } = require("../../../../auth/jwtUtils");
+
+// The resolver refuses an item the family does not own, so a test row that names an item nobody
+// created gets one in the caller family first.
+async function addPurchases(parent, args, context) {
+  for (const row of args.purchases) {
+    const known = await Item.exists({ _id: row.itemId }).setOptions({
+      skipTenantScope: true,
+    });
+    if (!known) {
+      await Item.create({
+        _id: row.itemId,
+        familyId: context.auth.user.familyId,
+        name: `Item ${row.itemId}`,
+        category: "Test",
+      });
+    }
+  }
+  return addPurchasesResolver(parent, args, context);
+}
 
 // Builds the context through the real auth path: a lean user from the database, no mock `id`.
 async function realAuthContext() {
@@ -470,6 +489,6 @@ describe("addPurchases mutation", () => {
     const purchases = await Purchase.find({
       familyId: new mongoose.Types.ObjectId(context.auth.user.familyId),
     });
-    expect(purchases).toHaveLength(1);
+    expect(purchases).toHaveLength(0);
   });
 });

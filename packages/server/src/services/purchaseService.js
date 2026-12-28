@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
-const { Purchase } = require("../database/schemas");
+const { Purchase, Item } = require("../database/schemas");
+const ERROR_CODES = require("../constants/errorCodes");
 const DomainError = require("../utils/DomainError");
 const { applyPurchaseToInventory } = require("./inventoryService");
 
@@ -7,6 +8,29 @@ function toObjectId(id) {
   return id instanceof mongoose.Types.ObjectId
     ? id
     : new mongoose.Types.ObjectId(id);
+}
+
+// Refuses the whole batch before anything is written when a row names an item that does not
+// exist or belongs to another family.
+async function assertItemsBelongToFamily(purchases, familyOid) {
+  const ids = [...new Set(purchases.map((p) => String(p.itemId)))];
+  const found = await Item.find({ _id: { $in: ids } })
+    .setOptions({ skipTenantScope: true })
+    .select("familyId")
+    .lean();
+  const byId = new Map(found.map((item) => [String(item._id), item]));
+  for (const id of ids) {
+    const item = byId.get(id);
+    if (!item) {
+      throw new DomainError(ERROR_CODES.ITEM_NOT_FOUND, "Item not found");
+    }
+    if (!item.familyId || String(item.familyId) !== String(familyOid)) {
+      throw new DomainError(
+        ERROR_CODES.RESOURCE_WRONG_FAMILY,
+        "Item does not belong to this family"
+      );
+    }
+  }
 }
 
 /**
@@ -27,6 +51,8 @@ async function createPurchases({
 }) {
   const familyOid = toObjectId(familyId);
   const userOid = toObjectId(userId);
+
+  await assertItemsBelongToFamily(purchases, familyOid);
 
   const applyFlags = purchases.map((p) => Boolean(p.applyToInventory));
   const rows = purchases.map((purchase) => {
