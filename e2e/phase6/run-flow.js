@@ -1,6 +1,6 @@
 // Runs language-flow.js in a headless Chromium started as a child of this process,
 // so a wrapper such as `ai-kit run-check` can observe the browser and its network use.
-// Screenshots go to SHOT_DIR (default ./screenshots). BASE_URL defaults to http://localhost:3000.
+// Screenshots go to SHOT_DIR (default ./screenshots). BASE_URL defaults to http://localhost:8080 (the nginx proxy: the session cookie is Strict, so the app and /graphql must share an origin).
 // playwright-core comes from the project, or from the global @playwright/cli install.
 const fs = require("fs");
 const path = require("path");
@@ -43,7 +43,7 @@ function findChromium() {
   try {
     const page = await (await browser.newContext()).newPage();
     const env = {
-      base: process.env.BASE_URL || "http://localhost:3000",
+      base: process.env.BASE_URL || "http://localhost:8080",
       saveShot: (name, p) => p.screenshot({ path: path.join(shotDir, `${name}.png`), fullPage: true }),
     };
     console.log(await flow(page, env));

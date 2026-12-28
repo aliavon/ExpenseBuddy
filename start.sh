@@ -3,8 +3,8 @@
 echo "Starting docker-compose..."
 if [ "$1" == "--dev" ];
   then echo "Starting dev version of the app..."
-       docker-compose -f docker-compose.dev.yml down --remove-orphans && docker-compose -f docker-compose.dev.yml up -d --build
-  else docker-compose down && docker-compose up -d --build
+       docker compose -f docker-compose.yml -f docker-compose.dev.yml down --remove-orphans && docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+  else docker compose down && docker compose up -d --build
 fi
 echo ""
 echo "🚀 App is running!"
@@ -20,5 +20,5 @@ echo "   • Direct Frontend: http://$MACHINE_IP:3000"
 echo "   • Direct Backend:  http://$MACHINE_IP:8000/graphql"
 echo ""
 echo "💡 For mobile access, use the IP addresses above"
-echo "💡 Type 'docker-compose logs <container_name>' to see logs"
+echo "💡 Type 'docker compose logs <service>' to see logs (add the -f flags of the dev stack when you started it with --dev)"
 echo ""

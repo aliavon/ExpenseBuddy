@@ -3,7 +3,7 @@
 # database directly: the last two LIST_CHECKOUT movements are +N and -N and the
 # stock is back at 2.
 #
-# Prerequisites: the stack from docker-compose.dev.yml is up (nginx proxy :8080 in front of the client and
+# Prerequisites: the dev stack is up (docker compose -f docker-compose.yml -f docker-compose.dev.yml) (nginx proxy :8080 in front of the client and
 # server :8000, MongoDB container $MONGO_CONTAINER) and seed-demo.js has run
 # once inside the server container (a verified owner, a family, the item Milk),
 # then Milk gets stock 2 L with min threshold 5 (see docs/phase5-demo.md).

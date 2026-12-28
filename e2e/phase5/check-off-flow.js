@@ -31,6 +31,16 @@ async page => {
     throw new Error(`ASSERT FAILED: quantity is ${last}, expected ${expected}`);
   };
 
+  // Navigating right after a click would cancel the mutation the click started, so wait for its answer.
+  const tickLine = async () => {
+    await Promise.all([
+      page.waitForResponse(
+        res => res.url().includes("/graphql") && (res.request().postData() || "").includes("UpdateShoppingListItems")
+      ),
+      page.locator("label", { hasText: "Milk" }).first().click(),
+    ]);
+  };
+
   const before = await quantity();
   assert(before < 5, `Milk must be below its min threshold 5, is ${before}`);
 
@@ -48,11 +58,11 @@ async page => {
   const lineQty = Number((lineText.match(/·\s*(\d+(?:\.\d+)?)\s*L/) || [])[1]);
   assert(lineQty > 0, "populated line has no quantity: " + lineText);
 
-  await page.locator("label", { hasText: "Milk" }).first().click();
+  await tickLine();
   const afterCheck = await quantityBecomes(before + lineQty);
 
   await page.goto(listUrl);
-  await page.locator("label", { hasText: "Milk" }).first().click();
+  await tickLine();
   const afterUncheck = await quantityBecomes(before);
 
   // The access token lives in memory only, so the list is archived with the page's own button.

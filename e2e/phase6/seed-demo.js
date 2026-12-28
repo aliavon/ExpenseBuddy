@@ -16,8 +16,10 @@ const {
   ShoppingListItem,
 } = require("/home/app/src/database/schemas");
 
+// the lookup has no familyId yet on the first run, so it skips the tenant scope on purpose
 const findOrCreate = async (Model, filter, data) =>
-  (await Model.findOne(filter)) || Model.create({ ...filter, ...data });
+  (await Model.findOne(filter).setOptions({ skipTenantScope: true })) ||
+  Model.create({ ...filter, ...data });
 
 (async () => {
   await mongoose.connect(process.env.DATABASE_HOST);
