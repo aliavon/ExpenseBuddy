@@ -88,6 +88,8 @@ const AddPurchasesComponent = () => {
       }
       setIsFileParsing(false);
     };
+    // the uploader destructures the resolved value; parsing errors are reported by the toaster
+    return {};
   };
 
   const handleSave = async () => {
