@@ -40,7 +40,6 @@ async page => {
   await page.getByRole("button", { name: "Create" }).click();
   await page.waitForURL(/shopping-lists\/[a-f0-9]{24}$/);
   const listUrl = page.url();
-  const listId = listUrl.split("/").pop();
 
   await page.getByRole("button", { name: "Fill from low stock" }).click();
   await page.getByRole("button", { name: "Populate" }).click();
@@ -56,22 +55,10 @@ async page => {
   await page.locator("label", { hasText: "Milk" }).first().click();
   const afterUncheck = await quantityBecomes(before);
 
-  const archived = await page.evaluate(async id => {
-    const res = await fetch("http://localhost:8000/graphql", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: "Bearer " + localStorage.getItem("accessToken"),
-      },
-      body: JSON.stringify({
-        query:
-          "mutation($i: UpdateShoppingListInput!){ updateShoppingList(input:$i){ isArchived } }",
-        variables: { i: { id, isArchived: true } },
-      }),
-    });
-    return (await res.json()).data.updateShoppingList.isArchived;
-  }, listId);
-  assert(archived === true, "list was not archived");
+  // The access token lives in memory only, so the list is archived with the page's own button.
+  await page.goto(listUrl);
+  await page.getByRole("button", { name: "Archive" }).click();
+  await page.getByRole("button", { name: "Restore" }).waitFor({ timeout: 10000 });
 
   await page.goto(listUrl);
   await page.locator("label", { hasText: "Milk" }).first().click();
