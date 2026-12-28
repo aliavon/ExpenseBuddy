@@ -67,3 +67,4 @@ packages/backup/secrets/
 # migration checkpoints hold user data
 packages/server/scripts/checkpoints/
 e2e/phase8/screenshots/
+certs/

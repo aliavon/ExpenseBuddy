@@ -9,11 +9,16 @@ RUN yarn install --frozen-lockfile
 
 COPY . .
 
-RUN yarn build
+# no inline runtime script, so the Content-Security-Policy needs no unsafe-inline for scripts
+RUN INLINE_RUNTIME_CHUNK=false yarn build
 
 FROM nginx:alpine
-COPY --from=0 /home/app/build /usr/share/nginx/html
-COPY ./nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /home/app/build /usr/share/nginx/html
+COPY nginx/security-headers.conf nginx/proxy-headers.conf nginx/app.conf /etc/nginx/snippets/
+COPY nginx.conf /etc/nginx/site-http.conf
+COPY nginx.tls.conf /etc/nginx/site-tls.conf
+COPY nginx/05-select-site.sh /docker-entrypoint.d/05-select-site.sh
+RUN chmod +x /docker-entrypoint.d/05-select-site.sh && rm -f /etc/nginx/conf.d/default.conf
 
-EXPOSE 80
+EXPOSE 80 443
 CMD ["nginx", "-g", "daemon off;"]

@@ -14,6 +14,7 @@ is_200() { [ "$(code)" = 200 ]; }
 not_200() { [ "$(code)" != 200 ]; }
 server_healthy() { [ "$(health expense-buddy-server)" = healthy ]; }
 
+export NGINX_ALLOW_PLAIN_HTTP=true
 docker compose down > /dev/null 2>&1
 out=$(docker compose up -d --build 2>&1)
 mongo_line=$(echo "$out" | grep -n "Container expenseBuddyMongoDB *Healthy" | head -1 | cut -d: -f1)

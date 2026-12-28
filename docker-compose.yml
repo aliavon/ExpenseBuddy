@@ -2,20 +2,17 @@ services:
   expense-buddy-client:
     container_name: expense-buddy-client
     build: ./packages/client
-    expose:
-      - ${APP_CLIENT_PORT}
     environment:
-      - REACT_APP_SERVER_PORT=${APP_SERVER_PORT}
-      - REACT_APP_MACHINE_IP=${MACHINE_IP}
-      - PORT=${APP_CLIENT_PORT}
-      - REACT_APP_APILAYER_KEY=${REACT_APP_APILAYER_KEY}
+      # true serves plain HTTP for local use; false needs fullchain.pem and privkey.pem in ./certs
+      - NGINX_ALLOW_PLAIN_HTTP=${NGINX_ALLOW_PLAIN_HTTP:-false}
     ports:
       - "80:80"
-      - ${APP_CLIENT_PORT}:${APP_CLIENT_PORT}
+      - "443:443"
     volumes:
-      - ./packages/client/src:/home/app/src
-    links:
-      - server
+      - ${TLS_CERT_DIR:-./certs}:/etc/nginx/certs:ro
+    depends_on:
+      server:
+        condition: service_healthy
     networks:
       - app_network
 
@@ -58,8 +55,9 @@ services:
       - TELEGRAM_BOT_SECRET_PREVIOUS=${TELEGRAM_BOT_SECRET_PREVIOUS}
       - RATE_LIMIT_TELEGRAM_AUTH_PER_ADDRESS=${RATE_LIMIT_TELEGRAM_AUTH_PER_ADDRESS}
       - TELEGRAM_LINK_TTL_SECONDS=${TELEGRAM_LINK_TTL_SECONDS}
+    # loopback only: the client's nginx is the public entry, and /internal/telegram stays off it
     ports:
-      - ${APP_SERVER_PORT}:${APP_SERVER_PORT}
+      - 127.0.0.1:${APP_SERVER_PORT}:${APP_SERVER_PORT}
     healthcheck:
       test:
         - CMD
