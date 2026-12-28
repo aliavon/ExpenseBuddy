@@ -1,5 +1,7 @@
 async page => {
-  const base = "http://localhost:3000";
+  // The session cookie is Strict, so the app must be opened through the nginx proxy, which
+  // serves the client and /graphql from one origin.
+  const base = (typeof process !== "undefined" && process.env.APP_URL) || "http://localhost:8080";
   const assert = (cond, msg) => {
     if (!cond) throw new Error("ASSERT FAILED: " + msg);
   };
