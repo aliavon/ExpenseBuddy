@@ -5,6 +5,9 @@
 //
 // Prerequisites: `yarn build` in packages/client and `yarn install` in packages/server and packages/client.
 // Chromium and playwright-core are found the same way as in e2e/phase6/run-flow.js.
+// FLOW=ocr runs the receipt import check instead: a fixture receipt rendered in the browser is uploaded, the OCR
+// runs from /ocr on the same origin, and the page must raise no CSP violation and load nothing from another host.
+// The static server sends the Content-Security-Policy of packages/client/nginx/security-headers.conf.
 // Env: TMP/TEMP may point at a roomy drive (mongodb-memory-server writes its data there).
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -54,6 +57,9 @@ function findChromium() {
     .find(fs.existsSync);
 }
 
+const CSP = (fs.readFileSync(path.join(root, 'packages/client/nginx/security-headers.conf'), 'utf8').match(/Content-Security-Policy "([^"]+)"/) || [])[1];
+assert(CSP, 'no Content-Security-Policy in security-headers.conf');
+
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
 
 // Serves the build, falls back to index.html for client routes, forwards /graphql to the API.
@@ -75,7 +81,7 @@ function startWeb() {
     const file = requested.startsWith(buildDir) && fs.existsSync(requested) && fs.statSync(requested).isFile()
       ? requested
       : path.join(buildDir, 'index.html');
-    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
+    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'content-security-policy': CSP });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise(resolve => web.listen(WEB_PORT, '127.0.0.1', () => resolve(web)));
@@ -211,6 +217,105 @@ async function flow(browser) {
   ok('signed out');
 }
 
+async function bundleFlow(browser) {
+  const zlib = require('node:zlib');
+  const base = `http://127.0.0.1:${WEB_PORT}`;
+  const page = await (await browser.newContext()).newPage();
+  const loaded = [];
+  page.on('response', async response => {
+    if (new URL(response.url()).pathname.endsWith('.js') && response.status() === 200) {
+      loaded.push({ url: new URL(response.url()).pathname, bytes: (await response.body()).length, gzip: zlib.gzipSync(await response.body()).length });
+    }
+  });
+  step('load /login on a cold cache and add up the JavaScript the page fetches');
+  await page.goto(`${base}/login`);
+  await page.waitForLoadState('networkidle');
+  const raw = loaded.reduce((sum, file) => sum + file.bytes, 0);
+  const gzip = loaded.reduce((sum, file) => sum + file.gzip, 0);
+  loaded.forEach(file => ok(`${file.url}: ${file.bytes} bytes, ${file.gzip} gzipped`));
+  console.log(`INITIAL_JS_RAW=${raw}`);
+  console.log(`INITIAL_JS_GZIP=${gzip}`);
+  assert(loaded.length > 0, 'no JavaScript was loaded');
+  const lazyOcr = loaded.filter(file => /tesseract|ocr/i.test(file.url));
+  assert.strictEqual(lazyOcr.length, 0, 'the OCR engine is part of the initial load');
+}
+
+async function ocrFlow(browser) {
+  const base = `http://127.0.0.1:${WEB_PORT}`;
+  const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  const page = await context.newPage();
+  const shotDir = path.resolve(process.env.SHOT_DIR || path.join(__dirname, 'screenshots'));
+  fs.mkdirSync(shotDir, { recursive: true });
+
+  const violations = [];
+  const foreign = [];
+  page.on('console', message => {
+    if (/Content Security Policy|violates/i.test(message.text())) violations.push(message.text());
+  });
+  page.on('console', message => process.env.VERBOSE && console.log('   [console]', message.type(), message.text()));
+  page.on('pageerror', error => console.log('   [pageerror]', error.message));
+  page.on('requestfailed', request => console.log('   [requestfailed]', request.url(), request.failure()?.errorText));
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (!['127.0.0.1', 'localhost'].includes(url.hostname) && !['data:', 'blob:'].includes(url.protocol)) foreign.push(request.url());
+  });
+
+  step('render a fixture receipt');
+  const receipt = await context.newPage();
+  const rows = [
+    ['Mleko UHT 3,2% 1L', 'A', '2,000', '3,99', '7,98 A'],
+    ['Chleb pszenny 500g', 'B', '1,000', '4,49', '4,49 B'],
+    ['Maslo extra 200g', 'B', '1,000', '8,99', '8,99 B'],
+  ];
+  const line = cells => cells.join('      ');
+  await receipt.setContent(`<body style="margin:0;background:#fff"><pre style="font:28px 'Courier New',monospace;padding:30px;margin:0">BIEDRONKA SKLEP 1234
+Data 12.03.2024
+
+${line(['Nazwa', 'PTU', 'Ilosc', 'Cena', 'Wartosc'])}
+${rows.map(line).join('\n')}
+
+Sprzedaż opodatkowana A 7,98
+</pre></body>`);
+  const fixture = path.join(shotDir, 'receipt-fixture.png');
+  await receipt.screenshot({ path: fixture, fullPage: true });
+  await receipt.close();
+  ok(`fixture saved to ${fixture}`);
+
+  step('sign in');
+  await page.goto(`${base}/login`);
+  await page.getByPlaceholder('Enter your email').fill(EMAIL);
+  await page.getByPlaceholder('Enter password').fill(PASSWORD);
+  await page.getByRole('button', { name: /sign in/i }).click();
+  await page.waitForURL(url => !url.pathname.startsWith('/login'), { timeout: 15000 });
+  await page.goto(`${base}/add`);
+  await page.waitForLoadState('networkidle');
+
+  step('import the receipt as Biedronka');
+  await page.getByText('Select file type', { exact: false }).first().click().catch(() => {});
+  await page.locator('[role="combobox"], input[role="combobox"]').first().click();
+  await page.getByRole('option', { name: 'Biedronka' }).click();
+  const started = Date.now();
+  await page.locator('input[type="file"]').setInputFiles(fixture);
+  try {
+  await page.waitForFunction(() => /mleko uht/i.test(document.body.innerText), null, { timeout: 60000 });
+  } catch (error) {
+    await page.screenshot({ path: path.join(shotDir, 'ocr-failed.png') });
+    throw new Error(`no recognised line within 60 s; page says: ${(await page.locator('body').innerText()).slice(0, 600)}`);
+  }
+  const bodyText = await page.locator('body').innerText();
+  const values = bodyText.split(String.fromCharCode(10)).filter(line => /mleko|chleb|maslo|7,98|4,49|8,99/i.test(line));
+  await page.screenshot({ path: path.join(shotDir, 'ocr-result.png') });
+  ok(`recognised in ${((Date.now() - started) / 1000).toFixed(1)} s: ${values.join(' | ')}`);
+  assert(values.some(value => /mleko/i.test(value)), 'the milk line was not recognised');
+
+  step('nothing left the origin and no policy was violated');
+  assert.deepStrictEqual(foreign, [], `requests to other hosts: ${foreign.join(', ')}`);
+  assert.deepStrictEqual(violations, [], `CSP violations: ${violations.join(' / ')}`);
+  const html = fs.readFileSync(path.join(buildDir, 'index.html'), 'utf8');
+  assert(!/<script[^>]+src=["']https?:/i.test(html), 'index.html has an external script tag');
+  ok('no foreign request, no CSP violation, no external script tag in index.html');
+}
+
 (async () => {
   const children = [];
   const closers = [];
@@ -248,8 +353,16 @@ async function flow(browser) {
     const { chromium } = loadPlaywright();
     const browser = await chromium.launch({ executablePath: findChromium() });
     closers.push(() => browser.close());
-    await flow(browser);
-    console.log('\nPASS: refresh token httpOnly cookie, access token in memory, reload keeps session, logout revokes');
+    if (process.env.FLOW === 'bundle') {
+      await bundleFlow(browser);
+      console.log('PASS: initial JavaScript measured');
+    } else if (process.env.FLOW === 'ocr') {
+      await ocrFlow(browser);
+      console.log('\nPASS: receipt import recognised the fixture with the OCR served from our own origin');
+    } else {
+      await flow(browser);
+      console.log('\nPASS: refresh token httpOnly cookie, access token in memory, reload keeps session, logout revokes');
+    }
   } catch (error) {
     console.error(`\nFAIL: ${error.stack || error.message}`);
     process.exitCode = 1;

@@ -1,4 +1,4 @@
-/* global Tesseract */
+import { recognizeText } from '../../../utils/ocr';
 
 const DISCOUNT_NAMES = [
   'Lidl Plus rabat',
@@ -11,10 +11,7 @@ const DISCOUNT_NAMES = [
 const ITEM_PRICE_RE = /([0-9]{1,2}(?:[,.][0-9]{1,3})?k?g?)\s*[x*]\s*([0-9]{1,3}[,.][0-9]{1,2})\s+([0-9]{1,3}[,.][0-9]{1,2})/;
 
 const lidlParse = async file => {
-  const worker = await Tesseract.createWorker(Tesseract.languages.POL);
-  await worker.setParameters({ preserve_interword_spaces: '1' });
-  const { data: { text } } = await worker.recognize(file);
-  await worker.terminate();
+  const text = await recognizeText(file);
 
   let [date] = new Date().toISOString()
     .split('T');

@@ -104,3 +104,26 @@ PERF_P95_LIMIT_MS=500 sh e2e/phase8/perf/verify-perf.sh         # fails on a p95
 
 The script starts the compose `mongo` service as its own project with throwaway credentials, seeds
 `server_perf_demo` (never the application database), prints the two tables above and tears the stack down.
+
+## Client bundle (FIN8-32)
+
+JavaScript fetched on a cold load of `/login`, gzipped at level 6 (`FLOW=bundle node e2e/phase8/run-flow.js` after `yarn build` in `packages/client`).
+
+| | Raw | Gzipped |
+|---|---:|---:|
+| Before: one `main` chunk, every page inside | 2,458,866 | 620,303 |
+| After: `main` plus the login page chunks | 1,159,175 | 298,509 |
+
+Changes:
+
+- Every page in `src/App/routes.jsx` is a `React.lazy` chunk behind one `Suspense`; the shell, auth context
+  and Apollo stay in `main`.
+- The OCR engine is no longer a jsDelivr script tag on every page. `tesseract.js` (npm) is imported
+  on first use by `src/utils/ocr.js`, and its worker, WebAssembly core and Polish data are copied to
+  `/ocr` on our own origin by `scripts/copy-ocr-assets.js` (before `yarn start` and `yarn build`).
+  The CSP lost `https://cdn.jsdelivr.net` and `https://tessdata.projectnaptha.com`.
+- The "before" row does not count `tesseract.min.js`, which the old page also pulled from the CDN.
+
+Check: `FLOW=ocr node e2e/phase8/run-flow.js` uploads a rendered Biedronka receipt in headless Chromium with
+the production CSP enforced and expects the three lines to be recognised, no request to another host and no
+CSP violation.

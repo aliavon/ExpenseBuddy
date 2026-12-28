@@ -1,10 +1,7 @@
-/* global Tesseract */
+import { recognizeText } from '../../../utils/ocr';
 
 const biedronkaParse = async file => {
-  const worker = await Tesseract.createWorker(Tesseract.languages.POL);
-  await worker.setParameters({ preserve_interword_spaces: '1' });
-  const { data: { text } } = await worker.recognize(file);
-  await worker.terminate();
+  const text = await recognizeText(file);
 
   // parse Date
   let [date] = new Date().toISOString()
