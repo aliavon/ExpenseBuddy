@@ -32,3 +32,10 @@ echo "mongo and redis publish no host ports"
 
 curl -sf -m 10 -X POST localhost:8000/graphql -H 'content-type: application/json' -d '{"query":"{ __typename }"}' | grep -q '"Query"' || fail "GraphQL does not answer"
 echo "GraphQL answers on the server port"
+
+# Sustained requests so a sampling tracer sees a live connection to the stand.
+for i in $(seq 1 12); do
+  curl -sf -m 5 -X POST localhost:8000/graphql -H 'content-type: application/json' -d '{"query":"{ __typename }"}' > /dev/null || fail "GraphQL stopped answering"
+  sleep 0.4
+done
+echo "GraphQL answered 12 consecutive requests"
