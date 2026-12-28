@@ -63,11 +63,23 @@ services:
       - TELEGRAM_LINK_TTL_SECONDS=${TELEGRAM_LINK_TTL_SECONDS}
     ports:
       - ${APP_SERVER_PORT}:${APP_SERVER_PORT}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:' + process.env.APP_SERVER_PORT + '/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    # the server waits up to 10 s for requests in flight, then closes mongo and redis
+    stop_grace_period: 15s
     depends_on:
       mongo:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     volumes:
       - ./packages/server/src:/home/app/src
 
@@ -75,7 +87,8 @@ services:
     container_name: expense-buddy-telegram-bot
     build: ./packages/telegram-bot
     depends_on:
-      - expense-buddy-server
+      expense-buddy-server:
+        condition: service_healthy
     environment:
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - TELEGRAM_BOT_SECRET=${TELEGRAM_BOT_SECRET}
@@ -125,6 +138,11 @@ services:
     environment:
       - REDISCLI_AUTH=${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
     command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   expense-buddy-backup:
     container_name: expense-buddy-backup
