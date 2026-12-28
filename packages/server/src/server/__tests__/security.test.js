@@ -35,6 +35,30 @@ describe("GraphQL endpoint hardening", () => {
       );
     });
 
+    it("allows the headers the client's upload link sends in a preflight", async () => {
+      const response = await yoga.fetch(URL, {
+        method: "OPTIONS",
+        headers: {
+          Origin: "https://app.example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers":
+            "content-type,authorization,apollo-require-preflight",
+        },
+      });
+
+      const allowed = (response.headers.get("access-control-allow-headers") || "")
+        .toLowerCase()
+        .split(",")
+        .map((name) => name.trim());
+      expect(allowed).toEqual(
+        expect.arrayContaining([
+          "content-type",
+          "authorization",
+          "apollo-require-preflight",
+        ])
+      );
+    });
+
     it("sends no allow header to an origin outside the list", async () => {
       const response = await post("{ __typename }", {
         Origin: "https://evil.example.com",
