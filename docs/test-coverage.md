@@ -12,11 +12,12 @@ Measured on 2026-12-28 at the end of Phase 8 testing (FIN8-37). Every number bel
 | server | `yarn test:coverage` (`jest --coverage`) | 2229 in 164 suites | 95.61 % | 87.48 % | 95.30 % | 95.62 % |
 | client | `yarn test:coverage` (`jest --coverage`) | 944 in 88 suites | 73.33 % | 68.81 % | 59.34 % | 73.60 % |
 | telegram-bot | `yarn test:coverage` (`node --test --experimental-test-coverage`) | 112 | not reported | 87.21 % | 94.44 % | 94.76 % |
-| backup | `yarn test:coverage` (`node --test --experimental-test-coverage`) | 114 | not reported | 91.62 % | 97.06 % | 97.79 % |
+| backup | `yarn test:coverage` (`node --test --experimental-test-coverage`) | 114 | not reported | 91.13 % | 97.06 % | 97.61 % |
 
 Node's built-in coverage (Node 22 in the images, 24 on the machine that took these numbers) reports lines, branches
 and functions, not statements; for the bot and backup the line figure stands in for statements. It needs no new
-dependency. The server and client use jest's own coverage, also without a new dependency.
+dependency. The backup figures move by a few tenths between runs (97.6 to 97.8 % lines) because some of its tests
+depend on timing. The server and client use jest's own coverage, also without a new dependency.
 
 ## Known gaps: modules below 50 % statement coverage
 
