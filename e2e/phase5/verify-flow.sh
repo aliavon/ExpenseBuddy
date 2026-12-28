@@ -13,7 +13,12 @@ MONGO_CONTAINER=${MONGO_CONTAINER:-p5-mongo}
 # so a wrapping tool can see its processes and network use.
 (cd "$SCRIPT_DIR" && node run-flow.js) || exit $?
 
-docker exec "$MONGO_CONTAINER" mongo server --quiet --eval "
+# The database requires authentication: pass MONGO_APP_USER and MONGO_APP_PASSWORD from .env.
+AUTH_ARGS=""
+if [ -n "$MONGO_APP_USER" ]; then
+  AUTH_ARGS="-u $MONGO_APP_USER -p $MONGO_APP_PASSWORD --authenticationDatabase server"
+fi
+docker exec "$MONGO_CONTAINER" mongo server $AUTH_ARGS --quiet --eval "
 var s = db.inventorystocks.findOne({});
 var d = db.inventorymovements.find({reason: 'LIST_CHECKOUT'}).sort({_id: 1}).toArray().map(function (x) { return x.delta; });
 print(JSON.stringify({stock: s.currentQuantity, lastCheckoutDeltas: d.slice(-2)}));
