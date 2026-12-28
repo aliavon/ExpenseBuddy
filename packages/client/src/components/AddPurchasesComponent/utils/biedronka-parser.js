@@ -52,7 +52,8 @@ const biedronkaParse = async file => {
     }
 
     // handle discount calc
-    if (row.length === 2 && row[0] === 'Rabat') {
+    // a discount with no item above it has nothing to apply to
+    if (row.length === 2 && row[0] === 'Rabat' && parsedData.length > 0) {
       let prevPrice = parsedData.at(-1).price;
       let discountPrice = parseFloat(row[1].replace(',', '.'));
       let discount = parseFloat((-discountPrice * 100 / prevPrice).toFixed(0));
