@@ -13,6 +13,12 @@ const {
 const ERROR_CODES = require("../../constants/errorCodes");
 const { handleInternalTelegramRequest, ROUTES } = require("../internalHandler");
 
+// Throttling of bad secrets has its own tests; without Redis it would only log a warning per call.
+jest.mock("../../auth/rateLimiter", () => ({
+  assertNotLimited: jest.fn().mockResolvedValue(undefined),
+  recordFailure: jest.fn().mockResolvedValue(undefined),
+}));
+
 const SECRET = "s".repeat(32);
 const CHAT_A = "1001";
 const CHAT_B = "2002";
