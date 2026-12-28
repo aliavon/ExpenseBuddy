@@ -28,6 +28,7 @@ services:
       - API_HOST=${API_HOST}
       - APP_SERVER_PORT=${APP_SERVER_PORT}
       - DATABASE_HOST=mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server?replicaSet=rs0
+      - REDIS_URL=redis://expenseBuddyRedis:6379
       # Email Configuration
       - SMTP_HOST=${SMTP_HOST}
       - SMTP_PORT=${SMTP_PORT}
@@ -61,6 +62,8 @@ services:
       - ${APP_SERVER_PORT}:${APP_SERVER_PORT}
     depends_on:
       mongo:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     links:
       - mongo
@@ -103,10 +106,22 @@ services:
       timeout: 10s
       retries: 12
       start_period: 10s
-    ports:
-      - ${DATABASE_PORT}:${DATABASE_PORT}
     volumes:
       - mongo:/data/db
+    networks:
+      - app_network
+
+  redis:
+    container_name: expenseBuddyRedis
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - redis:/data
     networks:
       - app_network
 
@@ -128,9 +143,12 @@ services:
     volumes:
       - ./packages/backup/secrets:/run/secrets/backup:ro
       - ./packages/backup/safety-dumps:/usr/src/app/safety-dumps
+    networks:
+      - app_network
 
 volumes:
   mongo:
+  redis:
 
 networks:
   app_network:
