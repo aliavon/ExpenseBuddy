@@ -18,7 +18,6 @@ const familyIncomeSchema = new mongoose.Schema({
   date: {
     type: Date,
     required: true,
-    index: true,
   },
   amount: {
     type: Number,
@@ -54,7 +53,6 @@ const familyIncomeSchema = new mongoose.Schema({
 // Compound indexes for better query performance
 familyIncomeSchema.index({ familyId: 1, date: -1 });
 familyIncomeSchema.index({ familyId: 1, contributorId: 1 });
-familyIncomeSchema.index({ date: 1 }); // Keep existing index
 
 familyIncomeSchema.plugin(tenantScoped);
 

@@ -29,14 +29,13 @@ const purchaseSchema = new mongoose.Schema({
   unit: { type: String, required: true },
   price: { type: Number, required: true },
   discount: { type: Number, default: 0 },
-  date: { type: Date, required: true, index: true },
+  date: { type: Date, required: true },
   note: { type: String, default: "" },
 });
 
 // Compound indexes for better query performance
 purchaseSchema.index({ familyId: 1, date: -1 });
 purchaseSchema.index({ familyId: 1, createdByUserId: 1 });
-purchaseSchema.index({ date: 1 }); // Keep existing index
 
 purchaseSchema.plugin(tenantScoped);
 

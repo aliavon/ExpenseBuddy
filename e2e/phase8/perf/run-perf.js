@@ -5,6 +5,7 @@
 //
 // Env: MONGO_URI (required) must point at the scratch database, with credentials that can create it.
 //      PERF_RUNS (default 20), PERF_SCALE (default 1; 0.1 for a quick smoke run).
+//      PERF_P95_LIMIT_MS: when set, the run exits 1 if any p95 is above it or any explained query is a COLLSCAN.
 const assert = require('node:assert');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -152,7 +153,11 @@ async function gql(token, query, variables) {
     body: JSON.stringify({ query, variables }),
   });
   const body = await res.json();
-  if (body.errors) throw new Error(JSON.stringify(body.errors));
+  if (body.errors) {
+    const error = new Error(JSON.stringify(body.errors));
+    error.code = body.errors[0]?.extensions?.code;
+    throw error;
+  }
   return body.data;
 }
 
@@ -173,10 +178,11 @@ const OPERATIONS = [
     count: d => d.getPurchases.length,
   },
   {
-    name: 'getPurchases, all 3 years',
+    name: 'getPurchases, all 3 years (refused above the cap)',
     query: `query($from:String!,$to:String!){getPurchases(from:$from,to:$to){id quantity unit price date item{id name category}}}`,
     variables: () => ({ from: iso(START), to: iso(END) }),
-    count: d => d.getPurchases.length,
+    count: d => (d ? d.getPurchases.length : 0),
+    optionalError: 'PURCHASE_RANGE_TOO_LARGE',
   },
   {
     name: 'getIncomeStatistics, all 3 years',
@@ -210,13 +216,23 @@ const OPERATIONS = [
   },
 ];
 
+// an operation may be refused with a known error code once the server caps it; the time to refuse counts
+async function run(token, op) {
+  try {
+    return await gql(token, op.query, op.variables());
+  } catch (e) {
+    if (op.optionalError && e.code === op.optionalError) return null;
+    throw e;
+  }
+}
+
 async function timeOperation(token, op) {
   const durations = [];
   let count;
-  await gql(token, op.query, op.variables()); // warm-up run, not counted
+  await run(token, op); // warm-up run, not counted
   for (let i = 0; i < RUNS; i += 1) {
     const started = process.hrtime.bigint();
-    const data = await gql(token, op.query, op.variables());
+    const data = await run(token, op);
     durations.push(Number(process.hrtime.bigint() - started) / 1e6);
     count = op.count(data);
   }
@@ -336,11 +352,21 @@ async function main() {
     const populate = await timePopulate(token);
     timed.push({ name: 'populateShoppingListFromLowStock', p50: percentile(populate.durations, 50), p95: percentile(populate.durations, 95), max: populate.durations[populate.durations.length - 1], rows: populate.count });
     for (const t of timed) console.log(t.name.padEnd(52), fmt(t.p50), fmt(t.p95), fmt(t.max), String(t.rows).padStart(6));
+    const slow = process.env.PERF_P95_LIMIT_MS ? timed.filter(t => t.p95 > Number(process.env.PERF_P95_LIMIT_MS)) : [];
 
     console.log('\nMongoDB explain (executionStats) of the query behind each operation');
     console.log('query'.padEnd(40), 'plan'.padEnd(34), 'index'.padEnd(28), 'docs'.padStart(7), 'keys'.padStart(7), 'returned'.padStart(9), 'ms'.padStart(5));
     for (const r of await explainAll(ids)) {
       console.log(r.name.padEnd(40), r.plan.padEnd(34), r.index.padEnd(28), String(r.docsExamined).padStart(7), String(r.keysExamined).padStart(7), String(r.returned).padStart(9), String(r.millis).padStart(5));
+      if (process.env.PERF_P95_LIMIT_MS && r.plan.includes('COLLSCAN')) slow.push({ name: `${r.name} (COLLSCAN)` });
+    }
+    if (slow.length > 0) {
+      console.error(`
+FAIL: over the limit or unindexed: ${slow.map(t => t.name).join('; ')}`);
+      process.exitCode = 1;
+    } else if (process.env.PERF_P95_LIMIT_MS) {
+      console.log(`
+PASS: every p95 is under ${process.env.PERF_P95_LIMIT_MS} ms and no query is a COLLSCAN`);
     }
   } finally {
     children.forEach(c => c.kill());
@@ -350,7 +376,7 @@ async function main() {
 }
 
 main().then(
-  () => process.exit(0),
+  () => process.exit(process.exitCode || 0),
   e => {
     console.error(e);
     process.exit(1);

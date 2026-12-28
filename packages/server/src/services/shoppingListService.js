@@ -145,44 +145,59 @@ async function populateFromLowStock({
     await assertShoppingListInFamily(listOid, famOid, session);
 
     const lowStocks = await listLowStock(famOid);
+    const itemIds = lowStocks.map((stock) => stock.itemId);
 
+    // two lookups for the whole list instead of two per low-stock item
+    const items = await Item.find({ _id: { $in: itemIds }, familyId: famOid })
+      .select("name")
+      .lean()
+      .session(session);
+    const nameById = new Map(items.map((item) => [String(item._id), item.name]));
+    const existing = await ShoppingListItem.find({
+      shoppingListId: listOid,
+      itemId: { $in: itemIds },
+    })
+      .select("itemId")
+      .lean()
+      .session(session);
+    const existingItemIds = new Set(existing.map((line) => String(line.itemId)));
+
+    const toCreate = [];
+    const toMerge = [];
     for (const stock of lowStocks) {
-      const item = await Item.findOne({
-        _id: stock.itemId,
-        familyId: famOid,
-      }).session(session);
-      const nameSnapshot = item ? item.name : "Item";
       const qty = suggestedQuantityFromLowStock(
         stock.currentQuantity,
         stock.minThreshold
       );
-
-      const existing = await ShoppingListItem.findOne({
-        shoppingListId: listOid,
-        itemId: stock.itemId,
-      }).session(session);
-
-      if (existing) {
-        if (merge) {
-          existing.quantity += qty;
-          existing.source = SHOPPING_LIST_ITEM_SOURCE.LOW_STOCK;
-          await existing.save({ session });
-        }
+      if (existingItemIds.has(String(stock.itemId))) {
+        if (merge) toMerge.push({ itemId: stock.itemId, qty });
         continue;
       }
+      toCreate.push({
+        shoppingListId: listOid,
+        itemId: stock.itemId,
+        nameSnapshot: nameById.get(String(stock.itemId)) || "Item",
+        quantity: qty,
+        unit: stock.unit,
+        priority: SHOPPING_LIST_ITEM_PRIORITY.MEDIUM,
+        source: SHOPPING_LIST_ITEM_SOURCE.LOW_STOCK,
+      });
+    }
 
-      await ShoppingListItem.create(
-        [
-          {
-            shoppingListId: listOid,
-            itemId: stock.itemId,
-            nameSnapshot,
-            quantity: qty,
-            unit: stock.unit,
-            priority: SHOPPING_LIST_ITEM_PRIORITY.MEDIUM,
-            source: SHOPPING_LIST_ITEM_SOURCE.LOW_STOCK,
+    if (toCreate.length > 0) {
+      await ShoppingListItem.insertMany(toCreate, { session });
+    }
+    if (toMerge.length > 0) {
+      await ShoppingListItem.bulkWrite(
+        toMerge.map(({ itemId, qty }) => ({
+          updateOne: {
+            filter: { shoppingListId: listOid, itemId },
+            update: {
+              $inc: { quantity: qty },
+              $set: { source: SHOPPING_LIST_ITEM_SOURCE.LOW_STOCK },
+            },
           },
-        ],
+        })),
         { session }
       );
     }

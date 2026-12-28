@@ -2,7 +2,10 @@ const { GraphQLError } = require("graphql");
 const ERROR_CODES = require("../../constants/errorCodes");
 
 module.exports = {
+  // getPurchases returns lean documents, which carry _id but not the id virtual
+  id: (parent) => String(parent.id ?? parent._id),
   item: async (parent, _, { logger, loaders: { itemLoader } }) => {
+    if (parent.item) return parent.item;
     try {
       const item = await itemLoader.load(parent.itemId);
 

@@ -29,6 +29,7 @@ const inventoryStockSchema = new mongoose.Schema(
 );
 
 inventoryStockSchema.index({ familyId: 1, itemId: 1 }, { unique: true });
+inventoryStockSchema.index({ familyId: 1, updatedAt: -1 });
 
 inventoryStockSchema.plugin(tenantScoped);
 

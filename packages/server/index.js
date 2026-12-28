@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const yoga = require("./src/server");
+const { ensureIndexes } = require("./src/database/ensureIndexes");
 const {
   handleInternalTelegramRequest,
   isTelegramInternalPath,
@@ -48,7 +49,10 @@ const requestListener = (req, res) => {
 start({
   port: APP_SERVER_PORT,
   requestListener,
-  connectMongo: () => mongoose.connect(DATABASE_URL, mongooseConfig),
+  connectMongo: async () => {
+    await mongoose.connect(DATABASE_URL, mongooseConfig);
+    await ensureIndexes();
+  },
   closeMongo: () => mongoose.disconnect(),
   connectRedis,
   closeRedis: disconnectRedis,

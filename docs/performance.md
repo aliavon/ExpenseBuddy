@@ -1,6 +1,6 @@
-# Performance baseline
+# Performance
 
-Measured before any optimisation (FIN8-30). One family, scratch database `server_perf_demo` on the
+The baseline was measured before any optimisation (FIN8-30); the before/after table below is FIN8-31. One family, scratch database `server_perf_demo` on the
 compose MongoDB 4.2 replica set, real server (`node index.js`) with an in-memory Redis, requests over HTTP.
 
 ## Dataset
@@ -16,7 +16,7 @@ compose MongoDB 4.2 replica set, real server (`node index.js`) with an in-memory
 Indexes are the ones the schemas declare (`syncIndexes`). The server runs with `autoIndex: false`, so a
 real deployment has only the indexes something created explicitly.
 
-## Timings
+## Baseline timings
 
 20 runs per operation after one warm-up, milliseconds, one Windows laptop, Docker Desktop.
 
@@ -32,7 +32,7 @@ real deployment has only the indexes something created explicitly.
 | getInventoryMovements, last year, page of 20 | 15.2 | 17.3 | 20 |
 | populateShoppingListFromLowStock (400 lines) | 1391.6 | 1959.7 | 400 |
 
-## Explain (executionStats)
+## Baseline explain (executionStats)
 
 | Query | Plan | Index | Docs examined | Returned | ms |
 |---|---|---|---:|---:|---:|
@@ -46,7 +46,7 @@ real deployment has only the indexes something created explicitly.
 | getInventoryMovements, page | LIMIT > FETCH > IXSCAN | createdAt_1 | 20 | 20 | 0 |
 | populate: listLowStock | FETCH > IXSCAN | familyId_1 | 2,000 | 400 | 3 |
 
-## Observations
+## Baseline observations
 
 - No query is a COLLSCAN. The slow operations are not slow in MongoDB: `getPurchases` over 3 years
   takes 50 ms in the database and about 2 s end to end, so the time goes to building and serialising
@@ -62,6 +62,35 @@ real deployment has only the indexes something created explicitly.
   `{familyId, updatedAt}`.
 - Index sync reports a conflict on `Family` (`inviteCode_1` declared twice with different options).
 
+## Before and after (FIN8-31)
+
+Same dataset and flow, p95 in milliseconds. Target: p95 under 500 ms and no COLLSCAN.
+
+| Operation | Before p95 | After p95 | Change |
+|---|---:|---:|---|
+| getPurchases, last 30 days | 86.9 | 78.3 | compound index `{familyId, date}` now used; lean documents |
+| getPurchases, last 365 days | 732.4 | 491.6 | lean documents, items loaded once per distinct item and attached as plain objects, redundant `date_1` index removed |
+| getPurchases, all 3 years | 2295.1 | 202.9 (refused) | cap: more than 20,000 matching purchases fails with `PURCHASE_RANGE_TOO_LARGE` instead of building 50,000 rows |
+| getIncomeStatistics | 33.5 | 31.6 | none needed |
+| getFamilyIncomeRecords, page | 16.5 | 22.8 | redundant `date_1` removed, `{familyId, date}` used (within noise) |
+| getInventoryStocks, page | 27.4 | 17.6 | new index `{familyId, updatedAt}`: no in-memory sort, 20 documents examined instead of 2,000 |
+| getInventoryStocks, low stock | 31.7 | 28.3 | same index |
+| getInventoryMovements, page | 17.3 | 25.9 | none needed (within noise) |
+| populateShoppingListFromLowStock | 1959.7 | 66.3 | batching: one item lookup, one line lookup and one `insertMany` / `bulkWrite` instead of three round trips per low-stock item |
+
+Changes, by kind:
+
+- **Indexes:** `InventoryStock {familyId, updatedAt}` added; the single-field `date` indexes on
+  `Purchase` and `FamilyIncome` removed so the planner uses `{familyId, date}`. The server runs with
+  `autoIndex: false`, so `ensureIndexes` (`packages/server/src/database/ensureIndexes.js`) creates the
+  declared indexes at startup and drops the two redundant `date_1` indexes on existing databases.
+- **Cap:** `getPurchases` refuses a range matching more than 20,000 purchases (about four times a
+  family's yearly volume). It does not truncate, because the client sums the rows it receives.
+- **Batching:** the shopping list population, and the item lookup of `getPurchases`.
+
+The 365-day query is the tightest at 491.6 ms for 16,778 rows; the remaining time is GraphQL execution and
+JSON of that many rows, which only a smaller result (the 30-day range takes 78 ms) reduces further.
+
 ## Reproduce
 
 Needs Docker, Node 18+, `yarn install` in `packages/server`, and host port 27017 free.
@@ -69,6 +98,7 @@ Needs Docker, Node 18+, `yarn install` in `packages/server`, and host port 27017
 ```sh
 sh e2e/phase8/perf/verify-perf.sh                      # full baseline
 PERF_SCALE=0.05 PERF_RUNS=3 sh e2e/phase8/perf/verify-perf.sh   # quick smoke run
+PERF_P95_LIMIT_MS=500 sh e2e/phase8/perf/verify-perf.sh         # fails on a p95 over 500 ms or a COLLSCAN
 ```
 
 The script starts the compose `mongo` service as its own project with throwaway credentials, seeds
