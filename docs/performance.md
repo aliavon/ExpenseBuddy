@@ -68,15 +68,15 @@ Same dataset and flow, p95 in milliseconds. Target: p95 under 500 ms and no COLL
 
 | Operation | Before p95 | After p95 | Change |
 |---|---:|---:|---|
-| getPurchases, last 30 days | 86.9 | 78.3 | compound index `{familyId, date}` now used; lean documents |
-| getPurchases, last 365 days | 732.4 | 491.6 | lean documents, items loaded once per distinct item and attached as plain objects, redundant `date_1` index removed |
-| getPurchases, all 3 years | 2295.1 | 202.9 (refused) | cap: more than 20,000 matching purchases fails with `PURCHASE_RANGE_TOO_LARGE` instead of building 50,000 rows |
-| getIncomeStatistics | 33.5 | 31.6 | none needed |
-| getFamilyIncomeRecords, page | 16.5 | 22.8 | redundant `date_1` removed, `{familyId, date}` used (within noise) |
-| getInventoryStocks, page | 27.4 | 17.6 | new index `{familyId, updatedAt}`: no in-memory sort, 20 documents examined instead of 2,000 |
-| getInventoryStocks, low stock | 31.7 | 28.3 | same index |
-| getInventoryMovements, page | 17.3 | 25.9 | none needed (within noise) |
-| populateShoppingListFromLowStock | 1959.7 | 66.3 | batching: one item lookup, one line lookup and one `insertMany` / `bulkWrite` instead of three round trips per low-stock item |
+| getPurchases, last 30 days | 86.9 | 66.3 | compound index `{familyId, date}` now used; lean documents |
+| getPurchases, last 365 days | 732.4 | 357.2 | lean documents, items loaded once per distinct item and attached as plain objects, resolved synchronously, redundant `date_1` index removed |
+| getPurchases, all 3 years | 2295.1 | 205.6 (refused) | cap: more than 20,000 matching purchases fails with `PURCHASE_RANGE_TOO_LARGE` instead of building 50,000 rows |
+| getIncomeStatistics | 33.5 | 31.9 | none needed |
+| getFamilyIncomeRecords, page | 16.5 | 23.3 | redundant `date_1` removed, `{familyId, date}` used (within noise) |
+| getInventoryStocks, page | 27.4 | 25.9 | new index `{familyId, updatedAt}`: no in-memory sort, 20 documents examined instead of 2,000 (the time is dominated by the HTTP round trip) |
+| getInventoryStocks, low stock | 31.7 | 33.6 | same index |
+| getInventoryMovements, page | 17.3 | 26.4 | none needed (within noise) |
+| populateShoppingListFromLowStock | 1959.7 | 81.8 | batching: one item lookup, one line lookup and one `insertMany` / `bulkWrite` instead of three round trips per low-stock item |
 
 Changes, by kind:
 
@@ -88,8 +88,9 @@ Changes, by kind:
   family's yearly volume). It does not truncate, because the client sums the rows it receives.
 - **Batching:** the shopping list population, and the item lookup of `getPurchases`.
 
-The 365-day query is the tightest at 491.6 ms for 16,778 rows; the remaining time is GraphQL execution and
-JSON of that many rows, which only a smaller result (the 30-day range takes 78 ms) reduces further.
+The 365-day query is the slowest at 357 ms for 16,778 rows (about five times a real family's yearly volume);
+the remaining time is GraphQL execution and JSON of that many rows, which only a smaller result (the
+30-day range takes 66 ms) reduces further. Timings on a laptop vary by roughly 20% between runs.
 
 ## Reproduce
 
