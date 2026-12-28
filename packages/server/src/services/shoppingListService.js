@@ -152,7 +152,9 @@ async function populateFromLowStock({
       .select("name")
       .lean()
       .session(session);
-    const nameById = new Map(items.map((item) => [String(item._id), item.name]));
+    const nameById = new Map(
+      items.map((item) => [String(item._id), item.name])
+    );
     const existing = await ShoppingListItem.find({
       shoppingListId: listOid,
       itemId: { $in: itemIds },
@@ -160,7 +162,9 @@ async function populateFromLowStock({
       .select("itemId")
       .lean()
       .session(session);
-    const existingItemIds = new Set(existing.map((line) => String(line.itemId)));
+    const existingItemIds = new Set(
+      existing.map((line) => String(line.itemId))
+    );
 
     const toCreate = [];
     const toMerge = [];

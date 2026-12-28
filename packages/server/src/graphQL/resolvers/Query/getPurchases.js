@@ -61,7 +61,11 @@ module.exports = async (_, { from, to }, context) => {
       const item = loaded[i];
       return [
         itemId,
-        item && { id: String(item._id), name: item.name, category: item.category },
+        item && {
+          id: String(item._id),
+          name: item.name,
+          category: item.category,
+        },
       ];
     })
   );
