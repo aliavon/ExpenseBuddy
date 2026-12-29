@@ -5,55 +5,53 @@ const GoogleDriveManager = require('./src/GoogleDriveManager');
 const { getDriveConfig } = require('./src/config');
 
 const TEST_DB_NAME = 'server_test';
-// Try to detect if running in docker or locally
 const MONGO_HOST = process.env.MONGO_HOST || (process.env.DOCKER_ENV ? 'expenseBuddyMongoDB' : 'localhost');
 const MONGO_PORT = process.env.MONGO_PORT || '27017';
 const MONGO_URI = `mongodb://${MONGO_HOST}:${MONGO_PORT}`;
 
 async function testRestoreToDB(backupFileName) {
-  console.log('🧪 Testing restore to TEST database (will be cleaned up)\n');
+  console.log('Testing restore to TEST database (will be cleaned up)\n');
 
   const tempFilePath = path.join(__dirname, 'test-download.json');
   let tempFileExists = false;
   const client = new MongoClient(`${MONGO_URI}/${TEST_DB_NAME}`, {
-    serverSelectionTimeoutMS: 5000, // 5 seconds timeout
+    serverSelectionTimeoutMS: 5000,
     connectTimeoutMS: 5000
   });
 
   try {
-    console.log('1️⃣  Connecting to Google Drive and finding the backups folder...');
+    console.log('1⃣  Connecting to Google Drive and finding the backups folder...');
     const driveConfig = getDriveConfig();
     const googleDriveManager = new GoogleDriveManager(driveConfig);
     const { drive, folderId } = await googleDriveManager.connect(driveConfig);
-    console.log(`✅ Connected, folder found: ${folderId}\n`);
+    console.log(`Connected, folder found: ${folderId}\n`);
 
-    // Find file
     let fileData;
     if (backupFileName) {
-      console.log(`3️⃣  Looking for file: ${backupFileName}...`);
+      console.log(`3⃣  Looking for file: ${backupFileName}...`);
       fileData = await googleDriveManager.getFileData(drive, backupFileName, folderId);
       if (!fileData) {
-        console.error(`❌ Backup file "${backupFileName}" not found!`);
+        console.error(`Backup file "${backupFileName}" not found!`);
         process.exit(1);
       }
     } else {
-      console.log('3️⃣  Getting list of backups...');
+      console.log('3⃣  Getting list of backups...');
       const backups = await googleDriveManager.listBackups(drive, folderId);
       if (backups.length === 0) {
-        console.error('❌ No backups found!');
+        console.error('No backups found!');
         process.exit(1);
       }
       fileData = backups[0];
       console.log(`   Using first backup: ${fileData.name}`);
     }
-    console.log(`✅ File found: ${fileData.name} (ID: ${fileData.id})\n`);
+    console.log(`File found: ${fileData.name} (ID: ${fileData.id})\n`);
 
-    console.log('4️⃣  Downloading backup...');
+    console.log('4⃣  Downloading backup...');
     await googleDriveManager.downloadFile(drive, fileData.id, tempFilePath);
     tempFileExists = true;
-    console.log('✅ Download successful\n');
+    console.log('Download successful\n');
 
-    console.log('5️⃣  Validating JSON...');
+    console.log('5⃣  Validating JSON...');
     const backupData = fs.readFileSync(tempFilePath, 'utf8');
     let parsedData;
     try {
@@ -61,52 +59,51 @@ async function testRestoreToDB(backupFileName) {
     } catch (parseError) {
       throw new Error(`Invalid JSON: ${parseError.message}`);
     }
-    console.log('✅ JSON is valid\n');
+    console.log('JSON is valid\n');
 
-    console.log('6️⃣  Connecting to TEST database...');
+    console.log('6⃣  Connecting to TEST database...');
     console.log(`   Attempting to connect to: ${MONGO_URI}`);
     
     try {
       await client.connect();
-      // Test connection with a ping
       await client.db('admin').command({ ping: 1 });
     } catch (dbError) {
-      console.error(`\n❌ Cannot connect to MongoDB at ${MONGO_URI}`);
+      console.error(`\nCannot connect to MongoDB at ${MONGO_URI}`);
       console.error(`   Error: ${dbError.message}\n`);
-      console.log('💡 To start MongoDB for testing:');
+      console.log('To start MongoDB for testing:');
       console.log('   - Using Docker: docker run -d --name test-mongodb -p 27017:27017 mongo:4.2');
       console.log('   - Or docker-compose: docker-compose up -d mongo');
       console.log('   - Or locally: brew install mongodb-community && brew services start mongodb-community\n');
       console.log('   You can also specify connection:');
       console.log('   MONGO_HOST=expenseBuddyMongoDB MONGO_PORT=27017 node test-restore-db.js\n');
-      console.log('⚠️  Skipping database restore test. File download and validation passed.');
+      console.log('Skipping database restore test. File download and validation passed.');
       console.log('   To fully test restore, please start MongoDB and run again.\n');
-      return; // Exit gracefully without failing
+      return;
     }
     
     const testDatabase = client.db(TEST_DB_NAME);
-    console.log(`✅ Connected to test database: ${TEST_DB_NAME}\n`);
+    console.log(`Connected to test database: ${TEST_DB_NAME}\n`);
 
-    console.log('7️⃣  Clearing test database...');
+    console.log('7⃣  Clearing test database...');
     const existingCollections = await testDatabase.listCollections().toArray();
     for (const collection of existingCollections) {
       await testDatabase.collection(collection.name).deleteMany({});
       console.log(`   Cleared collection "${collection.name}"`);
     }
-    console.log('✅ Test database cleared\n');
+    console.log('Test database cleared\n');
 
-    console.log('8️⃣  Restoring data to test database...');
+    console.log('8⃣  Restoring data to test database...');
     let totalRestored = 0;
     for (const [collectionName, documents] of Object.entries(parsedData)) {
       if (documents.length > 0) {
         await testDatabase.collection(collectionName).insertMany(documents);
-        console.log(`   ✅ Restored ${documents.length} documents to "${collectionName}"`);
+        console.log(`   Restored ${documents.length} documents to "${collectionName}"`);
         totalRestored += documents.length;
       }
     }
-    console.log(`✅ Total ${totalRestored} documents restored\n`);
+    console.log(`Total ${totalRestored} documents restored\n`);
 
-    console.log('9️⃣  Verifying restored data...');
+    console.log('9⃣  Verifying restored data...');
     const restoredCollections = await testDatabase.listCollections().toArray();
     let totalVerified = 0;
     for (const collection of restoredCollections) {
@@ -114,20 +111,20 @@ async function testRestoreToDB(backupFileName) {
       console.log(`   - ${collection.name}: ${count} document(s)`);
       totalVerified += count;
     }
-    console.log(`✅ Verified ${totalVerified} total documents\n`);
+    console.log(`Verified ${totalVerified} total documents\n`);
 
-    console.log('🔟  Cleaning up test database...');
+    console.log('Cleaning up test database...');
     for (const collection of restoredCollections) {
       await testDatabase.collection(collection.name).deleteMany({});
       console.log(`   Cleared collection "${collection.name}"`);
     }
-    console.log('✅ Test database cleaned up\n');
+    console.log('Test database cleaned up\n');
 
-    console.log('✅ All tests passed! Restore functionality works correctly.\n');
-    console.log('📝 Note: Test database was used and cleaned up. Production database was not touched.');
+    console.log('All tests passed! Restore functionality works correctly.\n');
+    console.log('Note: Test database was used and cleaned up. Production database was not touched.');
 
   } catch (error) {
-    console.error("\n❌ Test failed!");
+    console.error("\nTest failed!");
     console.error("Error:", error.message);
     if (error.stack) {
       console.error("\nStack trace:");
@@ -135,34 +132,31 @@ async function testRestoreToDB(backupFileName) {
     }
     process.exit(1);
   } finally {
-    // Cleanup database connection
     try {
       if (client) {
         const isConnected = client.topology && client.topology.isConnected();
         if (isConnected) {
-          // Final cleanup - clear test database
           const testDatabase = client.db(TEST_DB_NAME);
           const collections = await testDatabase.listCollections().toArray();
           for (const collection of collections) {
             await testDatabase.collection(collection.name).deleteMany({});
           }
           await client.close();
-          console.log('\n🧹 Database connection closed');
+          console.log('\nDatabase connection closed');
         } else {
-          // Try to close anyway
           await client.close().catch(() => {});
         }
       }
     } catch (cleanupError) {
-      console.error('⚠️  Error during database cleanup:', cleanupError.message);
+      console.error('Error during database cleanup:', cleanupError.message);
     }
 
     if (tempFileExists && fs.existsSync(tempFilePath)) {
       try {
         fs.unlinkSync(tempFilePath);
-        console.log('🧹 Test file cleaned up');
+        console.log('Test file cleaned up');
       } catch (cleanupError) {
-        console.error('⚠️  Failed to remove test file:', cleanupError.message);
+        console.error('Failed to remove test file:', cleanupError.message);
       }
     }
   }

@@ -3,13 +3,11 @@ const { google } = require("googleapis");
 
 const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
 
-// Drive query strings treat backslash and single quote as special inside '...'.
 function escapeQueryValue(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
 
 class GoogleDriveManager {
-  // `drive` injects a ready client (tests, demo); otherwise connect() authenticates.
   constructor({ credentialsPath = './credentials.json', drive } = {}) {
     this.SCOPES = ["https://www.googleapis.com/auth/drive.file"];
     this.credentialsPath = credentialsPath;

@@ -57,7 +57,6 @@ test('nothing younger than a month is selected', () => {
   assert.deepStrictEqual(selectBackupsToDelete(backups, NOW), []);
 });
 
-// Windows sit well inside one tier so only that tier's rule applies.
 for (const [label, fromDays, toDays, granularity] of [
   ['1 to 3 months', 36, 85, 'hour'],
   ['3 to 6 months', 100, 170, 'day'],
@@ -177,7 +176,6 @@ test('ten years of backups every five minutes thin to the tier arithmetic and ig
   const backups = series(start, end, step);
   assert.ok(backups.length > 1000000);
 
-  // Fisher-Yates with a fixed seed so a failure is reproducible
   let seed = 42;
   const shuffled = [...backups];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {

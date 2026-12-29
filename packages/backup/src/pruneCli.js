@@ -2,7 +2,6 @@ const { pruneBackups } = require('./pruneService');
 
 const USAGE = 'Usage: node prune.js [--dry-run]';
 
-// Command logic of prune.js, with the Drive manager injected. Resolves the exit code.
 async function runPrune({ argv, googleDriveManager, driveConfig, now, log = console.log, logError = console.error }) {
   const unknown = argv.filter((arg) => arg !== '--dry-run');
   if (unknown.length > 0) {

@@ -40,7 +40,6 @@ function reviveValue(value, key) {
   if (typeof value === 'object') {
     if (value instanceof ObjectId || value instanceof Date) return value;
 
-    // Extended JSON
     if (typeof value.$oid === 'string') return new ObjectId(value.$oid);
     if (value.$date != null) {
       return new Date(
@@ -87,7 +86,6 @@ function parseBackupPayload(backupData) {
     throw new Error('Backup payload is empty');
   }
 
-  // Legacy backups are plain JSON; new ones are Extended JSON. Both work via JSON + revive.
   let data;
   try {
     data = JSON.parse(raw);
@@ -170,7 +168,6 @@ function validateBackupPayload(data) {
   }
 }
 
-// { collection: documentCount } for a parsed payload.
 function summarizeBackup(data) {
   return Object.fromEntries(
     Object.entries(data).map(([name, documents]) => [name, documents.length])
@@ -219,7 +216,6 @@ class DatabaseManager {
       );
     }
 
-    // Extended JSON keeps ObjectId / Date types across backup round-trips
     return EJSON.stringify(backupData, { relaxed: false });
   }
 

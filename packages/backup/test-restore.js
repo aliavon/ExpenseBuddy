@@ -4,44 +4,43 @@ const GoogleDriveManager = require('./src/GoogleDriveManager');
 const { getDriveConfig } = require('./src/config');
 
 async function testRestore(backupFileName) {
-  console.log('🧪 Testing restore functionality (NON-DESTRUCTIVE)\n');
+  console.log('Testing restore functionality (NON-DESTRUCTIVE)\n');
 
   const tempFilePath = path.join(__dirname, 'test-download.json');
   let tempFileExists = false;
 
   try {
-    console.log('1️⃣  Connecting to Google Drive and finding the backups folder...');
+    console.log('1⃣  Connecting to Google Drive and finding the backups folder...');
     const driveConfig = getDriveConfig();
     const googleDriveManager = new GoogleDriveManager(driveConfig);
     const { drive, folderId } = await googleDriveManager.connect(driveConfig);
-    console.log(`✅ Connected, folder found: ${folderId}\n`);
+    console.log(`Connected, folder found: ${folderId}\n`);
 
-    console.log('3️⃣  Getting list of backups...');
+    console.log('3⃣  Getting list of backups...');
     const backups = await googleDriveManager.listBackups(drive, folderId);
     if (backups.length === 0) {
-      console.error('❌ No backups found!');
+      console.error('No backups found!');
       process.exit(1);
     }
-    console.log(`✅ Found ${backups.length} backup(s)\n`);
+    console.log(`Found ${backups.length} backup(s)\n`);
 
-    // Use provided filename or first backup
     let fileData;
     if (backupFileName) {
-      console.log(`4️⃣  Looking for file: ${backupFileName}...`);
+      console.log(`4⃣  Looking for file: ${backupFileName}...`);
       fileData = await googleDriveManager.getFileData(drive, backupFileName, folderId);
       if (!fileData) {
-        console.error(`❌ Backup file "${backupFileName}" not found!`);
+        console.error(`Backup file "${backupFileName}" not found!`);
         console.log('\nAvailable backups:');
         backups.slice(0, 5).forEach((b, i) => console.log(`   ${i + 1}. ${b.name}`));
         process.exit(1);
       }
     } else {
-      console.log(`4️⃣  Using first backup: ${backups[0].name}...`);
+      console.log(`4⃣  Using first backup: ${backups[0].name}...`);
       fileData = backups[0];
     }
-    console.log(`✅ File found: ${fileData.name} (ID: ${fileData.id})\n`);
+    console.log(`File found: ${fileData.name} (ID: ${fileData.id})\n`);
 
-    console.log('5️⃣  Testing download...');
+    console.log('5⃣  Testing download...');
     await googleDriveManager.downloadFile(drive, fileData.id, tempFilePath);
     tempFileExists = true;
     
@@ -50,9 +49,9 @@ async function testRestore(backupFileName) {
     }
     
     const fileStats = fs.statSync(tempFilePath);
-    console.log(`✅ Download successful (${(fileStats.size / 1024).toFixed(2)} KB)\n`);
+    console.log(`Download successful (${(fileStats.size / 1024).toFixed(2)} KB)\n`);
 
-    console.log('6️⃣  Validating JSON...');
+    console.log('6⃣  Validating JSON...');
     const backupData = fs.readFileSync(tempFilePath, 'utf8');
     let parsedData;
     try {
@@ -60,9 +59,9 @@ async function testRestore(backupFileName) {
     } catch (parseError) {
       throw new Error(`Invalid JSON: ${parseError.message}`);
     }
-    console.log('✅ JSON is valid\n');
+    console.log('JSON is valid\n');
 
-    console.log('7️⃣  Analyzing backup structure...');
+    console.log('7⃣  Analyzing backup structure...');
     const collections = Object.keys(parsedData);
     const totalDocs = Object.values(parsedData).reduce((sum, docs) => sum + docs.length, 0);
     console.log(`   Collections: ${collections.length}`);
@@ -72,11 +71,11 @@ async function testRestore(backupFileName) {
     });
     console.log(`   Total documents: ${totalDocs}\n`);
 
-    console.log('✅ All tests passed! Restore functionality should work correctly.\n');
-    console.log('📝 Note: This was a NON-DESTRUCTIVE test. No database changes were made.');
+    console.log('All tests passed! Restore functionality should work correctly.\n');
+    console.log('Note: This was a NON-DESTRUCTIVE test. No database changes were made.');
 
   } catch (error) {
-    console.error("\n❌ Test failed!");
+    console.error("\nTest failed!");
     console.error("Error:", error.message);
     if (error.stack) {
       console.error("\nStack trace:");
@@ -84,13 +83,12 @@ async function testRestore(backupFileName) {
     }
     process.exit(1);
   } finally {
-    // Cleanup
     if (tempFileExists && fs.existsSync(tempFilePath)) {
       try {
         fs.unlinkSync(tempFilePath);
-        console.log('\n🧹 Test file cleaned up');
+        console.log('\nTest file cleaned up');
       } catch (cleanupError) {
-        console.error('⚠️  Failed to remove test file:', cleanupError.message);
+        console.error('Failed to remove test file:', cleanupError.message);
       }
     }
   }

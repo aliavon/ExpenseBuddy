@@ -29,7 +29,6 @@ function isEncrypted(data) {
   return buffer.length >= MAGIC.length && buffer.subarray(0, MAGIC.length).equals(MAGIC);
 }
 
-// Throws on a wrong key or any modified byte (GCM authentication), never returns garbage.
 function decrypt(data, keyHex) {
   const key = keyFromHex(keyHex);
   const buffer = Buffer.isBuffer(data) ? data : Buffer.from(data);

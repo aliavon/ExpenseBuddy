@@ -6,7 +6,6 @@ let config;
 try {
   config = getConfig();
 } catch (error) {
-  // A worker without a valid configuration must stop, not run and fail silently.
   console.error(error.message);
   process.exit(1);
 }

@@ -5,7 +5,6 @@ const DEFAULT_FOLDER = 'backups';
 const DEFAULT_CREDENTIALS_PATH = './credentials.json';
 const KEY_HEX_LENGTH = 64;
 
-// A multi-host replica set URI (host1,host2) is not parseable by the WHATWG URL class.
 function databaseNameFromUri(uri) {
   const withoutScheme = uri.replace(/^mongodb(\+srv)?:\/\//, '');
   const slash = withoutScheme.indexOf('/');
@@ -13,7 +12,6 @@ function databaseNameFromUri(uri) {
   return withoutScheme.slice(slash + 1).split('?')[0];
 }
 
-// The Drive settings alone, for scripts that never touch MongoDB (list-backups).
 function getDriveConfig(env = process.env) {
   return {
     driveFolder: env.BACKUP_DRIVE_FOLDER || DEFAULT_FOLDER,

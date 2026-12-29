@@ -11,7 +11,6 @@ function describe(summary) {
     .join('\n');
 }
 
-// Reads the backup bytes from Drive (by file name) or from a local file.
 async function loadBackupBytes({ googleDriveManager, config, fileName, localFile, tempDir, log }) {
   if (localFile) {
     return fs.readFileSync(localFile);

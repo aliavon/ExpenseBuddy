@@ -12,7 +12,6 @@ const TIERS = [
 const HOUR_MS = 3600 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const WEEK_MS = 7 * DAY_MS;
-// 1970-01-01 was a Thursday; the first Monday is 4 days later.
 const FIRST_MONDAY_MS = 4 * DAY_MS;
 
 // Calendar subtraction in UTC, clamped to the end of a shorter month (Mar 31 - 1 month = Feb 28).
@@ -28,7 +27,6 @@ function subtractMonths(date, months) {
   return result;
 }
 
-// Monotonic in time, so every bucket is a contiguous run of a time-sorted list.
 function bucketOf(granularity, ms) {
   switch (granularity) {
     case 'hour':

@@ -6,7 +6,6 @@ const { getConfig } = require('./config');
 const { pruneBackups } = require('./pruneService');
 
 class BackupService {
-  // Collaborators are injectable so tests and the demo can run without Mongo or Drive.
   constructor({ config = getConfig(), databaseManager, fileManager, googleDriveManager, now = () => new Date() } = {}) {
     this.config = config;
     this.now = now;
