@@ -1,247 +1,78 @@
 # ExpenseBuddy
 
-A full-stack family expense tracking application with authentication, family management, and secure data sharing.
+A family finance tracker. Members of a family record purchases (by hand, from CSV, or from photos of Lidl, Biedronka and Auchan receipts), family income, a household inventory and shopping lists. A Telegram bot shows summaries and adds purchases from chat; a backup worker copies the database to Google Drive. The interface is English or Polish; amounts are in złoty.
 
-## Features
+| Package | What it is |
+|---|---|
+| `packages/server` | Node 22, graphql-yoga 5 (GraphQL), Mongoose 6, Joi, JWT with a Redis revocation list |
+| `packages/client` | React 18 single-page app (Create React App), Apollo Client, Base Web |
+| `packages/telegram-bot` | grammy bot that talks to the server's internal API |
+| `packages/backup` | node-cron worker: encrypted MongoDB dumps to Google Drive, restore tools |
 
-- 🔐 **Email-based Authentication** - Registration, login, password reset, email verification
-- 👨‍👩‍👧‍👦 **Multi-Family Support** - Create families, invite members, role-based access control
-- 💰 **Expense Tracking** - Track purchases and family income with isolation between families
-- 📧 **Email System** - Automated notifications for family invitations, password resets, email changes
-- 🛡️ **Security** - JWT tokens, password hashing, token blacklisting, double email verification
-- 📱 **Responsive UI** - Modern React interface built with BaseUI framework
+Data: MongoDB 4.2 (single-node replica set) and Redis 7. Everything runs under Docker Compose behind nginx.
 
-## Prerequisites
+## Run it locally
 
-- Docker & Docker Compose - [Installation Guide](https://docs.docker.com/get-docker/)
-- Node.js 18+ - [Get latest version](https://nodejs.org/en/)
-- Yarn - [Installation Guide](https://yarnpkg.com/getting-started/install)
-
-## Quick Start
-
-### 1. Clone project
+Requirements: Docker with Compose v2, and Node 22 with Yarn 1 if you want to run tests outside Docker.
 
 ```bash
-git clone <repository-url>
-cd ExpenseBuddy
+cp .env.example .env     # then fill the values marked REQUIRED
+./start.sh --dev         # builds and starts the development stack
 ```
 
-### 2. Environment Configuration
+The file `.env.example` explains every setting. The required ones are the three JWT secrets (32 or more characters each), the MongoDB and Redis passwords, `MONGO_KEYFILE_SECRET`, `BACKUP_ENCRYPTION_KEY` and an SMTP account for the verification and reset emails; [docs/deployment.md](docs/deployment.md#environment-variables) lists them all with the commands that generate them.
 
-Copy the example environment file and configure it:
+Open the app at **http://localhost:8080**: the development proxy serves the client and the API from one origin, which the session cookie needs. The dev client alone on port 3000 cannot reach the API. Other dev ports are bound to `127.0.0.1`: server 8000, MongoDB 27017, Redis 6379. `docker compose logs <service>` shows logs (add `-f docker-compose.yml -f docker-compose.dev.yml` for the dev stack). Stop with `docker compose down`.
+
+New users: [docs/user-manual.md](docs/user-manual.md) walks from sign-up to a saved purchase.
+
+## Test
+
+Each package has its own tests; none needs the Docker stack.
 
 ```bash
-cp .env.example .env
+cd packages/server && yarn && yarn test            # Jest, in-memory MongoDB
+cd packages/client && yarn && yarn test            # Jest + Testing Library
+cd packages/telegram-bot && yarn && yarn test      # node:test
+cd packages/backup && yarn && yarn test            # node:test
 ```
 
-**Edit `.env` file with your configuration** (see [Environment Variables](#environment-variables) section below for details)
+`yarn test:coverage` in any package prints coverage ([docs/test-coverage.md](docs/test-coverage.md)); `yarn lint` runs ESLint in the server and client. After changing the GraphQL schema or the internal Telegram routes run `node packages/server/scripts/check-api-docs.js`, which fails when [docs/api-contracts.md](docs/api-contracts.md) no longer matches the code. CI (`.github/workflows/ci.yml`) runs all of this plus the client build and the Compose and nginx checks.
 
-### 3. Install dependencies (Development only)
+## Deploy
 
-For development without Docker:
+`./start.sh` (no flag) runs the production stack: only nginx is published, on ports 80 and 443, with TLS certificates from `certs/`; MongoDB and Redis are private and authenticated. First deployment, certificates, database users, migrations, Telegram secret rotation, backups and restore, upgrade and rollback are in the runbook: **[docs/deployment.md](docs/deployment.md)**. The reasoning behind the security defaults is in [docs/decisions/trust-model.md](docs/decisions/trust-model.md).
 
-```bash
-cd packages/client && yarn
-cd ../server && yarn
-cd ../backup && yarn
-cd ../..
-```
+Backups: put the Google service-account key at `packages/backup/secrets/credentials.json` and set `BACKUP_ENCRYPTION_KEY`; see [packages/backup/README.md](packages/backup/README.md). Losing that key makes every backup unreadable.
 
-### 4. Run the application
+## Documentation
 
-**Production mode (recommended):**
-
-```bash
-chmod +x start.sh
-./start.sh --dev
-```
-
-**Development mode:**
-
-```bash
-# Start MongoDB and Redis
-docker-compose up -d mongo redis
-
-# MongoDB runs as a single-node replica set whose member host is the container
-# name, which a server running on the host cannot resolve. Connect with
-# DATABASE_HOST=mongodb://localhost:27017/server?directConnection=true
-
-# Start server (in one terminal)
-cd packages/server && yarn dev
-
-# Start client (in another terminal)
-cd packages/client && yarn start
-```
-
-## Environment Variables
-
-All configuration is done through environment variables in the `.env` file. Copy `.env.example` to `.env` and configure the following:
-
-### Required Variables
-
-#### 🔑 JWT Authentication (CRITICAL)
-
-Generate secure random 32+ character strings:
-
-```bash
-# Generate JWT secrets (run these commands)
-node -e "console.log('JWT_ACCESS_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
-node -e "console.log('JWT_REFRESH_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
-node -e "console.log('JWT_EMAIL_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
-```
-
-#### 📧 Email Configuration (REQUIRED)
-
-**Option 1: Gmail SMTP (Recommended for development)**
-
-1. **Get Gmail App Password:**
-
-   - Go to [Google Account Settings](https://myaccount.google.com/)
-   - Security → 2-Step Verification → App passwords
-   - Generate password for "Mail" app
-
-2. **Configure in .env:**
-   ```
-   SMTP_HOST=smtp.gmail.com
-   SMTP_PORT=587
-   SMTP_SECURE=false
-   SMTP_USER=your-email@gmail.com
-   SMTP_PASS=your-16-digit-app-password
-   FROM_EMAIL=your-email@gmail.com
-   ```
-
-**Option 2: SendGrid (Recommended for production)**
-
-1. **Get SendGrid API Key:**
-
-   - Sign up at [SendGrid](https://sendgrid.com/)
-   - Go to Settings → API Keys → Create API Key
-   - Copy the API key
-
-2. **Configure in .env:**
-   ```
-   SENDGRID_API_KEY=your-sendgrid-api-key
-   EMAIL_FROM=noreply@yourdomain.com
-   ```
-
-#### 🌐 API Layer Key (Optional)
-
-For currency/location features:
-
-1. **Get API Layer Key:**
-
-   - Sign up at [API Layer](https://apilayer.com/)
-   - Copy your API key
-
-2. **Configure in .env:**
-   ```
-   REACT_APP_APILAYER_KEY=your-apilayer-key
-   ```
-
-### Auto-configured Variables
-
-These are automatically set by Docker (no action required):
-
-- `APP_CLIENT_PORT=3000` - Client port
-- `APP_SERVER_PORT=8000` - Server port
-- `DATABASE_PORT=27017` - MongoDB port
-- `CLIENT_URL=http://localhost:3000` - Frontend URL
-- `APP_NAME=ExpenseBuddy` - Application name
-
-## Architecture
-
-- **Frontend:** React 18 + Apollo Client + BaseUI
-- **Backend:** Node.js + GraphQL + Express
-- **Database:** MongoDB + Redis (JWT blacklist)
-- **Authentication:** JWT tokens + email verification
-- **Email:** NodeMailer (Gmail/SendGrid support)
-- **Deployment:** Docker + Docker Compose
-
-## Application URLs
-
-After running with `./start.sh --dev`:
-
-- **Main App:** http://localhost:8080 (via nginx proxy)
-- **Direct Frontend:** http://localhost:3000
-- **GraphQL Playground:** http://localhost:8000/graphql
-- **GraphQL via Proxy:** http://localhost:8080/graphql
-
-## Development
-
-### Scripts
-
-```bash
-# Start in development mode
-./start.sh --dev
-
-# Start in production mode
-./start.sh
-
-# View logs
-docker-compose logs <container_name>
-
-# Stop all services
-docker-compose down
-```
-
-### Backup Service
-
-Add `credentials.json` file to the `packages/backup` folder to work with Google Drive API.
-
-## Authentication Flow
-
-1. **Registration:** User registers with email + password
-2. **Email Verification:** User receives email with verification link
-3. **Family Setup:** User creates new family or joins existing one
-4. **Family Dashboard:** Access to expense tracking and family management
-
-## Security Features
-
-- 🔐 **JWT tokens** with blacklist support
-- 🛡️ **Password hashing** with bcrypt
-- 📧 **Email verification** required for activation
-- 🔄 **Password reset** with secure tokens
-- 👥 **Role-based access** (Owner/Admin/Member)
-- 🔒 **Data isolation** between families
-- 📝 **Double email verification** for email changes
-
-## Inventory and shopping lists
-
-Stock is tracked per catalog `Item` (`unit`, `minThreshold`, movements). Shopping lists support manual lines, low-stock population, and marking items bought.
-
-**Purchases → inventory:** When saving purchases, each line can opt in with **Add to inventory**. The server calls `applyPurchaseToInventory` for those rows after insert. Applying the same purchase twice is a no-op (idempotent via movement records). If stock already exists for that item, the purchase line **unit must match** the stock unit or the mutation fails; new stock rows inherit the purchase line unit.
-
-**Manual QA (smoke):** Create or pick an item → set stock / threshold → confirm low-stock view → create a shopping list → populate from low-stock → mark a line purchased → save a purchase with **Add to inventory** checked and verify quantity increased.
+| Document | For |
+|---|---|
+| [docs/user-manual.md](docs/user-manual.md) | Family members using the app |
+| [docs/onboarding.md](docs/onboarding.md) | Developers: reading order, setup, conventions |
+| [docs/architecture.md](docs/architecture.md) | How the pieces fit: topology, authentication, tenancy, data flows |
+| [docs/api-contracts.md](docs/api-contracts.md) | Every GraphQL operation and internal route, with access rules |
+| [docs/data-model.md](docs/data-model.md) | Models, indexes, family isolation |
+| [docs/modules/](docs/modules/) | One page per package or server area |
+| [docs/deployment.md](docs/deployment.md) | Running in production |
+| [docs/security-audit.md](docs/security-audit.md), [docs/performance.md](docs/performance.md), [docs/test-coverage.md](docs/test-coverage.md) | Audit, query baseline, coverage |
 
 ## Troubleshooting
 
-### Common Issues
-
-**"secretOrPrivateKey must have a value"**
-
-- Make sure JWT secrets are properly set in `.env` and Docker Compose includes them
-
-**"Redis client not initialized"**
-
-- This is handled gracefully - authentication works without Redis
-
-**Email not sending**
-
-- Check SMTP credentials and Gmail app password
-- Verify email service is configured correctly
-
-**Database connection failed**
-
-- Make sure MongoDB container is running: `docker-compose up -d mongo`
+| Symptom | Cause and fix |
+|---|---|
+| `docker compose` stops with "set MONGO_APP_USER in .env" | A required value is empty in `.env`; fill it |
+| The server exits at start with "must be set to a private value" | In production the JWT secrets must be private and 32 or more characters |
+| Login works but the next request is unauthenticated | The app was opened on port 3000 or another origin; use the proxy on 8080 (or the HTTPS address in production) |
+| No verification or reset email | Check the `SMTP_*` values; the server logs the failure |
+| The server is "unhealthy" | `/healthz` answers only when MongoDB and Redis answer; check `docker compose logs mongo redis` |
+| nginx refuses to start in production | No certificate in `certs/`; add `fullchain.pem` and `privkey.pem`, or set `NGINX_ALLOW_PLAIN_HTTP=true` for local use only |
 
 ## Contributing
 
-1. Fork the repository
-2. Create feature branch: `git checkout -b feature/your-feature`
-3. Commit changes: `git commit -m 'Add your feature'`
-4. Push to branch: `git push origin feature/your-feature`
-5. Submit a pull request
+Work on a branch and open a pull request. Everything committed is in English, and a commit subject is `[scope] lowercase imperative phrase` with scope `server`, `client`, `backup`, `telegram-bot` or `global`. More in [docs/onboarding.md](docs/onboarding.md#conventions).
 
-## Support
+## License
 
-For questions or issues, please create a GitHub issue or contact the development team.
+See [LICENSE](LICENSE).
