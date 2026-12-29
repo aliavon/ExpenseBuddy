@@ -1,17 +1,30 @@
 const DEV_ACCESS_SECRET = "dev-access-secret-change-in-production";
 const DEV_REFRESH_SECRET = "dev-refresh-secret-change-in-production";
 const PUBLIC_DEFAULTS = new Set([DEV_ACCESS_SECRET, DEV_REFRESH_SECRET]);
+const MIN_SECRET_LENGTH = 32;
+// the example values shipped in .env.example and the development defaults: anyone can read them
+const PLACEHOLDER = /^your-|change-in-production|min-32-chars/i;
+
+function assertPrivateSecret(name, value) {
+  const usable = typeof value === "string" && value.trim() !== "";
+  if (
+    !usable ||
+    PUBLIC_DEFAULTS.has(value) ||
+    PLACEHOLDER.test(value) ||
+    value.length < MIN_SECRET_LENGTH
+  ) {
+    throw new Error(
+      `${name} must be set to a private value of at least ${MIN_SECRET_LENGTH} characters when NODE_ENV=production`
+    );
+  }
+}
 
 function readSecret(env, name, devFallback) {
   const value = env[name];
   const usable = typeof value === "string" && value.trim() !== "";
 
   if (env.NODE_ENV === "production") {
-    if (!usable || PUBLIC_DEFAULTS.has(value)) {
-      throw new Error(
-        `${name} must be set to a private value when NODE_ENV=production`
-      );
-    }
+    assertPrivateSecret(name, value);
     return value;
   }
 
@@ -44,6 +57,10 @@ function readFailMode(env) {
 // Throws at load time in production when a secret is missing or is the public
 // development default, so a misconfigured deployment never signs tokens.
 function loadAuthConfig(env = process.env) {
+  // the email-change token secret is read straight from the environment where it is used
+  if (env.NODE_ENV === "production") {
+    assertPrivateSecret("JWT_EMAIL_SECRET", env.JWT_EMAIL_SECRET);
+  }
   return Object.freeze({
     accessTokenSecret: readSecret(env, "JWT_ACCESS_SECRET", DEV_ACCESS_SECRET),
     refreshTokenSecret: readSecret(

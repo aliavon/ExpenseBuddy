@@ -13,6 +13,8 @@ COPY . .
 
 EXPOSE 8000
 
+# the dev override bind-mounts the source from the host, so the stage keeps the default user
+# nosemgrep: dockerfile.security.missing-user.missing-user
 CMD ["yarn", "start"]
 
 # The last stage is the default build target: production dependencies only, no nodemon
@@ -24,6 +26,8 @@ ENV NODE_ENV=production
 RUN yarn install --frozen-lockfile --production && yarn cache clean
 
 COPY . .
+
+USER node
 
 EXPOSE 8000
 

@@ -392,6 +392,7 @@ describe("JWT Utils", () => {
       });
 
       const result = isTokenExpired(
+        // nosemgrep: generic.secrets.security.detected-jwt-token.detected-jwt-token
         "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjk5OTk5OTk5OTl9.signature"
       );
       expect(result).toBe(true);

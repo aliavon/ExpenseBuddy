@@ -1,8 +1,9 @@
 const { loadAuthConfig } = require("../authConfig");
 
 const REAL = {
-  JWT_ACCESS_SECRET: "a-private-access-secret-value",
-  JWT_REFRESH_SECRET: "a-private-refresh-secret-value",
+  JWT_ACCESS_SECRET: "a-private-access-secret-value-0123456789",
+  JWT_REFRESH_SECRET: "a-private-refresh-secret-value-0123456789",
+  JWT_EMAIL_SECRET: "a-private-email-secret-value-0123456789",
 };
 
 describe("loadAuthConfig", () => {
@@ -17,6 +18,37 @@ describe("loadAuthConfig", () => {
     ["access secret missing", { JWT_REFRESH_SECRET: REAL.JWT_REFRESH_SECRET }],
     ["refresh secret missing", { JWT_ACCESS_SECRET: REAL.JWT_ACCESS_SECRET }],
     ["blank secret", { ...REAL, JWT_ACCESS_SECRET: "  " }],
+    ["email secret missing", { ...REAL, JWT_EMAIL_SECRET: undefined }],
+    [
+      "access secret shorter than 32 characters",
+      { ...REAL, JWT_ACCESS_SECRET: "short-but-private" },
+    ],
+    [
+      "email secret shorter than 32 characters",
+      { ...REAL, JWT_EMAIL_SECRET: "short-but-private" },
+    ],
+    [
+      "the access placeholder of .env.example",
+      {
+        ...REAL,
+        JWT_ACCESS_SECRET: "your-super-secret-access-key-min-32-chars",
+      },
+    ],
+    [
+      "the refresh placeholder of .env.example",
+      {
+        ...REAL,
+        JWT_REFRESH_SECRET: "your-super-secret-refresh-key-min-32-chars",
+      },
+    ],
+    [
+      "the email placeholder of .env.example",
+      {
+        ...REAL,
+        JWT_EMAIL_SECRET:
+          "your-super-secret-email-verification-key-min-32-chars",
+      },
+    ],
     [
       "public dev access default",
       { ...REAL, JWT_ACCESS_SECRET: "dev-access-secret-change-in-production" },
