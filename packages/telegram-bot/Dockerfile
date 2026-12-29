@@ -8,4 +8,6 @@ RUN yarn install --frozen-lockfile --production && yarn cache clean
 
 COPY . .
 
+USER node
+
 CMD ["node", "index.js"]
