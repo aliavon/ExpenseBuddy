@@ -100,6 +100,7 @@ All family data (purchases, items, income, inventory, shopping lists) is scoped 
 | `createFamily` | `input: CreateFamilyInput!` | `Family!` | Signed in, no family |
 | `updateFamily` | `input: UpdateFamilyInput!` | `Family!` | Family OWNER |
 | `joinFamilyByCode` | `inviteCode: String!` | `Family!` | Signed in, no family |
+| `acceptFamilyInvitation` | `token: String!` | `Family!` | Signed in, no family, with the invited email address |
 | `leaveFamilyIfNotOwner` | none | `Boolean!` | Family member, not the owner |
 | `inviteToFamily` | `input: InviteFamilyInput!` | `Boolean!` | Family OWNER or ADMIN |
 | `requestJoinFamily` | `familyId: ID!` | `Boolean!` | Signed in, no family |

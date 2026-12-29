@@ -143,6 +143,10 @@ module.exports = `
     createFamily(input: CreateFamilyInput!): Family!
     updateFamily(input: UpdateFamilyInput!): Family!
     joinFamilyByCode(inviteCode: String!): Family!
+
+    # Accepts the invitation token from the email sent by inviteToFamily; the signed-in user must
+    # have the invited email address and no family
+    acceptFamilyInvitation(token: String!): Family!
     leaveFamilyIfNotOwner: Boolean!
     
     # Family invitations (JWT-based)
