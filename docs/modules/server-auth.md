@@ -30,7 +30,9 @@ Tokens, revocation, the authenticated request context, rate limiting and account
 | Invitation | 24 h (`JWT_INVITATION_EXPIRY`) | link in the invitation email |
 | Email change | 1 h, signed with `JWT_EMAIL_SECRET` | link `/auth/confirm-email-change?token=...` |
 
-Known gap: the invitation email links to `/auth/family-invitation`, which the client has no page for, and no mutation accepts the invitation token. Members join with an invite code or a join request ([user-manual.md](../user-manual.md#join-a-family)).
+`acceptFamilyInvitation(token)` spends an invitation token: the caller must be signed in, have no family, and use the invited email address (compared case-insensitively). The role in the token must be ADMIN or MEMBER. It fails with `TOKEN_EXPIRED`, `INVALID_TOKEN`, `FORBIDDEN` (another address), `ALREADY_IN_FAMILY` or `FAMILY_NOT_FOUND`; the user update is conditional on `familyId` being empty, so a concurrent second use also gets `ALREADY_IN_FAMILY`.
+
+Sign-in and token refresh refuse a user whose email is not verified with `EMAIL_NOT_VERIFIED`, after the password check. A completed password reset marks the email verified. `scripts/backfill-email-verified.js` marks existing accounts verified (dry run by default, `--apply` writes; see [deployment.md](../deployment.md)).
 
 ## Environment
 
