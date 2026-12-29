@@ -132,6 +132,27 @@
       "expiredToast": "Link weryfikacyjny jest nieprawidłowy lub wygasł. Poproś o nową wiadomość weryfikacyjną.",
       "missingToken": "Nieprawidłowy link weryfikacyjny. Brak tokenu."
     },
+    "familyInvitation": {
+      "title": "Zaproszenie do rodziny",
+      "working": "Dołączanie do rodziny...",
+      "successTitle": "Dołączono do rodziny",
+      "successText": "Witamy! Przechodzimy do Twojej rodziny.",
+      "signInTitle": "Zaloguj się, aby przyjąć zaproszenie",
+      "signInText": "Zaloguj się na adres e-mail, na który wysłano zaproszenie, a potem otwórz ponownie link z wiadomości.",
+      "signIn": "Przejdź do logowania",
+      "failTitle": "Nie udało się przyjąć zaproszenia",
+      "missingToken": "Ten link zaproszenia jest niekompletny. Otwórz ponownie link z wiadomości.",
+      "toast": "Dołączono do rodziny!",
+      "backToFamily": "Przejdź do aplikacji",
+      "errors": {
+        "TOKEN_EXPIRED": "To zaproszenie wygasło. Poproś rodzinę o nowe.",
+        "INVALID_TOKEN": "Ten link zaproszenia jest nieprawidłowy. Poproś rodzinę o nowe.",
+        "FORBIDDEN": "To zaproszenie wysłano na inny adres e-mail. Zaloguj się na zaproszony adres.",
+        "ALREADY_IN_FAMILY": "Należysz już do rodziny.",
+        "FAMILY_NOT_FOUND": "Ta rodzina już nie istnieje.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie później."
+      }
+    },
     "confirmEmailChange": {
       "loadingTitle": "Potwierdzanie zmiany adresu e-mail",
       "loadingText": "Poczekaj, aż przetworzymy Twoją prośbę o zmianę adresu e-mail...",

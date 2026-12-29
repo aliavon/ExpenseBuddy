@@ -16,6 +16,7 @@ const RequestPasswordResetPage = lazy(() => import('../pages/auth/RequestPasswor
 const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('../pages/auth/VerifyEmailPage'));
 const ConfirmEmailChangePage = lazy(() => import('../pages/auth/ConfirmEmailChangePage'));
+const FamilyInvitationPage = lazy(() => import('../pages/auth/FamilyInvitationPage'));
 const FamilySetupPage = lazy(() => import('../pages/family/FamilySetupPage'));
 const FamilyDashboard = lazy(() => import('../pages/family/FamilyDashboard'));
 const InventoryPage = lazy(() => import('../pages/inventory/InventoryPage'));
@@ -81,6 +82,10 @@ const RootRoutes = () => {
           <Route
             path={routes.confirmEmailChange}
             element={<ConfirmEmailChangePage />}
+          />
+          <Route
+            path={routes.familyInvitation}
+            element={<FamilyInvitationPage />}
           />
           {/* Family Setup - protected but for users without family */}
           <Route

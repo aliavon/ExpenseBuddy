@@ -132,6 +132,27 @@
       "expiredToast": "Verification link is invalid or expired. Please request a new verification email.",
       "missingToken": "Invalid verification link. Missing token."
     },
+    "familyInvitation": {
+      "title": "Family invitation",
+      "working": "Joining the family...",
+      "successTitle": "You joined the family",
+      "successText": "Welcome! Taking you to your family.",
+      "signInTitle": "Sign in to accept the invitation",
+      "signInText": "Sign in with the email address the invitation was sent to, then open the link from the email again.",
+      "signIn": "Go to Sign In",
+      "failTitle": "The invitation could not be accepted",
+      "missingToken": "This invitation link is incomplete. Open the link from the email again.",
+      "toast": "You joined the family!",
+      "backToFamily": "Go to the app",
+      "errors": {
+        "TOKEN_EXPIRED": "This invitation has expired. Ask the family for a new one.",
+        "INVALID_TOKEN": "This invitation link is not valid. Ask the family for a new one.",
+        "FORBIDDEN": "This invitation was sent to a different email address. Sign in with the invited address.",
+        "ALREADY_IN_FAMILY": "You are already a member of a family.",
+        "FAMILY_NOT_FOUND": "This family no longer exists.",
+        "generic": "Something went wrong. Try again later."
+      }
+    },
     "confirmEmailChange": {
       "loadingTitle": "Confirming Email Change",
       "loadingText": "Please wait while we process your email change request...",
