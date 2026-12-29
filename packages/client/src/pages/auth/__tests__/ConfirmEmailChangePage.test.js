@@ -39,7 +39,7 @@ describe('ConfirmEmailChangePage', () => {
   });
 
   it('renders the waiting state in English and in Polish', async () => {
-    renderPage([{ request: confirm, result: { data: { confirmEmailChange: true } }, delay: 50 }]);
+    renderPage([{ request: confirm, result: { data: { confirmEmailChange: true } }, delay: 500 }]);
     expect(screen.getByText(t('auth.confirmEmailChange.loadingTitle'))).toBeInTheDocument();
 
     await useLanguage('pl');

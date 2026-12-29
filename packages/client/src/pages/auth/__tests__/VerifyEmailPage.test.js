@@ -28,7 +28,7 @@ describe('VerifyEmailPage', () => {
   afterEach(resetLanguage);
 
   it('renders the waiting state in English and in Polish', async () => {
-    renderPage([{ request: verify, result: { data: { verifyEmail: true } }, delay: 50 }]);
+    renderPage([{ request: verify, result: { data: { verifyEmail: true } }, delay: 500 }]);
     expect(screen.getByText(t('auth.verifyEmail.verifyingTitle'))).toBeInTheDocument();
 
     await useLanguage('pl');

@@ -21,4 +21,6 @@ COPY nginx/05-select-site.sh /docker-entrypoint.d/05-select-site.sh
 RUN chmod +x /docker-entrypoint.d/05-select-site.sh && rm -f /etc/nginx/conf.d/default.conf
 
 EXPOSE 80 443
+# the nginx master process binds ports 80 and 443 as root; its workers run as the nginx user
+# nosemgrep: dockerfile.security.missing-user.missing-user
 CMD ["nginx", "-g", "daemon off;"]
