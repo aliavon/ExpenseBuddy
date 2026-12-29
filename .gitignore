@@ -76,3 +76,6 @@ packages/client/build/
 
 # local editor settings
 /.vscode/
+
+# ai-kit working data
+/.ai/
