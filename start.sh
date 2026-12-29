@@ -10,7 +10,7 @@ echo ""
 echo "🚀 App is running!"
 echo ""
 
-# Получаем IP адрес машины
+# Machine address shown in the access hints below
 MACHINE_IP=$(ifconfig | grep "inet " | grep -v 127.0.0.1 | awk '{print $2}' | head -1)
 
 echo "📱 Access your app:"
