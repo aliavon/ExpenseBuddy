@@ -10,7 +10,7 @@ For family members who use the web app. Screens are described in words; the labe
 
 1. Open the app address your family uses. You land on **Sign In**; choose **Create Account**.
 2. Fill in **First Name**, **Last Name**, **Email Address**, **Password** (at least 8 characters) and **Confirm Password**, then press **Create Account**. The message says to check your email.
-3. Open the email and click the verification link. The page says **Email Verified!**; choose **Go to Login**. Look in the spam folder if nothing arrives.
+3. Open the email and click the verification link. The page says **Email Verified!**; choose **Go to Login**. Look in the spam folder if nothing arrives. Until the address is verified, sign-in is refused (see [Problems](#problems)).
 4. On **Sign In** enter your email and password and press **Sign In**. A new account has no family yet, so you see **Family Setup**.
 5. Choose **Create a New Family**, type a **Family Name** (at least 2 characters), and press **Create Family**. You become the family's Owner and the app opens **Add Purchases**. To join an existing family instead, see [Join a family](#join-a-family).
 6. On **Add Purchases** the table already has one empty row. Fill it in:
@@ -61,7 +61,15 @@ After signing in without a family, **Create a New Family** as in step 5 above. A
 3. Press **Request to Join** next to the right family. The family's Owner gets an email.
 4. **Family Setup** lists **Your Family Join Requests** with their status: Pending, Approved, Rejected or Cancelled, and the Owner's response. Once the status is Approved, you are a member; if the screen does not change, sign out and sign in again.
 
-A family has no join link: the Owner approves requests. An invitation email that an Owner or Admin can send does not open a page in the app yet, so ask the Owner to approve your request instead.
+### Accept an invitation
+
+An Owner or Admin can invite you by email. The email contains a link that opens **Family Invitation** in the app.
+
+1. Create an account with the **same email address the invitation was sent to** and verify it.
+2. Sign in, then open the link from the email again. If you open it while signed out, the page asks you to sign in first and does nothing else.
+3. The page joins you to the family with the invited role (Admin or Member) and opens **Family Dashboard**.
+
+The page shows the reason when it cannot join you: the link has expired (ask for a new invitation), the invitation was sent to another address (sign in with the invited account), you already belong to a family, or the family no longer exists. Without an invitation, the Owner approves join requests as described above.
 
 ### Manage the family (Owner)
 
@@ -171,7 +179,9 @@ The bot works only in a private chat with you. Purchases made in the bot appear 
 |---|---|
 | "Too many attempts" when signing in | Wait a few minutes and try again |
 | "This account needs a new password" | Use **Forgot your password?** to set one |
+| "Your email address is not verified yet" when signing in | Open the link in the activation email, or press **Resend verification email** under the message. Setting a new password with **Forgot your password?** also verifies the address |
 | No verification or reset email | Check spam; request it again from the sign-in page |
+| The invitation link says it cannot join you | Read the reason on the page: expired link, wrong account, already in a family |
 | Registration says the email exists | Sign in instead, or reset the password |
 | Saving purchases says an item could not be created | Give every row a name; nothing was saved, fix and press **Save** again |
 | Saving with **Add to inventory** fails on the unit | Use the unit of the existing stock line, or change that line's unit in **Inventory** |

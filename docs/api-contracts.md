@@ -87,8 +87,8 @@ All family data (purchases, items, income, inventory, shopping lists) is scoped 
 | Operation | Arguments | Returns | Access |
 |---|---|---|---|
 | `register` | `input: RegisterInput!` | `RegistrationPayload!` | Public (rate limited) |
-| `login` | `input: LoginInput!` | `AuthPayload!` | Public (rate limited) |
-| `refreshToken` | `token: String` | `AuthPayload!` | Refresh token (argument or cookie) |
+| `login` | `input: LoginInput!` | `AuthPayload!` | Public (rate limited); `EMAIL_NOT_VERIFIED` until the email is verified |
+| `refreshToken` | `token: String` | `AuthPayload!` | Refresh token (argument or cookie); `EMAIL_NOT_VERIFIED` for an unverified user |
 | `logout` | `refreshToken: String` | `Boolean!` | Signed in |
 | `sendVerificationEmail` | `email: String!` | `Boolean!` | Public |
 | `verifyEmail` | `token: String!` | `Boolean!` | Verification token |
@@ -100,6 +100,7 @@ All family data (purchases, items, income, inventory, shopping lists) is scoped 
 | `createFamily` | `input: CreateFamilyInput!` | `Family!` | Signed in, no family |
 | `updateFamily` | `input: UpdateFamilyInput!` | `Family!` | Family OWNER |
 | `joinFamilyByCode` | `inviteCode: String!` | `Family!` | Signed in, no family |
+| `acceptFamilyInvitation` | `token: String!` | `Family!` | Signed in, no family, with the invited email address |
 | `leaveFamilyIfNotOwner` | none | `Boolean!` | Family member, not the owner |
 | `inviteToFamily` | `input: InviteFamilyInput!` | `Boolean!` | Family OWNER or ADMIN |
 | `requestJoinFamily` | `familyId: ID!` | `Boolean!` | Signed in, no family |

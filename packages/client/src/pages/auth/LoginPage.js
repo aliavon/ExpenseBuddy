@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useTranslation } from 'react-i18next';
@@ -7,10 +8,11 @@ import { Block } from 'baseui/block';
 // Card replaced with styled Block
 import { FormControl } from 'baseui/form-control';
 import { Input } from 'baseui/input';
-import { Button, SIZE } from 'baseui/button';
+import { Button, SIZE, KIND } from 'baseui/button';
 import { HeadingXLarge, ParagraphMedium } from 'baseui/typography';
 
 import { useAuth } from '../../contexts/AuthContext';
+import { SEND_VERIFICATION_EMAIL_MUTATION } from '../../gql/auth';
 import LanguageSelect from '../../components/profile/LanguageSelect';
 
 const buildValidationSchema = t => Yup.object({
@@ -29,6 +31,9 @@ const LoginPage = () => {
   const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [loginError, setLoginError] = useState(null);
+  const [unverifiedEmail, setUnverifiedEmail] = useState(null);
+  const [resendState, setResendState] = useState('idle');
+  const [sendVerification] = useMutation(SEND_VERIFICATION_EMAIL_MUTATION);
 
   // Redirect authenticated users
   useEffect(() => {
@@ -42,10 +47,23 @@ const LoginPage = () => {
     return null;
   }
 
+  const handleResend = async () => {
+    setResendState('sending');
+    try {
+      await sendVerification({ variables: { email: unverifiedEmail } });
+      setResendState('sent');
+    } catch (error) {
+      console.error('Resend verification failed:', error);
+      setResendState('failed');
+    }
+  };
+
   const handleSubmit = async (values, { setSubmitting }) => {
     try {
       setIsLoading(true);
       setLoginError(null);
+      setUnverifiedEmail(null);
+      setResendState('idle');
       await login(values.email, values.password);
 
       // Don't show success toast immediately - wait for full auth completion
@@ -61,6 +79,9 @@ const LoginPage = () => {
         setLoginError(t('auth.signIn.invalidCredentials'));
       } else if (code === 'PASSWORD_RESET_REQUIRED') {
         setLoginError(t('auth.signIn.passwordResetRequired'));
+      } else if (code === 'EMAIL_NOT_VERIFIED') {
+        setLoginError(t('auth.signIn.emailNotVerified'));
+        setUnverifiedEmail(values.email);
       } else if (code === 'RATE_LIMITED') {
         setLoginError(t('auth.signIn.tooManyAttempts'));
       } else if (error?.graphQLErrors?.length) {
@@ -139,6 +160,24 @@ const LoginPage = () => {
                     overrides={{ Block: { style: { borderRadius: '4px', fontSize: '14px' } } }}
                   >
                     {loginError}
+                    {unverifiedEmail && (
+                      <Block marginTop="scale300">
+                        {resendState === 'sent' ? t('auth.signIn.resendSent') : (
+                          <Button
+                            type="button"
+                            size={SIZE.compact}
+                            kind={KIND.secondary}
+                            isLoading={resendState === 'sending'}
+                            onClick={handleResend}
+                          >
+                            {t('auth.signIn.resend')}
+                          </Button>
+                        )}
+                        {resendState === 'failed' && (
+                          <Block marginTop="scale200">{t('auth.signIn.resendFailed')}</Block>
+                        )}
+                      </Block>
+                    )}
                   </Block>
                 )}
                 <FormControl

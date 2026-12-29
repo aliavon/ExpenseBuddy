@@ -25,6 +25,15 @@ export const SEARCH_FAMILIES_QUERY = gql`
   }
 `;
 
+export const ACCEPT_FAMILY_INVITATION_MUTATION = gql`
+  mutation AcceptFamilyInvitation($token: String!) {
+    acceptFamilyInvitation(token: $token) {
+      id
+      name
+    }
+  }
+`;
+
 export const REQUEST_JOIN_FAMILY_MUTATION = gql`
   mutation RequestJoinFamily($familyId: ID!) {
     requestJoinFamily(familyId: $familyId)

@@ -91,7 +91,20 @@ describe("password reset links and sessions", () => {
     await expect(reset(second)).resolves.toBe(true);
   });
 
+  it("a reset verifies an unverified address, so the new password signs in", async () => {
+    await expect(login(OLD_PASSWORD)).rejects.toMatchObject({
+      extensions: { code: "EMAIL_NOT_VERIFIED" },
+    });
+
+    await request();
+    await reset(lastLink());
+
+    expect((await User.findById(user._id)).isEmailVerified).toBe(true);
+    expect((await login(NEW_PASSWORD)).accessToken).toBeTruthy();
+  });
+
   it("sessions issued before the reset stop working and the new password logs in", async () => {
+    await User.updateOne({ _id: user._id }, { isEmailVerified: true });
     const before = await login(OLD_PASSWORD);
     expect((await asSession(before.accessToken)).isAuthenticated).toBe(true);
 

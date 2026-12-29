@@ -23,6 +23,12 @@ export const REGISTER_MUTATION = gql`
   }
 `;
 
+export const SEND_VERIFICATION_EMAIL_MUTATION = gql`
+  mutation SendVerificationEmail($email: String!) {
+    sendVerificationEmail(email: $email)
+  }
+`;
+
 export const VERIFY_EMAIL_MUTATION = gql`
   mutation VerifyEmail($token: String!) {
     verifyEmail(token: $token)

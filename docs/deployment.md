@@ -205,6 +205,15 @@ docker compose exec server node scripts/revoke-legacy-passwords.js --apply
 
 `backfill-family-ids.js` gives every family-scoped row a `familyId`. `backfill-family-roles.js` makes roles agree with the family owner and gives members without a role `MEMBER`; it never changes an existing role. `revoke-legacy-passwords.js` locks accounts that still have the shared password the old `auth-migration.js` assigned and forces a reset. All are idempotent.
 
+Before the first start of a version that requires a verified email at sign-in, mark the existing users verified, or they cannot sign in until they reset their password:
+
+```bash
+docker compose exec server node scripts/backfill-email-verified.js            # report
+docker compose exec server node scripts/backfill-email-verified.js --apply
+```
+
+`backfill-email-verified.js` sets `isEmailVerified` on users that lack it, except users flagged `mustResetPassword`: the reset link verifies them. It is idempotent. New registrations are not affected; they verify through the emailed link.
+
 Indexes: the server runs with automatic index building off. On start it creates the schema indexes and drops known redundant ones (`src/database/ensureIndexes.js`), so no manual step is needed after an upgrade.
 
 ## TLS certificates

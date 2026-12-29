@@ -10,6 +10,7 @@ const requestReset = '/auth/request-reset';
 const resetPassword = '/auth/reset/:token';
 const verifyEmail = '/auth/verify-email';
 const confirmEmailChange = '/auth/confirm-email-change';
+const familyInvitation = '/auth/family-invitation';
 const inventory = '/inventory';
 const shoppingLists = '/shopping-lists';
 const shoppingListDetail = `${shoppingLists}/:listId`;
@@ -27,6 +28,7 @@ const routes = {
   resetPassword,
   verifyEmail,
   confirmEmailChange,
+  familyInvitation,
   inventory,
   shoppingLists,
   shoppingListDetail,
@@ -44,6 +46,7 @@ export const authPaths = [
   resetPassword,
   verifyEmail,
   confirmEmailChange,
+  familyInvitation,
 ].map(routePrefix);
 
 export function shoppingListDetailPath(listId) {

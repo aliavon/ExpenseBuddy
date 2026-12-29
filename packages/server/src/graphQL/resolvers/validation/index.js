@@ -59,6 +59,7 @@ const changePasswordSchema = require("./changePasswordSchema");
 const createFamilySchema = require("./createFamilySchema");
 const updateFamilySchema = require("./updateFamilySchema");
 const joinFamilyByCodeSchema = require("./joinFamilyByCodeSchema");
+const acceptFamilyInvitationSchema = require("./acceptFamilyInvitationSchema");
 const inviteToFamilySchema = require("./inviteToFamilySchema");
 const removeFamilyMemberSchema = require("./removeFamilyMemberSchema");
 const updateMemberRoleSchema = require("./updateMemberRoleSchema");
@@ -124,6 +125,7 @@ module.exports = {
   createFamilySchema,
   updateFamilySchema,
   joinFamilyByCodeSchema,
+  acceptFamilyInvitationSchema,
   inviteToFamilySchema,
   removeFamilyMemberSchema,
   updateMemberRoleSchema,

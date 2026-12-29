@@ -72,12 +72,14 @@ describe("rate limiting", () => {
         lastName: "A",
         email: "a@example.com",
         password: PASSWORD,
+        isEmailVerified: true,
       },
       {
         firstName: "B",
         lastName: "B",
         email: "b@example.com",
         password: PASSWORD,
+        isEmailVerified: true,
       },
     ]);
   });

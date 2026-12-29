@@ -12,6 +12,7 @@ All pages except the public ones sit behind `ProtectedRoute`, which sends a sign
 | `/auth/register` | Registration | yes |
 | `/auth/request-reset`, `/auth/reset/:token` | Password reset request and form | yes |
 | `/auth/verify-email` | Email verification (reads `?token=`) | yes |
+| `/auth/family-invitation` | Accepts a family invitation (reads `?token=`; needs a signed-in user) | yes |
 | `/auth/confirm-email-change` | Email change confirmation (reads `?token=`) | yes |
 | `/family-setup` | Create a family, join by code, search and request to join | no |
 | `/family` | Family dashboard: info, members, join requests, profile and Telegram link | no |

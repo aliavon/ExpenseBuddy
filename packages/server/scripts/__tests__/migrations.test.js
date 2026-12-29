@@ -330,3 +330,43 @@ describe("revoke-legacy-passwords", () => {
     expect(second.revoked).toEqual([]);
   });
 });
+
+describe("backfill-email-verified", () => {
+  const { backfillEmailVerified } = require("../backfill-email-verified");
+  const silent = { log: () => {} };
+
+  const mk = (email, extra = {}) =>
+    User.create({
+      firstName: "B",
+      lastName: "V",
+      email,
+      password: "Str0ng!Passw0rd",
+      ...extra,
+    });
+  const verified = async (email) =>
+    (await User.findOne({ email })).isEmailVerified;
+
+  beforeEach(async () => {
+    await User.deleteMany({});
+    await mk("old@example.com");
+    await mk("done@example.com", { isEmailVerified: true });
+    await mk("locked@example.com", { mustResetPassword: true });
+  });
+
+  it("only reports in a dry run", async () => {
+    const { count } = await backfillEmailVerified({ apply: false, ...silent });
+
+    expect(count).toBe(1);
+    expect(await verified("old@example.com")).toBe(false);
+  });
+
+  it("verifies unverified users, leaves users who must reset their password, and is idempotent", async () => {
+    await backfillEmailVerified({ apply: true, ...silent });
+
+    expect(await verified("old@example.com")).toBe(true);
+    expect(await verified("locked@example.com")).toBe(false);
+    expect(
+      (await backfillEmailVerified({ apply: true, ...silent })).count
+    ).toBe(0);
+  });
+});

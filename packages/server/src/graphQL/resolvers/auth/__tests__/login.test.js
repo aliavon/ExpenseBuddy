@@ -49,6 +49,7 @@ describe("login resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         password: "hashedPassword",
@@ -122,6 +123,49 @@ describe("login resolver", () => {
       expect(generateAccessToken).not.toHaveBeenCalled();
     });
 
+    it("refuses a user whose email is not verified and issues no tokens", async () => {
+      const mockUser = {
+        _id: "user-id",
+        email: "john@example.com",
+        password: "hashedPassword",
+        isActive: true,
+        isEmailVerified: false,
+        save: jest.fn(),
+      };
+      mockUserQuery.populate.mockResolvedValue(mockUser);
+      bcrypt.compare = jest.fn().mockResolvedValue(true);
+
+      await expect(
+        login(
+          null,
+          { input: { email: "john@example.com", password: "password123" } },
+          mockContext
+        )
+      ).rejects.toMatchObject({ extensions: { code: "EMAIL_NOT_VERIFIED" } });
+
+      expect(generateAccessToken).not.toHaveBeenCalled();
+      expect(mockUser.save).not.toHaveBeenCalled();
+    });
+
+    it("tells a wrong password apart from an unverified email only after the password matched", async () => {
+      mockUserQuery.populate.mockResolvedValue({
+        _id: "user-id",
+        email: "john@example.com",
+        password: "hashedPassword",
+        isActive: true,
+        isEmailVerified: false,
+      });
+      bcrypt.compare = jest.fn().mockResolvedValue(false);
+
+      await expect(
+        login(
+          null,
+          { input: { email: "john@example.com", password: "wrong-password" } },
+          mockContext
+        )
+      ).rejects.toThrow("Invalid email or password");
+    });
+
     it("should throw error for invalid password", async () => {
       const input = {
         email: "john@example.com",
@@ -129,6 +173,7 @@ describe("login resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         password: "hashedPassword",
@@ -156,6 +201,7 @@ describe("login resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         password: "hashedPassword",
@@ -181,6 +227,7 @@ describe("login resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         password: "hashedPassword",
@@ -211,6 +258,7 @@ describe("login resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         password: "hashedPassword",
@@ -251,6 +299,7 @@ describe("login resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         password: "hashedPassword",
@@ -274,6 +323,7 @@ describe("login resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         password: "hashedPassword",
