@@ -23,7 +23,6 @@ function createBot({ token, api, sessions = createSessionStore() }) {
         });
         return;
       } catch (error) {
-        // Fall back to a new message if the previous one cannot be edited.
       }
     }
     await ctx.reply(screen.text, { reply_markup: screen.reply_markup });

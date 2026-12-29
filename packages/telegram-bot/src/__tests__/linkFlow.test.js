@@ -30,12 +30,12 @@ describe("linkFlow", () => {
     const api = {
       previewLink: async () => ({
         ok: true,
-        data: { displayName: "Анна", expiresAt: "2026-08-20T00:00:00.000Z" },
+        data: { displayName: "Anna", expiresAt: "2026-08-20T00:00:00.000Z" },
       }),
     };
     const result = await resolveStart(TOKEN, api);
     assert.equal(result.action, "ask");
-    assert.equal(result.displayName, "Анна");
+    assert.equal(result.displayName, "Anna");
     assert.equal(askMessage(result.displayName).includes("@"), false);
   });
 

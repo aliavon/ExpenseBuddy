@@ -14,7 +14,6 @@ function clientWith(respond) {
 
 const ok = (data) => ({ json: async () => ({ ok: true, data }), status: 200 });
 
-// One row per client method: the route it posts to and the body the server receives.
 const METHODS = [
   ["previewLink", ["tok"], "/internal/telegram/link/preview", { token: "tok" }],
   ["confirmLink", [{ token: "tok", chatId: 5, username: "u" }], "/internal/telegram/link/confirm", { token: "tok", chatId: 5, username: "u" }],
