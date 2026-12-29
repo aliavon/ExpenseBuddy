@@ -54,6 +54,7 @@ describe("refreshToken resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
@@ -150,6 +151,23 @@ describe("refreshToken resolver", () => {
   });
 
   describe("user validation errors", () => {
+    it("refuses a user whose email is not verified and issues no tokens", async () => {
+      isTokenBlacklisted.mockResolvedValue(false);
+      verifyRefreshToken.mockReturnValue({ userId: "user-id" });
+      mockUserQuery.populate.mockResolvedValue({
+        _id: "user-id",
+        isActive: true,
+        isEmailVerified: false,
+      });
+
+      await expect(
+        refreshToken(null, { token: "valid-refresh-token" }, mockContext)
+      ).rejects.toMatchObject({ extensions: { code: "EMAIL_NOT_VERIFIED" } });
+
+      expect(generateAccessToken).not.toHaveBeenCalled();
+      expect(generateRefreshToken).not.toHaveBeenCalled();
+    });
+
     it("should throw error if user not found", async () => {
       const refreshTokenInput = "valid-refresh-token";
 
@@ -229,6 +247,7 @@ describe("refreshToken resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
@@ -256,6 +275,7 @@ describe("refreshToken resolver", () => {
       mockUserQuery.populate.mockResolvedValue({
         _id: "user-id",
         isActive: true,
+        isEmailVerified: true,
       });
       generateAccessToken.mockReturnValue("new-access-token");
       generateRefreshToken.mockReturnValue("new-refresh-token");
@@ -274,6 +294,7 @@ describe("refreshToken resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         isActive: true,

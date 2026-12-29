@@ -46,6 +46,7 @@ describe("login -> refreshToken -> logout with real tokens", () => {
       email: `ann.${new mongoose.Types.ObjectId()}@example.com`,
       password: PASSWORD,
       isActive: true,
+      isEmailVerified: true,
     });
   });
 
@@ -108,6 +109,7 @@ describe("login -> refreshToken -> logout with real tokens", () => {
       email: `bob.${new mongoose.Types.ObjectId()}@example.com`,
       password: PASSWORD,
       isActive: true,
+      isEmailVerified: true,
     });
     const mine = await doLogin();
     const theirs = await login(

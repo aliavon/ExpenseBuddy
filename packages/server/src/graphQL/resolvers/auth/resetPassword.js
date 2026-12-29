@@ -58,6 +58,8 @@ async function resetPass(parent, args, context) {
       $set: {
         password: hashedPassword,
         mustResetPassword: false,
+        // the reset link went to the mailbox, so following it proves the address
+        isEmailVerified: true,
         updatedAt: new Date(),
       },
       $unset: { passwordResetToken: "", passwordResetExpires: "" },

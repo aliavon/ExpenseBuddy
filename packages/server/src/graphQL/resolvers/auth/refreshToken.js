@@ -82,6 +82,12 @@ async function rotate(token, context) {
     });
   }
 
+  if (!user.isEmailVerified) {
+    throw new GraphQLError("Verify your email address before signing in", {
+      extensions: { code: ERROR_CODES.EMAIL_NOT_VERIFIED },
+    });
+  }
+
   if ((decoded.tokenVersion || 0) !== (user.tokenVersion || 0)) {
     throw new GraphQLError("Invalid or expired refresh token", {
       extensions: { code: ERROR_CODES.INVALID_REFRESH_TOKEN },

@@ -136,7 +136,10 @@ describe("register", () => {
 
   it("a registered user can log in with the password they chose", async () => {
     await registerResolver(null, registerInput());
-    await User.updateOne({ email: "ann@example.com" }, { isActive: true });
+    await User.updateOne(
+      { email: "ann@example.com" },
+      { isActive: true, isEmailVerified: true }
+    );
 
     const session = await loginResolver(null, {
       input: { email: "ann@example.com", password: PASSWORD },
@@ -299,6 +302,7 @@ describe("login token payload", () => {
       lastName: "Ray",
       email: "tom@example.com",
       password: PASSWORD,
+      isEmailVerified: true,
       familyId: family._id,
     });
     await User.create({
@@ -306,6 +310,7 @@ describe("login token payload", () => {
       lastName: "Ray",
       email: "zed@example.com",
       password: PASSWORD,
+      isEmailVerified: true,
     });
 
     const withFamily = await loginResolver(null, {

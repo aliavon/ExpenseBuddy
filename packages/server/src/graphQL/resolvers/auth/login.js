@@ -60,6 +60,12 @@ async function login(parent, args, context) {
     });
   }
 
+  if (!user.isEmailVerified) {
+    throw new GraphQLError("Verify your email address before signing in", {
+      extensions: { code: ERROR_CODES.EMAIL_NOT_VERIFIED },
+    });
+  }
+
   // Check if account is deactivated
   if (!user.isActive) {
     throw new GraphQLError("Account is deactivated", {

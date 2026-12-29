@@ -73,6 +73,7 @@ describe("resetPassword resolver", () => {
         $set: {
           password: hashedPassword,
           mustResetPassword: false,
+          isEmailVerified: true,
           updatedAt: expect.any(Date),
         },
         $unset: { passwordResetToken: "", passwordResetExpires: "" },
@@ -354,6 +355,7 @@ describe("resetPassword resolver", () => {
           $set: {
             password: hashedPassword,
             mustResetPassword: false,
+            isEmailVerified: true,
             updatedAt: expect.any(Date),
           },
         })

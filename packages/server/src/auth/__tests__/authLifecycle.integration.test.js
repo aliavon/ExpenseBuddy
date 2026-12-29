@@ -136,7 +136,7 @@ describe("account lifecycle through the real server", () => {
   };
 
   const step1 = async () => {
-    // registers; the account exists but its email is not verified yet
+    // registers; the account exists but cannot sign in until its email is verified
     ok(
       await post({
         query: REGISTER,
@@ -150,8 +150,13 @@ describe("account lifecycle through the real server", () => {
         },
       })
     );
-    const before = await logIn(owner, OWNER_PASSWORD);
-    expect(before.user.isEmailVerified).toBe(false);
+    const refused = failed(
+      await post({
+        query: LOGIN,
+        variables: { input: { email: owner.email, password: OWNER_PASSWORD } },
+      })
+    );
+    expect(refused.extensions.code).toBe("EMAIL_NOT_VERIFIED");
   };
 
   const step2 = async () => {
