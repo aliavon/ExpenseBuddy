@@ -4,7 +4,7 @@ const { Item } = require("../../../../database/schemas");
 describe("editItemsCategory mutation", () => {
   beforeEach(async () => {
     await Item.deleteMany({}, { skipTenantScope: true });
-    itemCounter = 0; // Reset counter for each test
+    itemCounter = 0;
   });
 
   let itemCounter = 0;
@@ -267,7 +267,6 @@ describe("editItemsCategory mutation", () => {
       context
     );
 
-    // Verify changes were persisted
     const updatedItem = await Item.findOne({
       name: "Persistent Item",
     }).setOptions({ skipTenantScope: true });
@@ -291,7 +290,6 @@ describe("editItemsCategory mutation", () => {
       context
     );
 
-    // Verify only targeted item was updated
     const updatedItem = await Item.findOne({
       name: "Item to Update",
     }).setOptions({ skipTenantScope: true });
@@ -319,7 +317,7 @@ describe("editItemsCategory mutation", () => {
       context
     );
 
-    expect(result).toHaveLength(1); // Only one item exists with this name
+    expect(result).toHaveLength(1);
     expect(result[0].name).toBe("Duplicate Item");
     expect(result[0].category).toBe("New Category");
   });
@@ -347,7 +345,6 @@ describe("editItemsCategory mutation", () => {
       context
     );
 
-    // Mock Item.updateMany to throw an error
     const originalUpdateMany = Item.updateMany;
     Item.updateMany = jest
       .fn()
@@ -361,7 +358,6 @@ describe("editItemsCategory mutation", () => {
       )
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     Item.updateMany = originalUpdateMany;
   });
 
@@ -372,7 +368,6 @@ describe("editItemsCategory mutation", () => {
       context
     );
 
-    // Mock Item.find to throw an error
     const originalFind = Item.find;
     Item.find = jest
       .fn()
@@ -386,7 +381,6 @@ describe("editItemsCategory mutation", () => {
       )
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     Item.find = originalFind;
   });
 
@@ -402,10 +396,9 @@ describe("editItemsCategory mutation", () => {
     );
 
     expect(result).toHaveLength(1);
-    expect(result[0].name).toBe("Apple"); // Only exact match
+    expect(result[0].name).toBe("Apple");
     expect(result[0].category).toBe("New Category");
 
-    // Verify the lowercase version wasn't updated
     const lowercaseItem = await Item.findOne({ name: "apple" }).setOptions({
       skipTenantScope: true,
     });
@@ -425,7 +418,6 @@ describe("editItemsCategory mutation", () => {
     );
 
     expect(result).toHaveLength(3);
-    // Items should be returned in the order they were found in database
     const names = result.map((item) => item.name);
     expect(names).toContain("Zebra");
     expect(names).toContain("Apple");

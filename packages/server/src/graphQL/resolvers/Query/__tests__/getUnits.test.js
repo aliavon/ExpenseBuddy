@@ -44,7 +44,7 @@ describe("getUnits resolver", () => {
         itemId,
         familyId: context.auth.user.familyId,
         quantity: 3,
-        unit: "kg", // duplicate
+        unit: "kg",
         price: 20,
         date: new Date(),
       },
@@ -64,7 +64,6 @@ describe("getUnits resolver", () => {
   it("should filter out empty and whitespace-only units", async () => {
     const itemId = global.createMockId();
 
-    // Create purchases with valid units first
     await Purchase.create([
       {
         itemId,
@@ -84,13 +83,12 @@ describe("getUnits resolver", () => {
       },
     ]);
 
-    // Insert invalid units directly to bypass validation
     await Purchase.collection.insertMany([
       {
         itemId,
         familyId: context.auth.user.familyId,
         quantity: 2,
-        unit: "", // empty
+        unit: "",
         price: 15,
         date: new Date(),
       },
@@ -98,7 +96,7 @@ describe("getUnits resolver", () => {
         itemId,
         familyId: context.auth.user.familyId,
         quantity: 3,
-        unit: "   ", // whitespace only
+        unit: "   ",
         price: 20,
         date: new Date(),
       },
@@ -116,7 +114,6 @@ describe("getUnits resolver", () => {
   it("should filter out null units", async () => {
     const itemId = global.createMockId();
 
-    // Create purchase with null unit directly in database; the raw driver does not cast
     const familyId = new mongoose.Types.ObjectId(context.auth.user.familyId);
     await Purchase.collection.insertMany([
       {
@@ -206,7 +203,6 @@ describe("getUnits resolver", () => {
   });
 
   it("should handle database errors gracefully", async () => {
-    // Mock Purchase.distinct to throw an error
     const originalDistinct = Purchase.distinct;
     Purchase.distinct = jest
       .fn()
@@ -214,7 +210,6 @@ describe("getUnits resolver", () => {
 
     await expect(getUnits(null, {}, context)).rejects.toThrow("Database error");
 
-    // Restore original method
     Purchase.distinct = originalDistinct;
   });
 

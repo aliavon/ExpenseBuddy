@@ -31,7 +31,6 @@ describe("FamilyIncome Schema", () => {
       currency: testCurrency._id,
     });
 
-    // Update user with familyId
     testUser.familyId = testFamily._id;
     testUser.roleInFamily = "OWNER";
     await testUser.save();
@@ -145,7 +144,6 @@ describe("FamilyIncome Schema", () => {
           contributorId: testUser._id,
         },
       },
-      // TODO: restore familyId required field test after auth implementation
     ];
 
     for (const testCase of requiredFields) {

@@ -3,7 +3,6 @@ const { verifyPasswordResetToken } = require("../../../../auth/jwtUtils");
 const bcrypt = require("bcryptjs");
 const { User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../auth/jwtUtils", () => ({
   verifyPasswordResetToken: jest.fn(),
 }));
@@ -135,7 +134,7 @@ describe("resetPassword resolver", () => {
       const mockDecodedToken = {
         userId: "user-id",
         email: "john@example.com",
-        type: "email_verification", // Wrong type
+        type: "email_verification",
       };
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
@@ -180,7 +179,7 @@ describe("resetPassword resolver", () => {
       const mockUser = {
         _id: "user-id",
         email: "john@example.com",
-        isActive: false, // User is deactivated
+        isActive: false,
       };
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
@@ -368,7 +367,7 @@ describe("resetPassword resolver", () => {
       const mockDecodedToken = {
         userId: "user-id",
         email: "john@example.com",
-        type: "access_token", // Wrong type
+        type: "access_token",
       };
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
@@ -384,7 +383,7 @@ describe("resetPassword resolver", () => {
       const token = "valid-token";
       const newPassword = "NewPassword123!";
       const mockDecodedToken = {
-        email: "john@example.com", // Missing userId
+        email: "john@example.com",
         type: "password_reset",
       };
 

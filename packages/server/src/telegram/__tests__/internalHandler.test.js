@@ -106,7 +106,7 @@ describe("internalHandler", () => {
 
   it("returns preview data without forwarding extra fields", async () => {
     previewLink.mockResolvedValue({
-      displayName: "Анна",
+      displayName: "Anna",
       expiresAt: "2026-08-19T12:00:00.000Z",
     });
 
@@ -124,7 +124,7 @@ describe("internalHandler", () => {
     expect(parsedBody(res)).toEqual({
       ok: true,
       data: {
-        displayName: "Анна",
+        displayName: "Anna",
         expiresAt: "2026-08-19T12:00:00.000Z",
       },
     });

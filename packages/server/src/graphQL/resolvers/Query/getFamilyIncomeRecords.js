@@ -12,7 +12,6 @@ module.exports = async (
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
   const { dateFrom, dateTo, contributorId, typeId } = filters;
@@ -20,7 +19,6 @@ module.exports = async (
   const { sortBy, sortOrder } = sort;
 
   const queryFilter = {
-    // Always filter by family
     familyId: new mongoose.Types.ObjectId(auth.user.familyId),
   };
 

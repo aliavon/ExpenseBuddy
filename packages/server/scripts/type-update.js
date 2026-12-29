@@ -4,7 +4,6 @@ const mongoose = require("mongoose");
 const Purchase = require("../src/database/schemas/Purchase");
 const { mongooseConfig, DATABASE_URL } = require("../src/config");
 
-// Repairs purchases whose itemId was stored as a string. It covers every family on purpose.
 const UNSCOPED = { skipTenantScope: true };
 
 async function runMigration() {

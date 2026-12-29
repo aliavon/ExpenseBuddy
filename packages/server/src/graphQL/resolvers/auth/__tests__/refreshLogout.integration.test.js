@@ -6,7 +6,6 @@ const login = require("../login");
 const refreshToken = require("../refreshToken");
 const logout = require("../logout");
 
-// In-memory stand-in for the Redis blacklist; token TTL logic stays the real one.
 jest.mock("../../../../auth/redisClient", () => {
   const blacklist = new Set();
   return {

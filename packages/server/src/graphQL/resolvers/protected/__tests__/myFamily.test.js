@@ -1,7 +1,6 @@
 const { myFamilyResolver: myFamily } = require("../myFamily");
 const { Family } = require("../../../../database/schemas");
 
-// Mock database schemas
 jest.mock("../../../../database/schemas", () => ({
   Family: {
     findOne: jest.fn().mockReturnValue({
@@ -18,7 +17,6 @@ describe("myFamily resolver", () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Reset the mock query object with chainable populate
     mockFamilyQuery = {
       populate: jest.fn().mockReturnValue({
         populate: jest.fn(),
@@ -189,7 +187,6 @@ describe("myFamily resolver", () => {
         },
       };
 
-      // findOne with isActive: true returns null for deactivated families
       mockFamilyQuery.populate().populate.mockResolvedValue(null);
 
       await expect(myFamily(null, {}, mockContext)).rejects.toThrow(
@@ -276,7 +273,7 @@ describe("myFamily resolver", () => {
           isAuthenticated: true,
           user: {
             id: "user-id",
-            familyId: "507f1f77bcf86cd799439011", // ObjectId format
+            familyId: "507f1f77bcf86cd799439011",
           },
         },
       };
@@ -327,7 +324,6 @@ describe("myFamily resolver", () => {
           isAuthenticated: true,
           user: {
             id: "user-id",
-            // familyId is undefined
           },
         },
       };
@@ -355,7 +351,7 @@ describe("myFamily resolver", () => {
       const mockFamily = {
         _id: "family-id",
         name: "Test Family",
-        ownerId: null, // Owner not found/populated
+        ownerId: null,
         currency: {
           _id: "currency-id",
           code: "USD",
@@ -389,7 +385,7 @@ describe("myFamily resolver", () => {
           _id: "owner-id",
           firstName: "John",
         },
-        currency: null, // Currency not found/populated
+        currency: null,
         isActive: true,
       };
 

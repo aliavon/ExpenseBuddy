@@ -2,7 +2,6 @@ const { verifyEmailResolver } = require("../verifyEmail");
 const { verifyVerificationToken } = require("../../../../auth/jwtUtils");
 const { User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../auth/jwtUtils", () => ({
   verifyVerificationToken: jest.fn(),
 }));
@@ -33,7 +32,7 @@ describe("verifyEmail resolver", () => {
         email: "john@example.com",
         isEmailVerified: false,
         emailVerificationToken: token,
-        emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24h from now
+        emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
       };
 
       const mockUpdatedUser = {
@@ -88,7 +87,6 @@ describe("verifyEmail resolver", () => {
 
       verifyVerificationToken.mockReturnValue({
         email: "test@example.com",
-        // Missing userId
       });
 
       await expect(verifyEmailResolver(null, { token })).rejects.toThrow(
@@ -178,7 +176,7 @@ describe("verifyEmail resolver", () => {
       };
 
       verifyVerificationToken.mockReturnValue(mockDecodedToken);
-      User.findOne.mockResolvedValue(null); // No user found with isActive: true
+      User.findOne.mockResolvedValue(null);
 
       await expect(verifyEmailResolver(null, { token })).rejects.toThrow(
         "Invalid or expired verification token"
@@ -196,7 +194,7 @@ describe("verifyEmail resolver", () => {
       const mockUser = {
         _id: "user-id",
         email: "john@example.com",
-        isEmailVerified: true, // Already verified
+        isEmailVerified: true,
         emailVerificationToken: token,
         emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
       };
@@ -207,7 +205,6 @@ describe("verifyEmail resolver", () => {
       const result = await verifyEmailResolver(null, { token });
 
       expect(result).toBe(true);
-      // Should not attempt to update if already verified
       expect(User.findByIdAndUpdate).not.toHaveBeenCalled();
     });
   });

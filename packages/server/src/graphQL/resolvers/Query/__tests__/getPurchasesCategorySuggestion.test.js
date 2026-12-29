@@ -7,7 +7,6 @@ describe("getPurchasesCategorySuggestion resolver", () => {
     jest.clearAllMocks();
   });
 
-  // Helper to create items with proper family context
   const createItemWithFamily = (familyId, itemData) => ({
     familyId,
     ...itemData,
@@ -161,7 +160,7 @@ describe("getPurchasesCategorySuggestion resolver", () => {
         category: "Fruits",
       }),
       createItemWithFamily(context.auth.user.familyId, {
-        name: "apple5", // lowercase
+        name: "apple5",
         category: "Fruits",
       }),
     ]);
@@ -327,14 +326,13 @@ describe("getPurchasesCategorySuggestion resolver", () => {
 
     expect(result).toHaveLength(2);
     expect(result[0]).toEqual({ name: "  Apple7  ", category: "Fruits" });
-    expect(result[1]).toEqual({ name: "Apple7", category: null }); // Exact match required
+    expect(result[1]).toEqual({ name: "Apple7", category: null });
   });
 
   it("should only return items for user's family", async () => {
     const context = global.createMockContext();
     const otherFamilyId = global.createMockId();
 
-    // Create items for different families
     await Item.create([
       createItemWithFamily(context.auth.user.familyId, {
         name: "MyApple",
@@ -354,6 +352,6 @@ describe("getPurchasesCategorySuggestion resolver", () => {
 
     expect(result).toHaveLength(2);
     expect(result).toContainEqual({ name: "MyApple", category: "Fruits" });
-    expect(result).toContainEqual({ name: "OtherApple", category: null }); // Not found in user's family
+    expect(result).toContainEqual({ name: "OtherApple", category: null });
   });
 });

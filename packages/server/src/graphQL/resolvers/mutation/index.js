@@ -72,9 +72,7 @@ const withCompose = (errorHandleArg, validationArg, resolver) =>
     withValidationCurried(validationArg)
   )(resolver);
 
-// Export mutation resolvers with validation and error handling wrappers applied
 module.exports = {
-  // Purchase mutations
   addPurchases: withCompose(
     defaultHandlerArgs.addPurchases,
     addPurchasesSchema,
@@ -91,7 +89,6 @@ module.exports = {
     deletePurchases
   ),
 
-  // Item mutations
   addItems: withCompose(defaultHandlerArgs.addItems, addItemsSchema, addItems),
   editItemsCategory: withCompose(
     defaultHandlerArgs.editItemsCategory,
@@ -99,7 +96,6 @@ module.exports = {
     editItemsCategory
   ),
 
-  // Currency mutations
   createCurrencies: withCompose(
     defaultHandlerArgs.createCurrencies,
     createCurrenciesSchema,
@@ -116,7 +112,6 @@ module.exports = {
     deleteCurrencies
   ),
 
-  // IncomeType mutations
   createIncomeTypes: withCompose(
     defaultHandlerArgs.createIncomeTypes,
     createIncomeTypesSchema,
@@ -133,7 +128,6 @@ module.exports = {
     deleteIncomeTypes
   ),
 
-  // User mutations
   createUser: withCompose(
     defaultHandlerArgs.createUser,
     createUserSchema,
@@ -150,7 +144,6 @@ module.exports = {
     deleteUser
   ),
 
-  // FamilyIncome mutations
   createFamilyIncomes: withCompose(
     defaultHandlerArgs.createFamilyIncomes,
     createFamilyIncomesSchema,

@@ -1,7 +1,6 @@
 const incomingJoinRequests = require("../incomingJoinRequests");
 const { FamilyJoinRequest } = require("../../../../database/schemas");
 
-// Mock dependencies
 jest.mock("../../../../database/schemas");
 
 describe("incomingJoinRequests", () => {
@@ -28,7 +27,6 @@ describe("incomingJoinRequests", () => {
       },
     };
 
-    // Simple working mocks
     FamilyJoinRequest.find = jest.fn().mockReturnValue({
       populate: jest.fn().mockReturnValue({
         populate: jest.fn().mockReturnValue({

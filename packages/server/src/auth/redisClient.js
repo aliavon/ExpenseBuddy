@@ -15,9 +15,6 @@ class RedisUnavailableError extends Error {
   }
 }
 
-/**
- * Initialize Redis connection
- */
 async function connectRedis() {
   if (redisClient) {
     return redisClient;
@@ -105,9 +102,6 @@ async function getReadyClient() {
   throw new RedisUnavailableError();
 }
 
-/**
- * Get Redis client instance
- */
 function getRedisClient() {
   if (!redisClient) {
     throw new Error("Redis client not initialized. Call connectRedis() first.");
@@ -115,18 +109,13 @@ function getRedisClient() {
   return redisClient;
 }
 
-/**
- * Add token to blacklist with TTL auto-cleanup
- */
 async function blacklistToken(token, reason = "logout") {
   try {
     const client = await getReadyClient();
 
-    // Get token TTL for Redis expiry
     const ttl = getTokenTTL(token);
 
     if (ttl <= 0) {
-      // Token already expired, no need to blacklist
       return true;
     }
 
@@ -136,7 +125,6 @@ async function blacklistToken(token, reason = "logout") {
       blacklistedAt: new Date().toISOString(),
     });
 
-    // Set with TTL - Redis will auto-delete when token expires
     await client.setEx(key, ttl, value);
 
     console.log(`Token blacklisted for ${ttl}s, reason: ${reason}`);
@@ -163,9 +151,6 @@ async function isTokenBlacklisted(token) {
   }
 }
 
-/**
- * Get blacklist info for token (for debugging)
- */
 async function getBlacklistInfo(token) {
   try {
     const client = getRedisClient();
@@ -195,15 +180,12 @@ async function cleanupExpiredTokens() {
   try {
     const client = getRedisClient();
 
-    // Get all blacklist keys
     const keys = await client.keys("blacklist:*");
 
     let cleanedCount = 0;
     for (const key of keys) {
       const ttl = await client.ttl(key);
 
-      // TTL -2 means key doesn't exist (expired)
-      // TTL -1 means key exists but has no expiry
       if (ttl === -2) {
         cleanedCount++;
       }
@@ -219,9 +201,6 @@ async function cleanupExpiredTokens() {
   }
 }
 
-/**
- * Get blacklist statistics
- */
 async function getBlacklistStats() {
   try {
     const client = getRedisClient();
@@ -229,8 +208,7 @@ async function getBlacklistStats() {
     const keys = await client.keys("blacklist:*");
     const activeTokens = keys.length;
 
-    // Calculate memory usage estimate (rough)
-    const avgKeySize = 300; // JWT tokens ~200 chars + prefix + value
+    const avgKeySize = 300;
     const estimatedMemoryKB = Math.round((activeTokens * avgKeySize) / 1024);
 
     return {
@@ -249,9 +227,6 @@ async function getBlacklistStats() {
   }
 }
 
-/**
- * Disconnect Redis client
- */
 async function disconnectRedis() {
   lastConnectFailure = 0;
   if (redisClient) {
@@ -265,9 +240,6 @@ async function disconnectRedis() {
   }
 }
 
-/**
- * Health check for Redis connection
- */
 async function redisHealthCheck() {
   try {
     const client = getRedisClient();

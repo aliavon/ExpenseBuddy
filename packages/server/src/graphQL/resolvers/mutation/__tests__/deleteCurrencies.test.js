@@ -7,7 +7,7 @@ describe("deleteCurrencies mutation", () => {
   beforeEach(async () => {
     await Currency.deleteMany({});
     await FamilyIncome.deleteMany({}, { skipTenantScope: true });
-    currencyCounter = 0; // Reset counter for each test
+    currencyCounter = 0;
   });
 
   let currencyCounter = 0;
@@ -73,7 +73,6 @@ describe("deleteCurrencies mutation", () => {
       "Successfully deleted currencies"
     );
 
-    // Verify currency was actually deleted
     const deletedCurrency = await Currency.findById(currency._id);
     expect(deletedCurrency).toBeNull();
   });
@@ -94,7 +93,6 @@ describe("deleteCurrencies mutation", () => {
       "Successfully deleted currencies"
     );
 
-    // Verify all currencies were actually deleted
     const remainingCurrencies = await Currency.find({ _id: { $in: ids } });
     expect(remainingCurrencies).toHaveLength(0);
   });
@@ -114,7 +112,6 @@ describe("deleteCurrencies mutation", () => {
   it("should throw error when currency is used in FamilyIncome records", async () => {
     const currency = await createCurrencyInDB();
 
-    // Create FamilyIncome record referencing this currency
     await createFamilyIncomeInDB({ currencyId: currency._id });
 
     const context = global.createMockContext();
@@ -129,7 +126,6 @@ describe("deleteCurrencies mutation", () => {
       "One or more currencies are in use and cannot be deleted."
     );
 
-    // Verify currency was not deleted
     const existingCurrency = await Currency.findById(currency._id);
     expect(existingCurrency).not.toBeNull();
   });
@@ -151,7 +147,6 @@ describe("deleteCurrencies mutation", () => {
   it("should delete currencies when no FamilyIncome references exist", async () => {
     const currency = await createCurrencyInDB();
 
-    // Create FamilyIncome record with different currencyId
     const otherCurrencyId = global.createMockId();
     await createFamilyIncomeInDB({ currencyId: otherCurrencyId });
 
@@ -165,11 +160,9 @@ describe("deleteCurrencies mutation", () => {
 
     expect(result).toEqual([currency._id]);
 
-    // Verify currency was deleted
     const deletedCurrency = await Currency.findById(currency._id);
     expect(deletedCurrency).toBeNull();
 
-    // Verify other FamilyIncome record still exists
     const remainingIncome = await FamilyIncome.findOne({
       currencyId: otherCurrencyId,
     }).setOptions({ skipTenantScope: true });
@@ -179,7 +172,6 @@ describe("deleteCurrencies mutation", () => {
   it("should handle multiple FamilyIncome references to same currency", async () => {
     const currency = await createCurrencyInDB();
 
-    // Create multiple FamilyIncome records referencing this currency
     await createFamilyIncomeInDB({ currencyId: currency._id, amount: 1000 });
     await createFamilyIncomeInDB({ currencyId: currency._id, amount: 2000 });
     await createFamilyIncomeInDB({ currencyId: currency._id, amount: 3000 });
@@ -192,7 +184,6 @@ describe("deleteCurrencies mutation", () => {
       "One or more currencies are in use and cannot be deleted."
     );
 
-    // Verify currency was not deleted
     const existingCurrency = await Currency.findById(currency._id);
     expect(existingCurrency).not.toBeNull();
   });
@@ -202,10 +193,8 @@ describe("deleteCurrencies mutation", () => {
     const usedCurrency = await createCurrencyInDB({ code: "USD" }, context);
     const unusedCurrency = await createCurrencyInDB({ code: "EUR" }, context);
 
-    // Create FamilyIncome record referencing only one currency
     await createFamilyIncomeInDB({ currencyId: usedCurrency._id }, context);
 
-    // Should fail because one currency is in use
     await expect(
       deleteCurrencies(
         null,
@@ -216,7 +205,6 @@ describe("deleteCurrencies mutation", () => {
       "One or more currencies are in use and cannot be deleted."
     );
 
-    // Verify both currencies still exist
     const existingUsedCurrency = await Currency.findById(usedCurrency._id);
     const existingUnusedCurrency = await Currency.findById(unusedCurrency._id);
     expect(existingUsedCurrency).not.toBeNull();
@@ -261,7 +249,6 @@ describe("deleteCurrencies mutation", () => {
       "Successfully deleted currencies"
     );
 
-    // Verify existing currencies were deleted
     const deletedCurrency1 = await Currency.findById(existingCurrency1._id);
     const deletedCurrency2 = await Currency.findById(existingCurrency2._id);
     expect(deletedCurrency1).toBeNull();
@@ -306,7 +293,6 @@ describe("deleteCurrencies mutation", () => {
       "Successfully deleted currencies"
     );
 
-    // Verify all currencies were deleted
     const remainingCurrencies = await Currency.find({ _id: { $in: ids } });
     expect(remainingCurrencies).toHaveLength(0);
   });
@@ -325,7 +311,6 @@ describe("deleteCurrencies mutation", () => {
       "Successfully deleted currencies"
     );
 
-    // Verify currency was deleted (only once, despite multiple IDs)
     const deletedCurrency = await Currency.findById(currency._id);
     expect(deletedCurrency).toBeNull();
   });
@@ -344,7 +329,6 @@ describe("deleteCurrencies mutation", () => {
 
     await deleteCurrencies(null, { ids: [currencyToDelete._id] }, context);
 
-    // Verify only the targeted currency was deleted
     const deletedCurrency = await Currency.findById(currencyToDelete._id);
     const keptCurrency1 = await Currency.findById(currencyToKeep1._id);
     const keptCurrency2 = await Currency.findById(currencyToKeep2._id);
@@ -360,7 +344,6 @@ describe("deleteCurrencies mutation", () => {
     const context = global.createMockContext();
     const currency = await createCurrencyInDB({}, context);
 
-    // Mock FamilyIncome.countDocuments to throw an error
     const originalCountDocuments = FamilyIncome.countDocuments;
     FamilyIncome.countDocuments = jest.fn(() => ({
       setOptions: () => Promise.reject(new Error("Database connection failed")),
@@ -370,7 +353,6 @@ describe("deleteCurrencies mutation", () => {
       deleteCurrencies(null, { ids: [currency._id] }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     FamilyIncome.countDocuments = originalCountDocuments;
   });
 
@@ -378,7 +360,6 @@ describe("deleteCurrencies mutation", () => {
     const context = global.createMockContext();
     const currency = await createCurrencyInDB({}, context);
 
-    // Mock Currency.deleteMany to throw an error
     const originalDeleteMany = Currency.deleteMany;
     Currency.deleteMany = jest
       .fn()
@@ -388,7 +369,6 @@ describe("deleteCurrencies mutation", () => {
       deleteCurrencies(null, { ids: [currency._id] }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     Currency.deleteMany = originalDeleteMany;
   });
 
@@ -396,12 +376,10 @@ describe("deleteCurrencies mutation", () => {
     const context = global.createMockContext();
     const currency = await createCurrencyInDB({}, context);
 
-    // Mock Currency.deleteMany to verify it's not called when currency is in use
     const originalDeleteMany = Currency.deleteMany;
     const mockDeleteMany = jest.fn();
     Currency.deleteMany = mockDeleteMany;
 
-    // Create FamilyIncome record using the currency
     await createFamilyIncomeInDB({ currencyId: currency._id });
 
     await expect(
@@ -410,10 +388,8 @@ describe("deleteCurrencies mutation", () => {
       "One or more currencies are in use and cannot be deleted."
     );
 
-    // Verify deleteMany was not called
     expect(mockDeleteMany).not.toHaveBeenCalled();
 
-    // Restore original method
     Currency.deleteMany = originalDeleteMany;
   });
 
@@ -422,11 +398,7 @@ describe("deleteCurrencies mutation", () => {
     const currency1 = await createCurrencyInDB({ code: "USD" }, context);
     const currency2 = await createCurrencyInDB({ code: "EUR" }, context);
 
-    // Mix string and ObjectId formats
-    const ids = [
-      currency1._id.toString(), // string format
-      currency2._id, // ObjectId format
-    ];
+    const ids = [currency1._id.toString(), currency2._id];
 
     const result = await deleteCurrencies(null, { ids }, context);
 
@@ -436,7 +408,6 @@ describe("deleteCurrencies mutation", () => {
       "Successfully deleted currencies"
     );
 
-    // Verify both were deleted
     const deletedCurrency1 = await Currency.findById(currency1._id);
     const deletedCurrency2 = await Currency.findById(currency2._id);
     expect(deletedCurrency1).toBeNull();
@@ -451,7 +422,7 @@ describe("deleteCurrencies mutation", () => {
     const result = await deleteCurrencies(null, { ids: [originalId] }, context);
 
     expect(result).toEqual([originalId]);
-    expect(result[0]).toBe(originalId); // Same reference
+    expect(result[0]).toBe(originalId);
   });
 
   it("should handle currencies with special characters", async () => {
@@ -473,7 +444,6 @@ describe("deleteCurrencies mutation", () => {
 
     expect(result).toEqual([currency._id]);
 
-    // Verify deletion worked despite special characters
     const deletedCurrency = await Currency.findById(currency._id);
     expect(deletedCurrency).toBeNull();
   });
@@ -496,7 +466,6 @@ describe("deleteCurrencies mutation", () => {
 
     expect(result).toEqual([currency._id]);
 
-    // Verify deletion worked despite emoji
     const deletedCurrency = await Currency.findById(currency._id);
     expect(deletedCurrency).toBeNull();
   });

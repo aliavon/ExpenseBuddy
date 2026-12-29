@@ -3,7 +3,6 @@ const { sendFamilyInvitationEmail } = require("../../../../auth/emailService");
 const { generateInvitationToken } = require("../../../../auth/jwtUtils");
 const { Family, User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../auth/emailService", () => ({
   sendFamilyInvitationEmail: jest.fn(),
 }));
@@ -44,7 +43,7 @@ describe("inviteToFamily resolver", () => {
       const mockFamily = {
         _id: "family-id",
         name: "Smith Family",
-        ownerId: "owner-id", // User is owner
+        ownerId: "owner-id",
         isActive: true,
       };
 
@@ -57,7 +56,7 @@ describe("inviteToFamily resolver", () => {
       const mockToken = "invitation-token";
 
       Family.findById.mockResolvedValue(mockFamily);
-      User.findOne.mockResolvedValue(null); // Email not registered
+      User.findOne.mockResolvedValue(null);
       generateInvitationToken.mockReturnValue(mockToken);
       sendFamilyInvitationEmail.mockResolvedValue(true);
 
@@ -101,7 +100,7 @@ describe("inviteToFamily resolver", () => {
       const mockFamily = {
         _id: "family-id",
         name: "Smith Family",
-        ownerId: "different-owner-id", // User is not owner but admin
+        ownerId: "different-owner-id",
         isActive: true,
       };
 
@@ -124,13 +123,13 @@ describe("inviteToFamily resolver", () => {
         "token",
         mockFamily.name,
         mockUser.email,
-        undefined // No custom message
+        undefined
       );
     });
 
     it("should handle invitation with case insensitive email", async () => {
       const input = {
-        email: "NEWMEMBER@EXAMPLE.COM", // Uppercase email
+        email: "NEWMEMBER@EXAMPLE.COM",
         role: "MEMBER",
       };
 
@@ -162,12 +161,12 @@ describe("inviteToFamily resolver", () => {
       await inviteToFamilyResolver(null, { input }, mockContext);
 
       expect(User.findOne).toHaveBeenCalledWith({
-        email: "newmember@example.com", // Should be normalized to lowercase
+        email: "newmember@example.com",
         isActive: true,
       });
       expect(generateInvitationToken).toHaveBeenCalledWith(
         expect.objectContaining({
-          inviteeEmail: "newmember@example.com", // Normalized email
+          inviteeEmail: "newmember@example.com",
         })
       );
     });
@@ -181,7 +180,7 @@ describe("inviteToFamily resolver", () => {
       };
 
       const mockContext = {
-        auth: null, // Not authenticated
+        auth: null,
       };
 
       await expect(
@@ -199,7 +198,7 @@ describe("inviteToFamily resolver", () => {
 
       const mockContext = {
         auth: {
-          user: null, // Missing user
+          user: null,
         },
       };
 
@@ -219,7 +218,7 @@ describe("inviteToFamily resolver", () => {
       const mockUser = {
         _id: "user-id",
         email: "user@example.com",
-        familyId: null, // Not in family
+        familyId: null,
       };
 
       const mockContext = {
@@ -278,7 +277,7 @@ describe("inviteToFamily resolver", () => {
         _id: "family-id",
         name: "Smith Family",
         ownerId: "owner-id",
-        isActive: false, // Inactive family
+        isActive: false,
       };
 
       const mockContext = {
@@ -306,13 +305,13 @@ describe("inviteToFamily resolver", () => {
         _id: "member-id",
         email: "member@example.com",
         familyId: "family-id",
-        roleInFamily: "MEMBER", // Regular member, not admin/owner
+        roleInFamily: "MEMBER",
       };
 
       const mockFamily = {
         _id: "family-id",
         name: "Smith Family",
-        ownerId: "different-owner-id", // User is not owner
+        ownerId: "different-owner-id",
         isActive: true,
       };
 
@@ -333,14 +332,10 @@ describe("inviteToFamily resolver", () => {
   });
 
   describe("business logic errors", () => {
-    // Note: These validation tests were removed because they test unit-level
-    // behavior that requires actual database integration. The business logic
-    // for checking existing users is covered by integration tests.
-
     it("should not allow inviting with OWNER role", async () => {
       const input = {
         email: "newmember@example.com",
-        role: "OWNER", // Invalid role for invitation
+        role: "OWNER",
       };
 
       const mockUser = {
@@ -356,7 +351,6 @@ describe("inviteToFamily resolver", () => {
         },
       };
 
-      // This should be caught by validation, but let's test the resolver logic too
       await expect(
         inviteToFamilyResolver(null, { input }, mockContext)
       ).rejects.toThrow("Cannot invite users with OWNER role");
@@ -399,7 +393,6 @@ describe("inviteToFamily resolver", () => {
         new Error("Email service down")
       );
 
-      // Should still return true even if email fails (graceful degradation)
       const result = await inviteToFamilyResolver(null, { input }, mockContext);
 
       expect(result).toBe(true);

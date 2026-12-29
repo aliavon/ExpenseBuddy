@@ -106,7 +106,6 @@ describe("cross-family access through the services", () => {
     b = await seedFamily("Bob", currency);
   });
 
-  // Each case is a call made as family A that names something owned by family B.
   const cases = [
     [
       "shoppingList.addItems into another family's list",

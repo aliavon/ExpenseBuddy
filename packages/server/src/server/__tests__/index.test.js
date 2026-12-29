@@ -9,7 +9,6 @@ describe("Server", () => {
   it("should be a GraphQL Yoga server", () => {
     const server = require("../index");
 
-    // Check if it has the basic structure of a Yoga server
     expect(server).toHaveProperty("fetch");
     expect(typeof server.fetch).toBe("function");
   });
@@ -17,7 +16,6 @@ describe("Server", () => {
   it("should handle GraphQL requests", async () => {
     const server = require("../index");
 
-    // Test with a simple introspection query
     const response = await server.fetch("http://localhost/graphql", {
       method: "POST",
       headers: {
@@ -98,14 +96,12 @@ describe("Server", () => {
     const server1 = require("../index");
     const server2 = require("../index");
 
-    // Should return the same instance due to Node.js module caching
     expect(server1).toBe(server2);
   });
 
   it("should have proper error handling", async () => {
     const server = require("../index");
 
-    // Test with malformed JSON
     const response = await server.fetch("http://localhost/graphql", {
       method: "POST",
       headers: {

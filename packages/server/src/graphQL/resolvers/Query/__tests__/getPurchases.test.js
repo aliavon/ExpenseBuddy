@@ -36,7 +36,7 @@ describe("getPurchases resolver", () => {
         quantity: 1,
         unit: "kg",
         price: 10,
-        date: new Date("2024-01-15T12:00:00.000Z"), // within range
+        date: new Date("2024-01-15T12:00:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -45,7 +45,7 @@ describe("getPurchases resolver", () => {
         quantity: 2,
         unit: "lbs",
         price: 15,
-        date: new Date("2024-01-20T12:00:00.000Z"), // within range
+        date: new Date("2024-01-20T12:00:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -54,7 +54,7 @@ describe("getPurchases resolver", () => {
         quantity: 3,
         unit: "kg",
         price: 20,
-        date: new Date("2023-12-31T12:00:00.000Z"), // before range
+        date: new Date("2023-12-31T12:00:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -63,7 +63,7 @@ describe("getPurchases resolver", () => {
         quantity: 4,
         unit: "lbs",
         price: 25,
-        date: new Date("2024-02-01T12:00:00.000Z"), // after range
+        date: new Date("2024-02-01T12:00:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -96,7 +96,7 @@ describe("getPurchases resolver", () => {
         quantity: 1,
         unit: "kg",
         price: 10,
-        date: new Date("2024-01-01T00:00:00.000Z"), // exactly at start
+        date: new Date("2024-01-01T00:00:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -105,7 +105,7 @@ describe("getPurchases resolver", () => {
         quantity: 2,
         unit: "lbs",
         price: 15,
-        date: new Date("2024-01-31T23:59:59.999Z"), // exactly at end
+        date: new Date("2024-01-31T23:59:59.999Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -128,7 +128,7 @@ describe("getPurchases resolver", () => {
         quantity: 1,
         unit: "kg",
         price: 10,
-        date: new Date("2024-01-15T12:00:00.000Z"), // within single day
+        date: new Date("2024-01-15T12:00:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -137,7 +137,7 @@ describe("getPurchases resolver", () => {
         quantity: 2,
         unit: "lbs",
         price: 15,
-        date: new Date("2024-01-14T12:00:00.000Z"), // day before
+        date: new Date("2024-01-14T12:00:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -146,7 +146,7 @@ describe("getPurchases resolver", () => {
         quantity: 3,
         unit: "kg",
         price: 20,
-        date: new Date("2024-01-16T12:00:00.000Z"), // day after
+        date: new Date("2024-01-16T12:00:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -174,7 +174,6 @@ describe("getPurchases resolver", () => {
       },
     ]);
 
-    // Test with different date string formats
     const result1 = await getPurchases(
       null,
       {
@@ -270,13 +269,12 @@ describe("getPurchases resolver", () => {
     const result = await getPurchases(
       null,
       {
-        from: "2024-01-31T23:59:59.999Z", // later date
-        to: "2024-01-01T00:00:00.000Z", // earlier date
+        from: "2024-01-31T23:59:59.999Z",
+        to: "2024-01-01T00:00:00.000Z",
       },
       context
     );
 
-    // Should return empty array since from > to
     expect(result).toEqual([]);
   });
 
@@ -341,7 +339,6 @@ describe("getPurchases resolver", () => {
   it("should handle database errors gracefully", async () => {
     const context = global.createMockContext();
 
-    // Mock Purchase.find to throw an error
     const originalFind = Purchase.find;
     const failing = Promise.reject(new Error("Database connection failed"));
     failing.catch(() => {});
@@ -363,7 +360,6 @@ describe("getPurchases resolver", () => {
       )
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     Purchase.find = originalFind;
   });
 
@@ -377,7 +373,7 @@ describe("getPurchases resolver", () => {
         quantity: 1,
         unit: "kg",
         price: 10,
-        date: new Date("2024-01-01T23:30:00.000Z"), // Late UTC time
+        date: new Date("2024-01-01T23:30:00.000Z"),
         familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
@@ -437,7 +433,6 @@ describe("getPurchases resolver", () => {
     );
 
     expect(result).toHaveLength(3);
-    // Results should contain all three purchases (order may vary)
     const quantities = result.map((p) => p.quantity).sort();
     expect(quantities).toEqual([1, 2, 3]);
   });
@@ -449,7 +444,7 @@ describe("getPurchases resolver", () => {
         user: {
           id: "user-id",
           email: "test@example.com",
-          familyId: null, // User not in a family
+          familyId: null,
         },
       },
     });
@@ -477,7 +472,6 @@ describe("getPurchases resolver", () => {
         user: {
           id: "user-id",
           email: "test@example.com",
-          // familyId is undefined
         },
       },
     });
@@ -505,7 +499,7 @@ describe("getPurchases resolver", () => {
         user: {
           id: "user-id",
           email: "test@example.com",
-          familyId: "", // Empty string
+          familyId: "",
         },
       },
     });
@@ -539,7 +533,7 @@ describe("getPurchases resolver", () => {
         unit: "kg",
         price: 10,
         date: new Date("2024-01-15T12:00:00.000Z"),
-        familyId: context.auth.user.familyId, // User's family
+        familyId: context.auth.user.familyId,
         createdByUserId: context.auth.user.id,
       },
       {
@@ -548,7 +542,7 @@ describe("getPurchases resolver", () => {
         unit: "kg",
         price: 20,
         date: new Date("2024-01-16T12:00:00.000Z"),
-        familyId: otherFamilyId, // Different family
+        familyId: otherFamilyId,
         createdByUserId: otherUserId,
       },
     ]);

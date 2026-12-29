@@ -3,7 +3,6 @@ const searchFamilies = require("../searchFamilies");
 const { Family, User } = require("../../../../database/schemas");
 const ERROR_CODES = require("../../../../constants/errorCodes");
 
-// Mock the database schemas
 jest.mock("../../../../database/schemas", () => ({
   Family: {
     find: jest.fn().mockReturnValue({
@@ -24,10 +23,8 @@ describe("searchFamilies resolver", () => {
   let consoleErrorSpy;
 
   beforeEach(() => {
-    // Clear all mocks
     jest.clearAllMocks();
 
-    // Mock console.error
     consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 
     mockUser = {
@@ -68,13 +65,11 @@ describe("searchFamilies resolver", () => {
       },
     };
 
-    // Setup default mock behavior
     Family.find().populate().limit.mockResolvedValue(mockFamilies);
-    User.countDocuments.mockResolvedValue(3); // Default member count
+    User.countDocuments.mockResolvedValue(3);
   });
 
   afterEach(() => {
-    // Restore console.error
     consoleErrorSpy.mockRestore();
   });
 
@@ -187,9 +182,7 @@ describe("searchFamilies resolver", () => {
     });
 
     it("should handle different member counts for different families", async () => {
-      User.countDocuments
-        .mockResolvedValueOnce(5) // First family has 5 members
-        .mockResolvedValueOnce(2); // Second family has 2 members
+      User.countDocuments.mockResolvedValueOnce(5).mockResolvedValueOnce(2);
 
       const result = await searchFamilies(
         null,
@@ -324,8 +317,8 @@ describe("searchFamilies resolver", () => {
 
     it("should handle errors in Promise.all", async () => {
       User.countDocuments
-        .mockResolvedValueOnce(3) // First call succeeds
-        .mockRejectedValueOnce(new Error("Second count failed")); // Second call fails
+        .mockResolvedValueOnce(3)
+        .mockRejectedValueOnce(new Error("Second count failed"));
 
       await expect(
         searchFamilies(null, { searchTerm: "test" }, mockContext)

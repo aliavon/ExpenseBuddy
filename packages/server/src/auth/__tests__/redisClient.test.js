@@ -11,7 +11,6 @@ const {
   RedisUnavailableError,
 } = require("../redisClient");
 
-// Mock Redis client to avoid actual Redis dependency in tests
 jest.mock("redis", () => ({
   createClient: jest.fn(() => ({
     connect: jest.fn(),
@@ -27,7 +26,6 @@ jest.mock("redis", () => ({
   })),
 }));
 
-// Mock JWT utils
 jest.mock("../jwtUtils", () => ({
   getTokenTTL: jest.fn(),
 }));
@@ -54,7 +52,7 @@ describe("Redis Client", () => {
     };
 
     redis.createClient.mockReturnValue(mockClient);
-    getTokenTTL.mockReturnValue(900); // 15 minutes default
+    getTokenTTL.mockReturnValue(900);
   });
 
   afterEach(async () => {
@@ -178,13 +176,11 @@ describe("Redis Client", () => {
       const originalRedisUrl = process.env.REDIS_URL;
       process.env.REDIS_URL = "redis://custom:6379";
 
-      // Need to reload module to pick up new env var
       jest.resetModules();
       const { connectRedis: connectRedisReload } = require("../redisClient");
 
       await connectRedisReload();
 
-      // Test that Redis connection succeeded
       const client = await connectRedisReload();
       expect(client).toBeTruthy();
 
@@ -228,7 +224,7 @@ describe("Redis Client", () => {
       const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.signature";
       const reason = "logout";
 
-      getTokenTTL.mockReturnValue(900); // 15 minutes
+      getTokenTTL.mockReturnValue(900);
 
       const result = await blacklistToken(token, reason);
 
@@ -243,7 +239,7 @@ describe("Redis Client", () => {
     it("should not blacklist already expired token", async () => {
       const token = "expired.token";
 
-      getTokenTTL.mockReturnValue(0); // Already expired
+      getTokenTTL.mockReturnValue(0);
 
       const result = await blacklistToken(token, "logout");
 
@@ -339,7 +335,6 @@ describe("Redis Client", () => {
         RedisUnavailableError
       );
 
-      // Redis is back and the cooldown has passed
       jest.advanceTimersByTime(6000);
       mockClient.exists.mockResolvedValue(0);
       await expect(isTokenBlacklisted("t")).resolves.toBe(false);
@@ -426,9 +421,9 @@ describe("Redis Client", () => {
       ]);
 
       mockClient.ttl
-        .mockResolvedValueOnce(-2) // expired
-        .mockResolvedValueOnce(500) // active
-        .mockResolvedValueOnce(-2); // expired
+        .mockResolvedValueOnce(-2)
+        .mockResolvedValueOnce(500)
+        .mockResolvedValueOnce(-2);
 
       const cleanedCount = await cleanupExpiredTokens();
 
@@ -460,7 +455,7 @@ describe("Redis Client", () => {
 
       expect(stats).toEqual({
         activeBlacklistedTokens: 2,
-        estimatedMemoryKB: 1, // Math.round((2 * 300) / 1024) = 1
+        estimatedMemoryKB: 1,
         redisConnected: true,
       });
     });
@@ -522,14 +517,12 @@ describe("Redis Client", () => {
     it("should handle disconnection errors", async () => {
       mockClient.quit.mockRejectedValue(new Error("Quit failed"));
 
-      // Should not throw
       await expect(disconnectRedis()).resolves.toBeUndefined();
     });
 
     it("should handle disconnection when client is null", async () => {
-      await disconnectRedis(); // First disconnect
+      await disconnectRedis();
 
-      // Second disconnect should not throw
       await expect(disconnectRedis()).resolves.toBeUndefined();
     });
   });

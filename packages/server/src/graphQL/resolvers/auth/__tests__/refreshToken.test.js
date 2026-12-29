@@ -10,7 +10,6 @@ const {
 } = require("../../../../auth/redisClient");
 const { User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../auth/jwtUtils", () => ({
   verifyRefreshToken: jest.fn(),
   generateAccessToken: jest.fn(),
@@ -18,7 +17,6 @@ jest.mock("../../../../auth/jwtUtils", () => ({
 }));
 jest.mock("../../../../auth/redisClient");
 
-// Mock database schemas
 jest.mock("../../../../database/schemas", () => ({
   User: {
     findOne: jest.fn().mockReturnValue({
@@ -37,7 +35,6 @@ describe("refreshToken resolver", () => {
 
     mockContext = {};
 
-    // Reset the mock query object
     mockUserQuery = {
       populate: jest.fn(),
     };
@@ -200,7 +197,7 @@ describe("refreshToken resolver", () => {
 
       isTokenBlacklisted.mockResolvedValue(false);
       verifyRefreshToken.mockReturnValue(mockDecodedToken);
-      mockUserQuery.populate.mockResolvedValue(null); // findOne with isActive: true returns null
+      mockUserQuery.populate.mockResolvedValue(null);
 
       await expect(
         refreshToken(null, { token: refreshTokenInput }, mockContext)

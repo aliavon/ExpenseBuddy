@@ -8,11 +8,9 @@ module.exports = async (_, { search }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
   const pipeline = [
-    // First, filter by family
     {
       $match: {
         familyId: new mongoose.Types.ObjectId(auth.user.familyId),

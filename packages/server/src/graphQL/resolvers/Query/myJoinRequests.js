@@ -3,13 +3,9 @@ const { FamilyJoinRequest } = require("../../../database/schemas");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
-/**
- * Get current user's family join requests
- */
 async function myJoinRequests(parent, args, context) {
   const { auth } = context;
 
-  // Check if user is authenticated
   if (!auth || !auth.isAuthenticated || !auth.user) {
     throw new GraphQLError("Authentication required", {
       extensions: { code: ERROR_CODES.UNAUTHENTICATED },
@@ -17,14 +13,13 @@ async function myJoinRequests(parent, args, context) {
   }
 
   try {
-    // Get all join requests for this user, ordered by most recent first
     const requests = await FamilyJoinRequest.find({
       userId: auth.user._id,
       isActive: true,
     })
       .populate("familyId", "name description isActive")
       .populate("ownerId", "firstName lastName email")
-      .sort({ requestedAt: -1 }) // Most recent first
+      .sort({ requestedAt: -1 })
       .lean();
 
     return requests;
@@ -36,7 +31,6 @@ async function myJoinRequests(parent, args, context) {
   }
 }
 
-// Export wrapped function
 const wrappedMyJoinRequests = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.GET_FAMILY_REQUESTS_FAILED,
   defaultErrorMessage: "Failed to fetch family join requests",

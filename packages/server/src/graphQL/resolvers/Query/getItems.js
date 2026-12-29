@@ -7,11 +7,9 @@ module.exports = async (_, { names, category }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
   const filter = {
-    // Always filter by family
     familyId: new mongoose.Types.ObjectId(auth.user.familyId),
   };
 

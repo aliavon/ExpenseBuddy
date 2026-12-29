@@ -7,10 +7,8 @@ module.exports = async (_, { names, newCategory }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
-  // Only update items from user's family
   const updateResult = await Item.updateMany(
     {
       name: { $in: names },
@@ -19,7 +17,6 @@ module.exports = async (_, { names, newCategory }, context) => {
     { $set: { category: newCategory } }
   );
 
-  // Only return items from user's family
   const updatedItems = await Item.find({
     name: { $in: names },
     familyId: new mongoose.Types.ObjectId(auth.user.familyId),

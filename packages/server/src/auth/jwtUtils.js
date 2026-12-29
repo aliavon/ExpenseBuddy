@@ -27,9 +27,6 @@ function assertTokenType(payload, expected) {
   return payload;
 }
 
-/**
- * Generate access token for authenticated user
- */
 function generateAccessToken(payload) {
   return jwt.sign(
     { ...payload, type: TOKEN_TYPES.ACCESS },
@@ -42,9 +39,6 @@ function generateAccessToken(payload) {
   );
 }
 
-/**
- * Generate refresh token for token renewal
- */
 function generateRefreshToken(payload) {
   return jwt.sign(
     { ...payload, type: TOKEN_TYPES.REFRESH },
@@ -60,9 +54,6 @@ function generateRefreshToken(payload) {
   );
 }
 
-/**
- * Generate invitation token for family invites
- */
 function generateInvitationToken(payload) {
   return jwt.sign(
     { ...payload, type: TOKEN_TYPES.INVITATION },
@@ -75,9 +66,6 @@ function generateInvitationToken(payload) {
   );
 }
 
-/**
- * Generate email verification token
- */
 function generateVerificationToken(payload) {
   return jwt.sign(
     { ...payload, type: TOKEN_TYPES.VERIFICATION },
@@ -90,25 +78,19 @@ function generateVerificationToken(payload) {
   );
 }
 
-/**
- * Generate password reset token
- */
 function generatePasswordResetToken(payload) {
   return jwt.sign(
     { ...payload, type: TOKEN_TYPES.PASSWORD_RESET },
     ACCESS_TOKEN_SECRET,
     {
       jwtid: crypto.randomUUID(), // two requests in one second must not mint the same token
-      expiresIn: "1h", // Short expiry for security
+      expiresIn: "1h",
       issuer: "expense-buddy",
       audience: "expense-buddy-password-reset",
     }
   );
 }
 
-/**
- * Verify access token
- */
 function verifyAccessToken(token) {
   try {
     return assertTokenType(
@@ -123,9 +105,6 @@ function verifyAccessToken(token) {
   }
 }
 
-/**
- * Verify refresh token
- */
 function verifyRefreshToken(token) {
   try {
     return assertTokenType(
@@ -140,9 +119,6 @@ function verifyRefreshToken(token) {
   }
 }
 
-/**
- * Verify invitation token
- */
 function verifyInvitationToken(token) {
   try {
     return assertTokenType(
@@ -157,9 +133,6 @@ function verifyInvitationToken(token) {
   }
 }
 
-/**
- * Verify email verification token
- */
 function verifyVerificationToken(token) {
   try {
     return assertTokenType(
@@ -174,9 +147,6 @@ function verifyVerificationToken(token) {
   }
 }
 
-/**
- * Verify password reset token
- */
 function verifyPasswordResetToken(token) {
   try {
     return assertTokenType(
@@ -191,9 +161,6 @@ function verifyPasswordResetToken(token) {
   }
 }
 
-/**
- * Decode token without verification (useful for extracting payload)
- */
 function decodeToken(token) {
   try {
     return jwt.decode(token, { complete: true });
@@ -202,9 +169,6 @@ function decodeToken(token) {
   }
 }
 
-/**
- * Extract token from Authorization header
- */
 function extractTokenFromHeader(authHeader) {
   if (!authHeader) {
     return null;
@@ -216,36 +180,27 @@ function extractTokenFromHeader(authHeader) {
     );
   }
 
-  return authHeader.substring(7); // Remove 'Bearer ' prefix
+  return authHeader.substring(7);
 }
 
-/**
- * Get token payload without verification
- */
 function getTokenPayload(token) {
   const decoded = decodeToken(token);
   return decoded?.payload || null;
 }
 
-/**
- * Check if token is expired (without verification)
- */
 function isTokenExpired(token) {
   try {
     const decoded = decodeToken(token);
     if (!decoded || !decoded.payload || !decoded.payload.exp) {
-      return true; // Consider invalid tokens as expired
+      return true;
     }
     const currentTime = Math.floor(Date.now() / 1000);
     return decoded.payload.exp < currentTime;
   } catch (error) {
-    return true; // Consider invalid tokens as expired
+    return true;
   }
 }
 
-/**
- * Get token expiry time in seconds
- */
 function getTokenExpiry(token) {
   try {
     const decoded = decodeToken(token);
@@ -255,9 +210,6 @@ function getTokenExpiry(token) {
   }
 }
 
-/**
- * Get remaining TTL for token in seconds
- */
 function getTokenTTL(token) {
   try {
     const expiry = getTokenExpiry(token);
@@ -273,21 +225,18 @@ function getTokenTTL(token) {
 }
 
 module.exports = {
-  // Token generation
   generateAccessToken,
   generateRefreshToken,
   generateInvitationToken,
   generateVerificationToken,
   generatePasswordResetToken,
 
-  // Token verification
   verifyAccessToken,
   verifyRefreshToken,
   verifyInvitationToken,
   verifyVerificationToken,
   verifyPasswordResetToken,
 
-  // Token utilities
   decodeToken,
   extractTokenFromHeader,
   getTokenPayload,
@@ -297,7 +246,6 @@ module.exports = {
 
   TOKEN_TYPES,
 
-  // Constants for tests
   ACCESS_TOKEN_EXPIRY,
   REFRESH_TOKEN_EXPIRY,
 };

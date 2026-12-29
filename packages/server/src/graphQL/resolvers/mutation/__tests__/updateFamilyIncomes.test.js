@@ -48,7 +48,7 @@ describe("updateFamilyIncomes mutation", () => {
     expect(result[0].periodicity).toBe("WEEKLY");
     expect(result[0].contributorId.toString()).toBe(
       income.contributorId.toString()
-    ); // unchanged
+    );
     expect(context.logger.info).toHaveBeenCalledWith(
       {
         count: 1,
@@ -156,15 +156,15 @@ describe("updateFamilyIncomes mutation", () => {
     const updates = [
       {
         id: income._id,
-        amount: 1500, // only update amount
+        amount: 1500,
       },
     ];
 
     const result = await updateFamilyIncomes(null, { updates }, context);
 
-    expect(result[0].amount).toBe(1500); // updated
-    expect(result[0].periodicity).toBe("MONTHLY"); // unchanged
-    expect(result[0].note).toBe("Original note"); // unchanged
+    expect(result[0].amount).toBe(1500);
+    expect(result[0].periodicity).toBe("MONTHLY");
+    expect(result[0].note).toBe("Original note");
   });
 
   it("should handle updates with all periodicities", async () => {
@@ -245,8 +245,8 @@ describe("updateFamilyIncomes mutation", () => {
     const result = await updateFamilyIncomes(null, { updates }, context);
 
     expect(result).toHaveLength(20);
-    expect(result.find((r) => r.amount === 200)).toBeTruthy(); // 100 * 2
-    expect(result.find((r) => r.amount === 4000)).toBeTruthy(); // 2000 * 2
+    expect(result.find((r) => r.amount === 200)).toBeTruthy();
+    expect(result.find((r) => r.amount === 4000)).toBeTruthy();
     expect(context.logger.info).toHaveBeenCalledWith(
       {
         count: 20,
@@ -315,7 +315,6 @@ describe("updateFamilyIncomes mutation", () => {
     const context = global.createMockContext();
     const income = await createFamilyIncomeInDB({}, context);
 
-    // Mock FamilyIncome.bulkWrite to throw an error
     const originalBulkWrite = FamilyIncome.bulkWrite;
     FamilyIncome.bulkWrite = jest
       .fn()
@@ -332,7 +331,6 @@ describe("updateFamilyIncomes mutation", () => {
       updateFamilyIncomes(null, { updates }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     FamilyIncome.bulkWrite = originalBulkWrite;
   });
 
@@ -350,7 +348,6 @@ describe("updateFamilyIncomes mutation", () => {
 
     await updateFamilyIncomes(null, { updates }, context);
 
-    // Verify changes were persisted
     const updatedIncome = await FamilyIncome.findById(income._id).setOptions({
       skipTenantScope: true,
     });
@@ -417,7 +414,7 @@ describe("updateFamilyIncomes mutation", () => {
 
     const updates = [
       {
-        id: income._id.toString(), // string format
+        id: income._id.toString(),
         amount: 1500,
       },
     ];

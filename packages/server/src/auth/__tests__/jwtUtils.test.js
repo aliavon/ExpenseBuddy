@@ -30,7 +30,7 @@ describe("JWT Utils", () => {
 
       expect(token).toBeDefined();
       expect(typeof token).toBe("string");
-      expect(token.split(".")).toHaveLength(3); // JWT has 3 parts
+      expect(token.split(".")).toHaveLength(3);
 
       const payload = getTokenPayload(token);
       expect(payload.userId).toBe(testPayload.userId);
@@ -69,10 +69,9 @@ describe("JWT Utils", () => {
 
       expect(payload.aud).toBe("expense-buddy-password-reset");
 
-      // Password reset should expire in 1 hour (3600 seconds)
       const ttl = getTokenTTL(token);
       expect(ttl).toBeLessThanOrEqual(3600);
-      expect(ttl).toBeGreaterThan(3590); // Allow some time for test execution
+      expect(ttl).toBeGreaterThan(3590);
     });
   });
 
@@ -169,9 +168,8 @@ describe("JWT Utils", () => {
     });
 
     it("should detect expired token", () => {
-      // Create a token that expires immediately
       const jwt = require("jsonwebtoken");
-      const expiredPayload = { exp: 1 }; // 1 second after epoch (expired)
+      const expiredPayload = { exp: 1 };
       const expiredToken = jwt.sign(expiredPayload, ACCESS_TOKEN_SECRET);
       expect(isTokenExpired(expiredToken)).toBe(true);
     });
@@ -192,12 +190,12 @@ describe("JWT Utils", () => {
       expect(ttl).toBeDefined();
       expect(typeof ttl).toBe("number");
       expect(ttl).toBeGreaterThan(0);
-      expect(ttl).toBeLessThanOrEqual(60 * 60); // 1 hour max
+      expect(ttl).toBeLessThanOrEqual(60 * 60);
     });
 
     it("should return 0 TTL for expired token", () => {
       const jwt = require("jsonwebtoken");
-      const expiredPayload = { exp: 1 }; // 1 second after epoch (expired)
+      const expiredPayload = { exp: 1 };
       const expiredToken = jwt.sign(expiredPayload, ACCESS_TOKEN_SECRET);
       const ttl = getTokenTTL(expiredToken);
       expect(ttl).toBe(0);
@@ -209,7 +207,6 @@ describe("JWT Utils", () => {
       expect(getTokenPayload(invalidToken)).toBeNull();
       expect(getTokenExpiry(invalidToken)).toBeNull();
       expect(getTokenTTL(invalidToken)).toBe(0);
-      // isTokenExpired considers invalid tokens as expired
       expect(isTokenExpired(invalidToken)).toBe(true);
     });
   });
@@ -264,11 +261,10 @@ describe("JWT Utils", () => {
 
       const token1 = generateAccessToken(testPayload);
 
-      // Advance time by 1 second to ensure different iat timestamps
       jest.advanceTimersByTime(1000);
 
       const token2 = generateAccessToken(testPayload);
-      expect(token1).not.toBe(token2); // Different iat timestamps
+      expect(token1).not.toBe(token2);
 
       jest.useRealTimers();
     });
@@ -277,15 +273,13 @@ describe("JWT Utils", () => {
       const token = generateAccessToken(testPayload);
       const payload = getTokenPayload(token);
 
-      expect(payload.iat).toBeDefined(); // issued at
-      expect(payload.exp).toBeDefined(); // expires at
-      expect(payload.iss).toBe("expense-buddy"); // issuer
-      expect(payload.aud).toBeDefined(); // audience
+      expect(payload.iat).toBeDefined();
+      expect(payload.exp).toBeDefined();
+      expect(payload.iss).toBe("expense-buddy");
+      expect(payload.aud).toBeDefined();
     });
 
     it("should reject tokens with wrong issuer", () => {
-      // This would require mocking or creating invalid tokens
-      // Test with invalid issuer token
       const jwt = require("jsonwebtoken");
       const invalidPayload = { iss: "fake-issuer" };
       const invalidToken = jwt.sign(invalidPayload, "wrong-secret");
@@ -343,7 +337,6 @@ describe("JWT Utils", () => {
     });
 
     it("should throw error when decodeToken receives invalid input", () => {
-      // Mock jwt.decode to throw an error for this specific test
       const jwt = require("jsonwebtoken");
       const originalDecode = jwt.decode;
 
@@ -355,7 +348,6 @@ describe("JWT Utils", () => {
         decodeToken("some-token");
       }).toThrow("Cannot decode token: Decode failed");
 
-      // Restore original function
       jwt.decode = originalDecode;
     });
 
@@ -415,7 +407,6 @@ describe("JWT Utils", () => {
     it("should handle error in getTokenTTL and reach catch block", () => {
       const jwtUtils = require("../jwtUtils");
 
-      // Mock getTokenExpiry to throw error
       const expirySpy = jest
         .spyOn(jwtUtils, "getTokenExpiry")
         .mockImplementation(() => {

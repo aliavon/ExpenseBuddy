@@ -117,13 +117,10 @@ describe("Config", () => {
   });
 
   it("should maintain immutable mongooseConfig", () => {
-    // Attempt to modify the config
     config.mongooseConfig.autoIndex = true;
 
-    // Verify the original structure is maintained
-    expect(config.mongooseConfig.autoIndex).toBe(true); // It will be modified since it's not frozen
+    expect(config.mongooseConfig.autoIndex).toBe(true);
 
-    // Reset for other tests
     config.mongooseConfig.autoIndex = false;
   });
 

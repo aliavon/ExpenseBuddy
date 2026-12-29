@@ -8,23 +8,19 @@ const getItemsSchema = require("./getItemsSchema");
 const getPurchasesSchema = require("./getPurchasesSchema");
 const getPurchasesCategorySuggestionSchema = require("./getPurchasesCategorySuggestionSchema");
 
-// FamilyIncomes
 const getFamilyIncomeRecordsSchema = require("./getFamilyIncomeRecordsSchema");
 const createFamilyIncomesSchema = require("./createFamilyIncomesSchema");
 const updateFamilyIncomesSchema = require("./updateFamilyIncomesSchema");
 const deleteFamilyIncomesSchema = require("./deleteFamilyIncomesSchema");
 
-// Currency
 const createCurrenciesSchema = require("./createCurrenciesSchema");
 const updateCurrenciesSchema = require("./updateCurrenciesSchema");
 const deleteCurrenciesSchema = require("./deleteCurrenciesSchema");
 
-//IncomeType
 const createIncomeTypesSchema = require("./createIncomeTypesSchema");
 const updateIncomeTypesSchema = require("./updateIncomeTypesSchema");
 const deleteIncomeTypesSchema = require("./deleteIncomeTypesSchema");
 
-// User
 const createUserSchema = require("./createUserSchema");
 const updateUserSchema = require("./updateUserSchema");
 const deleteUserSchema = require("./deleteUserSchema");
@@ -45,7 +41,6 @@ const deleteShoppingListItemsSchema = require("./deleteShoppingListItemsSchema")
 const populateShoppingListFromLowStockSchema = require("./populateShoppingListFromLowStockSchema");
 const applyPurchaseToInventorySchema = require("./applyPurchaseToInventorySchema");
 
-// Authentication
 const registerSchema = require("./registerSchema");
 const loginSchema = require("./loginSchema");
 const refreshTokenSchema = require("./refreshTokenSchema");
@@ -55,7 +50,6 @@ const requestPasswordResetSchema = require("./requestPasswordResetSchema");
 const resetPasswordSchema = require("./resetPasswordSchema");
 const changePasswordSchema = require("./changePasswordSchema");
 
-// Family Management
 const createFamilySchema = require("./createFamilySchema");
 const updateFamilySchema = require("./updateFamilySchema");
 const joinFamilyByCodeSchema = require("./joinFamilyByCodeSchema");
@@ -111,7 +105,6 @@ module.exports = {
   populateShoppingListFromLowStockSchema,
   applyPurchaseToInventorySchema,
 
-  // Authentication schemas
   registerSchema,
   loginSchema,
   refreshTokenSchema,
@@ -121,7 +114,6 @@ module.exports = {
   resetPasswordSchema,
   changePasswordSchema,
 
-  // Family Management schemas
   createFamilySchema,
   updateFamilySchema,
   joinFamilyByCodeSchema,

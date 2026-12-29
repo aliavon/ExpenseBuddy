@@ -3,7 +3,6 @@
 const net = require('node:net');
 
 function parse(buffer) {
-  // Returns [args, bytesUsed] for one complete command array, or null when more bytes are needed.
   if (buffer[0] !== 0x2a) {
     const end = buffer.indexOf('\r\n');
     if (end === -1) return null;

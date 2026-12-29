@@ -193,7 +193,7 @@ describe("createFamilyIncomes mutation", () => {
     const incomes = [
       createFamilyIncomeData({ note: "Salary payment" }),
       createFamilyIncomeData({ note: "Bonus payment" }),
-      createFamilyIncomeData({ note: "" }), // empty note
+      createFamilyIncomeData({ note: "" }),
     ];
     const context = global.createMockContext();
 
@@ -277,7 +277,6 @@ describe("createFamilyIncomes mutation", () => {
   it("should handle database errors gracefully", async () => {
     const context = global.createMockContext();
 
-    // Mock FamilyIncome.insertMany to throw an error
     const originalInsertMany = FamilyIncome.insertMany;
     FamilyIncome.insertMany = jest
       .fn()
@@ -291,7 +290,6 @@ describe("createFamilyIncomes mutation", () => {
       )
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     FamilyIncome.insertMany = originalInsertMany;
   });
 
@@ -350,7 +348,6 @@ describe("createFamilyIncomes mutation", () => {
       context
     );
 
-    // Verify family income was actually saved to database
     const savedIncome = await FamilyIncome.findById(result[0]._id).setOptions({
       skipTenantScope: true,
     });
@@ -361,7 +358,7 @@ describe("createFamilyIncomes mutation", () => {
 
   it("should handle default periodicity", async () => {
     const incomeData = createFamilyIncomeData();
-    delete incomeData.periodicity; // Remove periodicity to test default
+    delete incomeData.periodicity;
     const context = global.createMockContext();
 
     const result = await createFamilyIncomes(
@@ -370,12 +367,12 @@ describe("createFamilyIncomes mutation", () => {
       context
     );
 
-    expect(result[0].periodicity).toBe("ONE_TIME"); // default value
+    expect(result[0].periodicity).toBe("ONE_TIME");
   });
 
   it("should handle default note", async () => {
     const incomeData = createFamilyIncomeData();
-    delete incomeData.note; // Remove note to test default
+    delete incomeData.note;
     const context = global.createMockContext();
 
     const result = await createFamilyIncomes(
@@ -384,27 +381,25 @@ describe("createFamilyIncomes mutation", () => {
       context
     );
 
-    expect(result[0].note).toBe(""); // default value
+    expect(result[0].note).toBe("");
   });
 
   it("should handle mixed valid and invalid data gracefully", async () => {
     const context = global.createMockContext();
 
-    // This should fail for the entire batch due to one invalid record
     await expect(
       createFamilyIncomes(
         null,
         {
           familyIncomes: [
-            createFamilyIncomeData({ amount: 1000 }), // valid
-            createFamilyIncomeData({ amount: -100 }), // invalid (negative)
+            createFamilyIncomeData({ amount: 1000 }),
+            createFamilyIncomeData({ amount: -100 }),
           ],
         },
         context
       )
     ).rejects.toThrow();
 
-    // Verify no records were created
     const count = await FamilyIncome.countDocuments().setOptions({
       skipTenantScope: true,
     });

@@ -2,7 +2,6 @@ const Joi = require("joi");
 const { PERIODICITY_VALUES } = require("../../../constants/familyIncomeEnums");
 const { MONGO_ID_REGEXP } = require("../../../constants");
 
-// Schema for a single FamilyIncome input
 const familyIncomeInputSchema = Joi.object({
   date: Joi.string().isoDate().required().messages({
     "string.isoDate": '"date" must be a valid ISO date',
@@ -39,7 +38,6 @@ const familyIncomeInputSchema = Joi.object({
   }),
 });
 
-// The input for createFamilyIncomes is an object with a "familyIncomes" field (an array)
 const createFamilyIncomesSchema = Joi.object({
   familyIncomes: Joi.array()
     .items(familyIncomeInputSchema)

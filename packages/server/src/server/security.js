@@ -19,7 +19,6 @@ const CORS_HEADERS = [
   "Apollo-Require-Preflight",
 ];
 
-// Browsers get CORS headers only for an allow-listed origin; any other origin gets none.
 function corsFor(request) {
   const origin = request.headers.get("origin");
   if (origin && getCorsOrigins().includes(origin)) {
@@ -87,7 +86,6 @@ function depthLimitRule(context) {
   };
 }
 
-// Read on every request so a changed NODE_ENV or limit takes effect without a restart
 const useHardening = () => ({
   onValidate({ addValidationRule }) {
     addValidationRule(depthLimitRule);

@@ -7,10 +7,8 @@ module.exports = async (_, { familyIncomes }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
-  // Enrich family incomes with family context and convert IDs to ObjectId
   const enrichedFamilyIncomes = familyIncomes.map((income) => ({
     ...income,
     familyId: new mongoose.Types.ObjectId(auth.user.familyId),

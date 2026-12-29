@@ -26,10 +26,8 @@ module.exports = createYoga({
       clientAddress: clientAddress(params),
     };
 
-    // Enhance context with authentication
     const context = await enhanceContextWithAuth(params, baseContext);
 
-    // Family-scoped loaders need to know the family, which only authentication tells
     const familyId = context.auth?.user?.familyId;
     context.loaders = {
       itemLoader: createItemLoader(familyId),

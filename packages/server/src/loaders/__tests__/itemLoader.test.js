@@ -56,24 +56,19 @@ describe("itemLoader", () => {
   });
 
   it("should cache results and avoid duplicate database calls", async () => {
-    // Note: cache is disabled in the loader, so this test checks different behavior
     const itemId = testItems[0]._id.toString();
 
-    // First load
     const result1 = await itemLoader.load(itemId);
     expect(result1.name).toBe("Apple");
 
-    // Second load (cache is disabled, so this will be a fresh fetch)
     const result2 = await itemLoader.load(itemId);
     expect(result2.name).toBe("Apple");
-    // Both results should have same data but may be different objects due to cache: false
     expect(result2.name).toBe(result1.name);
   });
 
   it("should batch multiple individual loads", async () => {
     const itemIds = testItems.map((item) => item._id.toString());
 
-    // Make multiple individual load calls
     const promises = itemIds.map((id) => itemLoader.load(id));
     const results = await Promise.all(promises);
 
@@ -96,7 +91,6 @@ describe("itemLoader", () => {
   });
 
   it("should clear cache when cleared", async () => {
-    // Enable caching for this test
     const cachedLoader = new (require("dataloader"))(async (ids) => {
       const items = await Item.find({ _id: { $in: ids } }).setOptions({
         skipTenantScope: true,
@@ -110,20 +104,16 @@ describe("itemLoader", () => {
 
     const itemId = testItems[0]._id.toString();
 
-    // Load and cache
     const result1 = await cachedLoader.load(itemId);
     expect(result1.name).toBe("Apple");
 
-    // Clear cache
     cachedLoader.clear(itemId);
 
-    // Update the item in database
     await Item.findByIdAndUpdate(itemId, {
       familyId,
       name: "Green Apple",
     }).setOptions({ skipTenantScope: true });
 
-    // Load again should fetch fresh data
     const result2 = await cachedLoader.load(itemId);
     expect(result2.name).toBe("Green Apple");
   });
@@ -134,23 +124,20 @@ describe("itemLoader", () => {
   });
 
   it("should handle invalid ObjectId format gracefully", async () => {
-    // This will cause a database error which should be handled
     try {
       const invalidId = "invalid-object-id";
       const result = await itemLoader.load(invalidId);
-      // If no error is thrown, result should be null
       expect(result).toBeNull();
     } catch (error) {
-      // If error is thrown, it should be a CastError
       expect(error.name).toBe("CastError");
     }
   });
 
   it("should preserve order in batch loading", async () => {
     const itemIds = [
-      testItems[2]._id.toString(), // Milk
-      testItems[0]._id.toString(), // Apple
-      testItems[1]._id.toString(), // Bread
+      testItems[2]._id.toString(),
+      testItems[0]._id.toString(),
+      testItems[1]._id.toString(),
     ];
 
     const results = await itemLoader.loadMany(itemIds);

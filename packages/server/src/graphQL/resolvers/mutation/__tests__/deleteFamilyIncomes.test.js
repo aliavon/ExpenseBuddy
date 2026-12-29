@@ -50,7 +50,6 @@ describe("deleteFamilyIncomes mutation", () => {
       "Successfully deleted family income records"
     );
 
-    // Verify family income was actually deleted
     const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
       skipTenantScope: true,
     });
@@ -78,7 +77,6 @@ describe("deleteFamilyIncomes mutation", () => {
       "Successfully deleted family income records"
     );
 
-    // Verify all family incomes were actually deleted
     const remainingIncomes = await FamilyIncome.find({
       _id: { $in: ids },
     }).setOptions({ skipTenantScope: true });
@@ -150,7 +148,6 @@ describe("deleteFamilyIncomes mutation", () => {
       "Successfully deleted family income records"
     );
 
-    // Verify existing family incomes were deleted
     const deletedIncome1 = await FamilyIncome.findById(
       existingIncome1._id
     ).setOptions({ skipTenantScope: true });
@@ -196,7 +193,6 @@ describe("deleteFamilyIncomes mutation", () => {
       "Successfully deleted family income records"
     );
 
-    // Verify all family incomes were deleted
     const remainingIncomes = await FamilyIncome.find({
       _id: { $in: ids },
     }).setOptions({ skipTenantScope: true });
@@ -222,7 +218,6 @@ describe("deleteFamilyIncomes mutation", () => {
       "Successfully deleted family income records"
     );
 
-    // Verify family income was deleted (only once, despite multiple IDs)
     const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
       skipTenantScope: true,
     });
@@ -246,7 +241,6 @@ describe("deleteFamilyIncomes mutation", () => {
 
     await deleteFamilyIncomes(null, { ids: [incomeToDelete._id] }, context);
 
-    // Verify only the targeted family income was deleted
     const deletedIncome = await FamilyIncome.findById(
       incomeToDelete._id
     ).setOptions({ skipTenantScope: true });
@@ -299,7 +293,6 @@ describe("deleteFamilyIncomes mutation", () => {
 
     expect(result).toEqual(ids);
 
-    // Verify all were deleted regardless of their data
     for (const income of incomes) {
       const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
         skipTenantScope: true,
@@ -312,7 +305,6 @@ describe("deleteFamilyIncomes mutation", () => {
     const context = global.createMockContext();
     const income = await createFamilyIncomeInDB({}, context);
 
-    // Mock FamilyIncome.deleteMany to throw an error
     const originalDeleteMany = FamilyIncome.deleteMany;
     FamilyIncome.deleteMany = jest
       .fn()
@@ -322,12 +314,10 @@ describe("deleteFamilyIncomes mutation", () => {
       deleteFamilyIncomes(null, { ids: [income._id] }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     FamilyIncome.deleteMany = originalDeleteMany;
   });
 
   it("should handle very large ID arrays", async () => {
-    // Create a large array of IDs (some existing, some not)
     const context = global.createMockContext();
     const existingIncomes = [];
     for (let i = 0; i < 10; i++) {
@@ -337,9 +327,7 @@ describe("deleteFamilyIncomes mutation", () => {
     }
 
     const ids = [];
-    // Add existing IDs
     existingIncomes.forEach((income) => ids.push(income._id));
-    // Add many non-existing IDs
     for (let i = 0; i < 100; i++) {
       ids.push(global.createMockId());
     }
@@ -358,7 +346,6 @@ describe("deleteFamilyIncomes mutation", () => {
       "Successfully deleted family income records"
     );
 
-    // Verify existing family incomes were deleted
     for (const income of existingIncomes) {
       const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
         skipTenantScope: true,
@@ -372,11 +359,7 @@ describe("deleteFamilyIncomes mutation", () => {
     const income1 = await createFamilyIncomeInDB({}, context);
     const income2 = await createFamilyIncomeInDB({}, context);
 
-    // Mix string and ObjectId formats
-    const ids = [
-      income1._id.toString(), // string format
-      income2._id, // ObjectId format
-    ];
+    const ids = [income1._id.toString(), income2._id];
 
     const result = await deleteFamilyIncomes(null, { ids }, context);
 
@@ -391,7 +374,6 @@ describe("deleteFamilyIncomes mutation", () => {
       "Successfully deleted family income records"
     );
 
-    // Verify both were deleted
     const deletedIncome1 = await FamilyIncome.findById(income1._id).setOptions({
       skipTenantScope: true,
     });
@@ -414,7 +396,7 @@ describe("deleteFamilyIncomes mutation", () => {
     );
 
     expect(result).toEqual([originalId]);
-    expect(result[0]).toBe(originalId); // Same reference
+    expect(result[0]).toBe(originalId);
   });
 
   it("should handle deletion of family incomes with different periodicities", async () => {
@@ -433,7 +415,6 @@ describe("deleteFamilyIncomes mutation", () => {
 
     expect(result).toEqual(ids);
 
-    // Verify all were deleted regardless of periodicity
     for (const income of incomes) {
       const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
         skipTenantScope: true,
@@ -460,7 +441,6 @@ describe("deleteFamilyIncomes mutation", () => {
 
     expect(result).toEqual(ids);
 
-    // Verify all were deleted regardless of contributor
     for (const income of incomes) {
       const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
         skipTenantScope: true,
@@ -486,7 +466,6 @@ describe("deleteFamilyIncomes mutation", () => {
 
     expect(result).toEqual([income._id]);
 
-    // Verify deletion worked despite special characters
     const deletedIncome = await FamilyIncome.findById(income._id).setOptions({
       skipTenantScope: true,
     });

@@ -48,7 +48,6 @@ describe("getFamilyIncomeRecords resolver", () => {
       totalPages: 1,
       totalCount: 3,
     });
-    // Default sort by date descending
     expect(result.items[0].date.getTime()).toBeGreaterThanOrEqual(
       result.items[1].date.getTime()
     );
@@ -172,7 +171,6 @@ describe("getFamilyIncomeRecords resolver", () => {
 
   it("should handle pagination correctly", async () => {
     const context = global.createMockContext();
-    // Create 15 records
     const records = [];
     for (let i = 1; i <= 15; i++) {
       records.push(
@@ -184,7 +182,6 @@ describe("getFamilyIncomeRecords resolver", () => {
     }
     await FamilyIncome.create(records);
 
-    // Test first page
     const result1 = await getFamilyIncomeRecords(
       null,
       {
@@ -201,7 +198,6 @@ describe("getFamilyIncomeRecords resolver", () => {
       totalCount: 15,
     });
 
-    // Test second page
     const result2 = await getFamilyIncomeRecords(
       null,
       {
@@ -218,7 +214,6 @@ describe("getFamilyIncomeRecords resolver", () => {
       totalCount: 15,
     });
 
-    // Test last page
     const result3 = await getFamilyIncomeRecords(
       null,
       {
@@ -307,7 +302,7 @@ describe("getFamilyIncomeRecords resolver", () => {
     const result = await getFamilyIncomeRecords(
       null,
       {
-        filters: { contributorId: global.createMockId() }, // Different contributor
+        filters: { contributorId: global.createMockId() },
         pagination: { page: 1, limit: 10 },
       },
       context
@@ -421,7 +416,6 @@ describe("getFamilyIncomeRecords resolver", () => {
   it("should handle database errors gracefully", async () => {
     const context = global.createMockContext();
 
-    // Mock FamilyIncome.countDocuments to throw an error
     const originalCountDocuments = FamilyIncome.countDocuments;
     FamilyIncome.countDocuments = jest
       .fn()
@@ -437,7 +431,6 @@ describe("getFamilyIncomeRecords resolver", () => {
       )
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     FamilyIncome.countDocuments = originalCountDocuments;
   });
 
@@ -456,7 +449,6 @@ describe("getFamilyIncomeRecords resolver", () => {
     );
 
     expect(result.items).toHaveLength(1);
-    // Should default to descending when invalid sort order provided
   });
 
   it("should handle page beyond available data", async () => {
@@ -467,7 +459,7 @@ describe("getFamilyIncomeRecords resolver", () => {
     const result = await getFamilyIncomeRecords(
       null,
       {
-        pagination: { page: 5, limit: 10 }, // Page 5 when only 1 record exists
+        pagination: { page: 5, limit: 10 },
       },
       context
     );

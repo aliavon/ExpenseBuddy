@@ -1,7 +1,6 @@
 const { leaveFamilyResolver } = require("../leaveFamily");
 const { Family, User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../database/schemas", () => ({
   Family: {
     findById: jest.fn(),
@@ -27,13 +26,13 @@ describe("leaveFamily resolver", () => {
       const mockFamily = {
         _id: "family-id",
         name: "Smith Family",
-        ownerId: "owner-id", // Different from user
+        ownerId: "owner-id",
         isActive: true,
       };
 
       const mockUpdatedUser = {
         ...mockUser,
-        familyId: null, // Removed from family
+        familyId: null,
       };
 
       const mockContext = {
@@ -60,7 +59,7 @@ describe("leaveFamily resolver", () => {
   describe("authentication errors", () => {
     it("should throw error if user is not authenticated", async () => {
       const mockContext = {
-        auth: null, // Not authenticated
+        auth: null,
       };
 
       await expect(leaveFamilyResolver(null, {}, mockContext)).rejects.toThrow(
@@ -74,7 +73,7 @@ describe("leaveFamily resolver", () => {
     it("should throw error if auth context is missing user", async () => {
       const mockContext = {
         auth: {
-          user: null, // Missing user
+          user: null,
         },
       };
 
@@ -89,7 +88,7 @@ describe("leaveFamily resolver", () => {
       const mockUser = {
         _id: "user-id",
         email: "user@example.com",
-        familyId: null, // Not in any family
+        familyId: null,
       };
 
       const mockContext = {
@@ -116,7 +115,7 @@ describe("leaveFamily resolver", () => {
       const mockFamily = {
         _id: "family-id",
         name: "Smith Family",
-        ownerId: "owner-id", // Same as user - user is owner
+        ownerId: "owner-id",
         isActive: true,
       };
 
@@ -148,7 +147,7 @@ describe("leaveFamily resolver", () => {
         },
       };
 
-      Family.findById.mockResolvedValue(null); // Family not found
+      Family.findById.mockResolvedValue(null);
 
       await expect(leaveFamilyResolver(null, {}, mockContext)).rejects.toThrow(
         "Family not found"
@@ -168,7 +167,7 @@ describe("leaveFamily resolver", () => {
         _id: "family-id",
         name: "Smith Family",
         ownerId: "owner-id",
-        isActive: false, // Inactive family
+        isActive: false,
       };
 
       const mockContext = {
@@ -266,7 +265,6 @@ describe("leaveFamily resolver", () => {
       const result = await leaveFamilyResolver(null, {}, mockContext);
 
       expect(result).toBe(true);
-      // Should still work - user has familyId and is not owner, so can leave
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         "hacker-id",
         { familyId: null, roleInFamily: "MEMBER" },
@@ -278,7 +276,7 @@ describe("leaveFamily resolver", () => {
       const mockUser = {
         _id: "orphan-id",
         email: "orphan@example.com",
-        familyId: "deleted-family-id", // Family was deleted but user still has familyId
+        familyId: "deleted-family-id",
       };
 
       const mockContext = {
@@ -287,7 +285,7 @@ describe("leaveFamily resolver", () => {
         },
       };
 
-      Family.findById.mockResolvedValue(null); // Family doesn't exist
+      Family.findById.mockResolvedValue(null);
 
       await expect(leaveFamilyResolver(null, {}, mockContext)).rejects.toThrow(
         "Family not found"
@@ -306,7 +304,7 @@ describe("leaveFamily resolver", () => {
       const mockFamily = {
         _id: "family-id",
         name: "Smith Family",
-        ownerId: { toString: () => "owner-id" }, // Simulate MongoDB ObjectId
+        ownerId: { toString: () => "owner-id" },
         isActive: true,
       };
 
@@ -333,7 +331,7 @@ describe("leaveFamily resolver", () => {
       const mockFamily = {
         _id: "family-id",
         name: "Smith Family",
-        ownerId: { toString: () => "different-owner-id" }, // Different owner
+        ownerId: { toString: () => "different-owner-id" },
         isActive: true,
       };
 

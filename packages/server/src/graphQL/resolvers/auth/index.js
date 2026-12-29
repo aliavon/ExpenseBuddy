@@ -13,7 +13,7 @@ const createFamily = require("./createFamily");
 const updateFamily = require("./updateFamily");
 const joinFamilyByCode = require("./joinFamilyByCode");
 const acceptFamilyInvitation = require("./acceptFamilyInvitation");
-const leaveFamilyIfNotOwner = require("./leaveFamily"); // Use schema name
+const leaveFamilyIfNotOwner = require("./leaveFamily");
 const inviteToFamily = require("./inviteToFamily");
 const requestJoinFamily = require("./requestJoinFamily");
 const respondToJoinRequest = require("./respondToJoinRequest");
@@ -38,7 +38,7 @@ module.exports = {
   updateFamily,
   joinFamilyByCode,
   acceptFamilyInvitation,
-  leaveFamilyIfNotOwner, // Schema uses this name
+  leaveFamilyIfNotOwner,
   inviteToFamily,
   requestJoinFamily,
   respondToJoinRequest,

@@ -370,7 +370,6 @@ describe("getIncomeTrends resolver", () => {
     expect(result[11].period).toBe("2024-12");
     expect(result[11].amount).toBe(1000);
 
-    // Check that months 2-11 have zero amounts
     for (let i = 1; i < 11; i++) {
       expect(result[i].amount).toBe(0);
       expect(result[i].count).toBe(0);

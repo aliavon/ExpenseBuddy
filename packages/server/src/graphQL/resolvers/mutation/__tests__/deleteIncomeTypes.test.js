@@ -8,7 +8,7 @@ describe("deleteIncomeTypes mutation", () => {
   beforeEach(async () => {
     await IncomeType.deleteMany({}, { skipTenantScope: true });
     await FamilyIncome.deleteMany({}, { skipTenantScope: true });
-    incomeTypeCounter = 0; // Reset counter for each test
+    incomeTypeCounter = 0;
   });
 
   let incomeTypeCounter = 0;
@@ -64,7 +64,6 @@ describe("deleteIncomeTypes mutation", () => {
 
     expect(result).toEqual([incomeType._id]);
 
-    // Verify deletion
     const deletedIncomeType = await IncomeType.findById(
       incomeType._id
     ).setOptions({ skipTenantScope: true });
@@ -96,7 +95,6 @@ describe("deleteIncomeTypes mutation", () => {
 
     expect(result).toEqual(ids);
 
-    // Verify all were deleted
     const remainingIncomeTypes = await IncomeType.find({
       _id: { $in: ids },
     }).setOptions({ skipTenantScope: true });
@@ -139,7 +137,6 @@ describe("deleteIncomeTypes mutation", () => {
       deleteIncomeTypes(null, { ids: [incomeType._id] }, context)
     ).rejects.toThrow(GraphQLError);
 
-    // Verify income type still exists
     const existingIncomeType = await IncomeType.findById(
       incomeType._id
     ).setOptions({ skipTenantScope: true });
@@ -192,7 +189,6 @@ describe("deleteIncomeTypes mutation", () => {
       deleteIncomeTypes(null, { ids: [incomeType._id] }, context)
     ).rejects.toThrow(GraphQLError);
 
-    // Verify income type still exists
     const existingIncomeType = await IncomeType.findById(
       incomeType._id
     ).setOptions({ skipTenantScope: true });
@@ -201,8 +197,8 @@ describe("deleteIncomeTypes mutation", () => {
 
   it("should handle mixed income types - some in use, some not", async () => {
     const context = global.createMockContext();
-    const incomeType1 = await createIncomeTypeInDB({}, context); // will be used
-    const incomeType2 = await createIncomeTypeInDB({}, context); // will not be used
+    const incomeType1 = await createIncomeTypeInDB({}, context);
+    const incomeType2 = await createIncomeTypeInDB({}, context);
     await createFamilyIncomeInDB(incomeType1._id, context);
 
     await expect(
@@ -213,7 +209,6 @@ describe("deleteIncomeTypes mutation", () => {
       )
     ).rejects.toThrow(GraphQLError);
 
-    // Verify both income types still exist (transaction-like behavior)
     const existingIncomeType1 = await IncomeType.findById(
       incomeType1._id
     ).setOptions({ skipTenantScope: true });
@@ -259,7 +254,6 @@ describe("deleteIncomeTypes mutation", () => {
 
     expect(result).toEqual([existingIncomeType._id, nonExistentId]);
 
-    // Verify existing income type was deleted
     const deletedIncomeType = await IncomeType.findById(
       existingIncomeType._id
     ).setOptions({ skipTenantScope: true });
@@ -286,7 +280,7 @@ describe("deleteIncomeTypes mutation", () => {
 
     const result = await deleteIncomeTypes(null, { ids }, context);
 
-    expect(result).toEqual(ids); // Same order as input
+    expect(result).toEqual(ids);
   });
 
   it("should handle large batch deletion", async () => {
@@ -304,7 +298,6 @@ describe("deleteIncomeTypes mutation", () => {
 
     expect(result).toEqual(ids);
 
-    // Verify all were deleted
     const remainingIncomeTypes = await IncomeType.find({
       _id: { $in: ids },
     }).setOptions({ skipTenantScope: true });
@@ -329,9 +322,8 @@ describe("deleteIncomeTypes mutation", () => {
 
     const result = await deleteIncomeTypes(null, { ids }, context);
 
-    expect(result).toEqual(ids); // Returns all IDs including duplicates
+    expect(result).toEqual(ids);
 
-    // Verify income type was deleted
     const deletedIncomeType = await IncomeType.findById(
       incomeType._id
     ).setOptions({ skipTenantScope: true });
@@ -363,13 +355,11 @@ describe("deleteIncomeTypes mutation", () => {
 
     await deleteIncomeTypes(null, { ids: [incomeTypeToDelete._id] }, context);
 
-    // Verify correct income type was deleted
     const deletedIncomeType = await IncomeType.findById(
       incomeTypeToDelete._id
     ).setOptions({ skipTenantScope: true });
     expect(deletedIncomeType).toBeNull();
 
-    // Verify other income type still exists
     const keptIncomeType = await IncomeType.findById(
       incomeTypeToKeep._id
     ).setOptions({ skipTenantScope: true });
@@ -381,7 +371,6 @@ describe("deleteIncomeTypes mutation", () => {
     const context = global.createMockContext();
     const incomeType = await createIncomeTypeInDB({}, context);
 
-    // Mock FamilyIncome.countDocuments to throw an error
     const originalCountDocuments = FamilyIncome.countDocuments;
     FamilyIncome.countDocuments = jest
       .fn()
@@ -391,7 +380,6 @@ describe("deleteIncomeTypes mutation", () => {
       deleteIncomeTypes(null, { ids: [incomeType._id] }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     FamilyIncome.countDocuments = originalCountDocuments;
   });
 
@@ -399,7 +387,6 @@ describe("deleteIncomeTypes mutation", () => {
     const context = global.createMockContext();
     const incomeType = await createIncomeTypeInDB({}, context);
 
-    // Mock IncomeType.deleteMany to throw an error
     const originalDeleteMany = IncomeType.deleteMany;
     IncomeType.deleteMany = jest
       .fn()
@@ -409,7 +396,6 @@ describe("deleteIncomeTypes mutation", () => {
       deleteIncomeTypes(null, { ids: [incomeType._id] }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     IncomeType.deleteMany = originalDeleteMany;
   });
 
@@ -417,7 +403,6 @@ describe("deleteIncomeTypes mutation", () => {
     const context = global.createMockContext();
     const incomeType = await createIncomeTypeInDB({}, context);
 
-    // Spy on FamilyIncome.countDocuments to verify it's called
     const countSpy = jest.spyOn(FamilyIncome, "countDocuments");
 
     await deleteIncomeTypes(null, { ids: [incomeType._id] }, context);
@@ -436,13 +421,12 @@ describe("deleteIncomeTypes mutation", () => {
 
     const result = await deleteIncomeTypes(
       null,
-      { ids: [incomeType._id.toString()] }, // string format
+      { ids: [incomeType._id.toString()] },
       context
     );
 
     expect(result).toEqual([incomeType._id.toString()]);
 
-    // Verify deletion
     const deletedIncomeType = await IncomeType.findById(
       incomeType._id
     ).setOptions({ skipTenantScope: true });
@@ -462,7 +446,6 @@ describe("deleteIncomeTypes mutation", () => {
 
     expect(result).toEqual([originalId]);
 
-    // Verify the income type no longer exists
     const deletedIncomeType = await IncomeType.findById(originalId).setOptions({
       skipTenantScope: true,
     });
@@ -487,7 +470,6 @@ describe("deleteIncomeTypes mutation", () => {
 
     expect(result).toEqual([incomeType._id]);
 
-    // Verify deletion
     const deletedIncomeType = await IncomeType.findById(
       incomeType._id
     ).setOptions({ skipTenantScope: true });
@@ -512,7 +494,6 @@ describe("deleteIncomeTypes mutation", () => {
 
     expect(result).toEqual([incomeType._id]);
 
-    // Verify deletion
     const deletedIncomeType = await IncomeType.findById(
       incomeType._id
     ).setOptions({ skipTenantScope: true });

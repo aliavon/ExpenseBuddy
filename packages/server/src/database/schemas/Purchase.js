@@ -3,7 +3,6 @@ const modelNames = require("../modelNames");
 const tenantScoped = require("../plugins/tenantScoped");
 
 const purchaseSchema = new mongoose.Schema({
-  // Family context for multi-family support
   familyId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.Family,
@@ -11,15 +10,13 @@ const purchaseSchema = new mongoose.Schema({
     index: true,
   },
 
-  // Track who created this purchase
   createdByUserId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.User,
-    required: false, // TODO: make required after auth implementation
+    required: false,
     default: null,
   },
 
-  // Existing fields
   itemId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.Item,
@@ -33,7 +30,6 @@ const purchaseSchema = new mongoose.Schema({
   note: { type: String, default: "" },
 });
 
-// Compound indexes for better query performance
 purchaseSchema.index({ familyId: 1, date: -1 });
 purchaseSchema.index({ familyId: 1, createdByUserId: 1 });
 

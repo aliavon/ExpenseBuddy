@@ -19,7 +19,6 @@ async function respondToJoinRequest(parent, args, context) {
   const { input } = args;
   const { requestId, response, message = "" } = input;
 
-  // Check if user is authenticated
   if (!auth || !auth.isAuthenticated || !auth.user) {
     throw new GraphQLError("Authentication required", {
       extensions: { code: ERROR_CODES.UNAUTHENTICATED },
@@ -27,7 +26,6 @@ async function respondToJoinRequest(parent, args, context) {
   }
 
   try {
-    // Find the join request with populated data
     const joinRequest = await FamilyJoinRequest.findById(requestId)
       .populate("familyId", "name ownerId")
       .populate("userId", "firstName lastName email");
@@ -38,7 +36,6 @@ async function respondToJoinRequest(parent, args, context) {
       });
     }
 
-    // Check if the current user is the owner of the family
     if (
       !hasFamilyRole(auth.user, joinRequest.familyId._id, FAMILY_ROLES.OWNER)
     ) {
@@ -50,7 +47,6 @@ async function respondToJoinRequest(parent, args, context) {
       );
     }
 
-    // Check if request is still pending
     if (joinRequest.status !== "PENDING") {
       throw new GraphQLError("Join request has already been responded to", {
         extensions: { code: ERROR_CODES.REQUEST_ALREADY_PROCESSED },
@@ -114,7 +110,6 @@ async function respondToJoinRequest(parent, args, context) {
       { path: "ownerId", select: "firstName lastName email" },
     ]);
 
-    // Send notification email to the user about the response
     try {
       const isApproved = response === "APPROVE";
       const ownerUser = await User.findById(auth.user._id).select(
@@ -131,7 +126,6 @@ async function respondToJoinRequest(parent, args, context) {
       );
     } catch (emailError) {
       console.warn("Failed to send join response email:", emailError.message);
-      // Don't fail the mutation if email fails - the response is still processed
     }
 
     console.log(
@@ -142,7 +136,6 @@ async function respondToJoinRequest(parent, args, context) {
 
     return updatedRequest;
   } catch (error) {
-    // Re-throw GraphQL errors
     if (error instanceof GraphQLError) {
       throw error;
     }
@@ -154,7 +147,6 @@ async function respondToJoinRequest(parent, args, context) {
   }
 }
 
-// Export wrapped function
 const wrappedRespondToJoinRequest = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.FAMILY_JOIN_REQUEST_FAILED,
   defaultErrorMessage: "Failed to respond to join request",

@@ -17,7 +17,7 @@ const updateFamilySchema = Joi.object({
     }),
   })
     .required()
-    .min(1) // At least one field must be provided
+    .min(1)
     .messages({
       "any.required": '"input" is required',
       "object.min":

@@ -11,7 +11,6 @@ jest.mock("../emailService", () => ({
   sendPasswordResetEmail: jest.fn(async () => true),
 }));
 
-// Just enough of a Redis client for the limiter; counters expire when the test says so
 function fakeRedis() {
   const store = new Map();
   const ttl = new Map();

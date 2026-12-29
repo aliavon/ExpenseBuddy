@@ -6,7 +6,6 @@ const mongoose = require("mongoose");
 const { User } = require("../src/database/schemas");
 const { mongooseConfig, DATABASE_URL } = require("../src/config");
 
-// The password the old auth-migration gave every legacy user
 const LEGACY_PASSWORD = "temp123";
 
 /**

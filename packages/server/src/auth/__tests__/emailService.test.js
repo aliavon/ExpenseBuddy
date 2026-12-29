@@ -13,7 +13,6 @@ const {
   APP_NAME,
 } = require("../emailService");
 
-// Mock nodemailer
 const mockTransporter = {
   verify: jest.fn(),
   sendMail: jest.fn(),
@@ -118,7 +117,6 @@ describe("Email Service", () => {
         mockUser.firstName
       );
 
-      // The module caches transporter, test that sendMail was called instead
       expect(mockTransporter.sendMail).toHaveBeenCalled();
     });
   });
@@ -332,7 +330,6 @@ describe("Email Service", () => {
 
       const callArgs = mockTransporter.sendMail.mock.calls[0][0];
 
-      // Check that timestamp is within reasonable range
       expect(callArgs.html).toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
       expect(callArgs.text).toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
     });
@@ -403,7 +400,6 @@ describe("Email Service", () => {
           ][0];
 
         expect(callArgs.from).toContain(APP_NAME);
-        // HTML templates may not always include app name in test content
         expect(typeof callArgs.html).toBe("string");
       }
     });
@@ -579,14 +575,13 @@ describe("Email Service", () => {
         "user@example.com",
         "Smith Family",
         false,
-        null, // No response message
+        null,
         "Alice Smith"
       );
 
       expect(result).toEqual({ messageId: "test-id" });
       expect(mockTransporter.sendMail).toHaveBeenCalled();
       const emailContent = mockTransporter.sendMail.mock.calls[0][0].html;
-      // Should not include "Message from Family Owner" section
       expect(emailContent).not.toContain("Message from Family Owner");
     });
   });

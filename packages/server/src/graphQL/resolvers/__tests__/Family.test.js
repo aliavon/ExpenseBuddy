@@ -1,7 +1,6 @@
 const FamilyResolver = require("../Family");
 const { User } = require("../../../database/schemas");
 
-// Mock database schemas
 jest.mock("../../../database/schemas", () => ({
   User: {
     find: jest.fn().mockReturnValue({
@@ -10,7 +9,6 @@ jest.mock("../../../database/schemas", () => ({
   },
 }));
 
-// The shape the server puts in context.loaders: a loader instance, not the factory module
 const userLoader = { load: jest.fn() };
 const context = { loaders: { userLoader } };
 
@@ -20,7 +18,6 @@ describe("Family type resolver", () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Reset the mock query object
     mockUserQuery = {
       sort: jest.fn().mockResolvedValue([]),
     };
@@ -125,7 +122,6 @@ describe("Family type resolver", () => {
       const family = {
         _id: "family-id",
         name: "Test Family",
-        // ownerId is undefined
       };
 
       const result = await FamilyResolver.owner(family, {}, context);
@@ -172,7 +168,7 @@ describe("Family type resolver", () => {
       const family = {
         _id: "family-id",
         name: "Test Family",
-        ownerId: { toString: () => "owner-object-id" }, // Mock ObjectId
+        ownerId: { toString: () => "owner-object-id" },
       };
 
       const mockOwner = {
@@ -359,7 +355,6 @@ describe("Family type resolver", () => {
           isActive: true,
           familyId: "family-id",
         },
-        // Inactive members should not be returned by the query
       ];
 
       mockUserQuery.sort.mockResolvedValue(mockMembers);
@@ -368,14 +363,14 @@ describe("Family type resolver", () => {
 
       expect(User.find).toHaveBeenCalledWith({
         familyId: "family-id",
-        isActive: true, // Only active members
+        isActive: true,
       });
       expect(result).toEqual(mockMembers);
     });
 
     it("should handle ObjectId family._id", async () => {
       const family = {
-        _id: { toString: () => "family-object-id" }, // Mock ObjectId
+        _id: { toString: () => "family-object-id" },
         name: "Test Family",
       };
 
@@ -407,18 +402,17 @@ describe("Family type resolver", () => {
         name: "Test Family",
       };
 
-      // Mock members are already sorted in expected order
       const mockMembers = [
         {
           _id: "owner-id",
-          firstName: "Zebra", // Should come first due to OWNER role
+          firstName: "Zebra",
           lastName: "Owner",
           roleInFamily: "OWNER",
           isActive: true,
         },
         {
           _id: "admin-id",
-          firstName: "Alice", // Should come before Bob due to firstName
+          firstName: "Alice",
           lastName: "Admin",
           roleInFamily: "ADMIN",
           isActive: true,

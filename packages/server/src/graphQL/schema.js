@@ -2,7 +2,6 @@ const { SORT_ORDER_VALUES } = require("../constants/sortOrder");
 const { PERIODICITY_VALUES } = require("../constants/familyIncomeEnums");
 
 module.exports = `
-  # ----- Authentication Types -----
 
   # AuthPayload is returned by authentication mutations (login, register, refreshToken)
   type AuthPayload {
@@ -26,8 +25,6 @@ module.exports = `
   }
 
   type Query {
-    # ----- Authentication Queries -----
-    
     # Get current authenticated user with full profile info
     me: User!
     
@@ -45,8 +42,6 @@ module.exports = `
   # Get family members (family owner only)
   familyMembers: [User!]!
 
-    # ----- Existing Queries -----
-    
     # Query for fetching purchases within a date range.
     getPurchases(from: String!, to: String!): [Purchase!]!
 
@@ -94,7 +89,6 @@ module.exports = `
     # Analytics: Get income trends by month
     getIncomeTrends(dateFrom: String!, dateTo: String!): [IncomeTrend!]!
 
-    # ----- Inventory and shopping list queries -----
     getInventoryStocks(
       filters: InventoryStockFiltersInput
       pagination: PaginationInput!
@@ -112,8 +106,6 @@ module.exports = `
   }
 
   type Mutation {
-    # ----- Authentication Mutations -----
-    
     # User registration with email verification
     register(input: RegisterInput!): RegistrationPayload!
     
@@ -165,8 +157,6 @@ module.exports = `
     cancelTelegramLink: Boolean!
     unlinkTelegram: User!
 
-    # ----- Existing Mutations -----
-    
     # Mutations for Purchase-related operations.
     addPurchases(purchases: [PurchaseInput!]!): [Purchase!]!
     updatePurchases(updates: [UpdatePurchaseInput!]!): [Purchase!]!
@@ -196,7 +186,6 @@ module.exports = `
     updateFamilyIncomes(updates: [UpdateFamilyIncomeInput!]!): [FamilyIncome!]!
     deleteFamilyIncomes(ids: [ID!]!): [ID!]!
 
-    # ----- Inventory and shopping list mutations -----
     upsertInventoryStock(input: UpsertInventoryStockInput!): InventoryStock!
     adjustInventoryQuantity(input: AdjustInventoryQuantityInput!): InventoryStock!
 
@@ -213,8 +202,6 @@ module.exports = `
 
     applyPurchaseToInventory(purchaseId: ID!): InventoryStock!
   }
-
-  # ----- IncomeType-related inputs and types -----
 
   input IncomeTypeInput {
     name: String!         # The name of the income type; required.
@@ -233,8 +220,6 @@ module.exports = `
     description: String
     familyId: ID            # Reference to family (temporarily nullable)
   }
-
-  # ----- Currency-related inputs and types -----
 
   input CurrencyInput {
     name: String!         # Full name of the currency (e.g., "US Dollar").
@@ -255,8 +240,6 @@ module.exports = `
     code: String!
     symbol: String
   }
-
-  # ----- FamilyIncome and its related types -----
 
   # This type represents the paginated response for FamilyIncome queries.
   type FamilyIncomeRecordsResponse {
@@ -363,8 +346,6 @@ module.exports = `
     currencyId: ID
   }
 
-  # ----- User-related types and inputs -----
-
   # The User type with authentication and family management fields.
   type User {
     id: ID!
@@ -410,8 +391,6 @@ module.exports = `
     language: String        # "en" or "pl"
     # Additional fields can be added in the future.
   }
-
-  # ----- Family-related types and inputs -----
 
   # Family represents a household or family unit for expense tracking
   type Family {
@@ -459,8 +438,6 @@ module.exports = `
     isActive: Boolean!
   }
 
-  # ----- Purchase-related types and inputs -----
-
   type Purchase {
     id: ID!
     item: Item!             # Reference to an Item.
@@ -496,8 +473,6 @@ module.exports = `
     note: String
   }
 
-  # ----- Item-related types and inputs -----
-
   type Item {
     id: ID!
     name: String!
@@ -509,8 +484,6 @@ module.exports = `
     name: String!
     category: String
   }
-
-  # ----- Inventory and shopping list types and inputs -----
 
   enum InventoryMovementReason {
     PURCHASE
@@ -650,8 +623,6 @@ module.exports = `
     pagination: PaginationMetadata!
   }
 
-  # ----- Other types -----
-
   # PurchaseCategoryInfo is used for suggesting categories based on purchase names.
   type PurchaseCategoryInfo {
     name: String!
@@ -666,8 +637,6 @@ module.exports = `
 
   # Enum for sort order, generated from constants.
   enum SortOrder { ${SORT_ORDER_VALUES.join(", ")} }
-
-  # ----- Authentication Input Types -----
 
   # Input for user registration
   input RegisterInput {

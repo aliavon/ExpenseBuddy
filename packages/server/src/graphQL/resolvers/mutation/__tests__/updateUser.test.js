@@ -70,15 +70,15 @@ describe("updateUser mutation", () => {
 
     const updateData = {
       id: user._id,
-      firstName: "Johnny", // only update firstName
+      firstName: "Johnny",
     };
 
     const result = await updateUser(null, { user: updateData }, context);
 
-    expect(result.firstName).toBe("Johnny"); // updated
-    expect(result.middleName).toBe("William"); // unchanged
-    expect(result.lastName).toBe("Doe"); // unchanged
-    expect(result.isVerified).toBe(false); // unchanged
+    expect(result.firstName).toBe("Johnny");
+    expect(result.middleName).toBe("William");
+    expect(result.lastName).toBe("Doe");
+    expect(result.isVerified).toBe(false);
   });
 
   it("should update all fields", async () => {
@@ -215,7 +215,6 @@ describe("updateUser mutation", () => {
     const user = await createUserInDB({}, context);
     const originalUpdatedAt = user.updatedAt;
 
-    // Wait a bit to ensure timestamp difference
     await new Promise((resolve) => setTimeout(resolve, 10));
 
     const updateData = {
@@ -228,7 +227,7 @@ describe("updateUser mutation", () => {
     expect(result.updatedAt.getTime()).toBeGreaterThan(
       originalUpdatedAt.getTime()
     );
-    expect(result.createdAt).toEqual(user.createdAt); // should not change
+    expect(result.createdAt).toEqual(user.createdAt);
   });
 
   it("should throw error for non-existent user", async () => {
@@ -271,7 +270,6 @@ describe("updateUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({}, context);
 
-    // Mock User.findOneAndUpdate to throw an error
     const originalFindOneAndUpdate = User.findOneAndUpdate;
     User.findOneAndUpdate = jest
       .fn()
@@ -286,7 +284,6 @@ describe("updateUser mutation", () => {
       updateUser(null, { user: updateData }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     User.findOneAndUpdate = originalFindOneAndUpdate;
   });
 
@@ -304,7 +301,6 @@ describe("updateUser mutation", () => {
 
     await updateUser(null, { user: updateData }, context);
 
-    // Verify changes were persisted
     const updatedUser = await User.findById(user._id);
     expect(updatedUser.firstName).toBe("Updated");
     expect(updatedUser.lastName).toBe("Name");
@@ -324,22 +320,21 @@ describe("updateUser mutation", () => {
 
     const updateData = {
       id: user._id,
-      lastName: "Smith", // only update lastName
+      lastName: "Smith",
     };
 
     const result = await updateUser(null, { user: updateData }, context);
 
-    expect(result.firstName).toBe("John"); // unchanged
-    expect(result.middleName).toBe("William"); // unchanged
-    expect(result.lastName).toBe("Smith"); // updated
-    expect(result.isVerified).toBe(true); // unchanged
+    expect(result.firstName).toBe("John");
+    expect(result.middleName).toBe("William");
+    expect(result.lastName).toBe("Smith");
+    expect(result.isVerified).toBe(true);
   });
 
   it("should handle multiple consecutive updates", async () => {
     const context = global.createMockContext();
     const user = await createUserInDB({}, context);
 
-    // First update
     const firstUpdate = {
       id: user._id,
       firstName: "First",
@@ -349,7 +344,6 @@ describe("updateUser mutation", () => {
 
     expect(firstResult.firstName).toBe("First");
 
-    // Second update
     const secondUpdate = {
       id: user._id,
       lastName: "Second",
@@ -361,8 +355,8 @@ describe("updateUser mutation", () => {
       context
     );
 
-    expect(secondResult.firstName).toBe("First"); // from first update
-    expect(secondResult.lastName).toBe("Second"); // from second update
+    expect(secondResult.firstName).toBe("First");
+    expect(secondResult.lastName).toBe("Second");
   });
 
   it("should handle ObjectId string format", async () => {
@@ -370,7 +364,7 @@ describe("updateUser mutation", () => {
     const user = await createUserInDB({}, context);
 
     const updateData = {
-      id: user._id.toString(), // string format instead of ObjectId
+      id: user._id.toString(),
       firstName: "StringId",
     };
 
@@ -383,7 +377,6 @@ describe("updateUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isVerified: false }, context);
 
-    // Test setting to true
     const updateToTrue = {
       id: user._id,
       isVerified: true,
@@ -393,7 +386,6 @@ describe("updateUser mutation", () => {
 
     expect(trueResult.isVerified).toBe(true);
 
-    // Test setting back to false
     const updateToFalse = {
       id: user._id,
       isVerified: false,
@@ -435,7 +427,6 @@ describe("updateUser mutation", () => {
 
     const result = await updateUser(null, { user: updateData }, context);
 
-    // Should return the updated document, not the original
     expect(result.firstName).toBe("Updated");
   });
 });

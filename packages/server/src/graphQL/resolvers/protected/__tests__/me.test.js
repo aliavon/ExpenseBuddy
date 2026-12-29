@@ -1,7 +1,6 @@
 const { meResolver: me } = require("../me");
 const { User } = require("../../../../database/schemas");
 
-// Mock database schemas
 jest.mock("../../../../database/schemas", () => ({
   User: {
     findOne: jest.fn().mockReturnValue({
@@ -18,7 +17,6 @@ describe("me resolver", () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Reset the mock query object
     mockUserQuery = {
       populate: jest.fn(),
     };
@@ -173,7 +171,6 @@ describe("me resolver", () => {
         },
       };
 
-      // findOne with isActive: true returns null for deactivated users
       mockUserQuery.populate.mockResolvedValue(null);
 
       await expect(me(null, {}, mockContext)).rejects.toThrow(
@@ -230,7 +227,7 @@ describe("me resolver", () => {
         auth: {
           isAuthenticated: true,
           user: {
-            _id: "507f1f77bcf86cd799439011", // ObjectId format
+            _id: "507f1f77bcf86cd799439011",
             email: "john@example.com",
           },
         },

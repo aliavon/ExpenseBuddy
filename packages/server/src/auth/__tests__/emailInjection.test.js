@@ -12,7 +12,6 @@ const { escapeHtml, stripLineBreaks } = require("../../utils/escapeHtml");
 const SCRIPT = "<script>x</script>";
 const ESCAPED = "&lt;script&gt;x&lt;/script&gt;";
 
-// Every mailer, with the script payload in each field a user controls
 const MAILERS = [
   [
     "sendVerificationEmail",

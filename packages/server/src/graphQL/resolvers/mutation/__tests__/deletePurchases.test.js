@@ -49,7 +49,6 @@ describe("deletePurchases mutation", () => {
       "Successfully deleted family purchases"
     );
 
-    // Verify purchase was actually deleted
     const deletedPurchase = await Purchase.findById(purchase._id).setOptions({
       skipTenantScope: true,
     });
@@ -77,7 +76,6 @@ describe("deletePurchases mutation", () => {
       "Successfully deleted family purchases"
     );
 
-    // Verify all purchases were actually deleted
     const remainingPurchases = await Purchase.find({
       _id: { $in: ids },
     }).setOptions({ skipTenantScope: true });
@@ -149,7 +147,6 @@ describe("deletePurchases mutation", () => {
       "Successfully deleted family purchases"
     );
 
-    // Verify existing purchases were deleted
     const deletedPurchase1 = await Purchase.findById(
       existingPurchase1._id
     ).setOptions({ skipTenantScope: true });
@@ -195,7 +192,6 @@ describe("deletePurchases mutation", () => {
       "Successfully deleted family purchases"
     );
 
-    // Verify all purchases were deleted
     const remainingPurchases = await Purchase.find({
       _id: { $in: ids },
     }).setOptions({ skipTenantScope: true });
@@ -221,7 +217,6 @@ describe("deletePurchases mutation", () => {
       "Successfully deleted family purchases"
     );
 
-    // Verify purchase was deleted (only once, despite multiple IDs)
     const deletedPurchase = await Purchase.findById(purchase._id).setOptions({
       skipTenantScope: true,
     });
@@ -236,7 +231,6 @@ describe("deletePurchases mutation", () => {
 
     await deletePurchases(null, { ids: [purchaseToDelete._id] }, context);
 
-    // Verify only the targeted purchase was deleted
     const deletedPurchase = await Purchase.findById(
       purchaseToDelete._id
     ).setOptions({ skipTenantScope: true });
@@ -289,7 +283,6 @@ describe("deletePurchases mutation", () => {
 
     expect(result).toEqual(ids);
 
-    // Verify all were deleted regardless of their data
     for (const purchase of purchases) {
       const deletedPurchase = await Purchase.findById(purchase._id).setOptions({
         skipTenantScope: true,
@@ -302,7 +295,6 @@ describe("deletePurchases mutation", () => {
     const context = global.createMockContext();
     const purchase = await createPurchaseInDB({}, context);
 
-    // Mock Purchase.deleteMany to throw an error
     const originalDeleteMany = Purchase.deleteMany;
     Purchase.deleteMany = jest
       .fn()
@@ -312,12 +304,10 @@ describe("deletePurchases mutation", () => {
       deletePurchases(null, { ids: [purchase._id] }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     Purchase.deleteMany = originalDeleteMany;
   });
 
   it("should handle very large ID arrays", async () => {
-    // Create a large array of IDs (some existing, some not)
     const context = global.createMockContext();
     const existingPurchases = [];
     for (let i = 0; i < 10; i++) {
@@ -327,9 +317,7 @@ describe("deletePurchases mutation", () => {
     }
 
     const ids = [];
-    // Add existing IDs
     existingPurchases.forEach((p) => ids.push(p._id));
-    // Add many non-existing IDs
     for (let i = 0; i < 100; i++) {
       ids.push(global.createMockId());
     }
@@ -348,7 +336,6 @@ describe("deletePurchases mutation", () => {
       "Successfully deleted family purchases"
     );
 
-    // Verify existing purchases were deleted
     for (const purchase of existingPurchases) {
       const deletedPurchase = await Purchase.findById(purchase._id).setOptions({
         skipTenantScope: true,
@@ -362,11 +349,7 @@ describe("deletePurchases mutation", () => {
     const purchase1 = await createPurchaseInDB({}, context);
     const purchase2 = await createPurchaseInDB({}, context);
 
-    // Mix string and ObjectId formats
-    const ids = [
-      purchase1._id.toString(), // string format
-      purchase2._id, // ObjectId format
-    ];
+    const ids = [purchase1._id.toString(), purchase2._id];
 
     const result = await deletePurchases(null, { ids }, context);
 
@@ -381,7 +364,6 @@ describe("deletePurchases mutation", () => {
       "Successfully deleted family purchases"
     );
 
-    // Verify both were deleted
     const deletedPurchase1 = await Purchase.findById(purchase1._id).setOptions({
       skipTenantScope: true,
     });
@@ -400,6 +382,6 @@ describe("deletePurchases mutation", () => {
     const result = await deletePurchases(null, { ids: [originalId] }, context);
 
     expect(result).toEqual([originalId]);
-    expect(result[0]).toBe(originalId); // Same reference
+    expect(result[0]).toBe(originalId);
   });
 });

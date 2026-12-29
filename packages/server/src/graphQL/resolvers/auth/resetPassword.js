@@ -6,9 +6,6 @@ const { User } = require("../../../database/schemas");
 const { withValidationCurried, resetPasswordSchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
 
-/**
- * Reset user password with reset token
- */
 async function resetPass(parent, args, context) {
   const { token, newPassword } = args.input;
 
@@ -16,10 +13,8 @@ async function resetPass(parent, args, context) {
   await consume("passwordReset", { address: context?.clientAddress });
 
   try {
-    // Clean token from invisible characters that might be added during copy/paste
     const cleanToken = token.trim().replace(/[\u200B-\u200D\uFEFF\u00A0]/g, "");
 
-    // Verify JWT token
     const decodedToken = verifyPasswordResetToken(cleanToken);
 
     if (
@@ -32,7 +27,6 @@ async function resetPass(parent, args, context) {
       });
     }
 
-    // The link is valid only while it is the one most recently issued
     const user = await User.findById(decodedToken.userId).select(
       "+passwordResetToken +passwordResetExpires"
     );
@@ -49,7 +43,6 @@ async function resetPass(parent, args, context) {
       });
     }
 
-    // Hash the new password
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
     // Single use: the stored token is cleared, and bumping tokenVersion ends
@@ -72,7 +65,6 @@ async function resetPass(parent, args, context) {
       throw error;
     }
 
-    // Handle JWT errors specifically
     if (
       error.message &&
       error.message.includes("Invalid password reset token")
@@ -88,12 +80,10 @@ async function resetPass(parent, args, context) {
   }
 }
 
-// Export wrapped function as default
 const wrappedResetPassword = withErrorHandlingCurried({
   defaultErrorCode: "PASSWORD_RESET_FAILED",
   defaultErrorMessage: "Password reset failed",
 })(withValidationCurried(resetPasswordSchema)(resetPass));
 
 module.exports = wrappedResetPassword;
-// Export unwrapped function for testing
 module.exports.resetPasswordResolver = resetPass;

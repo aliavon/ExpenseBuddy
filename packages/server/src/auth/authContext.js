@@ -3,23 +3,15 @@ const { isTokenBlacklisted } = require("./redisClient");
 const authConfig = require("./authConfig");
 const { User, Family } = require("../database/schemas");
 
-/**
- * Auth context enhancer for GraphQL Yoga
- * Replaces Express middleware approach
- */
 async function enhanceContextWithAuth(params, baseContext) {
   const { request } = params;
 
-  // Extract token from request headers - safely handle missing headers
   const headers = request?.headers || {};
 
-  // Headers might be a Headers object, need to use .get() method
   let authHeader;
   if (typeof headers.get === "function") {
-    // Headers object (GraphQL Yoga 4.x)
     authHeader = headers.get("authorization") || headers.get("Authorization");
   } else {
-    // Plain object
     authHeader = headers.authorization || headers.Authorization;
   }
 
@@ -36,13 +28,11 @@ async function enhanceContextWithAuth(params, baseContext) {
     },
   };
 
-  // If no auth header, return unauthenticated context
   if (!authHeader) {
     return { ...baseContext, auth: authContext };
   }
 
   try {
-    // Extract and verify token: the signature is checked before Redis is asked
     const token = extractTokenFromHeader(authHeader);
     const payload = verifyAccessToken(token);
 
@@ -75,7 +65,6 @@ async function enhanceContextWithAuth(params, baseContext) {
       throw new Error("Invalid token payload: missing userId");
     }
 
-    // Load user from database
     const user = await User.findById(payload.userId).lean();
     if (!user) {
       throw new Error("User not found");
@@ -100,7 +89,6 @@ async function enhanceContextWithAuth(params, baseContext) {
     authContext.token = token;
   } catch (error) {
     console.warn("Auth context error:", error.message);
-    // Return unauthenticated context on any auth error
     authContext = {
       isAuthenticated: false,
       user: null,
@@ -139,9 +127,6 @@ function buildAuthContext(user, family) {
   return authContext;
 }
 
-/**
- * Calculate permissions based on user role in family
- */
 function calculatePermissions(role) {
   const permissions = {
     canViewFamily: false,
@@ -181,17 +166,12 @@ function calculatePermissions(role) {
       break;
 
     default:
-      // Unknown role, no permissions
       break;
   }
 
   return permissions;
 }
 
-/**
- * Require authentication middleware
- * Throws error if user is not authenticated
- */
 function requireAuth(context) {
   if (!context.auth?.isAuthenticated) {
     throw new Error("Authentication required");
@@ -199,10 +179,6 @@ function requireAuth(context) {
   return context.auth;
 }
 
-/**
- * Require family membership
- * Throws error if user is not part of a family
- */
 function requireFamily(context) {
   const auth = requireAuth(context);
 
@@ -213,9 +189,6 @@ function requireFamily(context) {
   return auth;
 }
 
-/**
- * Require specific permission
- */
 function requirePermission(context, permission) {
   const auth = requireFamily(context);
 
@@ -226,9 +199,6 @@ function requirePermission(context, permission) {
   return auth;
 }
 
-/**
- * Check if user can access specific family data
- */
 function requireFamilyAccess(context, familyId) {
   const auth = requireFamily(context);
 
@@ -239,18 +209,13 @@ function requireFamilyAccess(context, familyId) {
   return auth;
 }
 
-/**
- * Check if user can access their own data or has admin rights
- */
 function requireSelfOrAdmin(context, userId) {
   const auth = requireAuth(context);
 
-  // User can access their own data
   if (userId && auth.user._id.toString() === userId.toString()) {
     return auth;
   }
 
-  // Or must have member management permission
   if (!auth.permissions?.canManageMembers) {
     throw new Error(
       "Access denied: Can only access own data or need admin rights"
@@ -260,9 +225,6 @@ function requireSelfOrAdmin(context, userId) {
   return auth;
 }
 
-/**
- * Middleware to check email verification
- */
 function requireEmailVerified(context) {
   const auth = requireAuth(context);
 
@@ -273,55 +235,37 @@ function requireEmailVerified(context) {
   return auth;
 }
 
-/**
- * Extract user ID from context
- */
 function getUserId(context) {
   const auth = requireAuth(context);
   return auth.user._id;
 }
 
-/**
- * Extract family ID from context
- */
 function getFamilyId(context) {
   const auth = requireFamily(context);
   return auth.family._id;
 }
 
-/**
- * Check if user is family owner
- */
 function isOwner(context) {
   const auth = requireFamily(context);
   return auth.user.roleInFamily?.toUpperCase() === "OWNER";
 }
 
-/**
- * Check if user is admin or owner
- */
 function isAdminOrOwner(context) {
   const auth = requireFamily(context);
   const role = auth.user.roleInFamily?.toUpperCase();
   return role === "OWNER" || role === "ADMIN";
 }
 
-/**
- * Optional auth - returns auth info but doesn't throw if not authenticated
- */
 function getOptionalAuth(context) {
   return context.auth || null;
 }
 
 module.exports = {
-  // Main context enhancer
   enhanceContextWithAuth,
   buildAuthContext,
 
-  // Permission calculation
   calculatePermissions,
 
-  // Auth checks
   requireAuth,
   requireFamily,
   requirePermission,
@@ -329,7 +273,6 @@ module.exports = {
   requireSelfOrAdmin,
   requireEmailVerified,
 
-  // Utility functions
   getUserId,
   getFamilyId,
   isOwner,

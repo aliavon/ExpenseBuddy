@@ -136,7 +136,6 @@ describe("account lifecycle through the real server", () => {
   };
 
   const step1 = async () => {
-    // registers; the account exists but cannot sign in until its email is verified
     ok(
       await post({
         query: REGISTER,
@@ -173,7 +172,6 @@ describe("account lifecycle through the real server", () => {
   };
 
   const step3 = async () => {
-    // logs in, then refreshes with the cookie and rotates it
     owner.session = await logIn(owner, OWNER_PASSWORD);
     expect(owner.session.user.isEmailVerified).toBe(true);
     expect(
@@ -204,7 +202,6 @@ describe("account lifecycle through the real server", () => {
   };
 
   const step4 = async () => {
-    // logs out: the access token and the refresh cookie both stop working
     const session = await logIn(owner, OWNER_PASSWORD);
     expect(
       ok(await post({ query: ME, token: session.accessToken })).me.email
@@ -230,7 +227,6 @@ describe("account lifecycle through the real server", () => {
   };
 
   const step5 = async () => {
-    // resets a forgotten password with the emailed link, once, and ends old sessions
     const before = await logIn(owner, OWNER_PASSWORD);
 
     expect(
@@ -271,7 +267,6 @@ describe("account lifecycle through the real server", () => {
   };
 
   const step6 = async () => {
-    // creates a family and becomes its owner
     const family = ok(
       await post({
         query: `mutation($i: CreateFamilyInput!) { createFamily(input: $i) { id name inviteCode currency { code } } }`,
@@ -352,7 +347,6 @@ describe("account lifecycle through the real server", () => {
   };
 
   const step8 = async () => {
-    // shows the approved member in the family after the next refresh
     const refreshed = ok(
       await post({
         query: `mutation { refreshToken { accessToken user { familyId roleInFamily } } }`,

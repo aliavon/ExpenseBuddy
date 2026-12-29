@@ -7,7 +7,6 @@ describe("getIncomeTypes resolver", () => {
     jest.clearAllMocks();
   });
 
-  // Helper to create income types with proper family context
   const createIncomeTypeWithFamily = (familyId, incomeTypeData) => ({
     familyId,
     ...incomeTypeData,
@@ -199,18 +198,15 @@ describe("getIncomeTypes resolver", () => {
   it("should return fresh data on each call", async () => {
     const mockContext = global.createMockContext();
 
-    // First call should return empty
     const result1 = await getIncomeTypes(null, {}, mockContext);
     expect(result1).toHaveLength(0);
 
-    // Add new data
     await IncomeType.create(
       createIncomeTypeWithFamily(mockContext.auth.user.familyId, {
         name: "New Type",
       })
     );
 
-    // Second call should include new data
     const result2 = await getIncomeTypes(null, {}, mockContext);
     expect(result2).toHaveLength(1);
     expect(result2[0].name).toBe("New Type");
@@ -220,7 +216,6 @@ describe("getIncomeTypes resolver", () => {
     const mockContext = global.createMockContext();
     const otherFamilyId = global.createMockId();
 
-    // Create income types for different families
     await IncomeType.create([
       createIncomeTypeWithFamily(mockContext.auth.user.familyId, {
         name: "My Family Type",

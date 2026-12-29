@@ -8,22 +8,16 @@ const { User } = require("../../../database/schemas");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
-/**
- * Remove a member from family (owner only)
- * Cannot remove the owner themselves
- */
 async function removeFamilyMember(parent, args, context) {
   const { userId } = args;
   const { auth } = context;
 
-  // Check if user is authenticated
   if (!auth || !auth.isAuthenticated || !auth.user) {
     throw new GraphQLError("Authentication required", {
       extensions: { code: ERROR_CODES.UNAUTHENTICATED },
     });
   }
 
-  // Check if user has a family
   if (!auth.user.familyId) {
     throw new GraphQLError("User is not part of any family", {
       extensions: { code: ERROR_CODES.USER_NOT_IN_FAMILY },
@@ -31,7 +25,6 @@ async function removeFamilyMember(parent, args, context) {
   }
 
   try {
-    // Check if user is owner of the family
     if (!hasFamilyRole(auth.user, auth.user.familyId, FAMILY_ROLES.OWNER)) {
       throw new GraphQLError(
         "Unauthorized: Only family owners can remove members",
@@ -41,7 +34,6 @@ async function removeFamilyMember(parent, args, context) {
       );
     }
 
-    // Find the user to be removed
     const userToRemove = await User.findById(userId)
       .select("familyId roleInFamily firstName lastName")
       .lean();
@@ -52,21 +44,18 @@ async function removeFamilyMember(parent, args, context) {
       });
     }
 
-    // Check if user is in the same family
     if (userToRemove.familyId.toString() !== auth.user.familyId.toString()) {
       throw new GraphQLError("User is not a member of your family", {
         extensions: { code: ERROR_CODES.USER_NOT_IN_FAMILY },
       });
     }
 
-    // Cannot remove the owner
     if (userToRemove.roleInFamily === "OWNER") {
       throw new GraphQLError("Cannot remove family owner", {
         extensions: { code: ERROR_CODES.CANNOT_REMOVE_OWNER },
       });
     }
 
-    // Remove user from family
     await User.findByIdAndUpdate(userId, leftFamily());
 
     return true;
@@ -81,7 +70,6 @@ async function removeFamilyMember(parent, args, context) {
   }
 }
 
-// Export wrapped function
 const wrappedRemoveFamilyMember = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.REMOVE_FAMILY_MEMBER_FAILED,
   defaultErrorMessage: "Failed to remove family member",

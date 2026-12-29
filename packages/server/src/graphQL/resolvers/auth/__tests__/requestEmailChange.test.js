@@ -7,7 +7,6 @@ const {
   sendEmailChangeConfirmationEmail,
 } = require("../../../../auth/emailService");
 
-// Mock dependencies
 jest.mock("bcryptjs");
 jest.mock("jsonwebtoken");
 jest.mock("../../../../database/schemas/User");
@@ -22,10 +21,8 @@ describe("requestEmailChange", () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Mock console.error
     consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 
-    // Set up environment variable
     process.env.JWT_EMAIL_SECRET = "test-email-secret";
 
     mockUser = {
@@ -48,12 +45,11 @@ describe("requestEmailChange", () => {
       },
     };
 
-    // Default mock implementations
     User.findById.mockReturnValue({
       select: jest.fn().mockResolvedValue(mockUser),
     });
-    User.findOne.mockResolvedValue(null); // No existing user with new email
-    bcrypt.compare.mockResolvedValue(true); // Password is valid
+    User.findOne.mockResolvedValue(null);
+    bcrypt.compare.mockResolvedValue(true);
     jwt.sign.mockReturnValue("mocked.email.change.token");
     sendEmailChangeRequestEmail.mockResolvedValue(true);
     sendEmailChangeConfirmationEmail.mockResolvedValue(true);
@@ -353,7 +349,6 @@ describe("requestEmailChange", () => {
     });
 
     it("should not send emails if early validation fails", async () => {
-      // Make password validation fail
       bcrypt.compare.mockResolvedValue(false);
 
       await expect(
@@ -407,8 +402,6 @@ describe("requestEmailChange", () => {
         },
       };
 
-      // Empty string is different from current email, so check will pass
-      // and emails will be sent
       const result = await requestEmailChange(
         null,
         emptyEmailArgs,
@@ -425,7 +418,7 @@ describe("requestEmailChange", () => {
         },
       };
 
-      bcrypt.compare.mockResolvedValue(false); // Empty password won't match
+      bcrypt.compare.mockResolvedValue(false);
 
       await expect(
         requestEmailChange(null, noPasswordArgs, mockContext)

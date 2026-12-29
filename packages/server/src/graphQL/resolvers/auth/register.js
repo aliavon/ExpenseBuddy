@@ -123,7 +123,6 @@ async function register(parent, args, context) {
     return { success: true, message: REGISTRATION_MESSAGE };
   }
 
-  // The password is stored by the User pre-save hook, which hashes it
   const user = await User.create({
     firstName,
     lastName,
@@ -146,35 +145,29 @@ async function register(parent, args, context) {
     }
   }
 
-  // Generate email verification token
   const verificationToken = generateVerificationToken({
     userId: user._id,
     email: user.email,
   });
 
-  // Save verification token to user
   await User.findByIdAndUpdate(user._id, {
     emailVerificationToken: verificationToken,
-    emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
+    emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
   });
 
-  // Send verification email (don't block registration if it fails)
   try {
     await sendVerificationEmail(email, verificationToken, firstName);
   } catch (error) {
     console.warn("Failed to send verification email:", error.message);
-    // Still return success - user can request new verification email later
   }
 
   return { success: true, message: REGISTRATION_MESSAGE };
 }
 
-// Export wrapped function as default
 const wrappedRegister = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.REGISTER_FAILED,
   defaultErrorMessage: "User registration failed",
 })(withValidationCurried(registerSchema)(register));
 
 module.exports = wrappedRegister;
-// Export unwrapped function for testing
 module.exports.registerResolver = register;

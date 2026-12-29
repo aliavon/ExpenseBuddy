@@ -6,11 +6,9 @@ const {
 } = require("../../../../auth/jwtUtils");
 const { User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../auth/jwtUtils");
 jest.mock("bcryptjs");
 
-// Mock database schemas
 jest.mock("../../../../database/schemas", () => ({
   User: {
     findOne: jest.fn().mockReturnValue({
@@ -29,14 +27,12 @@ describe("login resolver", () => {
 
     mockContext = {};
 
-    // Reset the mock query object
     mockUserQuery = {
       select: jest.fn().mockReturnThis(),
       populate: jest.fn(),
     };
     User.findOne.mockReturnValue(mockUserQuery);
 
-    // Mock JWT generation
     generateAccessToken.mockReturnValue("access-token");
     generateRefreshToken.mockReturnValue("refresh-token");
   });
@@ -337,7 +333,7 @@ describe("login resolver", () => {
       await login(null, { input }, mockContext);
 
       expect(User.findOne).toHaveBeenCalledWith({
-        email: "john@example.com", // Email should be converted to lowercase in resolver
+        email: "john@example.com",
         isActive: true,
       });
     });

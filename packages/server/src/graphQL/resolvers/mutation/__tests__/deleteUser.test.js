@@ -73,7 +73,6 @@ describe("deleteUser mutation", () => {
       "Successfully deleted family user"
     );
 
-    // Verify user was actually deleted
     const deletedUser = await User.findById(user._id);
     expect(deletedUser).toBeNull();
   });
@@ -90,7 +89,6 @@ describe("deleteUser mutation", () => {
       "Cannot delete user with verified email."
     );
 
-    // Verify user was not deleted
     const existingUser = await User.findById(user._id);
     expect(existingUser).not.toBeNull();
   });
@@ -138,7 +136,6 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isEmailVerified: false }, context);
 
-    // Create FamilyIncome record referencing this user
     await createFamilyIncomeInDB({ contributorId: user._id }, context);
 
     await expect(deleteUser(null, { id: user._id }, context)).rejects.toThrow(
@@ -149,7 +146,6 @@ describe("deleteUser mutation", () => {
       "User is used in family income records and cannot be deleted."
     );
 
-    // Verify user was not deleted
     const existingUser = await User.findById(user._id);
     expect(existingUser).not.toBeNull();
   });
@@ -172,7 +168,6 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isEmailVerified: false }, context);
 
-    // Create FamilyIncome record with different contributorId
     const otherUserId = global.createMockId();
     await createFamilyIncomeInDB({ contributorId: otherUserId }, context);
 
@@ -180,11 +175,9 @@ describe("deleteUser mutation", () => {
 
     expect(result).toBe(user._id);
 
-    // Verify user was deleted
     const deletedUser = await User.findById(user._id);
     expect(deletedUser).toBeNull();
 
-    // Verify other FamilyIncome record still exists
     const remainingIncome = await FamilyIncome.findOne({
       contributorId: otherUserId,
     }).setOptions({ skipTenantScope: true });
@@ -195,7 +188,6 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isEmailVerified: false }, context);
 
-    // Create multiple FamilyIncome records referencing this user
     await createFamilyIncomeInDB(
       { contributorId: user._id, amount: 1000 },
       context
@@ -213,7 +205,6 @@ describe("deleteUser mutation", () => {
       "User is used in family income records and cannot be deleted."
     );
 
-    // Verify user was not deleted
     const existingUser = await User.findById(user._id);
     expect(existingUser).not.toBeNull();
   });
@@ -222,15 +213,10 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isEmailVerified: false }, context);
 
-    const result = await deleteUser(
-      null,
-      { id: user._id.toString() }, // string format
-      context
-    );
+    const result = await deleteUser(null, { id: user._id.toString() }, context);
 
     expect(result.toString()).toBe(user._id.toString());
 
-    // Verify user was deleted
     const deletedUser = await User.findById(user._id);
     expect(deletedUser).toBeNull();
   });
@@ -239,7 +225,6 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({}, context);
 
-    // Mock User.findOne to throw an error (used in line 18-21 of deleteUser.js)
     const originalFindOne = User.findOne;
     User.findOne = jest
       .fn()
@@ -249,7 +234,6 @@ describe("deleteUser mutation", () => {
       "Database connection failed"
     );
 
-    // Restore original method
     User.findOne = originalFindOne;
   });
 
@@ -257,7 +241,6 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isEmailVerified: false }, context);
 
-    // Mock User.findByIdAndDelete to throw an error (used in line 51 of deleteUser.js)
     const originalFindByIdAndDelete = User.findByIdAndDelete;
     User.findByIdAndDelete = jest
       .fn()
@@ -267,7 +250,6 @@ describe("deleteUser mutation", () => {
       "Database connection failed"
     );
 
-    // Restore original method
     User.findByIdAndDelete = originalFindByIdAndDelete;
   });
 
@@ -275,7 +257,6 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isEmailVerified: false }, context);
 
-    // Mock FamilyIncome.countDocuments to throw an error
     const originalCountDocuments = FamilyIncome.countDocuments;
     FamilyIncome.countDocuments = jest
       .fn()
@@ -285,7 +266,6 @@ describe("deleteUser mutation", () => {
       "Database connection failed"
     );
 
-    // Restore original method
     FamilyIncome.countDocuments = originalCountDocuments;
   });
 
@@ -293,15 +273,12 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isEmailVerified: true }, context);
 
-    // Create FamilyIncome record (this should not be checked since user is verified)
     await createFamilyIncomeInDB({ contributorId: user._id }, context);
 
-    // Should fail due to verification, not FamilyIncome references
     await expect(deleteUser(null, { id: user._id }, context)).rejects.toThrow(
       "Cannot delete user with verified email."
     );
 
-    // Verify user was not deleted
     const existingUser = await User.findById(user._id);
     expect(existingUser).not.toBeNull();
   });
@@ -321,7 +298,6 @@ describe("deleteUser mutation", () => {
     const context = global.createMockContext();
     const user = await createUserInDB({ isEmailVerified: false }, context);
 
-    // Explicitly verify count is 0
     const count = await FamilyIncome.countDocuments({
       contributorId: user._id,
     }).setOptions({ skipTenantScope: true });
@@ -331,7 +307,6 @@ describe("deleteUser mutation", () => {
 
     expect(result).toBe(user._id);
 
-    // Verify user was deleted
     const deletedUser = await User.findById(user._id);
     expect(deletedUser).toBeNull();
   });
@@ -352,7 +327,6 @@ describe("deleteUser mutation", () => {
 
     expect(result).toBe(user._id);
 
-    // Verify user was deleted regardless of field values
     const deletedUser = await User.findById(user._id);
     expect(deletedUser).toBeNull();
   });
@@ -376,7 +350,6 @@ describe("deleteUser mutation", () => {
 
     await deleteUser(null, { id: userToDelete._id }, context);
 
-    // Verify only the targeted user was deleted
     const deletedUser = await User.findById(userToDelete._id);
     const keptUser = await User.findById(userToKeep._id);
 

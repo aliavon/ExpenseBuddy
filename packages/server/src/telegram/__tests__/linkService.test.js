@@ -61,8 +61,8 @@ function tokenFromStore(redis, userId) {
 
 async function createUser(overrides = {}) {
   return User.create({
-    firstName: "Анна",
-    lastName: "Ковалева",
+    firstName: "Anna",
+    lastName: "Smith",
     email: `anna.${Date.now()}.${Math.random()}@example.com`,
     password: "securePassword123",
     isActive: true,
@@ -91,13 +91,13 @@ describe("linkService", () => {
     it("uses first name only and never includes email", () => {
       expect(
         displayNameFor({
-          firstName: "Анна",
-          lastName: "Ковалева",
+          firstName: "Anna",
+          lastName: "Smith",
           email: "anna@example.com",
         })
-      ).toBe("Анна");
+      ).toBe("Anna");
       expect(displayNameFor({ email: "anna@example.com" })).toBe(
-        "пользователю"
+        "your account"
       );
     });
   });
@@ -134,7 +134,7 @@ describe("linkService", () => {
       const token = tokenFromStore(redis, user._id);
       const stored = JSON.parse(redis.store.get(tokenKey(token)).value);
       expect(stored.userId).toBe(user._id.toString());
-      expect(stored.displayName).toBe("Анна");
+      expect(stored.displayName).toBe("Anna");
       expect(JSON.stringify(stored)).not.toContain("secret.email@example.com");
       expect(JSON.stringify(stored)).not.toContain("@example.com");
     });
@@ -185,7 +185,7 @@ describe("linkService", () => {
   describe("preview, confirm, reject", () => {
     it("previews only the first name", async () => {
       const user = await createUser({
-        firstName: "Анна",
+        firstName: "Anna",
         email: "anna.hidden@example.com",
       });
       await createLinkRequest(user);
@@ -193,7 +193,7 @@ describe("linkService", () => {
 
       const preview = await previewLink(token);
 
-      expect(preview.displayName).toBe("Анна");
+      expect(preview.displayName).toBe("Anna");
       expect(preview).not.toHaveProperty("userId");
       expect(preview).not.toHaveProperty("email");
       expect(JSON.stringify(preview)).not.toContain("anna.hidden@example.com");
@@ -229,7 +229,7 @@ describe("linkService", () => {
       redis.store.set(tokenKey("already_linked_token_value1"), {
         value: JSON.stringify({
           userId: user._id.toString(),
-          displayName: "Анна",
+          displayName: "Anna",
         }),
         ttl: 600,
       });

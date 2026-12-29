@@ -15,38 +15,33 @@ const familySchema = new mongoose.Schema(
       maxlength: 500,
     },
 
-    // Owner of the family
     ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
 
-    // Default currency for the family
     currency: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Currency",
       required: true,
     },
 
-    // Timezone for family operations
     timezone: {
       type: String,
       default: "UTC",
     },
 
-    // Simple invite code for joining family (alternative to JWT tokens)
     inviteCode: {
       type: String,
       unique: true,
-      sparse: true, // Allow null values while maintaining uniqueness
+      sparse: true,
     },
     inviteCodeExpires: {
       type: Date,
       default: null,
     },
 
-    // Status
     isActive: {
       type: Boolean,
       default: true,
@@ -55,11 +50,9 @@ const familySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Indexes for better performance
 familySchema.index({ ownerId: 1 });
 familySchema.index({ isActive: 1, createdAt: -1 });
 
-// Check if invite code is valid
 familySchema.methods.isInviteCodeValid = function () {
   return (
     this.inviteCode &&

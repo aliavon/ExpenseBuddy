@@ -15,7 +15,6 @@ const familyB = new mongoose.Types.ObjectId();
 const oid = () => new mongoose.Types.ObjectId();
 const SKIP = { skipTenantScope: true };
 
-// A valid document for each model, without familyId
 const MODELS = [
   [
     "Purchase",

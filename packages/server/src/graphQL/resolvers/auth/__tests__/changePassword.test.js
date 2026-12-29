@@ -2,7 +2,6 @@ const { changePasswordResolver } = require("../changePassword");
 const bcrypt = require("bcryptjs");
 const { User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("bcryptjs");
 
 jest.mock("../../../../database/schemas", () => ({
@@ -83,7 +82,6 @@ describe("changePassword resolver", () => {
         },
       };
 
-      // Set custom BCRYPT_ROUNDS
       const originalBcryptRounds = process.env.BCRYPT_ROUNDS;
       process.env.BCRYPT_ROUNDS = "10";
 
@@ -100,7 +98,6 @@ describe("changePassword resolver", () => {
 
       expect(bcrypt.hash).toHaveBeenCalledWith(newPassword, 10);
 
-      // Restore original value
       process.env.BCRYPT_ROUNDS = originalBcryptRounds;
     });
   });
@@ -110,7 +107,7 @@ describe("changePassword resolver", () => {
       const currentPassword = "oldPassword123!";
       const newPassword = "newPassword123!";
       const mockContext = {
-        auth: null, // Not authenticated
+        auth: null,
       };
 
       await expect(
@@ -131,7 +128,7 @@ describe("changePassword resolver", () => {
       const newPassword = "newPassword123!";
       const mockContext = {
         auth: {
-          user: null, // Missing user
+          user: null,
         },
       };
 
@@ -147,7 +144,7 @@ describe("changePassword resolver", () => {
     it("should throw error if auth context is undefined", async () => {
       const currentPassword = "oldPassword123!";
       const newPassword = "newPassword123!";
-      const mockContext = {}; // No auth context
+      const mockContext = {};
 
       await expect(
         changePasswordResolver(
@@ -174,7 +171,7 @@ describe("changePassword resolver", () => {
         },
       };
 
-      User.findById().select.mockResolvedValue(null); // User not found
+      User.findById().select.mockResolvedValue(null);
 
       await expect(
         changePasswordResolver(
@@ -389,7 +386,7 @@ describe("changePassword resolver", () => {
   describe("security considerations", () => {
     it("should not allow changing to the same password", async () => {
       const currentPassword = "samePassword123!";
-      const newPassword = "samePassword123!"; // Same password
+      const newPassword = "samePassword123!";
       const mockUser = {
         _id: "user-id",
         email: "john@example.com",
@@ -445,7 +442,6 @@ describe("changePassword resolver", () => {
         mockContext
       );
 
-      // Should use at least 12 salt rounds for security
       expect(bcrypt.hash).toHaveBeenCalledWith(newPassword, 12);
     });
   });

@@ -16,7 +16,6 @@ async function startReplSet() {
   const maxAttempts = 5;
   for (let attempt = 1; ; attempt += 1) {
     try {
-      // A one-member replica set: multi-document transactions do not run on a standalone mongod.
       return await MongoMemoryReplSet.create({
         replSet: { count: 1, storageEngine: "wiredTiger" },
         binary: {
@@ -35,7 +34,7 @@ beforeAll(async () => {
   mongod = await startReplSet();
   const uri = mongod.getUri();
   await mongoose.connect(uri, {
-    maxPoolSize: 1, // Limit connection pool size for tests
+    maxPoolSize: 1,
   });
 }, 120000); // a replica set starts slower than a standalone mongod under parallel workers
 
@@ -56,7 +55,7 @@ afterAll(async () => {
   } catch (error) {
     console.warn("Error stopping MongoDB Memory Server:", error.message);
   }
-}, 10000); // Increase timeout to 10 seconds
+}, 10000);
 
 // The default 5s hook timeout is too short for deleteMany on a busy machine with parallel workers.
 beforeEach(async () => {
@@ -67,7 +66,6 @@ beforeEach(async () => {
   }
 }, 30000);
 
-// Mock logger
 const mockLogger = {
   info: jest.fn(),
   error: jest.fn(),
@@ -77,10 +75,8 @@ const mockLogger = {
 
 global.mockLogger = mockLogger;
 
-// Test utilities
 global.createMockId = () => new mongoose.Types.ObjectId().toString();
 
-// Create mock user for testing
 global.createMockUser = (overrides = {}) => {
   const _id = overrides._id || new mongoose.Types.ObjectId();
   return {
@@ -97,10 +93,8 @@ global.createMockUser = (overrides = {}) => {
   };
 };
 
-// The default mock user is a system administrator unless a test says otherwise
 process.env.SYSTEM_ADMIN_EMAILS = "test@example.com";
 
-// Create mock family for testing
 global.createMockFamily = (overrides = {}) => ({
   id: new mongoose.Types.ObjectId().toString(),
   name: "Test Family",
@@ -144,7 +138,6 @@ global.createMockContext = (overrides = {}) => {
   };
 };
 
-// The rate limiter talks to Redis; unit tests run without one. Its own test unmocks it.
 jest.mock("./src/auth/rateLimiter", () => ({
   consume: jest.fn(async () => {}),
   assertNotLimited: jest.fn(async () => {}),

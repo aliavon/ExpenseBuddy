@@ -67,7 +67,6 @@ const SCHEMAS = {
   }),
 };
 
-// The cleaned body (unknown keys dropped, defaults applied), or the reason it is refused
 function validateBody(routeKey, body) {
   const schema = SCHEMAS[routeKey];
   const { value, error } = schema.validate(body, OPTIONS);

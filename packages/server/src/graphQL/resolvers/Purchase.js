@@ -2,7 +2,6 @@ const { GraphQLError } = require("graphql");
 const ERROR_CODES = require("../../constants/errorCodes");
 
 module.exports = {
-  // getPurchases returns lean documents, which carry _id but not the id virtual
   id: (parent) => String(parent.id ?? parent._id),
   // getPurchases attaches the item to every row; returning it synchronously keeps graphql-js from
   // creating a promise per row

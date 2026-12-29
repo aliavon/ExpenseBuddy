@@ -62,7 +62,7 @@ describe("Authentication Validation Schemas", () => {
           firstName: "John",
           lastName: "Doe",
           email: "john.doe@example.com",
-          password: "123456", // Only 6 characters
+          password: "123456",
         },
       };
       const { error } = registerSchema.validate(input);
@@ -95,7 +95,7 @@ describe("Authentication Validation Schemas", () => {
           lastName: "Doe",
           email: "john.doe@example.com",
           password: "password123",
-          inviteCode: "abcdef1234567890", // lowercase
+          inviteCode: "abcdef1234567890",
         },
       };
       const { error } = registerSchema.validate(input);
@@ -223,7 +223,7 @@ describe("Authentication Validation Schemas", () => {
       const input = {
         input: {
           token: "valid-token",
-          newPassword: "123456", // Only 6 characters
+          newPassword: "123456",
         },
       };
       const { error } = resetPasswordSchema.validate(input);
@@ -272,7 +272,7 @@ describe("Authentication Validation Schemas", () => {
       const input = {
         input: {
           currentPassword: "oldpass",
-          newPassword: "123456", // Only 6 characters
+          newPassword: "123456",
         },
       };
       const { error } = changePasswordSchema.validate(input);
@@ -436,7 +436,6 @@ describe("Authentication Validation Schemas", () => {
         expect(error.details[0].message).toBe('"input" is required');
       });
 
-      // Direct input schemas
       const directInputSchemas = [
         inviteToFamilySchema,
         removeFamilyMemberSchema,
@@ -466,7 +465,6 @@ describe("Authentication Validation Schemas", () => {
         expect(error.details[0].message).toBe('"input" must be of type object');
       });
 
-      // Direct input schemas don't have input wrapper
       const directInputSchemas = [
         {
           schema: inviteToFamilySchema,
@@ -482,7 +480,6 @@ describe("Authentication Validation Schemas", () => {
       directInputSchemas.forEach(({ schema, nullField }) => {
         const { error } = schema.validate(nullField);
         expect(error).toBeDefined();
-        // Should have error about required field
         expect(error.details[0].message).toMatch(
           /(must be a string|is required)/
         );

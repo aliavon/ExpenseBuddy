@@ -5,9 +5,6 @@ const Family = {
     return family.id || family._id;
   },
 
-  /**
-   * Resolve family owner
-   */
   owner: async (family, _, { loaders: { userLoader } }) => {
     if (!family.ownerId) return null;
 
@@ -21,25 +18,18 @@ const Family = {
     }
   },
 
-  /**
-   * Resolve the family's default currency; the stored field is an id, myFamily may populate it
-   */
   currency: async (family, _, { loaders: { currencyLoader } }) => {
     if (!family.currency) return null;
     if (family.currency.code) return family.currency;
     return currencyLoader.load(String(family.currency._id || family.currency));
   },
 
-  /**
-   * Resolve all family members
-   */
   members: async (family) => {
     try {
-      // Get all active users in this family
       const members = await User.find({
         familyId: family._id.toString ? family._id.toString() : family._id,
         isActive: true,
-      }).sort({ roleInFamily: 1, firstName: 1 }); // OWNER first, then alphabetical
+      }).sort({ roleInFamily: 1, firstName: 1 });
 
       return members;
     } catch (error) {

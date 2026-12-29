@@ -19,14 +19,10 @@ async function defaultCurrency() {
   );
 }
 
-/**
- * Create a new family (requires authentication)
- */
 async function createFamily(parent, args, context) {
   const { input } = args;
 
   try {
-    // Check if user is authenticated
     if (!context.auth || !context.auth.user) {
       throw new GraphQLError("You must be logged in to create a family", {
         extensions: { code: ERROR_CODES.UNAUTHENTICATED },
@@ -35,14 +31,12 @@ async function createFamily(parent, args, context) {
 
     const user = context.auth.user;
 
-    // Check if user is already in a family
     if (user.familyId) {
       throw new GraphQLError("You are already a member of a family", {
         extensions: { code: ERROR_CODES.VALIDATION_ERROR },
       });
     }
 
-    // The setup form sends no currency: the deployment default applies
     const currency = input.currencyId
       ? await Currency.findById(input.currencyId)
       : await defaultCurrency();
@@ -59,10 +53,8 @@ async function createFamily(parent, args, context) {
       });
     }
 
-    // Generate unique invite code
     const inviteCode = generateInviteCode();
 
-    // Create family
     const familyData = {
       name: input.name,
       description: input.description,
@@ -76,7 +68,6 @@ async function createFamily(parent, args, context) {
 
     const newFamily = await Family.create(familyData);
 
-    // Update user to be a member of the new family
     await User.findByIdAndUpdate(
       user._id,
       joinedAs(newFamily._id, FAMILY_ROLES.OWNER),
@@ -85,24 +76,20 @@ async function createFamily(parent, args, context) {
 
     return newFamily;
   } catch (error) {
-    // Re-throw GraphQL errors
     if (error instanceof GraphQLError) {
       throw error;
     }
 
-    // Handle all other errors
     throw new GraphQLError("Failed to create family", {
       extensions: { code: ERROR_CODES.INTERNAL_SERVER_ERROR },
     });
   }
 }
 
-// Export wrapped function as default
 const wrappedCreateFamily = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
   defaultErrorMessage: "Failed to create family",
 })(withValidationCurried(createFamilySchema)(createFamily));
 
 module.exports = wrappedCreateFamily;
-// Export unwrapped function for testing
 module.exports.createFamilyResolver = createFamily;

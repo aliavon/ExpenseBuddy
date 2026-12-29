@@ -3,7 +3,6 @@ const { generateVerificationToken } = require("../../../../auth/jwtUtils");
 const { sendVerificationEmail } = require("../../../../auth/emailService");
 const { User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../auth/jwtUtils", () => ({
   generateVerificationToken: jest.fn(),
 }));
@@ -40,7 +39,7 @@ describe("sendVerificationEmail resolver", () => {
       };
 
       const mockToken = "mock-verification-token";
-      const mockExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h from now
+      const mockExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       User.findOne.mockResolvedValue(mockUser);
       generateVerificationToken.mockReturnValue(mockToken);
@@ -85,7 +84,7 @@ describe("sendVerificationEmail resolver", () => {
         _id: "user-id",
         email,
         firstName: "John",
-        isEmailVerified: true, // Already verified
+        isEmailVerified: true,
         isActive: true,
       };
 
@@ -103,7 +102,7 @@ describe("sendVerificationEmail resolver", () => {
       const email = "JOHN@EXAMPLE.COM";
       const mockUser = {
         _id: "user-id",
-        email: "john@example.com", // stored lowercase
+        email: "john@example.com",
         firstName: "John",
         isEmailVerified: false,
         isActive: true,
@@ -118,7 +117,7 @@ describe("sendVerificationEmail resolver", () => {
 
       expect(result).toBe(true);
       expect(User.findOne).toHaveBeenCalledWith({
-        email: "john@example.com", // should query with lowercase
+        email: "john@example.com",
         isActive: true,
       });
     });
@@ -145,7 +144,7 @@ describe("sendVerificationEmail resolver", () => {
     it("should throw error if user account is deactivated", async () => {
       const email = "john@example.com";
 
-      User.findOne.mockResolvedValue(null); // No active user found
+      User.findOne.mockResolvedValue(null);
 
       await expect(
         sendVerificationEmailResolver(null, { email })
@@ -169,11 +168,10 @@ describe("sendVerificationEmail resolver", () => {
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
       sendVerificationEmail.mockRejectedValue(new Error("Email service down"));
 
-      // Should still return true even if email fails (graceful degradation)
       const result = await sendVerificationEmailResolver(null, { email });
 
       expect(result).toBe(true);
-      expect(User.findByIdAndUpdate).toHaveBeenCalled(); // Token should still be saved
+      expect(User.findByIdAndUpdate).toHaveBeenCalled();
     });
 
     it("should handle email service timeout", async () => {
@@ -193,7 +191,7 @@ describe("sendVerificationEmail resolver", () => {
 
       const result = await sendVerificationEmailResolver(null, { email });
 
-      expect(result).toBe(true); // Should not fail even if email times out
+      expect(result).toBe(true);
     });
   });
 
@@ -289,13 +287,12 @@ describe("sendVerificationEmail resolver", () => {
         { new: true }
       );
 
-      // Check that expiration is approximately 24 hours from now
       const updateCall = User.findByIdAndUpdate.mock.calls[0];
       const expirationDate = updateCall[1].emailVerificationExpires;
       const expirationTime = expirationDate.getTime();
 
-      const expectedMin = timeBefore + 24 * 60 * 60 * 1000 - 1000; // -1s tolerance
-      const expectedMax = timeAfter + 24 * 60 * 60 * 1000 + 1000; // +1s tolerance
+      const expectedMin = timeBefore + 24 * 60 * 60 * 1000 - 1000;
+      const expectedMax = timeAfter + 24 * 60 * 60 * 1000 + 1000;
 
       expect(expirationTime).toBeGreaterThan(expectedMin);
       expect(expirationTime).toBeLessThan(expectedMax);

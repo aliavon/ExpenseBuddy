@@ -2,7 +2,6 @@ const { GraphQLError } = require("graphql");
 const { familyMembersResolver } = require("../familyMembers");
 const { User, Family } = require("../../../../database/schemas");
 
-// Mock the database schemas
 jest.mock("../../../../database/schemas", () => ({
   User: {
     find: jest.fn().mockReturnValue({
@@ -29,10 +28,8 @@ describe("familyMembers resolver", () => {
   let consoleErrorSpy;
 
   beforeEach(() => {
-    // Clear all mocks
     jest.clearAllMocks();
 
-    // Mock console.error
     consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 
     mockUser = {
@@ -71,7 +68,6 @@ describe("familyMembers resolver", () => {
   });
 
   afterEach(() => {
-    // Restore console.error
     consoleErrorSpy.mockRestore();
   });
 

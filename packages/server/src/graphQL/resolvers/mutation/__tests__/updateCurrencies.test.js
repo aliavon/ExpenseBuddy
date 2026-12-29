@@ -4,7 +4,7 @@ const { Currency } = require("../../../../database/schemas");
 describe("updateCurrencies mutation", () => {
   beforeEach(async () => {
     await Currency.deleteMany({});
-    currencyCounter = 0; // Reset counter for each test
+    currencyCounter = 0;
   });
 
   let currencyCounter = 0;
@@ -117,15 +117,15 @@ describe("updateCurrencies mutation", () => {
     const updates = [
       {
         id: currency._id,
-        name: "United States Dollar", // only update name
+        name: "United States Dollar",
       },
     ];
 
     const result = await updateCurrencies(null, { updates }, context);
 
-    expect(result[0].name).toBe("United States Dollar"); // updated
-    expect(result[0].code).toBe("USD"); // unchanged
-    expect(result[0].symbol).toBe("$"); // unchanged
+    expect(result[0].name).toBe("United States Dollar");
+    expect(result[0].code).toBe("USD");
+    expect(result[0].symbol).toBe("$");
   });
 
   it("should handle special characters in currency data", async () => {
@@ -264,7 +264,6 @@ describe("updateCurrencies mutation", () => {
     const context = global.createMockContext();
     const currency = await createCurrencyInDB({}, context);
 
-    // Mock Currency.bulkWrite to throw an error
     const originalBulkWrite = Currency.bulkWrite;
     Currency.bulkWrite = jest
       .fn()
@@ -281,7 +280,6 @@ describe("updateCurrencies mutation", () => {
       "Database connection failed"
     );
 
-    // Restore original method
     Currency.bulkWrite = originalBulkWrite;
   });
 
@@ -299,7 +297,6 @@ describe("updateCurrencies mutation", () => {
 
     await updateCurrencies(null, { updates }, context);
 
-    // Verify changes were persisted
     const updatedCurrency = await Currency.findById(currency._id);
     expect(updatedCurrency.name).toBe("Persisted Update");
     expect(updatedCurrency.code).toBe("PER");
@@ -311,7 +308,7 @@ describe("updateCurrencies mutation", () => {
 
     const updates = [
       {
-        id: currency._id.toString(), // string format
+        id: currency._id.toString(),
         name: "String ID Update",
       },
     ];
@@ -345,7 +342,7 @@ describe("updateCurrencies mutation", () => {
     const updates = [
       {
         id: currency._id,
-        code: "eur", // lowercase
+        code: "eur",
       },
     ];
 
@@ -396,7 +393,6 @@ describe("updateCurrencies mutation", () => {
     const context = global.createMockContext();
     const currency = await createCurrencyInDB({}, context);
 
-    // First update
     const firstUpdates = [
       {
         id: currency._id,
@@ -406,7 +402,6 @@ describe("updateCurrencies mutation", () => {
 
     await updateCurrencies(null, { updates: firstUpdates }, context);
 
-    // Second update
     const secondUpdates = [
       {
         id: currency._id,
@@ -420,7 +415,7 @@ describe("updateCurrencies mutation", () => {
       context
     );
 
-    expect(result[0].name).toBe("First Update"); // from first update
-    expect(result[0].code).toBe("SEC"); // from second update
+    expect(result[0].name).toBe("First Update");
+    expect(result[0].code).toBe("SEC");
   });
 });

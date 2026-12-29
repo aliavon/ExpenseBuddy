@@ -3,7 +3,6 @@ const { generatePasswordResetToken } = require("../../../../auth/jwtUtils");
 const { sendPasswordResetEmail } = require("../../../../auth/emailService");
 const { User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../auth/jwtUtils", () => ({
   generatePasswordResetToken: jest.fn(),
 }));
@@ -35,7 +34,7 @@ describe("requestPasswordReset resolver", () => {
       };
 
       const mockResetToken = "password-reset-token";
-      const mockExpiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1h from now
+      const mockExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
       User.findOne.mockResolvedValue(mockUser);
       generatePasswordResetToken.mockReturnValue(mockResetToken);
@@ -79,7 +78,7 @@ describe("requestPasswordReset resolver", () => {
       const email = "JOHN@EXAMPLE.COM";
       const mockUser = {
         _id: "user-id",
-        email: "john@example.com", // stored lowercase
+        email: "john@example.com",
         firstName: "John",
         isActive: true,
       };
@@ -93,7 +92,7 @@ describe("requestPasswordReset resolver", () => {
 
       expect(result).toBe(true);
       expect(User.findOne).toHaveBeenCalledWith({
-        email: "john@example.com", // should query with lowercase
+        email: "john@example.com",
         isActive: true,
       });
     });
@@ -107,7 +106,7 @@ describe("requestPasswordReset resolver", () => {
 
       const result = await requestPasswordResetResolver(null, { email });
 
-      expect(result).toBe(true); // Always return success for security
+      expect(result).toBe(true);
       expect(User.findOne).toHaveBeenCalledWith({
         email: email.toLowerCase(),
         isActive: true,
@@ -119,11 +118,11 @@ describe("requestPasswordReset resolver", () => {
     it("should return success if user account is deactivated (prevent enumeration)", async () => {
       const email = "john@example.com";
 
-      User.findOne.mockResolvedValue(null); // No active user found
+      User.findOne.mockResolvedValue(null);
 
       const result = await requestPasswordResetResolver(null, { email });
 
-      expect(result).toBe(true); // Always return success for security
+      expect(result).toBe(true);
     });
   });
 
@@ -142,11 +141,10 @@ describe("requestPasswordReset resolver", () => {
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
       sendPasswordResetEmail.mockRejectedValue(new Error("Email service down"));
 
-      // Should still return true even if email fails (graceful degradation)
       const result = await requestPasswordResetResolver(null, { email });
 
       expect(result).toBe(true);
-      expect(User.findByIdAndUpdate).toHaveBeenCalled(); // Token should still be saved
+      expect(User.findByIdAndUpdate).toHaveBeenCalled();
     });
 
     it("should handle email service timeout", async () => {
@@ -165,7 +163,7 @@ describe("requestPasswordReset resolver", () => {
 
       const result = await requestPasswordResetResolver(null, { email });
 
-      expect(result).toBe(true); // Should not fail even if email times out
+      expect(result).toBe(true);
     });
 
     it("should log reset link in development when email fails", async () => {
@@ -234,7 +232,6 @@ describe("requestPasswordReset resolver", () => {
         "Failed to send password reset email:",
         "Email service down"
       );
-      // Should NOT log reset link in production
       expect(consoleLogSpy).not.toHaveBeenCalledWith(
         expect.stringContaining("PASSWORD RESET LINK")
       );
@@ -335,13 +332,12 @@ describe("requestPasswordReset resolver", () => {
         { new: true }
       );
 
-      // Check that expiration is approximately 1 hour from now
       const updateCall = User.findByIdAndUpdate.mock.calls[0];
       const expirationDate = updateCall[1].passwordResetExpires;
       const expirationTime = expirationDate.getTime();
 
-      const expectedMin = timeBefore + 60 * 60 * 1000 - 1000; // -1s tolerance
-      const expectedMax = timeAfter + 60 * 60 * 1000 + 1000; // +1s tolerance
+      const expectedMin = timeBefore + 60 * 60 * 1000 - 1000;
+      const expectedMax = timeAfter + 60 * 60 * 1000 + 1000;
 
       expect(expirationTime).toBeGreaterThan(expectedMin);
       expect(expirationTime).toBeLessThan(expectedMax);
@@ -362,8 +358,8 @@ describe("requestPasswordReset resolver", () => {
         email,
         firstName: "John",
         isActive: true,
-        passwordResetToken: "old-token", // Has existing token
-        passwordResetExpires: new Date(Date.now() + 30 * 60 * 1000), // Existing expiry
+        passwordResetToken: "old-token",
+        passwordResetExpires: new Date(Date.now() + 30 * 60 * 1000),
       };
 
       User.findOne.mockResolvedValue(mockUser);
@@ -376,8 +372,8 @@ describe("requestPasswordReset resolver", () => {
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         "user-id",
         expect.objectContaining({
-          passwordResetToken: "new-token", // Should overwrite old token
-          passwordResetExpires: expect.any(Date), // Should set new expiry
+          passwordResetToken: "new-token",
+          passwordResetExpires: expect.any(Date),
         }),
         { new: true }
       );
@@ -397,7 +393,6 @@ describe("requestPasswordReset resolver", () => {
       const { GraphQLError } = require("graphql");
       const email = "john@example.com";
 
-      // Mock User.findOne to throw a GraphQLError
       User.findOne.mockRejectedValue(
         new GraphQLError("Custom GraphQL error", {
           extensions: { code: "CUSTOM_ERROR" },
@@ -408,7 +403,6 @@ describe("requestPasswordReset resolver", () => {
         requestPasswordResetResolver(null, { email })
       ).rejects.toThrow("Custom GraphQL error");
 
-      // Verify it's still a GraphQLError (not wrapped)
       try {
         await requestPasswordResetResolver(null, { email });
       } catch (error) {

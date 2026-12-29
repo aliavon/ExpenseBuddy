@@ -2,7 +2,6 @@ describe("Logger", () => {
   const originalEnv = process.env.NODE_ENV;
 
   beforeEach(() => {
-    // Clear require cache before each test
     jest.resetModules();
   });
 
@@ -61,7 +60,6 @@ describe("Logger", () => {
   it("should have timestamp function", () => {
     process.env.NODE_ENV = "production";
 
-    // Test that logger can produce timestamps
     const logMessage = JSON.stringify({ msg: "test", time: Date.now() });
     expect(typeof logMessage).toBe("string");
   });
@@ -71,7 +69,6 @@ describe("Logger", () => {
 
     const logger = require("../index");
 
-    // Test that all log methods exist and are functions
     expect(typeof logger.trace).toBe("function");
     expect(typeof logger.debug).toBe("function");
     expect(typeof logger.info).toBe("function");

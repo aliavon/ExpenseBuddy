@@ -8,14 +8,10 @@ const { sendFamilyJoinRequestEmail } = require("../../../auth/emailService");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
-/**
- * Request to join a family - sends email to family owner
- */
 async function requestJoinFamily(parent, args, context) {
   const { familyId } = args;
   const { auth } = context;
 
-  // Check if user is authenticated
   if (!auth || !auth.isAuthenticated || !auth.user) {
     throw new GraphQLError("Authentication required", {
       extensions: { code: ERROR_CODES.UNAUTHENTICATED },
@@ -23,14 +19,12 @@ async function requestJoinFamily(parent, args, context) {
   }
 
   try {
-    // Check if user already has a family
     if (auth.user.familyId) {
       throw new GraphQLError("You are already a member of a family", {
         extensions: { code: ERROR_CODES.USER_ALREADY_IN_FAMILY },
       });
     }
 
-    // Find the target family with owner details
     const family = await Family.findById(familyId)
       .populate("ownerId", "firstName lastName email")
       .lean();
@@ -41,7 +35,6 @@ async function requestJoinFamily(parent, args, context) {
       });
     }
 
-    // Get current user details
     const requestingUser = await User.findById(auth.user._id)
       .select("firstName lastName email")
       .lean();
@@ -75,7 +68,7 @@ async function requestJoinFamily(parent, args, context) {
         familyId: familyId,
         ownerId: family.ownerId._id,
         status: "PENDING",
-        message: "", // Can be extended to accept message from args
+        message: "",
         requestedAt: new Date(),
         isActive: true,
       });
@@ -95,12 +88,10 @@ async function requestJoinFamily(parent, args, context) {
       );
     } catch (emailError) {
       console.warn("Failed to send join request email:", emailError.message);
-      // Don't fail the mutation if email fails - the request is still valid
     }
 
     return true;
   } catch (error) {
-    // Re-throw GraphQL errors
     if (error instanceof GraphQLError) {
       throw error;
     }
@@ -112,7 +103,6 @@ async function requestJoinFamily(parent, args, context) {
   }
 }
 
-// Export wrapped function
 const wrappedRequestJoinFamily = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.FAMILY_JOIN_REQUEST_FAILED,
   defaultErrorMessage: "Join request failed",

@@ -5,14 +5,10 @@ const { withValidationCurried, verifyEmailSchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
-/**
- * Verify user email with verification token
- */
 async function verifyEmail(parent, args) {
   const { token } = args;
 
   try {
-    // Verify JWT verification token
     const decodedToken = verifyVerificationToken(token);
 
     if (!decodedToken || !decodedToken.userId) {
@@ -21,7 +17,6 @@ async function verifyEmail(parent, args) {
       });
     }
 
-    // Find user with matching verification token
     const user = await User.findOne({
       _id: decodedToken.userId,
       emailVerificationToken: token,
@@ -35,12 +30,10 @@ async function verifyEmail(parent, args) {
       });
     }
 
-    // Check if email is already verified
     if (user.isEmailVerified) {
-      return true; // Already verified, return success
+      return true;
     }
 
-    // Update user to mark email as verified
     await User.findByIdAndUpdate(
       user._id,
       {
@@ -53,7 +46,6 @@ async function verifyEmail(parent, args) {
 
     return true;
   } catch (error) {
-    // Handle JWT errors
     if (
       error.name === "JsonWebTokenError" ||
       error.name === "TokenExpiredError"
@@ -63,24 +55,20 @@ async function verifyEmail(parent, args) {
       });
     }
 
-    // Re-throw GraphQL errors
     if (error instanceof GraphQLError) {
       throw error;
     }
 
-    // Handle database errors
     throw new GraphQLError("Email verification failed", {
       extensions: { code: ERROR_CODES.EMAIL_VERIFICATION_FAILED },
     });
   }
 }
 
-// Export wrapped function as default
 const wrappedVerifyEmail = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.EMAIL_VERIFICATION_FAILED,
   defaultErrorMessage: "Email verification failed",
 })(withValidationCurried(verifyEmailSchema)(verifyEmail));
 
 module.exports = wrappedVerifyEmail;
-// Export unwrapped function for testing
 module.exports.verifyEmailResolver = verifyEmail;

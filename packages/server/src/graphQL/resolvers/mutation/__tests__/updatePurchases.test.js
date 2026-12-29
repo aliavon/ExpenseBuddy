@@ -45,7 +45,7 @@ describe("updatePurchases mutation", () => {
     expect(result).toHaveLength(1);
     expect(result[0].quantity).toBe(5);
     expect(result[0].price).toBe(25.99);
-    expect(result[0].unit).toBe("kg"); // unchanged field
+    expect(result[0].unit).toBe("kg");
     expect(context.logger.info).toHaveBeenCalledWith(
       {
         count: 1,
@@ -93,8 +93,8 @@ describe("updatePurchases mutation", () => {
     );
 
     expect(updatedPurchase1.quantity).toBe(10);
-    expect(updatedPurchase1.price).toBe(10); // unchanged
-    expect(updatedPurchase2.quantity).toBe(2); // unchanged
+    expect(updatedPurchase1.price).toBe(10);
+    expect(updatedPurchase2.quantity).toBe(2);
     expect(updatedPurchase2.price).toBe(200);
     expect(updatedPurchase3.quantity).toBe(30);
     expect(updatedPurchase3.price).toBe(300);
@@ -167,16 +167,16 @@ describe("updatePurchases mutation", () => {
     const updates = [
       {
         id: purchase._id,
-        quantity: 10, // only update quantity
+        quantity: 10,
       },
     ];
 
     const result = await updatePurchases(null, { updates }, context);
 
-    expect(result[0].quantity).toBe(10); // updated
-    expect(result[0].unit).toBe("kg"); // unchanged
-    expect(result[0].price).toBe(50.0); // unchanged
-    expect(result[0].note).toBe("Original note"); // unchanged
+    expect(result[0].quantity).toBe(10);
+    expect(result[0].unit).toBe("kg");
+    expect(result[0].price).toBe(50.0);
+    expect(result[0].note).toBe("Original note");
   });
 
   it("should handle updates with decimal values", async () => {
@@ -277,14 +277,12 @@ describe("updatePurchases mutation", () => {
       {
         id: purchase._id,
         note: null,
-        // Skip undefined values as they cause MongoDB errors
       },
     ];
 
     const result = await updatePurchases(null, { updates }, context);
 
     expect(result[0].note).toBeNull();
-    // discount should remain unchanged since we didn't update it
     expect(result[0].discount).toBe(5.0);
   });
 
@@ -303,7 +301,6 @@ describe("updatePurchases mutation", () => {
     const result = await updatePurchases(null, { updates }, context);
 
     expect(result).toHaveLength(3);
-    // Results should be ordered by the database query, not input order
     const quantities = result.map((p) => p.quantity).sort();
     expect(quantities).toEqual([10, 20, 30]);
   });
@@ -362,7 +359,6 @@ describe("updatePurchases mutation", () => {
     const context = global.createMockContext();
     const purchase = await createPurchaseInDB({}, context);
 
-    // Mock Purchase.bulkWrite to throw an error
     const originalBulkWrite = Purchase.bulkWrite;
     Purchase.bulkWrite = jest
       .fn()
@@ -379,7 +375,6 @@ describe("updatePurchases mutation", () => {
       "Database connection failed"
     );
 
-    // Restore original method
     Purchase.bulkWrite = originalBulkWrite;
   });
 

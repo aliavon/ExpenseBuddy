@@ -7,10 +7,8 @@ module.exports = async (_, { ids }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
-  // Only delete income records from user's family
   const objectIds = ids.map((id) => new mongoose.Types.ObjectId(id));
   const deleteResult = await FamilyIncome.deleteMany({
     _id: { $in: objectIds },
@@ -27,7 +25,6 @@ module.exports = async (_, { ids }, context) => {
     "Successfully deleted family income records"
   );
 
-  // Log warning if some records were not found/deleted
   if (deleteResult.deletedCount !== ids.length) {
     logger.warn(
       {

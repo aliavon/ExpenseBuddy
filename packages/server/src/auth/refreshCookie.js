@@ -2,7 +2,6 @@ const jwt = require("jsonwebtoken");
 const { trustsProxy, getCookieSecure } = require("../config");
 
 const COOKIE_NAME = "refresh_token";
-// Only GraphQL requests carry it, so no other path of the site ever sees the token.
 const COOKIE_PATH = "/graphql";
 
 // Set-Cookie headers a resolver asked for, by request: the plugin below writes them onto the

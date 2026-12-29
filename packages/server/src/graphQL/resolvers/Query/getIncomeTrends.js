@@ -2,11 +2,10 @@ const { requireFamily } = require("../../../auth");
 const mongoose = require("mongoose");
 const { withErrorHandling } = require("../error-handling");
 
-// Helper function to generate all months in a date range
 const generateMonthRange = (startDate, endDate) => {
   const months = [];
   const current = new Date(startDate);
-  current.setDate(1); // Set to first day of month
+  current.setDate(1);
 
   const end = new Date(endDate);
   end.setDate(1);
@@ -32,11 +31,9 @@ const getIncomeTrends = async (_, { dateFrom, dateTo }, context) => {
 
   logger.info("getIncomeTrends called", { familyId, dateFrom, dateTo });
 
-  // Parse dates
   const startDate = new Date(dateFrom);
   const endDate = new Date(dateTo);
 
-  // Aggregate by month
   const results = await FamilyIncome.aggregate([
     {
       $match: {
@@ -58,7 +55,6 @@ const getIncomeTrends = async (_, { dateFrom, dateTo }, context) => {
     },
   ]);
 
-  // Create a map of results for quick lookup
   const resultsMap = new Map();
   results.forEach((item) => {
     resultsMap.set(item._id, {
@@ -67,7 +63,6 @@ const getIncomeTrends = async (_, { dateFrom, dateTo }, context) => {
     });
   });
 
-  // Generate all months in range and fill missing months with zeros
   const allMonths = generateMonthRange(startDate, endDate);
   const trends = allMonths.map((month) => {
     const data = resultsMap.get(month);

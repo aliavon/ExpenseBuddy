@@ -76,7 +76,6 @@ function loadAuthConfig(env = process.env) {
   });
 }
 
-// "24h" -> "24 hours", for text shown to users next to a token's real lifetime
 function describeLifetime(expiry) {
   const match = /^(\d+)\s*([smhd])$/.exec(String(expiry));
   if (!match) return String(expiry);

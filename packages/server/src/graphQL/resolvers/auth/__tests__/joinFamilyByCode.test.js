@@ -1,7 +1,6 @@
 const { joinFamilyByCodeResolver } = require("../joinFamilyByCode");
 const { Family, User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../database/schemas", () => ({
   Family: {
     findOne: jest.fn(),
@@ -23,7 +22,7 @@ describe("joinFamilyByCode resolver", () => {
       const mockUser = {
         _id: "user-id",
         email: "john@example.com",
-        familyId: null, // User not in family
+        familyId: null,
       };
 
       const mockFamily = {
@@ -71,8 +70,8 @@ describe("joinFamilyByCode resolver", () => {
     });
 
     it("should handle invite codes case insensitively", async () => {
-      const inviteCode = "abc123xyz"; // Lowercase input
-      const storedCode = "ABC123XYZ"; // Stored as uppercase
+      const inviteCode = "abc123xyz";
+      const storedCode = "ABC123XYZ";
 
       const mockUser = {
         _id: "user-id",
@@ -84,7 +83,7 @@ describe("joinFamilyByCode resolver", () => {
         isInviteCodeValid: () => true,
         _id: "family-id",
         name: "Smith Family",
-        ownerId: "owner-id", // Added missing ownerId
+        ownerId: "owner-id",
         inviteCode: storedCode,
         isActive: true,
       };
@@ -106,7 +105,7 @@ describe("joinFamilyByCode resolver", () => {
 
       expect(result).toEqual(mockFamily);
       expect(Family.findOne).toHaveBeenCalledWith({
-        inviteCode: inviteCode.toUpperCase(), // Should convert to uppercase
+        inviteCode: inviteCode.toUpperCase(),
         isActive: true,
       });
     });
@@ -117,7 +116,7 @@ describe("joinFamilyByCode resolver", () => {
       const inviteCode = "ABC123XYZ";
 
       const mockContext = {
-        auth: null, // Not authenticated
+        auth: null,
       };
 
       await expect(
@@ -133,7 +132,7 @@ describe("joinFamilyByCode resolver", () => {
 
       const mockContext = {
         auth: {
-          user: null, // Missing user
+          user: null,
         },
       };
 
@@ -150,7 +149,7 @@ describe("joinFamilyByCode resolver", () => {
       const mockUser = {
         _id: "user-id",
         email: "john@example.com",
-        familyId: "existing-family-id", // Already in family
+        familyId: "existing-family-id",
       };
 
       const mockContext = {
@@ -182,7 +181,7 @@ describe("joinFamilyByCode resolver", () => {
         },
       };
 
-      Family.findOne.mockResolvedValue(null); // No family found
+      Family.findOne.mockResolvedValue(null);
 
       await expect(
         joinFamilyByCodeResolver(null, { inviteCode }, mockContext)
@@ -210,7 +209,7 @@ describe("joinFamilyByCode resolver", () => {
         },
       };
 
-      Family.findOne.mockResolvedValue(null); // No active family found
+      Family.findOne.mockResolvedValue(null);
 
       await expect(
         joinFamilyByCodeResolver(null, { inviteCode }, mockContext)
@@ -221,7 +220,7 @@ describe("joinFamilyByCode resolver", () => {
       const inviteCode = "ABC123XYZ";
 
       const mockUser = {
-        _id: "owner-id", // User is the owner
+        _id: "owner-id",
         email: "owner@example.com",
         familyId: null,
       };
@@ -230,7 +229,7 @@ describe("joinFamilyByCode resolver", () => {
         isInviteCodeValid: () => true,
         _id: "family-id",
         name: "Smith Family",
-        ownerId: "owner-id", // Same as user
+        ownerId: "owner-id",
         inviteCode: inviteCode,
         isActive: true,
       };
@@ -340,13 +339,13 @@ describe("joinFamilyByCode resolver", () => {
       await joinFamilyByCodeResolver(null, { inviteCode }, mockContext);
 
       expect(Family.findOne).toHaveBeenCalledWith({
-        inviteCode: "ABC123XYZ", // Should be converted to uppercase
+        inviteCode: "ABC123XYZ",
         isActive: true,
       });
     });
 
     it("should handle whitespace in invite codes", async () => {
-      const inviteCode = " ABC123XYZ "; // With whitespace
+      const inviteCode = " ABC123XYZ ";
 
       const mockUser = {
         _id: "user-id",
@@ -375,7 +374,7 @@ describe("joinFamilyByCode resolver", () => {
       await joinFamilyByCodeResolver(null, { inviteCode }, mockContext);
 
       expect(Family.findOne).toHaveBeenCalledWith({
-        inviteCode: "ABC123XYZ", // Should be trimmed and uppercase
+        inviteCode: "ABC123XYZ",
         isActive: true,
       });
     });
@@ -402,7 +401,6 @@ describe("joinFamilyByCode resolver", () => {
       try {
         await joinFamilyByCodeResolver(null, { inviteCode }, mockContext);
       } catch (error) {
-        // Should not reveal whether family exists or not
         expect(error.message).toBe("Invalid invite code");
         expect(error.message).not.toContain("active");
         expect(error.message).not.toContain("exists");
@@ -410,7 +408,6 @@ describe("joinFamilyByCode resolver", () => {
     });
 
     it("should prevent timing attacks by consistent error messages", async () => {
-      // This test ensures consistent error handling time regardless of failure reason
       const inviteCode = "TEST123";
       const mockUser = {
         _id: "user-id",

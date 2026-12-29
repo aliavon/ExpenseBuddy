@@ -49,7 +49,6 @@ const withCompose = (errorHandleArg, validationArg, resolver) =>
     withValidationCurried(validationArg)
   )(resolver);
 
-// Purchase-related queries
 const purchasesResolvers = {
   getPurchases: withCompose(
     defaultHandlerArgs.getPurchases,
@@ -63,7 +62,6 @@ const purchasesResolvers = {
   ),
 };
 
-// Item-related queries
 const itemsResolvers = {
   getItems: withCompose(defaultHandlerArgs.getItems, getItemsSchema, getItems),
   getCategories: withErrorHandling(
@@ -73,21 +71,19 @@ const itemsResolvers = {
   getUnits: withErrorHandling(getUnits, defaultHandlerArgs.getUnits),
 };
 
-// FamilyIncome-related queries
 const familyIncomeResolvers = {
-  getFamilyIncomePeriodicityOptions: getFamilyIncomePeriodicityOptions, // No validation/error handling needed
+  getFamilyIncomePeriodicityOptions: getFamilyIncomePeriodicityOptions,
   getFamilyIncomeRecords: withCompose(
     defaultHandlerArgs.getFamilyIncomeRecords,
     getFamilyIncomeRecordsSchema,
     getFamilyIncomeRecords
   ),
-  getIncomeStatistics: getIncomeStatistics, // Already wrapped in resolver file
-  getIncomeByType: getIncomeByType, // Already wrapped in resolver file
-  getIncomeByContributor: getIncomeByContributor, // Already wrapped in resolver file
-  getIncomeTrends: getIncomeTrends, // Already wrapped in resolver file
+  getIncomeStatistics: getIncomeStatistics,
+  getIncomeByType: getIncomeByType,
+  getIncomeByContributor: getIncomeByContributor,
+  getIncomeTrends: getIncomeTrends,
 };
 
-// Currency-related queries
 const currencyResolvers = {
   getCurrencies: withErrorHandling(
     getCurrencies,
@@ -95,7 +91,6 @@ const currencyResolvers = {
   ),
 };
 
-// IncomeType-related queries
 const incomeTypeResolvers = {
   getIncomeTypes: withErrorHandling(
     getIncomeTypes,
@@ -103,12 +98,10 @@ const incomeTypeResolvers = {
   ),
 };
 
-// User-related queries
 const userResolvers = {
   getUsers: withCompose(defaultHandlerArgs.getUsers, getUsersSchema, getUsers),
 };
 
-// Family-related queries
 const familyResolvers = {
   searchFamilies: withErrorHandling(searchFamilies, {
     defaultErrorCode: "SEARCH_FAMILIES_FAILED",
@@ -153,7 +146,6 @@ const shoppingListResolvers = {
   ),
 };
 
-// Export all grouped Query resolvers
 module.exports = {
   ...purchasesResolvers,
   ...itemsResolvers,

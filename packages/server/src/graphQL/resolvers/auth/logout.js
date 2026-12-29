@@ -76,12 +76,10 @@ async function revokeRefreshToken(refreshToken, user) {
   await blacklistToken(refreshToken, "user_logout");
 }
 
-// Export wrapped function as default
 const wrappedLogout = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.LOGOUT_FAILED,
   defaultErrorMessage: "User logout failed",
 })(logout);
 
 module.exports = wrappedLogout;
-// Export unwrapped function for testing
 module.exports.logoutResolver = logout;

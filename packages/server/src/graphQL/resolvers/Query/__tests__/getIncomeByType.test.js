@@ -14,7 +14,6 @@ describe("getIncomeByType resolver", () => {
     context = global.createMockContext();
     familyId = new mongoose.Types.ObjectId(context.auth.user.familyId);
 
-    // Create test income types
     type1 = await IncomeType.create({
       name: "Salary",
       familyId,
@@ -73,7 +72,6 @@ describe("getIncomeByType resolver", () => {
 
     expect(result).toHaveLength(2);
 
-    // Sorted by amount descending
     expect(result[0].type.name).toBe("Salary");
     expect(result[0].amount).toBe(8000);
     expect(result[0].count).toBe(2);
@@ -131,7 +129,7 @@ describe("getIncomeByType resolver", () => {
 
     expect(result).toHaveLength(2);
     expect(result[0].amount).toBe(0);
-    expect(result[0].percentage).toBe(0); // Should be 0 when total is 0
+    expect(result[0].percentage).toBe(0);
     expect(result[1].amount).toBe(0);
     expect(result[1].percentage).toBe(0);
   });
@@ -182,7 +180,7 @@ describe("getIncomeByType resolver", () => {
         currencyId: global.createMockId(),
         typeId: type1._id,
         amount: 1000,
-        date: new Date("2023-12-15"), // Before range
+        date: new Date("2023-12-15"),
         periodicity: "MONTHLY",
       },
       {
@@ -191,7 +189,7 @@ describe("getIncomeByType resolver", () => {
         currencyId: global.createMockId(),
         typeId: type2._id,
         amount: 2000,
-        date: new Date("2024-01-15"), // In range
+        date: new Date("2024-01-15"),
         periodicity: "MONTHLY",
       },
       {
@@ -200,7 +198,7 @@ describe("getIncomeByType resolver", () => {
         currencyId: global.createMockId(),
         typeId: type3._id,
         amount: 3000,
-        date: new Date("2024-02-15"), // After range
+        date: new Date("2024-02-15"),
         periodicity: "MONTHLY",
       },
     ]);
@@ -440,7 +438,6 @@ describe("getIncomeByType resolver", () => {
       context
     );
 
-    // Should only return the valid type
     expect(result).toHaveLength(1);
     expect(result[0].type.name).toBe("Salary");
     expect(context.logger.warn).toHaveBeenCalledWith(

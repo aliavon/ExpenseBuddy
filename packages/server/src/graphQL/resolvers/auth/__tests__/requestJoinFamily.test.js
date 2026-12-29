@@ -10,7 +10,6 @@ const {
 const { sendFamilyJoinRequestEmail } = require("../../../../auth/emailService");
 const ERROR_CODES = require("../../../../constants/errorCodes");
 
-// Mock dependencies
 jest.mock("../../../../database/schemas");
 jest.mock("../../../../auth/emailService");
 
@@ -33,7 +32,7 @@ describe("requestJoinFamily resolver", () => {
       firstName: "John",
       lastName: "Doe",
       email: "john@example.com",
-      familyId: null, // Not in a family
+      familyId: null,
     };
 
     mockOwner = {
@@ -57,24 +56,20 @@ describe("requestJoinFamily resolver", () => {
       },
     };
 
-    // Mock Family.findById
     Family.findById = jest.fn().mockReturnValue({
       populate: jest.fn().mockReturnValue({
         lean: jest.fn().mockResolvedValue(mockFamily),
       }),
     });
 
-    // Mock User.findById
     User.findById = jest.fn().mockReturnValue({
       select: jest.fn().mockReturnValue({
         lean: jest.fn().mockResolvedValue(mockUser),
       }),
     });
 
-    // Mock FamilyJoinRequest.findOne
     FamilyJoinRequest.findOne = jest.fn().mockResolvedValue(null);
 
-    // Mock FamilyJoinRequest.create
     FamilyJoinRequest.create = jest.fn().mockResolvedValue({
       _id: "request123",
       userId: "user123",
@@ -82,7 +77,6 @@ describe("requestJoinFamily resolver", () => {
       status: "PENDING",
     });
 
-    // Mock email service
     sendFamilyJoinRequestEmail.mockResolvedValue(true);
   });
 

@@ -4,7 +4,7 @@ const { Item } = require("../../../../database/schemas");
 describe("addItems mutation", () => {
   beforeEach(async () => {
     await Item.deleteMany({}, { skipTenantScope: true });
-    itemCounter = 0; // Reset counter for each test
+    itemCounter = 0;
   });
 
   let itemCounter = 0;
@@ -97,7 +97,7 @@ describe("addItems mutation", () => {
     const result = await addItems(null, { items }, context);
 
     expect(result[0].name).toBe("No Category Item");
-    expect(result[0].category).toBe(""); // default value
+    expect(result[0].category).toBe("");
   });
 
   it("should handle special characters in item data", async () => {
@@ -152,7 +152,7 @@ describe("addItems mutation", () => {
       items.push(
         createItemData({
           name: `Item ${i}`,
-          category: `Category ${i % 5}`, // 5 different categories
+          category: `Category ${i % 5}`,
         })
       );
     }
@@ -181,7 +181,6 @@ describe("addItems mutation", () => {
 
     await addItems(null, { items }, context);
 
-    // Verify items were persisted
     const persistedItems = await Item.find({}).setOptions({
       skipTenantScope: true,
     });
@@ -198,7 +197,6 @@ describe("addItems mutation", () => {
     const context = global.createMockContext();
     const items = [createItemData({ name: "Test Item" })];
 
-    // Mock Item.insertMany to throw an error
     const originalInsertMany = Item.insertMany;
     Item.insertMany = jest
       .fn()
@@ -208,7 +206,6 @@ describe("addItems mutation", () => {
       "Database connection failed"
     );
 
-    // Restore original method
     Item.insertMany = originalInsertMany;
   });
 
@@ -241,9 +238,8 @@ describe("addItems mutation", () => {
 
   it("should handle duplicate item names in different families", async () => {
     const context1 = global.createMockContext();
-    const context2 = global.createMockContext(); // Different family
+    const context2 = global.createMockContext();
 
-    // Create item with same name in family 1
     const result1 = await addItems(
       null,
       {
@@ -252,7 +248,6 @@ describe("addItems mutation", () => {
       context1
     );
 
-    // Should be able to create item with same name in family 2
     const result2 = await addItems(
       null,
       {
@@ -273,14 +268,12 @@ describe("addItems mutation", () => {
   it("should handle duplicate item names in same family", async () => {
     const context = global.createMockContext();
 
-    // First item
     await addItems(
       null,
       { items: [{ name: "Same Name", category: "Category 1" }] },
       context
     );
 
-    // Try to create another item with same name in same family - should fail
     await expect(
       addItems(
         null,
@@ -311,7 +304,7 @@ describe("addItems mutation", () => {
     const result = await addItems(null, { items }, context);
 
     expect(result[0]._id).toBeDefined();
-    expect(result[0]._id.toString()).toMatch(/^[0-9a-fA-F]{24}$/); // MongoDB ObjectId format
+    expect(result[0]._id.toString()).toMatch(/^[0-9a-fA-F]{24}$/);
   });
 
   it("should handle mixed valid data", async () => {
@@ -327,7 +320,7 @@ describe("addItems mutation", () => {
 
     expect(result).toHaveLength(4);
     expect(result[0].category).toBe("Food");
-    expect(result[1].category).toBe(""); // default
+    expect(result[1].category).toBe("");
     expect(result[2].category).toBe("");
     expect(result[3].category).toBeNull();
   });

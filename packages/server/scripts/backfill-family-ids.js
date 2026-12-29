@@ -32,8 +32,8 @@ const NO_FAMILY = { familyId: null }; // matches a missing field as well
 async function backfillFamilyIds({ apply = false, log = console.log } = {}) {
   const linked = {};
   const unlinkable = {};
-  const planned = new Map(); // "Model:id" -> familyId, so a dry run sees its own decisions
-  const writes = new Map(); // Model -> bulk operations
+  const planned = new Map();
+  const writes = new Map();
 
   const key = (name, id) => `${name}:${id}`;
   const note = (name, id, reason) => {
@@ -107,7 +107,6 @@ async function backfillFamilyIds({ apply = false, log = console.log } = {}) {
     userFamily.get(String(row[field])) ||
     (row[field] ? `!${field} user has no family` : `!no ${field}`);
 
-  // clear a reason that a later pass resolved
   const forget = (Model) => {
     const done = new Set(
       [...planned.keys()]

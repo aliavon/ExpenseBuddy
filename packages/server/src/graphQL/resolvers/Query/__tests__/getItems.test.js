@@ -7,7 +7,6 @@ describe("getItems resolver", () => {
     jest.clearAllMocks();
   });
 
-  // Helper to create items with proper family context
   const createItemWithFamily = (familyId, itemData) => ({
     familyId,
     ...itemData,
@@ -172,7 +171,7 @@ describe("getItems resolver", () => {
 
     const result = await getItems(null, { names: [] }, context);
 
-    expect(result).toHaveLength(2); // Should return all items
+    expect(result).toHaveLength(2);
   });
 
   it("should handle null names array", async () => {
@@ -191,7 +190,7 @@ describe("getItems resolver", () => {
 
     const result = await getItems(null, { names: null }, context);
 
-    expect(result).toHaveLength(2); // Should return all items
+    expect(result).toHaveLength(2);
   });
 
   it("should handle empty category string", async () => {
@@ -210,7 +209,7 @@ describe("getItems resolver", () => {
 
     const result = await getItems(null, { category: "" }, context);
 
-    expect(result).toHaveLength(2); // Should return all items
+    expect(result).toHaveLength(2);
   });
 
   it("should handle whitespace-only category string", async () => {
@@ -229,7 +228,7 @@ describe("getItems resolver", () => {
 
     const result = await getItems(null, { category: "   " }, context);
 
-    expect(result).toHaveLength(2); // Should return all items
+    expect(result).toHaveLength(2);
   });
 
   it("should handle case-sensitive category matching", async () => {
@@ -242,7 +241,7 @@ describe("getItems resolver", () => {
       }),
       createItemWithFamily(context.auth.user.familyId, {
         name: "Apple11",
-        category: "fruits", // lowercase
+        category: "fruits",
       }),
     ]);
 
@@ -261,7 +260,7 @@ describe("getItems resolver", () => {
         category: "Fruits",
       }),
       createItemWithFamily(context.auth.user.familyId, {
-        name: "apple12", // lowercase
+        name: "apple12",
         category: "Fruits",
       }),
     ]);
@@ -286,7 +285,7 @@ describe("getItems resolver", () => {
 
     const result = await getItems(null, { category: "Category1" }, context);
 
-    expect(result).toHaveLength(10); // Items 1, 11, 21, ..., 91
+    expect(result).toHaveLength(10);
   });
 
   it("should handle special characters in names and categories", async () => {
@@ -370,7 +369,6 @@ describe("getItems resolver", () => {
     const context = global.createMockContext();
     const otherFamilyId = global.createMockId();
 
-    // Create items for different families
     await Item.create([
       createItemWithFamily(context.auth.user.familyId, {
         name: "My Family Item",

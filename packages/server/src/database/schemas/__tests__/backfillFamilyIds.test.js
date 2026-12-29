@@ -36,7 +36,7 @@ describe("backfillFamilyIds", () => {
   let famB;
   let userA;
   let userB;
-  let loner; // a user without a family
+  let loner;
   let ids;
 
   beforeEach(async () => {

@@ -6,7 +6,6 @@ describe("getUsers resolver", () => {
     await User.deleteMany({});
   });
 
-  // Helper to create users with proper family and auth fields
   const createUserWithFamily = (familyId, userData) => ({
     email: `${userData.firstName.toLowerCase()}${userData.lastName.toLowerCase()}@test.com`,
     password: "hashedpassword123",
@@ -168,7 +167,7 @@ describe("getUsers resolver", () => {
     const args = { search: "" };
     const result = await getUsers(null, args, context);
 
-    expect(result).toHaveLength(2); // Should return all users
+    expect(result).toHaveLength(2);
 
     expect(context.logger.info).toHaveBeenCalledWith(
       {
@@ -185,7 +184,6 @@ describe("getUsers resolver", () => {
     const otherFamilyId = global.createMockId();
 
     await User.create([
-      // Users in auth user's family
       createUserWithFamily(context.auth.user.familyId, {
         firstName: "John",
         lastName: "Doe",
@@ -194,7 +192,6 @@ describe("getUsers resolver", () => {
         firstName: "Jane",
         lastName: "Smith",
       }),
-      // Users in different family (should be filtered out)
       createUserWithFamily(otherFamilyId, {
         firstName: "Bob",
         lastName: "Wilson",
@@ -228,12 +225,10 @@ describe("getUsers resolver", () => {
     const context = global.createMockContext();
 
     await User.create([
-      // Active users
       createUserWithFamily(context.auth.user.familyId, {
         firstName: "John",
         lastName: "Doe",
       }),
-      // Inactive user (should be filtered out)
       createUserWithFamily(context.auth.user.familyId, {
         firstName: "Jane",
         lastName: "Smith",

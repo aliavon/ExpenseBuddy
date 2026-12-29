@@ -9,12 +9,10 @@ module.exports = async (_, { ids }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
   const objectIds = ids.map((id) => new mongoose.Types.ObjectId(id));
 
-  // Check if any of these income types are in use within the user's family
   const count = await FamilyIncome.countDocuments({
     typeId: { $in: objectIds },
     familyId: new mongoose.Types.ObjectId(auth.user.familyId),
@@ -29,7 +27,6 @@ module.exports = async (_, { ids }, context) => {
     );
   }
 
-  // Only delete income types from user's family
   const deleteResult = await IncomeType.deleteMany({
     _id: { $in: objectIds },
     familyId: new mongoose.Types.ObjectId(auth.user.familyId),
@@ -45,7 +42,6 @@ module.exports = async (_, { ids }, context) => {
     "Successfully deleted family income types"
   );
 
-  // Log warning if some records were not found/deleted
   if (deleteResult.deletedCount !== ids.length) {
     logger.warn(
       {

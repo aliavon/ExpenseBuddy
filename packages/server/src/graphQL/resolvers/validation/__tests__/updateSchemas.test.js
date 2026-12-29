@@ -126,7 +126,7 @@ describe("Update Schemas Validation", () => {
 
     it("should fail with invalid purchase in array", () => {
       const invalidInput = {
-        updates: [{ quantity: 2 }], // missing required id
+        updates: [{ quantity: 2 }],
       };
 
       const { error } = updatePurchasesSchema.validate(invalidInput);

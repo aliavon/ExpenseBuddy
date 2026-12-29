@@ -26,8 +26,8 @@ describe("createUser mutation", () => {
 
     expect(result.firstName).toBe("John");
     expect(result.lastName).toBe("Doe");
-    expect(result.middleName).toBe(""); // default value
-    expect(result.isVerified).toBe(false); // default value
+    expect(result.middleName).toBe("");
+    expect(result.isVerified).toBe(false);
     expect(result).toHaveProperty("_id");
     expect(result).toHaveProperty("createdAt");
     expect(result).toHaveProperty("updatedAt");
@@ -174,7 +174,6 @@ describe("createUser mutation", () => {
   it("should handle database errors gracefully", async () => {
     const context = global.createMockContext();
 
-    // Mock User.create to throw an error
     const originalCreate = User.create;
     User.create = jest
       .fn()
@@ -184,19 +183,16 @@ describe("createUser mutation", () => {
       createUser(null, { user: createUserData() }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     User.create = originalCreate;
   });
 
   it("should handle validation errors for missing required fields", async () => {
     const context = global.createMockContext();
 
-    // Test missing firstName
     await expect(
       createUser(null, { user: { lastName: "Doe" } }, context)
     ).rejects.toThrow();
 
-    // Test missing lastName
     await expect(
       createUser(null, { user: { firstName: "John" } }, context)
     ).rejects.toThrow();
@@ -208,7 +204,6 @@ describe("createUser mutation", () => {
 
     const result = await createUser(null, { user: userData }, context);
 
-    // Verify user was actually saved to database
     const savedUser = await User.findById(result._id);
     expect(savedUser).not.toBeNull();
     expect(savedUser.firstName).toBe("John");
@@ -223,14 +218,12 @@ describe("createUser mutation", () => {
 
     const result = await createUser(null, { user: userData }, context);
 
-    // Mongoose preserves null values when explicitly set
     expect(result.middleName).toBeNull();
   });
 
   it("should handle boolean isVerified correctly", async () => {
     const context = global.createMockContext();
 
-    // Test explicit false
     const unverifiedUser = await createUser(
       null,
       { user: createUserData({ isVerified: false }) },
@@ -238,7 +231,6 @@ describe("createUser mutation", () => {
     );
     expect(unverifiedUser.isVerified).toBe(false);
 
-    // Test explicit true
     const verifiedUser = await createUser(
       null,
       { user: createUserData({ isVerified: true }) },

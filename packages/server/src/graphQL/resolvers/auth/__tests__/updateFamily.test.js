@@ -1,7 +1,6 @@
 const { updateFamilyResolver } = require("../updateFamily");
 const { Family, Currency } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../database/schemas", () => ({
   Family: {
     findById: jest.fn(),
@@ -39,7 +38,7 @@ describe("updateFamily resolver", () => {
         description: "Old description",
         currency: "currency-id",
         timezone: "UTC",
-        ownerId: "owner-id", // User is owner
+        ownerId: "owner-id",
         isActive: true,
       };
 
@@ -133,7 +132,7 @@ describe("updateFamily resolver", () => {
     it("should update only provided fields", async () => {
       const input = {
         familyId: "family-id",
-        name: "New Name Only", // Only updating name
+        name: "New Name Only",
       };
 
       const mockUser = {
@@ -173,7 +172,6 @@ describe("updateFamily resolver", () => {
         input.familyId,
         {
           name: input.name,
-          // Should not include other fields that weren't provided
         },
         { new: true }
       );
@@ -188,7 +186,7 @@ describe("updateFamily resolver", () => {
       };
 
       const mockContext = {
-        auth: null, // Not authenticated
+        auth: null,
       };
 
       await expect(
@@ -206,7 +204,7 @@ describe("updateFamily resolver", () => {
 
       const mockContext = {
         auth: {
-          user: null, // Missing user
+          user: null,
         },
       };
 
@@ -235,7 +233,7 @@ describe("updateFamily resolver", () => {
         },
       };
 
-      Family.findById.mockResolvedValue(null); // Family not found
+      Family.findById.mockResolvedValue(null);
 
       await expect(
         updateFamilyResolver(null, { input }, mockContext)
@@ -262,7 +260,7 @@ describe("updateFamily resolver", () => {
         _id: "family-id",
         name: "Family Name",
         ownerId: "owner-id",
-        isActive: false, // Inactive family
+        isActive: false,
       };
 
       const mockContext = {
@@ -318,7 +316,7 @@ describe("updateFamily resolver", () => {
       const mockFamily = {
         _id: "family-id",
         name: "Family Name",
-        ownerId: "different-owner-id", // User is not owner
+        ownerId: "different-owner-id",
         isActive: true,
       };
 
@@ -346,7 +344,7 @@ describe("updateFamily resolver", () => {
       const mockUser = {
         _id: "outsider-id",
         email: "outsider@example.com",
-        familyId: "different-family-id", // Member of different family
+        familyId: "different-family-id",
       };
 
       const mockFamily = {
@@ -399,7 +397,7 @@ describe("updateFamily resolver", () => {
       };
 
       Family.findById.mockResolvedValue(mockFamily);
-      Currency.findById.mockResolvedValue(null); // Currency not found
+      Currency.findById.mockResolvedValue(null);
 
       await expect(
         updateFamilyResolver(null, { input }, mockContext)
@@ -434,7 +432,7 @@ describe("updateFamily resolver", () => {
         _id: "inactive-currency",
         code: "GBP",
         name: "British Pound",
-        isActive: false, // Inactive currency
+        isActive: false,
       };
 
       const mockContext = {

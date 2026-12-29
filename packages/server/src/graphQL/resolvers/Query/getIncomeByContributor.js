@@ -13,17 +13,15 @@ const getIncomeByContributor = async (_, { dateFrom, dateTo }, context) => {
 
   logger.info("getIncomeByContributor called", { familyId, dateFrom, dateTo });
 
-  // Parse dates
   const startDate = new Date(dateFrom);
   const endDate = new Date(dateTo);
 
-  // Aggregate by contributor
   const results = await FamilyIncome.aggregate([
     {
       $match: {
         familyId,
         date: { $gte: startDate, $lte: endDate },
-        contributorId: { $ne: null }, // Exclude records without contributorId
+        contributorId: { $ne: null },
       },
     },
     {
@@ -38,13 +36,11 @@ const getIncomeByContributor = async (_, { dateFrom, dateTo }, context) => {
     },
   ]);
 
-  // Calculate total for percentages
   const total = results.reduce((sum, item) => sum + item.amount, 0);
 
-  // Populate contributors and add percentages
   const incomeByContributor = await Promise.all(
     results
-      .filter((item) => item._id) // Filter out any null _id
+      .filter((item) => item._id)
       .map(async (item) => {
         const contributor = await User.findById(item._id).lean();
         if (!contributor) {
@@ -60,7 +56,6 @@ const getIncomeByContributor = async (_, { dateFrom, dateTo }, context) => {
       })
   );
 
-  // Filter out null results
   const filteredResults = incomeByContributor.filter((item) => item !== null);
 
   logger.info("getIncomeByContributor result", {

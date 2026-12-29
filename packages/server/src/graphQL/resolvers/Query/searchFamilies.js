@@ -3,13 +3,9 @@ const { Family, User } = require("../../../database/schemas");
 const ERROR_CODES = require("../../../constants/errorCodes");
 const { toLiteralPattern } = require("../../../utils/searchTerm");
 
-/**
- * Search families by name for users looking to join
- */
 async function searchFamilies(parent, args, context) {
   const { auth } = context;
 
-  // Check if user is authenticated
   if (!auth || !auth.isAuthenticated || !auth.user) {
     throw new GraphQLError("Authentication required", {
       extensions: { code: ERROR_CODES.UNAUTHENTICATED },
@@ -18,18 +14,15 @@ async function searchFamilies(parent, args, context) {
   const pattern = toLiteralPattern(args.searchTerm);
 
   try {
-    // Search for active families by name (case insensitive)
     const families = await Family.find({
       name: { $regex: pattern, $options: "i" },
       isActive: true,
     })
       .populate("ownerId", "firstName lastName")
-      .limit(10); // Limit results to prevent large response
+      .limit(10);
 
-    // Transform to search result format
     const searchResults = await Promise.all(
       families.map(async (family) => {
-        // Get member count
         const memberCount = await User.countDocuments({
           familyId: family._id,
           isActive: true,
@@ -40,7 +33,7 @@ async function searchFamilies(parent, args, context) {
           name: family.name,
           description: family.description,
           memberCount,
-          owner: family.ownerId, // Already populated
+          owner: family.ownerId,
         };
       })
     );

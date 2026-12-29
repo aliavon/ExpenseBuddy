@@ -32,7 +32,7 @@ describe("User Resolver", () => {
     it("should return null when id is null and _id is not available", () => {
       const user = { id: null };
       const result = UserResolver.id(user);
-      expect(result).toBeUndefined(); // id: null || undefined = undefined
+      expect(result).toBeUndefined();
     });
 
     it("should return null when _id is null and id is not available", () => {

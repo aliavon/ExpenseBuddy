@@ -1,14 +1,4 @@
-/**
- * FamilyJoinRequest field resolvers
- * Handle transformation of populated fields to match GraphQL schema
- */
-
 const FamilyJoinRequestResolver = {
-  /**
-   * Transform _id to id for GraphQL
-   * GraphQL schema expects: id: ID!
-   * MongoDB uses _id field
-   */
   id: (familyJoinRequest) => {
     return familyJoinRequest._id || familyJoinRequest.id;
   },
@@ -19,7 +9,6 @@ const FamilyJoinRequestResolver = {
    * Mongoose populate returns full User object
    */
   user: (familyJoinRequest) => {
-    // If userId is populated, return the populated User object
     if (
       familyJoinRequest.userId &&
       typeof familyJoinRequest.userId === "object" &&
@@ -27,7 +16,6 @@ const FamilyJoinRequestResolver = {
     ) {
       return familyJoinRequest.userId;
     }
-    // If it's just an ID, return null (will be handled by GraphQL resolver)
     return null;
   },
 
@@ -37,7 +25,6 @@ const FamilyJoinRequestResolver = {
    * Mongoose populate returns full Family object
    */
   family: (familyJoinRequest) => {
-    // If familyId is populated, return the populated Family object
     if (
       familyJoinRequest.familyId &&
       typeof familyJoinRequest.familyId === "object" &&
@@ -45,7 +32,6 @@ const FamilyJoinRequestResolver = {
     ) {
       return familyJoinRequest.familyId;
     }
-    // If it's just an ID, return null (will be handled by GraphQL resolver)
     return null;
   },
 
@@ -55,7 +41,6 @@ const FamilyJoinRequestResolver = {
    * Mongoose populate returns full User object
    */
   owner: (familyJoinRequest) => {
-    // If ownerId is populated, return the populated User object
     if (
       familyJoinRequest.ownerId &&
       typeof familyJoinRequest.ownerId === "object" &&
@@ -63,14 +48,9 @@ const FamilyJoinRequestResolver = {
     ) {
       return familyJoinRequest.ownerId;
     }
-    // If it's just an ID, return null (will be handled by GraphQL resolver)
     return null;
   },
 
-  /**
-   * Transform requestedAt Date to ISO string
-   * GraphQL schema expects: requestedAt: String!
-   */
   requestedAt: (familyJoinRequest) => {
     if (familyJoinRequest.requestedAt instanceof Date) {
       return familyJoinRequest.requestedAt.toISOString();
@@ -78,10 +58,6 @@ const FamilyJoinRequestResolver = {
     return familyJoinRequest.requestedAt;
   },
 
-  /**
-   * Transform respondedAt Date to ISO string
-   * GraphQL schema expects: respondedAt: String
-   */
   respondedAt: (familyJoinRequest) => {
     if (familyJoinRequest.respondedAt instanceof Date) {
       return familyJoinRequest.respondedAt.toISOString();

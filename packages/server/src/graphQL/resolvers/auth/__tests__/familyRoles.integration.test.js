@@ -33,7 +33,6 @@ const mkUser = (name) =>
     isActive: true,
   });
 
-// The context the server builds for a request carrying this user's token
 const ctxOf = async (user) => {
   const token = generateAccessToken({ userId: String(user._id) });
   const request = {

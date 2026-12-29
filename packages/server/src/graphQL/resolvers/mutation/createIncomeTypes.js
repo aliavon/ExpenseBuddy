@@ -6,10 +6,8 @@ module.exports = async (_, { incomeTypes }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
-  // Enrich income types with family context
   const enrichedIncomeTypes = incomeTypes.map((incomeType) => ({
     ...incomeType,
     familyId: auth.user.familyId,

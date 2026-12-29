@@ -197,7 +197,7 @@ describe("createIncomeTypesSchema validation", () => {
     });
 
     expect(error).toBeDefined();
-    expect(error.details).toHaveLength(3); // Empty name, wrong description type, missing name
+    expect(error.details).toHaveLength(3);
 
     const messages = error.details.map((detail) => detail.message);
     expect(messages).toContain('"name" cannot be empty');

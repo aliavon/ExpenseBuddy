@@ -11,7 +11,6 @@ const DomainError = require("../../../utils/DomainError");
  * @returns {Function} - A new resolver wrapped with error handling.
  */
 const withErrorHandling = (resolver, options = {}) => {
-  // Callers pass either key set; the default* keys win when both are present.
   const defaultErrorCode = options.defaultErrorCode ?? options.errorCode;
   const defaultErrorMessage =
     options.defaultErrorMessage ?? options.errorMessage;
@@ -30,7 +29,6 @@ const withErrorHandling = (resolver, options = {}) => {
         });
       }
 
-      // Determine error code and message using optional chaining.
       const errorCode =
         error?.extensions?.code ||
         defaultErrorCode ||
@@ -38,18 +36,15 @@ const withErrorHandling = (resolver, options = {}) => {
       const errorMessage =
         error?.message || defaultErrorMessage || "An error occurred";
 
-      // Log error details if a logger is available in the context.
       context?.logger?.error(
         { err: error, code: errorCode, message: errorMessage },
         `Error in resolver "${info.parentType}" for field "${info.fieldName}"`
       );
 
-      // If the error already has an error code, rethrow it as is.
       if (error?.extensions?.code) {
         throw error;
       }
 
-      // Otherwise, wrap the error in a new GraphQLError with the default options.
       throw new GraphQLError(defaultErrorMessage || "An error occurred", {
         extensions: {
           code: defaultErrorCode || ERROR_CODES.INTERNAL_SERVER_ERROR,

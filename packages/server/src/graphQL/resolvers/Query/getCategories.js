@@ -7,11 +7,9 @@ module.exports = async (_, __, context) => {
     logger,
   } = context;
 
-  // Require authentication and get familyId
   const auth = requireFamily(context);
   const familyId = new mongoose.Types.ObjectId(auth.user.familyId);
 
-  // Get categories only from user's family
   const categories = await Item.distinct("category", { familyId });
   const filteredCategories = categories.filter(
     (category) => category && category.trim() !== ""

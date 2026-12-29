@@ -2,7 +2,6 @@ const { createFamilyResolver } = require("../createFamily");
 const { generateInviteCode } = require("../../../../utils/inviteCodeGenerator");
 const { Family, Currency, User } = require("../../../../database/schemas");
 
-// Mock external dependencies
 jest.mock("../../../../utils/inviteCodeGenerator", () => ({
   generateInviteCode: jest.fn(),
   inviteCodeExpiry: jest.fn(() => new Date("2030-01-01T00:00:00Z")),
@@ -89,7 +88,7 @@ describe("createFamily resolver", () => {
       const mockUser = {
         _id: "user-id",
         email: "john@example.com",
-        familyId: null, // User not in family yet
+        familyId: null,
       };
 
       const mockCurrency = {
@@ -122,7 +121,6 @@ describe("createFamily resolver", () => {
         },
       };
 
-      // Setup mocks
       Currency.findById.mockResolvedValue(mockCurrency);
       generateInviteCode.mockReturnValue(mockInviteCode);
       Family.create.mockResolvedValue(mockCreatedFamily);
@@ -179,7 +177,7 @@ describe("createFamily resolver", () => {
       generateInviteCode.mockReturnValue("ABC123");
       Family.create.mockResolvedValue({
         _id: "family-id",
-        timezone: "UTC", // Default timezone
+        timezone: "UTC",
       });
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
 
@@ -187,7 +185,7 @@ describe("createFamily resolver", () => {
 
       expect(Family.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          timezone: "UTC", // Should default to UTC
+          timezone: "UTC",
         })
       );
     });
@@ -229,7 +227,7 @@ describe("createFamily resolver", () => {
 
       expect(Family.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          description: undefined, // Should be undefined if not provided
+          description: undefined,
         })
       );
     });
@@ -243,7 +241,7 @@ describe("createFamily resolver", () => {
       };
 
       const mockContext = {
-        auth: null, // Not authenticated
+        auth: null,
       };
 
       await expect(
@@ -262,7 +260,7 @@ describe("createFamily resolver", () => {
 
       const mockContext = {
         auth: {
-          user: null, // Missing user
+          user: null,
         },
       };
 
@@ -282,7 +280,7 @@ describe("createFamily resolver", () => {
       const mockUser = {
         _id: "user-id",
         email: "john@example.com",
-        familyId: "existing-family-id", // Already in family
+        familyId: "existing-family-id",
       };
 
       const mockContext = {
@@ -317,7 +315,7 @@ describe("createFamily resolver", () => {
         },
       };
 
-      Currency.findById.mockResolvedValue(null); // Currency not found
+      Currency.findById.mockResolvedValue(null);
 
       await expect(
         createFamilyResolver(null, { input }, mockContext)
@@ -343,7 +341,7 @@ describe("createFamily resolver", () => {
         _id: "inactive-currency",
         code: "EUR",
         name: "Euro",
-        isActive: false, // Inactive currency
+        isActive: false,
       };
 
       const mockContext = {

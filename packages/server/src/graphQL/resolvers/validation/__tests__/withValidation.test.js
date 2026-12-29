@@ -83,7 +83,7 @@ describe("withValidation", () => {
     try {
       await wrappedResolver(null, args, mockContext, mockInfo);
     } catch (error) {
-      // Expected to throw
+      // the resolver rejects; only the logging is asserted below
     }
 
     expect(mockContext.logger.error).toHaveBeenCalledWith(
@@ -213,7 +213,7 @@ describe("withValidation", () => {
     });
 
     const wrappedResolver = withValidation(schema, mockResolver);
-    const args = {}; // All required fields missing
+    const args = {};
 
     try {
       await wrappedResolver(null, args, mockContext, mockInfo);

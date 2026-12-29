@@ -68,7 +68,7 @@ function normalizeUsername(username) {
 function displayNameFor(user) {
   const firstName =
     typeof user.firstName === "string" ? user.firstName.trim() : "";
-  return firstName || "пользователю";
+  return firstName || "your account";
 }
 
 function generateToken() {

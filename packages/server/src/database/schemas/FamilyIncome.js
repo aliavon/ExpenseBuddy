@@ -7,7 +7,6 @@ const modelNames = require("../modelNames");
 const tenantScoped = require("../plugins/tenantScoped");
 
 const familyIncomeSchema = new mongoose.Schema({
-  // Family context for multi-family support
   familyId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.Family,
@@ -50,7 +49,6 @@ const familyIncomeSchema = new mongoose.Schema({
   },
 });
 
-// Compound indexes for better query performance
 familyIncomeSchema.index({ familyId: 1, date: -1 });
 familyIncomeSchema.index({ familyId: 1, contributorId: 1 });
 

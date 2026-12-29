@@ -4,7 +4,6 @@ const {
   sendFamilyJoinResponseEmail,
 } = require("../../../../auth/emailService");
 
-// Mock dependencies
 jest.mock("../../../../database/schemas");
 jest.mock("../../../../auth/emailService");
 // the transaction body runs against the mocked models
@@ -64,8 +63,6 @@ describe("respondToJoinRequest", () => {
       },
     };
 
-    // Working mocks: findById reads the request; the claimed document is populated after the
-    // update
     finalRequest = { ...mockJoinRequest, status: "APPROVED" };
     FamilyJoinRequest.findById = jest.fn().mockReturnValue({
       populate: jest.fn().mockReturnValue({

@@ -63,7 +63,6 @@ async function increment(client, key, windowSeconds) {
   return count;
 }
 
-// Counts this request and rejects it once a counter is over its limit.
 async function consume(scope, who) {
   const all = getRateLimits();
   await withClient(async (client) => {
@@ -76,7 +75,6 @@ async function consume(scope, who) {
   });
 }
 
-// Rejects when a counter has already reached its limit, without counting this request.
 async function assertNotLimited(scope, who) {
   const all = getRateLimits();
   await withClient(async (client) => {
@@ -98,7 +96,6 @@ async function recordFailure(scope, who) {
   });
 }
 
-// A successful login clears the account's counter, not the address's.
 async function clearEmail(scope, email) {
   await withClient(async (client) => {
     await client.del(`rl:${scope}:email:${digest(email)}`);

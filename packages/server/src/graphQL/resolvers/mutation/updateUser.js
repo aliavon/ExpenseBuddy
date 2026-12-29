@@ -10,10 +10,8 @@ module.exports = async (_, { user }, context) => {
   } = context;
   const { id, ...fields } = user;
 
-  // Require authentication and check user can update this specific user
   const auth = requireSelfOrAdmin(context, id);
 
-  // Only update user from the same family
   const updatedUser = await User.findOneAndUpdate(
     {
       _id: new mongoose.Types.ObjectId(id),

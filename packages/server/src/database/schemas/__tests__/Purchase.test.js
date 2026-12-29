@@ -138,7 +138,6 @@ describe("Purchase Schema", () => {
           price: 50,
         },
       },
-      // TODO: restore familyId and createdByUserId required field tests after auth implementation
     ];
 
     for (const testCase of testCases) {
@@ -253,7 +252,7 @@ describe("Purchase Schema", () => {
     });
 
     const total = purchase.quantity * purchase.price - purchase.discount;
-    expect(total).toBe(180); // 2 * 100 - 20
+    expect(total).toBe(180);
   });
 
   it("should handle date indexing", async () => {

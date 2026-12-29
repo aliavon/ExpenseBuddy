@@ -6,18 +6,16 @@ module.exports = async (_, { user }, context) => {
     logger,
   } = context;
 
-  // Require authentication and member management permission
   const auth = requirePermission(context, "canManageMembers");
 
-  // Enrich user with family context and defaults
   const enrichedUser = {
     ...user,
     familyId: auth.user.familyId,
-    email: user.email || "", // Default empty email
-    password: user.password || "", // Default empty password
+    email: user.email || "",
+    password: user.password || "",
     isEmailVerified: false,
     isActive: true,
-    roleInFamily: "MEMBER", // New users default to MEMBER
+    roleInFamily: "MEMBER",
   };
 
   const newUser = await User.create(enrichedUser);

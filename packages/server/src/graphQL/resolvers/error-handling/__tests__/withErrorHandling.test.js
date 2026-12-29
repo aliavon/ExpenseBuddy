@@ -127,8 +127,6 @@ describe("withErrorHandling", () => {
     await expect(
       wrappedResolver(null, {}, contextWithoutLogger, mockInfo)
     ).rejects.toThrow(GraphQLError);
-
-    // Should not throw error when logger is not available
   });
 
   it("should handle null/undefined error properties gracefully", async () => {

@@ -1,7 +1,6 @@
 const withErrorHandlingCurried = require("../withErrorHandlingCurried");
 const withErrorHandling = require("../withErrorHandling");
 
-// Mock the withErrorHandling module
 jest.mock("../withErrorHandling");
 
 describe("withErrorHandlingCurried", () => {
@@ -73,7 +72,6 @@ describe("withErrorHandlingCurried", () => {
 
     withErrorHandling.mockReturnValue(mockWrappedResolver);
 
-    // Test functional composition style
     const wrappedResolver = withErrorHandlingCurried(options)(mockResolver);
 
     expect(withErrorHandling).toHaveBeenCalledWith(mockResolver, options);

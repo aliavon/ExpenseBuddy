@@ -10,7 +10,6 @@ function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ENTITIES[ch]);
 }
 
-// A CR or LF in a header value would let the value start a new header.
 function stripLineBreaks(value) {
   return String(value ?? "")
     .split(/[\r\n]+/)

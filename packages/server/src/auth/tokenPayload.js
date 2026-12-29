@@ -1,4 +1,3 @@
-// A populated familyId is a Family document; only its id string belongs in a token.
 function buildTokenPayload(user) {
   const family = user.familyId;
   const familyId = family ? String(family._id || family) : null;

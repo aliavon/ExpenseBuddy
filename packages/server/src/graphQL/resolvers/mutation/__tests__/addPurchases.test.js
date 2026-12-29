@@ -44,7 +44,6 @@ async function addPurchases(parent, args, context) {
   return addPurchasesResolver(parent, args, context);
 }
 
-// Builds the context through the real auth path: a lean user from the database, no mock `id`.
 async function realAuthContext() {
   const currency = await Currency.create({
     name: "USD",
@@ -328,7 +327,6 @@ describe("addPurchases mutation", () => {
   it("should handle database errors gracefully", async () => {
     const context = global.createMockContext();
 
-    // Mock Purchase.insertMany to throw an error
     const originalInsertMany = Purchase.insertMany;
     Purchase.insertMany = jest
       .fn()
@@ -338,7 +336,6 @@ describe("addPurchases mutation", () => {
       addPurchases(null, { purchases: [createPurchaseData()] }, context)
     ).rejects.toThrow("Database connection failed");
 
-    // Restore original method
     Purchase.insertMany = originalInsertMany;
   });
 

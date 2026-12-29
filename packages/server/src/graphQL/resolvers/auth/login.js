@@ -16,9 +16,6 @@ const { withValidationCurried, loginSchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 
-/**
- * Login user with email and password
- */
 async function login(parent, args, context) {
   const { input } = args;
   const { email, password } = input;
@@ -28,7 +25,6 @@ async function login(parent, args, context) {
   // even a correct password is refused until the window ends.
   await assertNotLimited("login", who);
 
-  // Find user by email
   const user = await User.findOne({
     email: email.toLowerCase(),
     isActive: true,
@@ -43,7 +39,6 @@ async function login(parent, args, context) {
     });
   }
 
-  // Check password
   const isValidPassword = await bcrypt.compare(password, user.password);
   if (!isValidPassword) {
     await recordFailure("login", who);
@@ -66,28 +61,24 @@ async function login(parent, args, context) {
     });
   }
 
-  // Check if account is deactivated
   if (!user.isActive) {
     throw new GraphQLError("Account is deactivated", {
       extensions: { code: ERROR_CODES.ACCOUNT_DEACTIVATED },
     });
   }
 
-  // Update last login time
   user.lastLoginAt = new Date();
   await user.save();
 
-  // Generate JWT tokens
   const tokenPayload = buildTokenPayload(user);
   const accessToken = generateAccessToken(tokenPayload);
   const refreshToken = generateRefreshToken(tokenPayload);
 
-  // Create user object for GraphQL response (familyId should be ID, not populated object)
   const userPlain =
     typeof user.toObject === "function" ? user.toObject() : user;
   const userForResponse = {
     ...userPlain,
-    id: user._id.toString(), // GraphQL expects 'id', not '_id'
+    id: user._id.toString(),
     familyId: user.familyId ? user.familyId._id : null,
   };
 
@@ -102,12 +93,10 @@ async function login(parent, args, context) {
   };
 }
 
-// Export wrapped function as default
 const wrappedLogin = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.LOGIN_FAILED,
   defaultErrorMessage: "User login failed",
 })(withValidationCurried(loginSchema)(login));
 
 module.exports = wrappedLogin;
-// Export unwrapped function for testing
 module.exports.loginResolver = login;

@@ -100,7 +100,7 @@ describe("getFamilyIncomePeriodicityOptions resolver", () => {
     const result = await getFamilyIncomePeriodicityOptions();
 
     result.forEach((option) => {
-      expect(option.value).toMatch(/^[A-Z_]+$/); // Should be uppercase with underscores
+      expect(option.value).toMatch(/^[A-Z_]+$/);
     });
   });
 
@@ -110,9 +110,9 @@ describe("getFamilyIncomePeriodicityOptions resolver", () => {
     result.forEach((option) => {
       const words = option.label.split(" ");
       words.forEach((word) => {
-        expect(word.charAt(0)).toMatch(/[A-Z]/); // First letter should be uppercase
+        expect(word.charAt(0)).toMatch(/[A-Z]/);
         if (word.length > 1) {
-          expect(word.slice(1)).toMatch(/[a-z]+/); // Rest should be lowercase
+          expect(word.slice(1)).toMatch(/[a-z]+/);
         }
       });
     });

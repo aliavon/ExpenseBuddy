@@ -216,7 +216,6 @@ async function updateList({ familyId, id, name, isArchived }) {
   const famOid = toObjectId(familyId);
 
   return withTransaction(async (session) => {
-    // An archived list can only be edited together with un-archiving it.
     const list = await assertShoppingListInFamily(id, famOid, session, {
       allowArchived: isArchived === false,
     });

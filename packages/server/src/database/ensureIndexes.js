@@ -15,7 +15,6 @@ async function ensureIndexes(logger = console) {
     try {
       for (const indexName of REDUNDANT_INDEXES[name] || []) {
         await model.collection.dropIndex(indexName).catch((error) => {
-          // 26 NamespaceNotFound, 27 IndexNotFound: nothing to drop
           if (error.code !== 26 && error.code !== 27) throw error;
         });
       }

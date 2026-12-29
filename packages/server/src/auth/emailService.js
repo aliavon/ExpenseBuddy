@@ -9,7 +9,6 @@ const {
 const VERIFICATION_LIFETIME = describeLifetime(verificationTokenExpiry);
 const INVITATION_LIFETIME = describeLifetime(invitationTokenExpiry);
 
-// Email configuration from environment
 const EMAIL_CONFIG = {
   host: process.env.SMTP_HOST || "smtp.gmail.com",
   port: parseInt(process.env.SMTP_PORT) || 587,
@@ -26,9 +25,6 @@ const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000";
 
 let transporter = null;
 
-/**
- * Initialize email transporter
- */
 function createTransporter() {
   if (!transporter) {
     transporter = nodemailer.createTransport(EMAIL_CONFIG);
@@ -50,9 +46,6 @@ function deliver(mailOptions) {
   return createTransporter().sendMail(safe);
 }
 
-/**
- * Verify email configuration
- */
 async function verifyEmailConfig() {
   try {
     const transport = createTransporter();
@@ -65,9 +58,6 @@ async function verifyEmailConfig() {
   }
 }
 
-/**
- * Send email verification message
- */
 async function sendVerificationEmail(to, verificationToken, firstName) {
   const verificationUrl = `${CLIENT_URL}/auth/verify-email?token=${verificationToken}`;
 
@@ -142,9 +132,6 @@ async function sendVerificationEmail(to, verificationToken, firstName) {
   }
 }
 
-/**
- * Send password reset email
- */
 async function sendPasswordResetEmail(to, resetToken, firstName) {
   const resetUrl = `${CLIENT_URL}/auth/reset/${resetToken}`;
 
@@ -227,9 +214,6 @@ async function sendPasswordResetEmail(to, resetToken, firstName) {
   }
 }
 
-/**
- * Send family invitation email
- */
 async function sendFamilyInvitationEmail(
   to,
   invitationToken,
@@ -331,9 +315,6 @@ async function sendFamilyInvitationEmail(
   }
 }
 
-/**
- * Test email configuration by sending a test email
- */
 async function sendTestEmail(to) {
   const mailOptions = {
     from: `"${APP_NAME}" <${FROM_EMAIL}>`,
@@ -357,9 +338,6 @@ async function sendTestEmail(to) {
   }
 }
 
-/**
- * Send family join request email to family owner
- */
 async function sendFamilyJoinRequestEmail(
   to,
   familyName,
@@ -440,9 +418,6 @@ async function sendFamilyJoinRequestEmail(
   }
 }
 
-/**
- * Send email notification to user about family join request response
- */
 async function sendFamilyJoinResponseEmail(
   to,
   familyName,
@@ -556,9 +531,6 @@ async function sendFamilyJoinResponseEmail(
   }
 }
 
-/**
- * Send email change request notification to current email
- */
 async function sendEmailChangeRequestEmail(to, firstName, newEmail) {
   const mailOptions = {
     from: `"${APP_NAME}" <${FROM_EMAIL}>`,
@@ -626,9 +598,6 @@ async function sendEmailChangeRequestEmail(to, firstName, newEmail) {
   }
 }
 
-/**
- * Send email change confirmation to new email address
- */
 async function sendEmailChangeConfirmationEmail(
   to,
   firstName,
@@ -716,7 +685,6 @@ module.exports = {
   sendTestEmail,
   deliver,
 
-  // Constants for testing
   CLIENT_URL,
   FROM_EMAIL,
   APP_NAME,

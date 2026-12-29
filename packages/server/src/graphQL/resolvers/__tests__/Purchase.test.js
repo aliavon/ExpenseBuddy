@@ -90,7 +90,6 @@ describe("Purchase resolvers", () => {
         category: "Fruits",
       };
 
-      // Test with ObjectId instead of string
       mockParent.itemId = global.createMockId();
       mockContext.loaders.itemLoader.load.mockResolvedValue(mockItem);
 

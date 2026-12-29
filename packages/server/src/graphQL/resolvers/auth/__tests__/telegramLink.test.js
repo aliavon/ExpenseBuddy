@@ -16,7 +16,7 @@ jest.mock("../../../../telegram/linkService", () => ({
   unlinkTelegram: jest.fn(),
 }));
 
-function authContext(user = { _id: "user123", firstName: "Анна" }) {
+function authContext(user = { _id: "user123", firstName: "Anna" }) {
   return {
     auth: {
       isAuthenticated: true,
@@ -54,7 +54,7 @@ describe("telegram auth resolvers", () => {
 
       expect(createLinkRequest).toHaveBeenCalledWith({
         _id: "user123",
-        firstName: "Анна",
+        firstName: "Anna",
       });
       expect(result.deepLink).toContain("t.me/ExpenseBuddyBot");
     });

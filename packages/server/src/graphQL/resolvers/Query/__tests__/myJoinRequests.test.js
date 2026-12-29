@@ -3,7 +3,6 @@ const { myJoinRequestsResolver: myJoinRequests } = require("../myJoinRequests");
 const { FamilyJoinRequest } = require("../../../../database/schemas");
 const ERROR_CODES = require("../../../../constants/errorCodes");
 
-// Mock dependencies
 jest.mock("../../../../database/schemas");
 
 describe("myJoinRequests", () => {
@@ -29,7 +28,6 @@ describe("myJoinRequests", () => {
       },
     };
 
-    // Mock FamilyJoinRequest with chain
     FamilyJoinRequest.find = jest.fn().mockReturnValue({
       populate: jest.fn().mockReturnThis(),
       sort: jest.fn().mockReturnThis(),
@@ -301,7 +299,7 @@ describe("myJoinRequests", () => {
           _id: "request1",
           userId: "user123",
           familyId: { _id: "family1", name: "Family 1" },
-          ownerId: { _id: "owner1" }, // Missing firstName, lastName, email
+          ownerId: { _id: "owner1" },
           isActive: true,
           requestedAt: new Date(),
         },

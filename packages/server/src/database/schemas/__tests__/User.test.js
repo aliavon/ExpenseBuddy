@@ -24,7 +24,6 @@ describe("User Schema", () => {
     expect(savedUser._id).toBeDefined();
     expect(savedUser.createdAt).toBeDefined();
     expect(savedUser.updatedAt).toBeDefined();
-    // Password should be hashed
     expect(savedUser.password).not.toBe(userData.password);
   });
 
@@ -139,7 +138,6 @@ describe("User Schema", () => {
 
     const originalUpdatedAt = user.updatedAt;
 
-    // Wait a bit to ensure timestamp difference
     await new Promise((resolve) => setTimeout(resolve, 10));
 
     user.firstName = "Jane";
@@ -230,7 +228,6 @@ describe("User Schema", () => {
     expect(error.code).toBe(11000);
   });
 
-  // Authentication-related tests
   it("should fail validation without email", async () => {
     const user = new User({
       firstName: "John",
@@ -278,7 +275,6 @@ describe("User Schema", () => {
 
     const savedUser = await user.save();
 
-    // Password should be hashed, not plain text
     expect(savedUser.password).not.toBe(plainPassword);
     expect(savedUser.password).toMatch(/^\$2[aby]\$\d+\$/);
   });
@@ -287,7 +283,6 @@ describe("User Schema", () => {
     const bcrypt = require("bcryptjs");
     const originalHash = bcrypt.hash;
 
-    // Mock bcrypt.hash to throw an error
     bcrypt.hash = jest.fn().mockRejectedValue(new Error("Bcrypt hash failed"));
 
     const user = new User({
@@ -299,7 +294,6 @@ describe("User Schema", () => {
 
     await expect(user.save()).rejects.toThrow("Bcrypt hash failed");
 
-    // Restore original bcrypt.hash
     bcrypt.hash = originalHash;
   });
 
@@ -312,7 +306,6 @@ describe("User Schema", () => {
       password: plainPassword,
     });
 
-    // Get user with password field
     const userWithPassword = await User.findById(user._id).select("+password");
 
     const isMatch = await userWithPassword.comparePassword(plainPassword);
@@ -371,7 +364,7 @@ describe("User Schema", () => {
     const duplicateUser = new User({
       firstName: "Jane",
       lastName: "Smith",
-      email: email, // Same email
+      email: email,
       password: "password123",
     });
 
@@ -383,6 +376,6 @@ describe("User Schema", () => {
     }
 
     expect(error).toBeDefined();
-    expect(error.code).toBe(11000); // MongoDB duplicate key error
+    expect(error.code).toBe(11000);
   });
 });

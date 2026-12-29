@@ -43,9 +43,7 @@ describe("createCurrencies resolver", () => {
   it("should handle validation errors", async () => {
     const context = global.createMockContext();
     const args = {
-      currencies: [
-        { symbol: "$", code: "USD" }, // missing name
-      ],
+      currencies: [{ symbol: "$", code: "USD" }],
     };
 
     await expect(createCurrencies(null, args, context)).rejects.toThrow();
@@ -56,9 +54,7 @@ describe("createCurrencies resolver", () => {
 
     const context = global.createMockContext();
     const args = {
-      currencies: [
-        { name: "US Dollar", symbol: "$", code: "USD" }, // duplicate code
-      ],
+      currencies: [{ name: "US Dollar", symbol: "$", code: "USD" }],
     };
 
     await expect(createCurrencies(null, args, context)).rejects.toThrow();

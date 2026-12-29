@@ -4,7 +4,7 @@ const { IncomeType } = require("../../../../database/schemas");
 describe("updateIncomeTypes mutation", () => {
   beforeEach(async () => {
     await IncomeType.deleteMany({}, { skipTenantScope: true });
-    incomeTypeCounter = 0; // Reset counter for each test
+    incomeTypeCounter = 0;
   });
 
   let incomeTypeCounter = 0;
@@ -135,14 +135,14 @@ describe("updateIncomeTypes mutation", () => {
     const updates = [
       {
         id: incomeType._id,
-        name: "Updated Salary", // only update name
+        name: "Updated Salary",
       },
     ];
 
     const result = await updateIncomeTypes(null, { updates }, context);
 
-    expect(result[0].name).toBe("Updated Salary"); // updated
-    expect(result[0].description).toBe("Original description"); // unchanged
+    expect(result[0].name).toBe("Updated Salary");
+    expect(result[0].description).toBe("Original description");
   });
 
   it("should handle special characters in income type data", async () => {
@@ -292,7 +292,6 @@ describe("updateIncomeTypes mutation", () => {
     const context = global.createMockContext();
     const incomeType = await createIncomeTypeInDB({}, context);
 
-    // Mock IncomeType.bulkWrite to throw an error
     const originalBulkWrite = IncomeType.bulkWrite;
     IncomeType.bulkWrite = jest
       .fn()
@@ -309,7 +308,6 @@ describe("updateIncomeTypes mutation", () => {
       "Database connection failed"
     );
 
-    // Restore original method
     IncomeType.bulkWrite = originalBulkWrite;
   });
 
@@ -327,7 +325,6 @@ describe("updateIncomeTypes mutation", () => {
 
     await updateIncomeTypes(null, { updates }, context);
 
-    // Verify changes were persisted
     const updatedIncomeType = await IncomeType.findById(
       incomeType._id
     ).setOptions({ skipTenantScope: true });
@@ -341,7 +338,7 @@ describe("updateIncomeTypes mutation", () => {
 
     const updates = [
       {
-        id: incomeType._id.toString(), // string format
+        id: incomeType._id.toString(),
         name: "String ID Update",
       },
     ];
@@ -409,7 +406,6 @@ describe("updateIncomeTypes mutation", () => {
     const context = global.createMockContext();
     const incomeType = await createIncomeTypeInDB({}, context);
 
-    // First update
     const firstUpdates = [
       {
         id: incomeType._id,
@@ -419,7 +415,6 @@ describe("updateIncomeTypes mutation", () => {
 
     await updateIncomeTypes(null, { updates: firstUpdates }, context);
 
-    // Second update
     const secondUpdates = [
       {
         id: incomeType._id,
@@ -433,7 +428,7 @@ describe("updateIncomeTypes mutation", () => {
       context
     );
 
-    expect(result[0].name).toBe("First Update"); // from first update
-    expect(result[0].description).toBe("Second Update"); // from second update
+    expect(result[0].name).toBe("First Update");
+    expect(result[0].description).toBe("Second Update");
   });
 });

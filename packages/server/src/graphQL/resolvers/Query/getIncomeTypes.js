@@ -7,7 +7,6 @@ module.exports = async (_, __, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
   const incomeTypes = await IncomeType.find({

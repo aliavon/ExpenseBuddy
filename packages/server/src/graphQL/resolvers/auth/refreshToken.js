@@ -46,7 +46,6 @@ async function rotate(token, context) {
     });
   }
 
-  // Check if token is blacklisted
   const isBlacklisted = await isTokenBlacklisted(token);
   if (isBlacklisted) {
     throw new GraphQLError("Token has been revoked", {
@@ -54,7 +53,6 @@ async function rotate(token, context) {
     });
   }
 
-  // Verify refresh token
   let decoded;
   try {
     decoded = verifyRefreshToken(token);
@@ -64,7 +62,6 @@ async function rotate(token, context) {
     });
   }
 
-  // Find user by ID from token
   const user = await User.findOne({
     _id: decoded.userId,
     isActive: true,
@@ -94,7 +91,6 @@ async function rotate(token, context) {
     });
   }
 
-  // Rotation: the presented refresh token is single-use
   await blacklistToken(token, "refresh_rotated");
 
   const tokenPayload = buildTokenPayload(user);
@@ -117,12 +113,10 @@ async function rotate(token, context) {
   };
 }
 
-// Export wrapped function as default
 const wrappedRefreshToken = withErrorHandlingCurried({
   defaultErrorCode: ERROR_CODES.REFRESH_TOKEN_FAILED,
   defaultErrorMessage: "Token refresh failed",
 })(withValidationCurried(refreshTokenSchema)(refreshToken));
 
 module.exports = wrappedRefreshToken;
-// Export unwrapped function for testing
 module.exports.refreshTokenResolver = refreshToken;

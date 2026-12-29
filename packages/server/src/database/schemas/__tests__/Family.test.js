@@ -127,7 +127,7 @@ describe("Family Schema", () => {
     family.inviteCodeExpires = inviteCodeExpiry();
     const savedFamily = await family.save();
 
-    expect(inviteCode).toMatch(/^[A-F0-9]{16}$/); // 16 uppercase hex chars
+    expect(inviteCode).toMatch(/^[A-F0-9]{16}$/);
     expect(savedFamily.inviteCode).toBe(inviteCode);
     expect(savedFamily.inviteCodeExpires).toBeInstanceOf(Date);
     expect(savedFamily.inviteCodeExpires.getTime()).toBeGreaterThan(Date.now());
@@ -140,22 +140,18 @@ describe("Family Schema", () => {
       currency: testCurrency._id,
     });
 
-    // No invite code initially
     expect(family.isInviteCodeValid()).toBeFalsy();
 
-    // Generate invite code
     family.inviteCode = generateInviteCode();
     family.inviteCodeExpires = inviteCodeExpiry();
     await family.save();
     expect(family.isInviteCodeValid()).toBe(true);
 
-    // Expired invite code
-    family.inviteCodeExpires = new Date(Date.now() - 1000); // 1 second ago
+    family.inviteCodeExpires = new Date(Date.now() - 1000);
     expect(family.isInviteCodeValid()).toBeFalsy();
   });
 
   it("should enforce unique invite codes", async () => {
-    // First create a family with an invite code
     await Family.create({
       name: "Family 1",
       ownerId: testUser._id,
@@ -170,12 +166,11 @@ describe("Family Schema", () => {
       password: "securePassword123",
     });
 
-    // Now try to create another family with same invite code
     const family2 = new Family({
       name: "Family 2",
       ownerId: anotherUser._id,
       currency: testCurrency._id,
-      inviteCode: "TESTCODE123", // Same invite code
+      inviteCode: "TESTCODE123",
     });
 
     let error;
@@ -186,11 +181,11 @@ describe("Family Schema", () => {
     }
 
     expect(error).toBeDefined();
-    expect(error.code).toBe(11000); // MongoDB duplicate key error
+    expect(error.code).toBe(11000);
   });
 
   it("should trim and validate name length", async () => {
-    const longName = "A".repeat(101); // 101 characters
+    const longName = "A".repeat(101);
     const family = new Family({
       name: longName,
       ownerId: testUser._id,

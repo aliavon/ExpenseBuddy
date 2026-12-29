@@ -13,11 +13,9 @@ const getIncomeStatistics = async (_, { dateFrom, dateTo }, context) => {
 
   logger.info("getIncomeStatistics called", { familyId, dateFrom, dateTo });
 
-  // Parse dates
   const startDate = new Date(dateFrom);
   const endDate = new Date(dateTo);
 
-  // Total statistics
   const stats = await FamilyIncome.aggregate([
     {
       $match: {
@@ -35,7 +33,6 @@ const getIncomeStatistics = async (_, { dateFrom, dateTo }, context) => {
     },
   ]);
 
-  // Top contributor (highest total income)
   const topContributor = await FamilyIncome.aggregate([
     {
       $match: {
@@ -53,13 +50,12 @@ const getIncomeStatistics = async (_, { dateFrom, dateTo }, context) => {
     { $limit: 1 },
   ]);
 
-  // Top income type (highest total income)
   const topType = await FamilyIncome.aggregate([
     {
       $match: {
         familyId,
         date: { $gte: startDate, $lte: endDate },
-        typeId: { $ne: null }, // Exclude records without typeId
+        typeId: { $ne: null },
       },
     },
     {
@@ -72,7 +68,6 @@ const getIncomeStatistics = async (_, { dateFrom, dateTo }, context) => {
     { $limit: 1 },
   ]);
 
-  // Build result
   const result = {
     totalIncome: stats[0]?.totalIncome || 0,
     averageIncome: stats[0]?.averageIncome || 0,

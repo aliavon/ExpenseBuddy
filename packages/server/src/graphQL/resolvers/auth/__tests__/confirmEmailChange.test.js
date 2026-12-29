@@ -3,7 +3,6 @@ const confirmEmailChange = require("../confirmEmailChange");
 const User = require("../../../../database/schemas/User");
 const { blacklistToken } = require("../../../../auth/redisClient");
 
-// Mock dependencies
 jest.mock("jsonwebtoken");
 jest.mock("../../../../database/schemas/User");
 jest.mock("../../../../auth/redisClient");
@@ -20,12 +19,10 @@ describe("confirmEmailChange", () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Mock console methods
     consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
     consoleLogSpy = jest.spyOn(console, "log").mockImplementation();
     consoleWarnSpy = jest.spyOn(console, "warn").mockImplementation();
 
-    // Set up environment variable
     process.env.JWT_EMAIL_SECRET = "test-email-secret";
 
     mockToken = "valid.email.token";
@@ -48,10 +45,9 @@ describe("confirmEmailChange", () => {
       },
     };
 
-    // Default mock implementations
     jwt.verify.mockReturnValue(mockPayload);
     User.findById.mockResolvedValue(mockUser);
-    User.findOne.mockResolvedValue(null); // No existing user with new email
+    User.findOne.mockResolvedValue(null);
     User.findByIdAndUpdate.mockResolvedValue(mockUser);
     blacklistToken.mockResolvedValue(true);
   });
@@ -310,7 +306,6 @@ describe("confirmEmailChange", () => {
     it("should handle payload with missing fields", async () => {
       jwt.verify.mockReturnValue({
         type: "email_change",
-        // Missing userId, currentEmail, newEmail
       });
 
       await expect(
@@ -384,7 +379,6 @@ describe("confirmEmailChange", () => {
 
   describe("integration scenarios", () => {
     it("should handle complex email change flow", async () => {
-      // Simulate a full flow with all checks passing
       const complexPayload = {
         type: "email_change",
         userId: "complex-user-123",

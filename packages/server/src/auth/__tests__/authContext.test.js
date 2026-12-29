@@ -14,7 +14,6 @@ const {
   getOptionalAuth,
 } = require("../authContext");
 
-// Mock dependencies
 jest.mock("../jwtUtils", () => ({
   verifyAccessToken: jest.fn(),
   extractTokenFromHeader: jest.fn(),
@@ -80,7 +79,7 @@ describe("Auth Context", () => {
 
     it("should handle missing request.headers gracefully", async () => {
       const contextWithoutHeaders = {
-        request: {}, // No headers property
+        request: {},
       };
 
       const result = await enhanceContextWithAuth(contextWithoutHeaders);
@@ -91,7 +90,7 @@ describe("Auth Context", () => {
     });
 
     it("should handle missing request gracefully", async () => {
-      const contextWithoutRequest = {}; // No request at all
+      const contextWithoutRequest = {};
 
       const result = await enhanceContextWithAuth(contextWithoutRequest);
 
@@ -236,7 +235,7 @@ describe("Auth Context", () => {
 
       extractTokenFromHeader.mockReturnValue(token);
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyAccessToken.mockReturnValue({}); // No userId
+      verifyAccessToken.mockReturnValue({});
 
       const result = await enhanceContextWithAuth(mockContext);
 
@@ -346,7 +345,6 @@ describe("Auth Context", () => {
 
     it("should handle Headers object with lowercase authorization header", async () => {
       const token = "valid-token";
-      // Mock Headers object with .get() method
       const mockHeaders = {
         get: jest.fn((headerName) => {
           if (headerName === "authorization") return `Bearer ${token}`;

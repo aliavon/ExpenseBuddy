@@ -6,10 +6,8 @@ module.exports = async (_, { items }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
-  // Enrich items with family context
   const enrichedItems = items.map((item) => ({
     ...item,
     familyId: auth.user.familyId,

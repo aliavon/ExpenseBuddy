@@ -108,7 +108,6 @@ describe("createIncomeTypes resolver", () => {
   });
 
   it("should handle database errors gracefully", async () => {
-    // Create a duplicate income type first with same familyId
     await IncomeType.create({
       name: "Salary",
       description: "Existing salary",
@@ -118,7 +117,7 @@ describe("createIncomeTypes resolver", () => {
     const args = {
       incomeTypes: [
         {
-          name: "Salary", // This will cause a duplicate key error
+          name: "Salary",
           description: "New salary",
         },
       ],
@@ -179,7 +178,7 @@ describe("createIncomeTypes resolver", () => {
 
   it("should allow duplicate income type names in different families", async () => {
     const mockContext1 = global.createMockContext();
-    const mockContext2 = global.createMockContext(); // Different family
+    const mockContext2 = global.createMockContext();
 
     const args = {
       incomeTypes: [{ name: "Salary", description: "Monthly salary" }],

@@ -80,7 +80,7 @@ describe("Currency Schema", () => {
     }
 
     expect(error).toBeDefined();
-    expect(error.code).toBe(11000); // MongoDB duplicate key error
+    expect(error.code).toBe(11000);
   });
 
   it("should enforce unique code constraint", async () => {

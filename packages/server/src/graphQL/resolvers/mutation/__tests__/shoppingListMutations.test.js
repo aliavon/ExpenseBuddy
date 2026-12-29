@@ -31,7 +31,6 @@ jest.mock("../../../../auth/redisClient", () => ({
 const { enhanceContextWithAuth } = require("../../../../auth/authContext");
 const { verifyAccessToken } = require("../../../../auth/jwtUtils");
 
-// Builds the context through the real auth path: a lean user from the database, no mock `id`.
 async function realAuthContext() {
   const currency = await Currency.create({
     name: "USD",

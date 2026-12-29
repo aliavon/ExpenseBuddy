@@ -7,7 +7,6 @@ module.exports = async (_, { names }, context) => {
     logger,
   } = context;
 
-  // Require authentication and family membership
   const auth = requireFamily(context);
 
   const items = await Item.find({
