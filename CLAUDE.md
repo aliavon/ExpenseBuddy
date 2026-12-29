@@ -5,7 +5,9 @@
 
 ## About
 
-TODO: Describe your project in 2-3 sentences. What it does, who it's for, core domain.
+ExpenseBuddy is a family finance tracker. Members of a family record purchases (manually, from CSV, or from OCR of Lidl, Biedronka and Auchan receipts), family income, a household inventory and shopping lists. A Telegram bot lets linked users view summaries and add purchases from chat, and a backup worker dumps MongoDB to Google Drive.
+
+Monorepo with four deployables in `packages/`: `server`, `client`, `telegram-bot`, `backup`.
 
 
 ## Project Overrides — take precedence over the generated sections below
@@ -309,12 +311,14 @@ If you forget the `Type:` trailer — chronicle daemon will classify the commit 
 
 ## Tech Stack
 
-TODO: List your tech stack here. Examples:
-
-- **Frontend:** React + TypeScript
-- **Backend:** Node.js + Express
-- **Database:** PostgreSQL
-- **Infrastructure:** Docker, AWS
+- **Client** (`packages/client`): React 18 SPA (CRA 5), Apollo Client 3, baseui; tests with Jest 27
+- **Server** (`packages/server`): Node 18, graphql-yoga 5, Mongoose 6, Joi validation, JWT auth with Redis token blacklist; tests with Jest 29 and mongodb-memory-server
+- **Telegram bot** (`packages/telegram-bot`): grammy, in-memory sessions, talks to the server over `/internal/telegram/*`; tests with `node:test`
+- **Backup** (`packages/backup`): node-cron, mongodb driver, googleapis (Google Drive)
+- **Database:** MongoDB 4.2, Redis 7
+- **Infrastructure:** Docker Compose (`docker-compose.yml`, `docker-compose.dev.yml`), nginx
+- **Package manager:** yarn
+- **Language:** JavaScript only, no TypeScript
 
 <!-- ai-kit:start:knowledge-vault -->
 
