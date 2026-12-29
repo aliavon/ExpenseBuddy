@@ -51,7 +51,7 @@ describe("leaveFamily resolver", () => {
       expect(Family.findById).toHaveBeenCalledWith(mockUser.familyId);
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         mockUser._id,
-        { familyId: null },
+        { familyId: null, roleInFamily: "MEMBER" },
         { new: true }
       );
     });
@@ -269,7 +269,7 @@ describe("leaveFamily resolver", () => {
       // Should still work - user has familyId and is not owner, so can leave
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         "hacker-id",
-        { familyId: null },
+        { familyId: null, roleInFamily: "MEMBER" },
         { new: true }
       );
     });

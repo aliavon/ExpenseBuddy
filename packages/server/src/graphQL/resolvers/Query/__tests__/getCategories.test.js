@@ -7,7 +7,7 @@ describe("getCategories resolver", () => {
   let context;
 
   beforeEach(async () => {
-    await Item.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
     context = global.createMockContext();
     testFamilyId = new mongoose.Types.ObjectId(context.auth.user.familyId);
   });

@@ -32,13 +32,17 @@
     "styletron-engine-monolithic": "^1.0.0",
     "styletron-react": "^6.1.1",
     "subscriptions-transport-ws": "^0.9.18",
+    "tesseract.js": "5.1.1",
     "yup": "^0.32.11"
   },
   "scripts": {
+    "prestart": "node scripts/copy-ocr-assets.js",
     "start": "react-scripts start",
+    "prebuild": "node scripts/copy-ocr-assets.js",
     "build": "react-scripts build",
     "eject": "react-scripts eject",
     "test": "jest",
+    "test:coverage": "jest --coverage",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix"
   },
@@ -58,6 +62,7 @@
     "@babel/core": "^7.16.0",
     "@babel/preset-env": "^7.16.0",
     "@babel/preset-react": "^7.16.0",
+    "@tesseract.js-data/pol": "1.0.0",
     "@testing-library/dom": "^8.11.1",
     "babel-eslint": "^10.1.0",
     "babel-jest": "^27.4.2",

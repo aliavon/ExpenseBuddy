@@ -62,7 +62,7 @@ describe("changePassword resolver", () => {
       expect(bcrypt.hash).toHaveBeenCalledWith(newPassword, 12);
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         "user-id",
-        { password: hashedNewPassword },
+        { password: hashedNewPassword, mustResetPassword: false },
         { new: true }
       );
     });

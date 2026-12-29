@@ -1,6 +1,7 @@
 const { GraphQLError } = require("graphql");
+const { FAMILY_ROLES, hasFamilyRole } = require("../../../auth/familyRole");
 const { sendFamilyInvitationEmail } = require("../../../auth/emailService");
-const { generateAccessToken } = require("../../../auth/jwtUtils");
+const { generateInvitationToken } = require("../../../auth/jwtUtils");
 const { Family, User } = require("../../../database/schemas");
 const {
   withValidationCurried,
@@ -58,10 +59,9 @@ async function inviteToFamily(parent, args, context) {
     }
 
     // Check if user has permission to invite (OWNER or ADMIN only)
-    const isOwner = family.ownerId.toString() === user._id.toString();
-    const isAdmin = user.roleInFamily === "ADMIN";
-
-    if (!isOwner && !isAdmin) {
+    if (
+      !hasFamilyRole(user, family._id, FAMILY_ROLES.OWNER, FAMILY_ROLES.ADMIN)
+    ) {
       throw new GraphQLError(
         "Only family owner or admin can invite new members",
         {
@@ -100,13 +100,12 @@ async function inviteToFamily(parent, args, context) {
     }
 
     // Generate invitation token
-    const invitationToken = generateAccessToken({
+    const invitationToken = generateInvitationToken({
       inviteeEmail: normalizedEmail,
       familyId: family._id,
       familyName: family.name,
       role: input.role,
       invitedBy: user._id,
-      type: "family_invitation",
     });
 
     // Send invitation email (graceful degradation if email fails)
@@ -142,8 +141,8 @@ async function inviteToFamily(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedInviteToFamily = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
-  errorMessage: "Failed to send family invitation",
+  defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+  defaultErrorMessage: "Failed to send family invitation",
 })(withValidationCurried(inviteToFamilySchema)(inviteToFamily));
 
 module.exports = wrappedInviteToFamily;

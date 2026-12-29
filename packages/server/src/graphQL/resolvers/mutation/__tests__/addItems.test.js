@@ -3,7 +3,7 @@ const { Item } = require("../../../../database/schemas");
 
 describe("addItems mutation", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
     itemCounter = 0; // Reset counter for each test
   });
 
@@ -182,7 +182,9 @@ describe("addItems mutation", () => {
     await addItems(null, { items }, context);
 
     // Verify items were persisted
-    const persistedItems = await Item.find({});
+    const persistedItems = await Item.find({}).setOptions({
+      skipTenantScope: true,
+    });
     expect(persistedItems).toHaveLength(2);
     expect(
       persistedItems.find((item) => item.name === "Persistent Apple")

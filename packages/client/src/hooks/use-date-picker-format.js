@@ -12,6 +12,8 @@ const useDatePickerFormat = ({ range = false } = {}) => {
       formatString: t('common.dateFormat'),
       mask: range ? `${mask} – ${mask}` : mask,
     };
+    // language is listed on purpose: the masks must refresh when the UI language changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, language, range]);
 };
 

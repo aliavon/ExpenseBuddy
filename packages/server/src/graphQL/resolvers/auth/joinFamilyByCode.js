@@ -1,4 +1,5 @@
 const { GraphQLError } = require("graphql");
+const { FAMILY_ROLES, joinedAs } = require("../../../auth/familyRole");
 const { Family, User } = require("../../../database/schemas");
 const {
   withValidationCurried,
@@ -45,6 +46,13 @@ async function joinFamilyByCodeResolver(parent, args, context) {
       });
     }
 
+    // a code without an expiry date is treated as expired
+    if (!family.isInviteCodeValid()) {
+      throw new GraphQLError("Invite code has expired", {
+        extensions: { code: ERROR_CODES.INVITE_CODE_EXPIRED },
+      });
+    }
+
     // Prevent users from joining their own family via invite code
     if (family.ownerId.toString() === user._id.toString()) {
       throw new GraphQLError(
@@ -58,7 +66,7 @@ async function joinFamilyByCodeResolver(parent, args, context) {
     // Update user to be a member of the family
     await User.findByIdAndUpdate(
       user._id,
-      { familyId: family._id },
+      joinedAs(family._id, FAMILY_ROLES.MEMBER),
       { new: true }
     );
 
@@ -78,8 +86,8 @@ async function joinFamilyByCodeResolver(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedJoinFamilyByCode = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
-  errorMessage: "Failed to join family",
+  defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+  defaultErrorMessage: "Failed to join family",
 })(withValidationCurried(joinFamilyByCodeSchema)(joinFamilyByCodeResolver));
 
 module.exports = wrappedJoinFamilyByCode;

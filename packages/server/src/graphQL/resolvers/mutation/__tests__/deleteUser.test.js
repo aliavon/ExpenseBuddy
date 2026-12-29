@@ -6,7 +6,7 @@ const ERROR_CODES = require("../../../../constants/errorCodes");
 describe("deleteUser mutation", () => {
   beforeEach(async () => {
     await User.deleteMany({});
-    await FamilyIncome.deleteMany({});
+    await FamilyIncome.deleteMany({}, { skipTenantScope: true });
   });
 
   const createUserData = (overrides = {}) => ({
@@ -187,7 +187,7 @@ describe("deleteUser mutation", () => {
     // Verify other FamilyIncome record still exists
     const remainingIncome = await FamilyIncome.findOne({
       contributorId: otherUserId,
-    });
+    }).setOptions({ skipTenantScope: true });
     expect(remainingIncome).not.toBeNull();
   });
 
@@ -324,7 +324,7 @@ describe("deleteUser mutation", () => {
     // Explicitly verify count is 0
     const count = await FamilyIncome.countDocuments({
       contributorId: user._id,
-    });
+    }).setOptions({ skipTenantScope: true });
     expect(count).toBe(0);
 
     const result = await deleteUser(null, { id: user._id }, context);

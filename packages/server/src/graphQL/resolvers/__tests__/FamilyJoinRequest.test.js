@@ -15,9 +15,9 @@ describe("FamilyJoinRequest Resolver", () => {
     });
 
     it("should return _id when both _id and id are available", () => {
-      const familyJoinRequest = { 
-        _id: "507f1f77bcf86cd799439011", 
-        id: "differentid" 
+      const familyJoinRequest = {
+        _id: "507f1f77bcf86cd799439011",
+        id: "differentid",
       };
       const result = FamilyJoinRequestResolver.id(familyJoinRequest);
       expect(result).toBe("507f1f77bcf86cd799439011");
@@ -32,7 +32,11 @@ describe("FamilyJoinRequest Resolver", () => {
 
   describe("user resolver", () => {
     it("should return populated user object", () => {
-      const mockUser = { _id: "user123", name: "John Doe", email: "john@example.com" };
+      const mockUser = {
+        _id: "user123",
+        name: "John Doe",
+        email: "john@example.com",
+      };
       const familyJoinRequest = { userId: mockUser };
       const result = FamilyJoinRequestResolver.user(familyJoinRequest);
       expect(result).toEqual(mockUser);
@@ -65,7 +69,11 @@ describe("FamilyJoinRequest Resolver", () => {
 
   describe("family resolver", () => {
     it("should return populated family object", () => {
-      const mockFamily = { _id: "family123", name: "Smith Family", ownerId: "owner123" };
+      const mockFamily = {
+        _id: "family123",
+        name: "Smith Family",
+        ownerId: "owner123",
+      };
       const familyJoinRequest = { familyId: mockFamily };
       const result = FamilyJoinRequestResolver.family(familyJoinRequest);
       expect(result).toEqual(mockFamily);
@@ -98,7 +106,11 @@ describe("FamilyJoinRequest Resolver", () => {
 
   describe("owner resolver", () => {
     it("should return populated owner object", () => {
-      const mockOwner = { _id: "owner123", name: "Jane Doe", email: "jane@example.com" };
+      const mockOwner = {
+        _id: "owner123",
+        name: "Jane Doe",
+        email: "jane@example.com",
+      };
       const familyJoinRequest = { ownerId: mockOwner };
       const result = FamilyJoinRequestResolver.owner(familyJoinRequest);
       expect(result).toEqual(mockOwner);
@@ -186,21 +198,25 @@ describe("FamilyJoinRequest Resolver", () => {
   describe("edge cases", () => {
     it("should handle empty familyJoinRequest object", () => {
       const familyJoinRequest = {};
-      
+
       expect(FamilyJoinRequestResolver.id(familyJoinRequest)).toBeUndefined();
       expect(FamilyJoinRequestResolver.user(familyJoinRequest)).toBeNull();
       expect(FamilyJoinRequestResolver.family(familyJoinRequest)).toBeNull();
       expect(FamilyJoinRequestResolver.owner(familyJoinRequest)).toBeNull();
-      expect(FamilyJoinRequestResolver.requestedAt(familyJoinRequest)).toBeUndefined();
-      expect(FamilyJoinRequestResolver.respondedAt(familyJoinRequest)).toBeUndefined();
+      expect(
+        FamilyJoinRequestResolver.requestedAt(familyJoinRequest)
+      ).toBeUndefined();
+      expect(
+        FamilyJoinRequestResolver.respondedAt(familyJoinRequest)
+      ).toBeUndefined();
     });
 
     it("should handle populated objects with extra fields", () => {
-      const mockUser = { 
-        _id: "user123", 
-        name: "John", 
+      const mockUser = {
+        _id: "user123",
+        name: "John",
         email: "john@example.com",
-        extraField: "extra"
+        extraField: "extra",
       };
       const familyJoinRequest = { userId: mockUser };
       const result = FamilyJoinRequestResolver.user(familyJoinRequest);

@@ -3,7 +3,7 @@ const { Item } = require("../../../../database/schemas");
 
 describe("editItemsCategory mutation", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
     itemCounter = 0; // Reset counter for each test
   });
 
@@ -268,7 +268,9 @@ describe("editItemsCategory mutation", () => {
     );
 
     // Verify changes were persisted
-    const updatedItem = await Item.findOne({ name: "Persistent Item" });
+    const updatedItem = await Item.findOne({
+      name: "Persistent Item",
+    }).setOptions({ skipTenantScope: true });
     expect(updatedItem.category).toBe("New Category");
   });
 
@@ -290,8 +292,12 @@ describe("editItemsCategory mutation", () => {
     );
 
     // Verify only targeted item was updated
-    const updatedItem = await Item.findOne({ name: "Item to Update" });
-    const keptItem = await Item.findOne({ name: "Item to Keep" });
+    const updatedItem = await Item.findOne({
+      name: "Item to Update",
+    }).setOptions({ skipTenantScope: true });
+    const keptItem = await Item.findOne({ name: "Item to Keep" }).setOptions({
+      skipTenantScope: true,
+    });
 
     expect(updatedItem.category).toBe("New Category");
     expect(keptItem.category).toBe("Keep Category");
@@ -400,7 +406,9 @@ describe("editItemsCategory mutation", () => {
     expect(result[0].category).toBe("New Category");
 
     // Verify the lowercase version wasn't updated
-    const lowercaseItem = await Item.findOne({ name: "apple" });
+    const lowercaseItem = await Item.findOne({ name: "apple" }).setOptions({
+      skipTenantScope: true,
+    });
     expect(lowercaseItem.category).toBe("Old Category");
   });
 

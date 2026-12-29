@@ -13,6 +13,8 @@ describe("dateRanges", () => {
     expect(zonedCalendarDate(now, "Europe/Warsaw")).toBe("2026-08-20");
     expect(addCalendarDays("2026-08-01", -1)).toBe("2026-07-31");
     expect(ranges.thisMonth.start).toBeInstanceOf(Date);
-    expect(ranges.lastMonth.end.getTime()).toBeLessThan(ranges.thisMonth.start.getTime());
+    expect(ranges.lastMonth.end.getTime()).toBeLessThan(
+      ranges.thisMonth.start.getTime()
+    );
   });
 });

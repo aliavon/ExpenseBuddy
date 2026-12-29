@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const crypto = require("crypto");
 const modelNames = require("../modelNames");
 
 const familySchema = new mongoose.Schema(
@@ -58,15 +57,7 @@ const familySchema = new mongoose.Schema(
 
 // Indexes for better performance
 familySchema.index({ ownerId: 1 });
-familySchema.index({ inviteCode: 1 });
 familySchema.index({ isActive: 1, createdAt: -1 });
-
-// Generate unique invite code
-familySchema.methods.generateInviteCode = function () {
-  this.inviteCode = crypto.randomBytes(8).toString("hex").toUpperCase();
-  this.inviteCodeExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
-  return this.inviteCode;
-};
 
 // Check if invite code is valid
 familySchema.methods.isInviteCodeValid = function () {

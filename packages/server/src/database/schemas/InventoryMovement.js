@@ -3,13 +3,13 @@ const {
   INVENTORY_MOVEMENT_REASON_VALUES,
 } = require("../../constants/inventoryEnums");
 const modelNames = require("../modelNames");
+const tenantScoped = require("../plugins/tenantScoped");
 
 const inventoryMovementSchema = new mongoose.Schema({
   familyId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: modelNames.Family,
-    required: false,
-    default: null,
+    required: true,
     index: true,
   },
   itemId: {
@@ -59,6 +59,8 @@ inventoryMovementSchema.index(
     partialFilterExpression: { purchaseId: { $type: "objectId" } },
   }
 );
+
+inventoryMovementSchema.plugin(tenantScoped);
 
 module.exports = mongoose.model(
   modelNames.InventoryMovement,

@@ -7,7 +7,7 @@ describe("getIncomeTrends resolver", () => {
   let familyId;
 
   beforeEach(async () => {
-    await FamilyIncome.deleteMany({});
+    await FamilyIncome.deleteMany({}, { skipTenantScope: true });
 
     context = global.createMockContext();
     familyId = new mongoose.Types.ObjectId(context.auth.user.familyId);

@@ -5,6 +5,7 @@ import { gql } from '@apollo/client';
 import { toaster } from 'baseui/toast';
 import { jwtDecode } from 'jwt-decode';
 import { setGlobalLogout } from '../../apollo/authLink';
+import { getAccessToken, clearAccessToken, setAccessToken } from '../../apollo/tokenStore';
 import useLanguage from '../../hooks/use-language';
 import i18n from '../../i18n';
 import { AuthProvider, useAuth } from '../AuthContext';
@@ -37,7 +38,6 @@ const LOGIN_MUTATION = gql`
   mutation Login($input: LoginInput!) {
     login(input: $input) {
       accessToken
-      refreshToken
       user {
         id
         firstName
@@ -57,6 +57,25 @@ const LOGOUT_MUTATION = gql`
     logout
   }
 `;
+
+const REFRESH_MUTATION = gql`
+  mutation RefreshToken {
+    refreshToken {
+      accessToken
+    }
+  }
+`;
+
+// The provider asks the refresh cookie for a session when it mounts
+const sessionRestored = (accessToken = 'restored-access-token') => ({
+  request: { query: REFRESH_MUTATION },
+  result: { data: { refreshToken: { accessToken } } },
+});
+
+const noSession = {
+  request: { query: REFRESH_MUTATION },
+  result: { errors: [{ message: 'Invalid refresh token', extensions: { code: 'INVALID_REFRESH_TOKEN' } }] },
+};
 
 // Mock dependencies
 jest.mock('baseui/toast');
@@ -84,6 +103,9 @@ Object.defineProperty(window, 'localStorage', {
   value: mockLocalStorage,
 });
 
+// Keys written to localStorage so far (the language preference is stored there too)
+const storedKeys = () => mockLocalStorage.setItem.mock.calls.map(([key]) => key);
+
 // Simple test component
 const TestComponent = () => {
   const context = useAuth();
@@ -99,6 +121,7 @@ const TestComponent = () => {
 describe('AuthContext', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    clearAccessToken();
     mockLocalStorage.getItem.mockReturnValue(null);
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
   });
@@ -153,76 +176,39 @@ describe('AuthContext', () => {
     expect(screen.getByTestId('default-context')).toHaveTextContent('null');
   });
 
-  it('should initialize with no token', () => {
-    mockLocalStorage.getItem.mockReturnValue(null);
-    
+  const readContext = () => JSON.parse(screen.getByTestId('context-data').textContent);
+
+  it('starts loading and signed out until the refresh cookie has been tried', () => {
     render(
-      <MockedProvider mocks={[]}>
+      <MockedProvider mocks={[noSession]}>
         <AuthProvider>
           <TestComponent />
         </AuthProvider>
       </MockedProvider>
     );
 
-    const contextData = screen.getByTestId('context-data');
-    const contextValue = JSON.parse(contextData.textContent);
-    
+    const contextValue = readContext();
     expect(contextValue.user).toBeNull();
     expect(contextValue.isAuthenticated).toBe(false);
-    expect(contextValue.isLoading).toBe(false);
-  });
-
-  it('should initialize with invalid token', () => {
-    mockLocalStorage.getItem.mockReturnValue('invalid-token');
-    jwtDecode.mockImplementationOnce(() => {
-      throw new Error('Invalid token');
-    });
-    
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-    
-    render(
-      <MockedProvider mocks={[]}>
-        <AuthProvider>
-          <TestComponent />
-        </AuthProvider>
-      </MockedProvider>
-    );
-
-    const contextData = screen.getByTestId('context-data');
-    const contextValue = JSON.parse(contextData.textContent);
-    
-    // Note: invalid token initially shows as authenticated=true, loading=true
-    // because hasValidToken logic happens synchronously before ME query
-    expect(contextValue.isAuthenticated).toBe(true);
     expect(contextValue.isLoading).toBe(true);
-    expect(consoleSpy).toHaveBeenCalledWith('Error decoding token:', expect.any(Error));
-    
-    consoleSpy.mockRestore();
   });
 
-  it('should initialize with expired token', () => {
-    mockLocalStorage.getItem.mockReturnValue('expired-token');
-    jwtDecode.mockReturnValue({ exp: Date.now() / 1000 - 3600 }); // Expired
-    
+  it('ends up signed out when there is no valid refresh cookie', async () => {
     render(
-      <MockedProvider mocks={[]}>
+      <MockedProvider mocks={[noSession]}>
         <AuthProvider>
           <TestComponent />
         </AuthProvider>
       </MockedProvider>
     );
 
-    const contextData = screen.getByTestId('context-data');
-    const contextValue = JSON.parse(contextData.textContent);
-    
-    expect(contextValue.isAuthenticated).toBe(false);
-    expect(contextValue.isLoading).toBe(false);
+    await waitFor(() => expect(readContext().isLoading).toBe(false));
+    expect(readContext().isAuthenticated).toBe(false);
+    expect(readContext().user).toBeNull();
+    expect(getAccessToken()).toBeNull();
   });
 
-  it('should initialize with valid token', () => {
-    mockLocalStorage.getItem.mockReturnValue('valid-token');
-    jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 }); // Valid
-    
+  it('restores the session from the refresh cookie and keeps the access token in memory only', async () => {
     const ME_QUERY_MOCK = {
       request: { query: ME_QUERY },
       result: {
@@ -240,28 +226,53 @@ describe('AuthContext', () => {
             lastLoginAt: '2023-01-01T00:00:00Z',
             createdAt: '2022-01-01T00:00:00Z',
           },
-        },
+        }
       },
     };
-    
+
     render(
-      <MockedProvider mocks={[ME_QUERY_MOCK]}>
+      <MockedProvider mocks={[sessionRestored('memory-token'), ME_QUERY_MOCK]}>
         <AuthProvider>
           <TestComponent />
         </AuthProvider>
       </MockedProvider>
     );
 
-    const contextData = screen.getByTestId('context-data');
-    const contextValue = JSON.parse(contextData.textContent);
-    
-    // Should be authenticated immediately with valid token, loading state
-    expect(contextValue.isAuthenticated).toBe(true);
-    expect(contextValue.isLoading).toBe(true);
+    await waitFor(() => expect(readContext().user).toBeTruthy());
+    expect(readContext().isAuthenticated).toBe(true);
+    expect(readContext().isLoading).toBe(false);
+    expect(getAccessToken()).toBe('memory-token');
+    expect(storedKeys()).not.toEqual(expect.arrayContaining(['accessToken']));
+    expect(storedKeys()).not.toEqual(expect.arrayContaining(['refreshToken']));
+  });
+
+  it('removes tokens an earlier version left in localStorage', async () => {
+    render(
+      <MockedProvider mocks={[noSession]}>
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>
+      </MockedProvider>
+    );
+
+    await waitFor(() => expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken'));
+    expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+  });
+
+  it('stays signed out when the refresh request itself fails', async () => {
+    render(
+      <MockedProvider mocks={[{ request: { query: REFRESH_MUTATION }, error: new Error('Failed to fetch') }]}>
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>
+      </MockedProvider>
+    );
+
+    await waitFor(() => expect(readContext().isLoading).toBe(false));
+    expect(readContext().isAuthenticated).toBe(false);
   });
 
   it('should apply the stored language of the loaded user', async () => {
-    mockLocalStorage.getItem.mockReturnValue('valid-token');
     await i18n.changeLanguage('en');
 
     const ME_PL_MOCK = {
@@ -287,7 +298,7 @@ describe('AuthContext', () => {
     };
 
     render(
-      <MockedProvider mocks={[ME_PL_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[sessionRestored(), ME_PL_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestComponent />
         </AuthProvider>
@@ -299,7 +310,6 @@ describe('AuthContext', () => {
   });
 
   it('keeps a language the user just picked while the saved value is still the old one', async () => {
-    mockLocalStorage.getItem.mockReturnValue('valid-token');
     await i18n.changeLanguage('en');
 
     const ME_EN_MOCK = {
@@ -331,7 +341,7 @@ describe('AuthContext', () => {
     };
 
     render(
-      <MockedProvider mocks={[ME_EN_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[sessionRestored(), ME_EN_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestComponent />
           <Picker />
@@ -373,7 +383,6 @@ describe('AuthContext', () => {
         data: {
           login: {
             accessToken: 'test-access-token',
-            refreshToken: 'test-refresh-token',
             user: {
               id: '1',
               firstName: 'John',
@@ -425,7 +434,7 @@ describe('AuthContext', () => {
     };
 
     render(
-      <MockedProvider mocks={[LOGIN_MOCK, ME_QUERY_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[noSession, LOGIN_MOCK, ME_QUERY_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestLoginComponent />
         </AuthProvider>
@@ -436,9 +445,10 @@ describe('AuthContext', () => {
     loginBtn.click();
 
     await waitFor(() => {
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('accessToken', 'test-access-token');
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('refreshToken', 'test-refresh-token');
+      expect(getAccessToken()).toBe('test-access-token');
     });
+    expect(storedKeys()).not.toEqual(expect.arrayContaining(['accessToken']));
+    expect(storedKeys()).not.toEqual(expect.arrayContaining(['refreshToken']));
   });
 
   it('should handle post-registration login with preAuthData', async () => {
@@ -469,8 +479,7 @@ describe('AuthContext', () => {
       const handlePostRegLogin = async () => {
         try {
           const preAuthData = {
-            accessToken: 'post-reg-access-token',
-            refreshToken: 'post-reg-refresh-token'
+            accessToken: 'post-reg-access-token'
           };
           await login('test@example.com', 'password123', preAuthData);
         } catch (error) {
@@ -482,7 +491,7 @@ describe('AuthContext', () => {
     };
 
     render(
-      <MockedProvider mocks={[ME_QUERY_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[noSession, ME_QUERY_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestPostRegLoginComponent />
         </AuthProvider>
@@ -493,14 +502,13 @@ describe('AuthContext', () => {
     postRegLoginBtn.click();
 
     await waitFor(() => {
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('accessToken', 'post-reg-access-token');
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('refreshToken', 'post-reg-refresh-token');
+      expect(getAccessToken()).toBe('post-reg-access-token');
     });
+    expect(storedKeys()).not.toEqual(expect.arrayContaining(['accessToken']));
+    expect(storedKeys()).not.toEqual(expect.arrayContaining(['refreshToken']));
   });
 
   it('should handle login error', async () => {
-    // Mock no token initially so ME_QUERY won't be called during initialization
-    mockLocalStorage.getItem.mockReturnValue(null);
 
     const LOGIN_ERROR_MOCK = {
       request: {
@@ -566,11 +574,13 @@ describe('AuthContext', () => {
   });
 
   it('should handle successful logout', async () => {
-    mockLocalStorage.getItem.mockReturnValue('valid-token');
+    setAccessToken('valid-token');
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     const LOGOUT_SUCCESS_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+      },
       result: { data: { logout: true } }
     };
 
@@ -589,7 +599,7 @@ describe('AuthContext', () => {
     };
 
     render(
-      <MockedProvider mocks={[LOGOUT_SUCCESS_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[noSession, LOGOUT_SUCCESS_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestLogoutComponent />
         </AuthProvider>
@@ -600,17 +610,18 @@ describe('AuthContext', () => {
     logoutBtn.click();
 
     await waitFor(() => {
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+      expect(getAccessToken()).toBeNull();
     });
   });
 
   it('should handle logout error and still clear tokens', async () => {
-    mockLocalStorage.getItem.mockReturnValue('valid-token');
+    setAccessToken('valid-token');
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     const LOGOUT_ERROR_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+      },
       error: new Error('Server error during logout')
     };
 
@@ -631,7 +642,7 @@ describe('AuthContext', () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
     render(
-      <MockedProvider mocks={[LOGOUT_ERROR_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[noSession, LOGOUT_ERROR_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestLogoutErrorComponent />
         </AuthProvider>
@@ -643,8 +654,7 @@ describe('AuthContext', () => {
 
     await waitFor(() => {
       expect(consoleSpy).toHaveBeenCalledWith('Logout error:', expect.any(Error));
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+      expect(getAccessToken()).toBeNull();
     });
 
     consoleSpy.mockRestore();
@@ -673,7 +683,6 @@ describe('AuthContext', () => {
   });
 
   it('should handle ME_QUERY UNAUTHENTICATED error and logout', async () => {
-    mockLocalStorage.getItem.mockReturnValue('invalid-token');
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     const ME_QUERY_UNAUTH_MOCK = {
@@ -689,7 +698,7 @@ describe('AuthContext', () => {
     };
 
     render(
-      <MockedProvider mocks={[ME_QUERY_UNAUTH_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[sessionRestored('rejected-token'), ME_QUERY_UNAUTH_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestComponent />
         </AuthProvider>
@@ -697,8 +706,7 @@ describe('AuthContext', () => {
     );
 
     await waitFor(() => {
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+      expect(getAccessToken()).toBeNull();
     });
   });
 
@@ -768,7 +776,9 @@ describe('AuthContext', () => {
           }
         }
       },
-      error: new Error('Email not verified')
+      result: {
+        errors: [{ message: 'Email is not verified', extensions: { code: 'EMAIL_NOT_VERIFIED' } }]
+      }
     };
 
     const TestLoginUnverifiedComponent = () => {
@@ -848,11 +858,13 @@ describe('AuthContext', () => {
   });
 
   it('should handle logout error in useCallback and still clear tokens', async () => {
-    mockLocalStorage.getItem.mockReturnValue('valid-token');
+    setAccessToken('valid-token');
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     const LOGOUT_CALLBACK_ERROR_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+      },
       error: new Error('Logout callback server error')
     };
 
@@ -869,7 +881,7 @@ describe('AuthContext', () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
     render(
-      <MockedProvider mocks={[LOGOUT_CALLBACK_ERROR_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[noSession, LOGOUT_CALLBACK_ERROR_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestLogoutCallbackErrorComponent />
         </AuthProvider>
@@ -881,8 +893,7 @@ describe('AuthContext', () => {
 
     await waitFor(() => {
       expect(consoleSpy).toHaveBeenCalledWith('Logout error:', expect.any(Error));
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+      expect(getAccessToken()).toBeNull();
     });
 
     consoleSpy.mockRestore();
@@ -908,12 +919,14 @@ describe('AuthContext', () => {
   });
 
   it('should handle logout mutation error and call handleLogout - lines 217-219', async () => {
-    mockLocalStorage.getItem.mockReturnValue('valid-token');
+    setAccessToken('valid-token');
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     // Mock a failing logout mutation
     const LOGOUT_MUTATION_ERROR_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+      },
       error: new Error('Network error in logout mutation')
     };
 
@@ -930,7 +943,7 @@ describe('AuthContext', () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
     render(
-      <MockedProvider mocks={[LOGOUT_MUTATION_ERROR_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[noSession, LOGOUT_MUTATION_ERROR_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestLogoutMutationErrorComponent />
         </AuthProvider>
@@ -944,20 +957,21 @@ describe('AuthContext', () => {
       // Should log the error (line 217)
       expect(consoleSpy).toHaveBeenCalledWith('Logout error:', expect.any(Error));
       // Should call handleLogout anyway (line 219) - clearing tokens
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+      expect(getAccessToken()).toBeNull();
     });
 
     consoleSpy.mockRestore();
   });
 
   it('should handle complex logout error scenarios - lines 217-219', async () => {
-    mockLocalStorage.getItem.mockReturnValue('valid-token');
+    setAccessToken('valid-token');
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
     // Create a mock that throws a rejected promise that would reach catch block
     const COMPLEX_LOGOUT_ERROR_MOCK = {
-      request: { query: LOGOUT_MUTATION },
+      request: {
+        query: LOGOUT_MUTATION,
+      },
       error: new Error('Complex network error during logout')
     };
 
@@ -978,7 +992,7 @@ describe('AuthContext', () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
     render(
-      <MockedProvider mocks={[COMPLEX_LOGOUT_ERROR_MOCK]} addTypename={false}>
+      <MockedProvider mocks={[noSession, COMPLEX_LOGOUT_ERROR_MOCK]} addTypename={false}>
         <AuthProvider>
           <TestComplexLogoutErrorComponent />
         </AuthProvider>
@@ -991,8 +1005,7 @@ describe('AuthContext', () => {
     await waitFor(() => {
       // The exact catch block lines 217-219 should be covered
       expect(consoleSpy).toHaveBeenCalledWith('Logout error:', expect.any(Error));
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('accessToken');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refreshToken');
+      expect(getAccessToken()).toBeNull();
     }, { timeout: 3000 });
 
     consoleSpy.mockRestore();
@@ -1067,7 +1080,8 @@ describe('AuthContext', () => {
     await waitFor(() => {
       // Since data?.login is falsy (null), the tokens should NOT be saved
       // and setHasValidToken should NOT be called (covering the false branch of line 120)
-      expect(mockLocalStorage.setItem).not.toHaveBeenCalled();
+      expect(storedKeys()).not.toEqual(expect.arrayContaining(['accessToken']));
+    expect(storedKeys()).not.toEqual(expect.arrayContaining(['refreshToken']));
     });
   });
 

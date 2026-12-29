@@ -1,8 +1,11 @@
 const { MongoMemoryReplSet } = require("mongodb-memory-server");
 const mongoose = require("mongoose");
 
-// Suppress MongoDB deprecation warnings
-mongoose.set('strictQuery', false);
+// The same global options as the server entry point, so a query behaves in tests as it does live
+mongoose.set(
+  "strictQuery",
+  require("./src/config").mongooseGlobals.strictQuery
+);
 
 let mongod;
 
@@ -15,9 +18,9 @@ async function startReplSet() {
     try {
       // A one-member replica set: multi-document transactions do not run on a standalone mongod.
       return await MongoMemoryReplSet.create({
-        replSet: { count: 1, storageEngine: 'wiredTiger' },
+        replSet: { count: 1, storageEngine: "wiredTiger" },
         binary: {
-          version: '6.0.4',
+          version: "6.0.4",
         },
       });
     } catch (error) {
@@ -43,15 +46,15 @@ afterAll(async () => {
       await mongoose.connection.close();
     }
   } catch (error) {
-    console.warn('Error during database cleanup:', error.message);
+    console.warn("Error during database cleanup:", error.message);
   }
-  
+
   try {
     if (mongod) {
       await mongod.stop();
     }
   } catch (error) {
-    console.warn('Error stopping MongoDB Memory Server:', error.message);
+    console.warn("Error stopping MongoDB Memory Server:", error.message);
   }
 }, 10000); // Increase timeout to 10 seconds
 
@@ -78,18 +81,24 @@ global.mockLogger = mockLogger;
 global.createMockId = () => new mongoose.Types.ObjectId().toString();
 
 // Create mock user for testing
-global.createMockUser = (overrides = {}) => ({
-  _id: new mongoose.Types.ObjectId(),
-  id: new mongoose.Types.ObjectId().toString(),
-  email: "test@example.com",
-  firstName: "Test",
-  lastName: "User",
-  familyId: new mongoose.Types.ObjectId().toString(),
-  roleInFamily: "OWNER",
-  isActive: true,
-  isEmailVerified: true,
-  ...overrides,
-});
+global.createMockUser = (overrides = {}) => {
+  const _id = overrides._id || new mongoose.Types.ObjectId();
+  return {
+    _id,
+    id: _id.toString(),
+    email: "test@example.com",
+    firstName: "Test",
+    lastName: "User",
+    familyId: new mongoose.Types.ObjectId().toString(),
+    roleInFamily: "OWNER",
+    isActive: true,
+    isEmailVerified: true,
+    ...overrides,
+  };
+};
+
+// The default mock user is a system administrator unless a test says otherwise
+process.env.SYSTEM_ADMIN_EMAILS = "test@example.com";
 
 // Create mock family for testing
 global.createMockFamily = (overrides = {}) => ({
@@ -102,27 +111,43 @@ global.createMockFamily = (overrides = {}) => ({
   ...overrides,
 });
 
-global.createMockContext = (overrides = {}) => ({
-  schemas: require("./src/database/schemas"),
-  logger: mockLogger,
-  loaders: {
-    itemLoader: { load: jest.fn() },
-    incomeTypeLoader: { load: jest.fn() },
-    userLoader: { load: jest.fn() },
-    currencyLoader: { load: jest.fn() },
-  },
-  // Mock auth context - can be overridden for specific tests
-  auth: {
-    isAuthenticated: true,
-    user: global.createMockUser(),
-    family: global.createMockFamily(),
-    permissions: {
-      canViewFamilyData: true,
-      canModifyFamilyData: true,
-      canManageFamily: true,
-      canInviteMembers: true,
-      canManageMembers: true,
+// Built from the functions the server uses: buildAuthContext gives the auth shape and
+// permissions, and the loaders are the real ones, wrapped in spies so a test can still stub load.
+global.createMockContext = (overrides = {}) => {
+  const { buildAuthContext } = require("./src/auth/authContext");
+  const createItemLoader = require("./src/loaders/itemLoader");
+  const createIncomeTypeLoader = require("./src/loaders/incomeTypeLoader");
+  const createUserLoader = require("./src/loaders/userLoader");
+  const createCurrencyLoader = require("./src/loaders/currencyLoader");
+
+  const user = global.createMockUser();
+  const family = {
+    ...global.createMockFamily({ id: user.familyId }),
+    _id: new mongoose.Types.ObjectId(user.familyId),
+  };
+  const spied = (loader) => {
+    jest.spyOn(loader, "load");
+    return loader;
+  };
+
+  return {
+    schemas: require("./src/database/schemas"),
+    logger: mockLogger,
+    loaders: {
+      itemLoader: spied(createItemLoader(user.familyId)),
+      incomeTypeLoader: spied(createIncomeTypeLoader(user.familyId)),
+      userLoader: spied(createUserLoader()),
+      currencyLoader: spied(createCurrencyLoader()),
     },
-  },
-  ...overrides,
-}); 
+    auth: buildAuthContext(user, family),
+    ...overrides,
+  };
+};
+
+// The rate limiter talks to Redis; unit tests run without one. Its own test unmocks it.
+jest.mock("./src/auth/rateLimiter", () => ({
+  consume: jest.fn(async () => {}),
+  assertNotLimited: jest.fn(async () => {}),
+  recordFailure: jest.fn(async () => {}),
+  clearEmail: jest.fn(async () => {}),
+}));

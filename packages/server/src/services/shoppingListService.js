@@ -31,7 +31,11 @@ async function assertShoppingListInFamily(
   session,
   { allowArchived = false } = {}
 ) {
-  const list = await ShoppingList.findById(shoppingListId).session(session);
+  // looked up by id alone on purpose: "not found" and "somebody else's" are different
+  // errors, and the family is compared right below
+  const list = await ShoppingList.findById(shoppingListId)
+    .setOptions({ skipTenantScope: true })
+    .session(session);
   if (!list) {
     throw new DomainError(
       ERROR_CODES.SHOPPING_LIST_NOT_FOUND,
@@ -64,8 +68,23 @@ async function createList({ familyId, userId, name }) {
   });
 }
 
+// A line needs a name, either its own or the one of the catalog item it points at. Checked for
+// the whole batch before anything is written.
+function assertBatchHasNames(items) {
+  for (const row of items) {
+    const ownName = row.nameSnapshot && String(row.nameSnapshot).trim();
+    if (!ownName && !row.itemId) {
+      throw new DomainError(
+        ERROR_CODES.VALIDATION_ERROR,
+        "A shopping list line needs a name or an item"
+      );
+    }
+  }
+}
+
 async function addItems({ familyId, items }) {
   const famOid = toObjectId(familyId);
+  assertBatchHasNames(items);
 
   return withTransaction(async (session) => {
     const results = [];
@@ -74,7 +93,9 @@ async function addItems({ familyId, items }) {
 
       let nameSnapshot = row.nameSnapshot;
       if (row.itemId) {
-        const item = await Item.findById(row.itemId).session(session);
+        const item = await Item.findById(row.itemId)
+          .setOptions({ skipTenantScope: true })
+          .session(session);
         if (!item) {
           throw new DomainError(ERROR_CODES.ITEM_NOT_FOUND, "Item not found");
         }
@@ -124,46 +145,70 @@ async function populateFromLowStock({
     await assertShoppingListInFamily(listOid, famOid, session);
 
     const lowStocks = await listLowStock(famOid);
+    const itemIds = lowStocks.map((stock) => stock.itemId);
 
+    // two lookups for the whole list instead of two per low-stock item
+    const items = await Item.find({ _id: { $in: itemIds }, familyId: famOid })
+      .select("name")
+      .lean()
+      .session(session);
+    const nameById = new Map(
+      items.map((item) => [String(item._id), item.name])
+    );
+    const existing = await ShoppingListItem.find({
+      shoppingListId: listOid,
+      itemId: { $in: itemIds },
+    })
+      .select("itemId")
+      .lean()
+      .session(session);
+    const existingItemIds = new Set(
+      existing.map((line) => String(line.itemId))
+    );
+
+    const toCreate = [];
+    const toMerge = [];
     for (const stock of lowStocks) {
-      const item = await Item.findById(stock.itemId).session(session);
-      const nameSnapshot = item ? item.name : "Item";
       const qty = suggestedQuantityFromLowStock(
         stock.currentQuantity,
         stock.minThreshold
       );
-
-      const existing = await ShoppingListItem.findOne({
-        shoppingListId: listOid,
-        itemId: stock.itemId,
-      }).session(session);
-
-      if (existing) {
-        if (merge) {
-          existing.quantity += qty;
-          existing.source = SHOPPING_LIST_ITEM_SOURCE.LOW_STOCK;
-          await existing.save({ session });
-        }
+      if (existingItemIds.has(String(stock.itemId))) {
+        if (merge) toMerge.push({ itemId: stock.itemId, qty });
         continue;
       }
+      toCreate.push({
+        shoppingListId: listOid,
+        itemId: stock.itemId,
+        nameSnapshot: nameById.get(String(stock.itemId)) || "Item",
+        quantity: qty,
+        unit: stock.unit,
+        priority: SHOPPING_LIST_ITEM_PRIORITY.MEDIUM,
+        source: SHOPPING_LIST_ITEM_SOURCE.LOW_STOCK,
+      });
+    }
 
-      await ShoppingListItem.create(
-        [
-          {
-            shoppingListId: listOid,
-            itemId: stock.itemId,
-            nameSnapshot,
-            quantity: qty,
-            unit: stock.unit,
-            priority: SHOPPING_LIST_ITEM_PRIORITY.MEDIUM,
-            source: SHOPPING_LIST_ITEM_SOURCE.LOW_STOCK,
+    if (toCreate.length > 0) {
+      await ShoppingListItem.insertMany(toCreate, { session });
+    }
+    if (toMerge.length > 0) {
+      await ShoppingListItem.bulkWrite(
+        toMerge.map(({ itemId, qty }) => ({
+          updateOne: {
+            filter: { shoppingListId: listOid, itemId },
+            update: {
+              $inc: { quantity: qty },
+              $set: { source: SHOPPING_LIST_ITEM_SOURCE.LOW_STOCK },
+            },
           },
-        ],
+        })),
         { session }
       );
     }
 
-    return ShoppingList.findById(listOid).session(session);
+    return ShoppingList.findOne({ _id: listOid, familyId: famOid }).session(
+      session
+    );
   });
 }
 
@@ -194,18 +239,23 @@ async function deleteList({ familyId, id }) {
       allowArchived: true,
     });
     const listOid = toObjectId(id);
+    // the list first: a line without a list is an orphan, a list without lines is only empty
+    await ShoppingList.deleteOne(
+      { _id: listOid, familyId: famOid },
+      { session }
+    );
     await ShoppingListItem.deleteMany({ shoppingListId: listOid }, { session });
-    await ShoppingList.deleteOne({ _id: listOid }, { session });
     return true;
   });
 }
 
 // Net quantity this line has booked into stock: unchecking reverses exactly
 // that, even when the line quantity was edited while it was checked.
-async function bookedQuantity(lineId, session) {
+async function bookedQuantity(lineId, famOid, session) {
   const [row] = await InventoryMovement.aggregate([
     {
       $match: {
+        familyId: famOid,
         shoppingListItemId: lineId,
         reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
       },
@@ -258,7 +308,7 @@ async function updateItems({ familyId, userId, updates }) {
             session,
           });
         } else {
-          const booked = await bookedQuantity(line._id, session);
+          const booked = await bookedQuantity(line._id, famOid, session);
           if (booked > 0) {
             await applyListCheckout({
               familyId: famOid,
@@ -285,7 +335,10 @@ async function updateItems({ familyId, userId, updates }) {
 
 async function deleteItems({ familyId, ids }) {
   const famOid = toObjectId(familyId);
-  const oids = ids.map((x) => toObjectId(x));
+  // a repeated id is one line, not a missing one
+  const oids = [...new Set(ids.map((x) => toObjectId(x).toString()))].map((x) =>
+    toObjectId(x)
+  );
 
   return withTransaction(async (session) => {
     const lines = await ShoppingListItem.find({ _id: { $in: oids } }).session(

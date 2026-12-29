@@ -2,7 +2,10 @@ const { GraphQLError } = require("graphql");
 const { withErrorHandlingCurried } = require("../error-handling");
 const ERROR_CODES = require("../../../constants/errorCodes");
 const { unlinkTelegram } = require("../../../telegram/linkService");
-const { TelegramLinkError, toGraphQLError } = require("../../../telegram/errors");
+const {
+  TelegramLinkError,
+  toGraphQLError,
+} = require("../../../telegram/errors");
 
 async function unlinkTelegramResolver(parent, args, context) {
   const { auth } = context;

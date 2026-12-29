@@ -1,15 +1,18 @@
 const { refreshTokenResolver: refreshToken } = require("../refreshToken");
 const {
-  verifyToken,
+  verifyRefreshToken,
   generateAccessToken,
   generateRefreshToken,
 } = require("../../../../auth/jwtUtils");
-const { isTokenBlacklisted } = require("../../../../auth/redisClient");
+const {
+  isTokenBlacklisted,
+  blacklistToken,
+} = require("../../../../auth/redisClient");
 const { User } = require("../../../../database/schemas");
 
 // Mock external dependencies
 jest.mock("../../../../auth/jwtUtils", () => ({
-  verifyToken: jest.fn(),
+  verifyRefreshToken: jest.fn(),
   generateAccessToken: jest.fn(),
   generateRefreshToken: jest.fn(),
 }));
@@ -51,6 +54,7 @@ describe("refreshToken resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
@@ -58,7 +62,7 @@ describe("refreshToken resolver", () => {
       };
 
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyToken.mockReturnValue(mockDecodedToken);
+      verifyRefreshToken.mockReturnValue(mockDecodedToken);
       mockUserQuery.populate.mockResolvedValue(mockUser);
       generateAccessToken.mockReturnValue("new-access-token");
       generateRefreshToken.mockReturnValue("new-refresh-token");
@@ -70,10 +74,7 @@ describe("refreshToken resolver", () => {
       );
 
       expect(isTokenBlacklisted).toHaveBeenCalledWith(refreshTokenInput);
-      expect(verifyToken).toHaveBeenCalledWith(
-        refreshTokenInput,
-        process.env.JWT_REFRESH_SECRET
-      );
+      expect(verifyRefreshToken).toHaveBeenCalledWith(refreshTokenInput);
 
       expect(User.findOne).toHaveBeenCalledWith({
         _id: "user-id",
@@ -81,13 +82,24 @@ describe("refreshToken resolver", () => {
       });
       expect(mockUserQuery.populate).toHaveBeenCalledWith("familyId");
 
-      expect(generateAccessToken).toHaveBeenCalledWith(mockUser);
-      expect(generateRefreshToken).toHaveBeenCalledWith(mockUser);
+      const payload = {
+        userId: "user-id",
+        email: "john@example.com",
+        familyId: "family-id",
+        roleInFamily: undefined,
+        tokenVersion: 0,
+      };
+      expect(generateAccessToken).toHaveBeenCalledWith(payload);
+      expect(generateRefreshToken).toHaveBeenCalledWith(payload);
+      expect(blacklistToken).toHaveBeenCalledWith(
+        refreshTokenInput,
+        "refresh_rotated"
+      );
 
       expect(result).toEqual({
         accessToken: "new-access-token",
         refreshToken: "new-refresh-token",
-        user: mockUser,
+        user: { ...mockUser, id: "user-id", familyId: "family-id" },
       });
     });
   });
@@ -99,7 +111,7 @@ describe("refreshToken resolver", () => {
       ).rejects.toThrow("Refresh token is required");
 
       expect(isTokenBlacklisted).not.toHaveBeenCalled();
-      expect(verifyToken).not.toHaveBeenCalled();
+      expect(verifyRefreshToken).not.toHaveBeenCalled();
     });
 
     it("should throw error for empty refresh token", async () => {
@@ -118,14 +130,14 @@ describe("refreshToken resolver", () => {
       ).rejects.toThrow("Token has been revoked");
 
       expect(isTokenBlacklisted).toHaveBeenCalledWith(refreshTokenInput);
-      expect(verifyToken).not.toHaveBeenCalled();
+      expect(verifyRefreshToken).not.toHaveBeenCalled();
     });
 
     it("should throw error for invalid/expired token", async () => {
       const refreshTokenInput = "invalid-token";
 
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyToken.mockImplementation(() => {
+      verifyRefreshToken.mockImplementation(() => {
         throw new Error("jwt malformed");
       });
 
@@ -134,14 +146,28 @@ describe("refreshToken resolver", () => {
       ).rejects.toThrow("Invalid or expired refresh token");
 
       expect(isTokenBlacklisted).toHaveBeenCalledWith(refreshTokenInput);
-      expect(verifyToken).toHaveBeenCalledWith(
-        refreshTokenInput,
-        process.env.JWT_REFRESH_SECRET
-      );
+      expect(verifyRefreshToken).toHaveBeenCalledWith(refreshTokenInput);
     });
   });
 
   describe("user validation errors", () => {
+    it("refuses a user whose email is not verified and issues no tokens", async () => {
+      isTokenBlacklisted.mockResolvedValue(false);
+      verifyRefreshToken.mockReturnValue({ userId: "user-id" });
+      mockUserQuery.populate.mockResolvedValue({
+        _id: "user-id",
+        isActive: true,
+        isEmailVerified: false,
+      });
+
+      await expect(
+        refreshToken(null, { token: "valid-refresh-token" }, mockContext)
+      ).rejects.toMatchObject({ extensions: { code: "EMAIL_NOT_VERIFIED" } });
+
+      expect(generateAccessToken).not.toHaveBeenCalled();
+      expect(generateRefreshToken).not.toHaveBeenCalled();
+    });
+
     it("should throw error if user not found", async () => {
       const refreshTokenInput = "valid-refresh-token";
 
@@ -151,7 +177,7 @@ describe("refreshToken resolver", () => {
       };
 
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyToken.mockReturnValue(mockDecodedToken);
+      verifyRefreshToken.mockReturnValue(mockDecodedToken);
       mockUserQuery.populate.mockResolvedValue(null);
 
       await expect(
@@ -173,7 +199,7 @@ describe("refreshToken resolver", () => {
       };
 
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyToken.mockReturnValue(mockDecodedToken);
+      verifyRefreshToken.mockReturnValue(mockDecodedToken);
       mockUserQuery.populate.mockResolvedValue(null); // findOne with isActive: true returns null
 
       await expect(
@@ -202,7 +228,7 @@ describe("refreshToken resolver", () => {
       };
 
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyToken.mockReturnValue(mockDecodedToken);
+      verifyRefreshToken.mockReturnValue(mockDecodedToken);
       mockUserQuery.populate.mockRejectedValue(
         new Error("Database connection error")
       );
@@ -221,13 +247,14 @@ describe("refreshToken resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
       };
 
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyToken.mockReturnValue(mockDecodedToken);
+      verifyRefreshToken.mockReturnValue(mockDecodedToken);
       mockUserQuery.populate.mockResolvedValue(mockUser);
       generateAccessToken.mockImplementation(() => {
         throw new Error("JWT generation error");
@@ -244,20 +271,18 @@ describe("refreshToken resolver", () => {
       const refreshTokenInput = "valid-refresh-token";
 
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyToken.mockReturnValue({ userId: "user-id" });
+      verifyRefreshToken.mockReturnValue({ userId: "user-id" });
       mockUserQuery.populate.mockResolvedValue({
         _id: "user-id",
         isActive: true,
+        isEmailVerified: true,
       });
       generateAccessToken.mockReturnValue("new-access-token");
       generateRefreshToken.mockReturnValue("new-refresh-token");
 
       await refreshToken(null, { token: refreshTokenInput }, mockContext);
 
-      expect(verifyToken).toHaveBeenCalledWith(
-        refreshTokenInput,
-        process.env.JWT_REFRESH_SECRET
-      );
+      expect(verifyRefreshToken).toHaveBeenCalledWith(refreshTokenInput);
     });
 
     it("should generate new tokens for the same user", async () => {
@@ -269,29 +294,46 @@ describe("refreshToken resolver", () => {
       };
 
       const mockUser = {
+        isEmailVerified: true,
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
       };
 
       isTokenBlacklisted.mockResolvedValue(false);
-      verifyToken.mockReturnValue(mockDecodedToken);
+      verifyRefreshToken.mockReturnValue(mockDecodedToken);
       mockUserQuery.populate.mockResolvedValue(mockUser);
       generateAccessToken.mockReturnValue("new-access-token");
       generateRefreshToken.mockReturnValue("new-refresh-token");
 
       await refreshToken(null, { token: refreshTokenInput }, mockContext);
 
-      expect(generateAccessToken).toHaveBeenCalledWith(mockUser);
-      expect(generateRefreshToken).toHaveBeenCalledWith(mockUser);
+      const payload = {
+        userId: "user-id",
+        email: "john@example.com",
+        familyId: null,
+        roleInFamily: undefined,
+        tokenVersion: 0,
+      };
+      expect(generateAccessToken).toHaveBeenCalledWith(payload);
+      expect(generateRefreshToken).toHaveBeenCalledWith(payload);
     });
   });
 
   describe("validation", () => {
-    it("should use refreshTokenSchema for input validation", () => {
-      // Validation is tested separately in authSchemas.test.js
-      // Integration with validation wrappers is tested in existing tests
-      expect(true).toBe(true);
+    it("validates the token argument declared in the SDL", async () => {
+      const wrapped = require("../refreshToken");
+      await expect(
+        wrapped(
+          null,
+          { input: { refreshToken: "x" } },
+          {},
+          {
+            parentType: "Mutation",
+            fieldName: "refreshToken",
+          }
+        )
+      ).rejects.toThrow(/Validation error/);
     });
   });
 });

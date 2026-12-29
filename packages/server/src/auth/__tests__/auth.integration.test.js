@@ -172,7 +172,7 @@ describe("Auth Integration Tests", () => {
       const payload = {
         userId: testUser._id,
         email: testUser.email,
-        type: "password-reset",
+        type: "password_reset",
       };
       const resetToken = auth.generatePasswordResetToken(payload);
 
@@ -181,7 +181,7 @@ describe("Auth Integration Tests", () => {
       // 2. Verify reset token is valid
       const verified = auth.verifyPasswordResetToken(resetToken);
       expect(verified.userId).toBe(testUser._id);
-      expect(verified.type).toBe("password-reset");
+      expect(verified.type).toBe("password_reset");
 
       // 3. Send password reset email
       const emailResult = await auth.sendPasswordResetEmail(
@@ -198,7 +198,7 @@ describe("Auth Integration Tests", () => {
       const payload = {
         userId: testUser._id,
         email: testUser.email,
-        type: "email-verification",
+        type: "email_verification",
       };
       const verificationToken = auth.generateVerificationToken(payload);
 
@@ -216,7 +216,7 @@ describe("Auth Integration Tests", () => {
       // 3. Verify the verification token
       const verified = auth.verifyVerificationToken(verificationToken);
       expect(verified.userId).toBe(testUser._id);
-      expect(verified.type).toBe("email-verification");
+      expect(verified.type).toBe("email_verification");
     });
 
     it("should handle family invitation flow", async () => {

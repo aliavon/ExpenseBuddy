@@ -49,7 +49,8 @@ const UserResolver = {
     return {
       isLinked,
       username: isLinked ? user.telegramUsername || null : null,
-      linkedAt: isLinked && user.telegramLinkedAt ? user.telegramLinkedAt : null,
+      linkedAt:
+        isLinked && user.telegramLinkedAt ? user.telegramLinkedAt : null,
     };
   },
 };

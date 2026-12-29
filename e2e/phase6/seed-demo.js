@@ -1,7 +1,8 @@
 // Seeds one verified owner with a family, a currency, one item, one purchase, one income record, a
 // low-stock inventory line and a shopping list with one line (fake demo data) into the dev database.
 // Safe to run again: every record is looked up first and only created when missing.
-// Run inside the server container: docker exec <server> node /home/app/seed-demo.js
+// Run inside the server container. Copy it to /tmp: nodemon restarts the dev server for a new file in /home/app.
+// docker cp <this file> expense-buddy-server:/tmp/seed-demo.js && docker exec expense-buddy-server node /tmp/seed-demo.js
 const mongoose = require("/home/app/node_modules/mongoose");
 const {
   Currency,
@@ -16,8 +17,10 @@ const {
   ShoppingListItem,
 } = require("/home/app/src/database/schemas");
 
+// the lookup has no familyId yet on the first run, so it skips the tenant scope on purpose
 const findOrCreate = async (Model, filter, data) =>
-  (await Model.findOne(filter)) || Model.create({ ...filter, ...data });
+  (await Model.findOne(filter).setOptions({ skipTenantScope: true })) ||
+  Model.create({ ...filter, ...data });
 
 (async () => {
   await mongoose.connect(process.env.DATABASE_HOST);

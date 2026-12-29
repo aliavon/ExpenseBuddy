@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const ERROR_CODES = require("../constants/errorCodes");
-const { getBotSecret } = require("./constants");
+const { getBotSecrets } = require("./constants");
 
 function safeEqual(left, right) {
   const leftBuffer = Buffer.from(left);
@@ -33,8 +33,8 @@ function extractProvidedSecret(headers = {}) {
 }
 
 function authorizeInternalRequest(headers) {
-  const configuredSecret = getBotSecret();
-  if (!configuredSecret) {
+  const configuredSecrets = getBotSecrets();
+  if (configuredSecrets.length === 0) {
     return {
       ok: false,
       httpStatus: 503,
@@ -44,7 +44,11 @@ function authorizeInternalRequest(headers) {
   }
 
   const provided = extractProvidedSecret(headers);
-  if (!provided || !safeEqual(configuredSecret, provided)) {
+  // every secret is compared, so the time taken does not tell which one matched
+  const matches = configuredSecrets.map(
+    (secret) => provided !== null && safeEqual(secret, provided)
+  );
+  if (!matches.some(Boolean)) {
     return {
       ok: false,
       httpStatus: 401,

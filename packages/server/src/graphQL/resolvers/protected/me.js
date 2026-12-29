@@ -33,8 +33,8 @@ async function me(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedMe = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.GET_USER_FAILED,
-  errorMessage: "Failed to get current user",
+  defaultErrorCode: ERROR_CODES.GET_USER_FAILED,
+  defaultErrorMessage: "Failed to get current user",
 })(me);
 
 module.exports = wrappedMe;

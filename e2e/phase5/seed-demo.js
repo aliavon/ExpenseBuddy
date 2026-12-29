@@ -1,5 +1,6 @@
 // Seeds one verified owner with a family, a currency and one item (fake demo data) into the dev database.
-// Run inside the server container: docker exec <server> node /home/app/seed-demo.js
+// Run inside the server container. Copy it to /tmp: nodemon restarts the dev server for a new file in /home/app.
+// docker cp <this file> expense-buddy-server:/tmp/seed-demo.js && docker exec expense-buddy-server node /tmp/seed-demo.js
 const mongoose = require("/home/app/node_modules/mongoose");
 const {
   Currency,

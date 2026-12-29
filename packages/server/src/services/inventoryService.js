@@ -19,7 +19,11 @@ function toObjectId(id) {
 }
 
 async function assertItemBelongsToFamily(itemId, familyOid, session) {
-  const item = await Item.findById(itemId).session(session);
+  // looked up by id alone on purpose: "not found" and "somebody else's" are different
+  // errors, and the family is compared right below
+  const item = await Item.findById(itemId)
+    .setOptions({ skipTenantScope: true })
+    .session(session);
   if (!item) {
     throw new DomainError(ERROR_CODES.ITEM_NOT_FOUND, "Item not found");
   }
@@ -193,7 +197,9 @@ async function applyPurchaseToInventory(purchaseId, familyId, userId) {
 
   try {
     return await withTransaction(async (session) => {
-      const purchase = await Purchase.findById(purchaseOid).session(session);
+      const purchase = await Purchase.findById(purchaseOid)
+        .setOptions({ skipTenantScope: true })
+        .session(session);
       if (!purchase) {
         throw new DomainError(
           ERROR_CODES.PURCHASE_NOT_FOUND,
@@ -203,6 +209,7 @@ async function applyPurchaseToInventory(purchaseId, familyId, userId) {
       assertSameFamilyId(purchase.familyId, famOid);
 
       const duplicate = await InventoryMovement.findOne({
+        familyId: famOid,
         purchaseId: purchaseOid,
         reason: INVENTORY_MOVEMENT_REASON.PURCHASE,
       }).session(session);
@@ -267,7 +274,10 @@ async function applyPurchaseToInventory(purchaseId, familyId, userId) {
     // A concurrent call applied the same purchase first: its movement holds the
     // unique (purchaseId, reason) key and this transaction rolled back.
     if (err.code === 11000) {
-      const purchase = await Purchase.findById(purchaseOid);
+      const purchase = await Purchase.findOne({
+        _id: purchaseOid,
+        familyId: famOid,
+      });
       return InventoryStock.findOne({
         familyId: famOid,
         itemId: purchase.itemId,
@@ -279,7 +289,13 @@ async function applyPurchaseToInventory(purchaseId, familyId, userId) {
 
 // Runs inside the caller's transaction: pass the caller's `session`.
 // direction +1 books a checked line into stock, -1 reverses it.
-async function applyListCheckout({ familyId, userId, line, direction, session }) {
+async function applyListCheckout({
+  familyId,
+  userId,
+  line,
+  direction,
+  session,
+}) {
   if (!line.itemId) {
     return null;
   }

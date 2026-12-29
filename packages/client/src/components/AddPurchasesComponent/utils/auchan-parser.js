@@ -1,10 +1,7 @@
-/* global Tesseract */
+import { recognizeText } from '../../../utils/ocr';
 
 const auchanParse = async file => {
-  const worker = await Tesseract.createWorker(Tesseract.languages.POL);
-  await worker.setParameters({ preserve_interword_spaces: '1' });
-  const { data: { text } } = await worker.recognize(file);
-  await worker.terminate();
+  const text = await recognizeText(file);
 
   // parse Date
   let [date] = new Date().toISOString()
@@ -34,7 +31,7 @@ const auchanParse = async file => {
       [name] = row;
       if (name.includes('Rabat')) {
         let realName = name.slice(6);
-        if (parsedDataMap[realName].price) {
+        if (parsedDataMap[realName]?.price) {
           let discountPrice = parseFloat(row[1].replace(',', '.').slice(1, -1));
           let discount = parseFloat((discountPrice * 100 / parsedDataMap[realName].price).toFixed(0));
           parsedDataMap[realName].price = parseFloat((parsedDataMap[realName].price - discountPrice).toFixed(2));
@@ -57,7 +54,8 @@ const auchanParse = async file => {
           parsedDataMap[name].price = parsedDataMap[name].price + parseFloat(price.replace(',', '.'));
         } else {
           parsedDataMap[name] = {
-            name: name.match(/^(.+?)\s+(\d+[A-C]?)$/)[1],
+            // the trailing product code is dropped when the line has one
+            name: (name.match(/^(.+?)\s+(\d+[A-C]?)$/) || [null, name])[1],
             quantity: parseFloat(quantity.replace(',', '.')),
             unit,
             price: parseFloat(price.replace(',', '.')),

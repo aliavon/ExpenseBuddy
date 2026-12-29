@@ -1,13 +1,13 @@
 const mongoose = require("mongoose");
 const modelNames = require("../modelNames");
+const tenantScoped = require("../plugins/tenantScoped");
 
 const shoppingListSchema = new mongoose.Schema(
   {
     familyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: modelNames.Family,
-      required: false,
-      default: null,
+      required: true,
       index: true,
     },
     name: { type: String, required: true, trim: true },
@@ -21,5 +21,7 @@ const shoppingListSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+shoppingListSchema.plugin(tenantScoped);
 
 module.exports = mongoose.model(modelNames.ShoppingList, shoppingListSchema);

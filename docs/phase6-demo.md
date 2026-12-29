@@ -16,7 +16,7 @@ Screenshots: `e2e/phase6/screenshots/<language>-<width>-<page>.png` (30 files).
 ## Replay
 
 ```
-docker exec <server> node /home/app/seed-demo.js     # once, after copying the file in
+docker exec <server> node /tmp/seed-demo.js     # once, after copying the file to /tmp (a new file in /home/app restarts the dev server)
 BASE_URL=http://localhost:3000 sh e2e/phase6/verify-flow.sh
 ```
 

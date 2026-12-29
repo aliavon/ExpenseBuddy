@@ -1,9 +1,14 @@
 const User = require("../../database/schemas/User");
 const Family = require("../../database/schemas/Family");
-const Item = require("../../database/schemas/Item");
 const Purchase = require("../../database/schemas/Purchase");
 const Currency = require("../../database/schemas/Currency");
-    const { getHome, getCategories, getUnits, findOrCreateItem, createPurchase } = require("../botService");
+const {
+  getHome,
+  getCategories,
+  getUnits,
+  findOrCreateItem,
+  createPurchase,
+} = require("../botService");
 
 async function createLinkedFamilyUser() {
   const currency = await Currency.create({
@@ -61,7 +66,9 @@ describe("botService", () => {
     });
 
     expect(created.price).toBe(8);
-    const stored = await Purchase.findById(created.id);
+    const stored = await Purchase.findById(created.id).setOptions({
+      skipTenantScope: true,
+    });
     expect(stored.discount).toBe(0);
     expect(stored.createdByUserId.toString()).toBe(owner._id.toString());
     expect(stored.quantity).toBe(2);

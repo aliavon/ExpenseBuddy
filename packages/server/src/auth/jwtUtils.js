@@ -1,68 +1,109 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 
-// JWT configuration
-const ACCESS_TOKEN_SECRET =
-  process.env.JWT_ACCESS_SECRET || "dev-access-secret-change-in-production";
-const REFRESH_TOKEN_SECRET =
-  process.env.JWT_REFRESH_SECRET || "dev-refresh-secret-change-in-production";
-const ACCESS_TOKEN_EXPIRY = process.env.JWT_ACCESS_EXPIRY || "1h";
-const REFRESH_TOKEN_EXPIRY = process.env.JWT_REFRESH_EXPIRY || "7d";
-const INVITATION_TOKEN_EXPIRY = process.env.JWT_INVITATION_EXPIRY || "24h";
-const VERIFICATION_TOKEN_EXPIRY = process.env.JWT_VERIFICATION_EXPIRY || "24h";
+const {
+  accessTokenSecret: ACCESS_TOKEN_SECRET,
+  refreshTokenSecret: REFRESH_TOKEN_SECRET,
+  accessTokenExpiry: ACCESS_TOKEN_EXPIRY,
+  refreshTokenExpiry: REFRESH_TOKEN_EXPIRY,
+  invitationTokenExpiry: INVITATION_TOKEN_EXPIRY,
+  verificationTokenExpiry: VERIFICATION_TOKEN_EXPIRY,
+} = require("./authConfig");
+
+// Every token carries its kind in the `type` claim and every verifier checks it,
+// on top of the per-kind audience and secret.
+const TOKEN_TYPES = Object.freeze({
+  ACCESS: "access",
+  REFRESH: "refresh",
+  INVITATION: "family_invitation",
+  VERIFICATION: "email_verification",
+  PASSWORD_RESET: "password_reset",
+});
+
+function assertTokenType(payload, expected) {
+  if (!payload || payload.type !== expected) {
+    throw new Error(`wrong token type, expected ${expected}`);
+  }
+  return payload;
+}
 
 /**
  * Generate access token for authenticated user
  */
 function generateAccessToken(payload) {
-  return jwt.sign(payload, ACCESS_TOKEN_SECRET, {
-    expiresIn: ACCESS_TOKEN_EXPIRY,
-    issuer: "expense-buddy",
-    audience: "expense-buddy-app",
-  });
+  return jwt.sign(
+    { ...payload, type: TOKEN_TYPES.ACCESS },
+    ACCESS_TOKEN_SECRET,
+    {
+      expiresIn: ACCESS_TOKEN_EXPIRY,
+      issuer: "expense-buddy",
+      audience: "expense-buddy-app",
+    }
+  );
 }
 
 /**
  * Generate refresh token for token renewal
  */
 function generateRefreshToken(payload) {
-  return jwt.sign(payload, REFRESH_TOKEN_SECRET, {
-    expiresIn: REFRESH_TOKEN_EXPIRY,
-    issuer: "expense-buddy",
-    audience: "expense-buddy-app",
-  });
+  return jwt.sign(
+    { ...payload, type: TOKEN_TYPES.REFRESH },
+    REFRESH_TOKEN_SECRET,
+    {
+      expiresIn: REFRESH_TOKEN_EXPIRY,
+      // Rotation revokes the presented token; without an id, a token issued in the same second
+      // as the one it replaces is the same string and is revoked with it
+      jwtid: crypto.randomUUID(),
+      issuer: "expense-buddy",
+      audience: "expense-buddy-app",
+    }
+  );
 }
 
 /**
  * Generate invitation token for family invites
  */
 function generateInvitationToken(payload) {
-  return jwt.sign(payload, ACCESS_TOKEN_SECRET, {
-    expiresIn: INVITATION_TOKEN_EXPIRY,
-    issuer: "expense-buddy",
-    audience: "expense-buddy-invitation",
-  });
+  return jwt.sign(
+    { ...payload, type: TOKEN_TYPES.INVITATION },
+    ACCESS_TOKEN_SECRET,
+    {
+      expiresIn: INVITATION_TOKEN_EXPIRY,
+      issuer: "expense-buddy",
+      audience: "expense-buddy-invitation",
+    }
+  );
 }
 
 /**
  * Generate email verification token
  */
 function generateVerificationToken(payload) {
-  return jwt.sign(payload, ACCESS_TOKEN_SECRET, {
-    expiresIn: VERIFICATION_TOKEN_EXPIRY,
-    issuer: "expense-buddy",
-    audience: "expense-buddy-verification",
-  });
+  return jwt.sign(
+    { ...payload, type: TOKEN_TYPES.VERIFICATION },
+    ACCESS_TOKEN_SECRET,
+    {
+      expiresIn: VERIFICATION_TOKEN_EXPIRY,
+      issuer: "expense-buddy",
+      audience: "expense-buddy-verification",
+    }
+  );
 }
 
 /**
  * Generate password reset token
  */
 function generatePasswordResetToken(payload) {
-  return jwt.sign(payload, ACCESS_TOKEN_SECRET, {
-    expiresIn: "1h", // Short expiry for security
-    issuer: "expense-buddy",
-    audience: "expense-buddy-password-reset",
-  });
+  return jwt.sign(
+    { ...payload, type: TOKEN_TYPES.PASSWORD_RESET },
+    ACCESS_TOKEN_SECRET,
+    {
+      jwtid: crypto.randomUUID(), // two requests in one second must not mint the same token
+      expiresIn: "1h", // Short expiry for security
+      issuer: "expense-buddy",
+      audience: "expense-buddy-password-reset",
+    }
+  );
 }
 
 /**
@@ -70,10 +111,13 @@ function generatePasswordResetToken(payload) {
  */
 function verifyAccessToken(token) {
   try {
-    return jwt.verify(token, ACCESS_TOKEN_SECRET, {
-      issuer: "expense-buddy",
-      audience: "expense-buddy-app",
-    });
+    return assertTokenType(
+      jwt.verify(token, ACCESS_TOKEN_SECRET, {
+        issuer: "expense-buddy",
+        audience: "expense-buddy-app",
+      }),
+      TOKEN_TYPES.ACCESS
+    );
   } catch (error) {
     throw new Error(`Invalid access token: ${error.message}`);
   }
@@ -84,10 +128,13 @@ function verifyAccessToken(token) {
  */
 function verifyRefreshToken(token) {
   try {
-    return jwt.verify(token, REFRESH_TOKEN_SECRET, {
-      issuer: "expense-buddy",
-      audience: "expense-buddy-app",
-    });
+    return assertTokenType(
+      jwt.verify(token, REFRESH_TOKEN_SECRET, {
+        issuer: "expense-buddy",
+        audience: "expense-buddy-app",
+      }),
+      TOKEN_TYPES.REFRESH
+    );
   } catch (error) {
     throw new Error(`Invalid refresh token: ${error.message}`);
   }
@@ -98,10 +145,13 @@ function verifyRefreshToken(token) {
  */
 function verifyInvitationToken(token) {
   try {
-    return jwt.verify(token, ACCESS_TOKEN_SECRET, {
-      issuer: "expense-buddy",
-      audience: "expense-buddy-invitation",
-    });
+    return assertTokenType(
+      jwt.verify(token, ACCESS_TOKEN_SECRET, {
+        issuer: "expense-buddy",
+        audience: "expense-buddy-invitation",
+      }),
+      TOKEN_TYPES.INVITATION
+    );
   } catch (error) {
     throw new Error(`Invalid invitation token: ${error.message}`);
   }
@@ -112,10 +162,13 @@ function verifyInvitationToken(token) {
  */
 function verifyVerificationToken(token) {
   try {
-    return jwt.verify(token, ACCESS_TOKEN_SECRET, {
-      issuer: "expense-buddy",
-      audience: "expense-buddy-verification",
-    });
+    return assertTokenType(
+      jwt.verify(token, ACCESS_TOKEN_SECRET, {
+        issuer: "expense-buddy",
+        audience: "expense-buddy-verification",
+      }),
+      TOKEN_TYPES.VERIFICATION
+    );
   } catch (error) {
     throw new Error(`Invalid verification token: ${error.message}`);
   }
@@ -126,12 +179,13 @@ function verifyVerificationToken(token) {
  */
 function verifyPasswordResetToken(token) {
   try {
-    const result = jwt.verify(token, ACCESS_TOKEN_SECRET, {
-      issuer: "expense-buddy",
-      audience: "expense-buddy-password-reset",
-    });
-
-    return result;
+    return assertTokenType(
+      jwt.verify(token, ACCESS_TOKEN_SECRET, {
+        issuer: "expense-buddy",
+        audience: "expense-buddy-password-reset",
+      }),
+      TOKEN_TYPES.PASSWORD_RESET
+    );
   } catch (error) {
     throw new Error(`Invalid password reset token: ${error.message}`);
   }
@@ -241,9 +295,9 @@ module.exports = {
   getTokenExpiry,
   getTokenTTL,
 
+  TOKEN_TYPES,
+
   // Constants for tests
-  ACCESS_TOKEN_SECRET,
-  REFRESH_TOKEN_SECRET,
   ACCESS_TOKEN_EXPIRY,
   REFRESH_TOKEN_EXPIRY,
 };

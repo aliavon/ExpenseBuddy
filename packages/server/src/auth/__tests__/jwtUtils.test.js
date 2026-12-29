@@ -15,8 +15,8 @@ const {
   isTokenExpired,
   getTokenExpiry,
   getTokenTTL,
-  ACCESS_TOKEN_SECRET,
 } = require("../jwtUtils");
+const { accessTokenSecret: ACCESS_TOKEN_SECRET } = require("../authConfig");
 
 describe("JWT Utils", () => {
   const testPayload = {
@@ -233,7 +233,7 @@ describe("JWT Utils", () => {
       const verificationPayload = {
         userId: testPayload.userId,
         email: testPayload.email,
-        type: "email-verification",
+        type: "email_verification",
       };
 
       const token = generateVerificationToken(verificationPayload);
@@ -247,7 +247,7 @@ describe("JWT Utils", () => {
       const resetPayload = {
         userId: testPayload.userId,
         email: testPayload.email,
-        type: "password-reset",
+        type: "password_reset",
       };
 
       const token = generatePasswordResetToken(resetPayload);
@@ -392,6 +392,7 @@ describe("JWT Utils", () => {
       });
 
       const result = isTokenExpired(
+        // nosemgrep: generic.secrets.security.detected-jwt-token.detected-jwt-token
         "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjk5OTk5OTk5OTl9.signature"
       );
       expect(result).toBe(true);

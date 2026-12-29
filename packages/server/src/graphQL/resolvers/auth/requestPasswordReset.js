@@ -1,6 +1,7 @@
 const { GraphQLError } = require("graphql");
 const { generatePasswordResetToken } = require("../../../auth/jwtUtils");
 const { sendPasswordResetEmail } = require("../../../auth/emailService");
+const { consume } = require("../../../auth/rateLimiter");
 const { User } = require("../../../database/schemas");
 const {
   withValidationCurried,
@@ -12,8 +13,13 @@ const ERROR_CODES = require("../../../constants/errorCodes");
 /**
  * Request password reset for user
  */
-async function requestReset(parent, args) {
+async function requestReset(parent, args, context) {
   const { email } = args;
+
+  await consume("passwordReset", {
+    address: context?.clientAddress,
+    email: email.toLowerCase(),
+  });
 
   try {
     // Find user by email (case insensitive)
@@ -83,8 +89,8 @@ async function requestReset(parent, args) {
 
 // Export wrapped function as default
 const wrappedRequestPasswordReset = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.REQUEST_PASSWORD_RESET_FAILED,
-  errorMessage: "Failed to request password reset",
+  defaultErrorCode: ERROR_CODES.REQUEST_PASSWORD_RESET_FAILED,
+  defaultErrorMessage: "Failed to request password reset",
 })(withValidationCurried(requestPasswordResetSchema)(requestReset));
 
 module.exports = wrappedRequestPasswordReset;

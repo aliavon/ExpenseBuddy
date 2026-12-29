@@ -1,127 +1,41 @@
+# Development override. Use it on top of the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+# The base file defines every service, its environment and its health checks; this file only
+# swaps what development needs: source bind mounts with reload, the dev images, local ports and
+# a proxy that serves the client and the API from one origin (the session cookie is Strict).
 services:
   expense-buddy-client:
-    container_name: expense-buddy-client
     build:
-      context: ./packages/client
-      dockerfile: ./Dockerfile.dev
-    expose:
-      - ${APP_CLIENT_PORT}
+      dockerfile: Dockerfile.dev
+    command: yarn start
     environment:
       - PORT=${APP_CLIENT_PORT}
       - REACT_APP_MACHINE_IP=http://${MACHINE_IP}
       - REACT_APP_SERVER_PORT=${APP_SERVER_PORT}
-      - REACT_APP_APILAYER_KEY=${REACT_APP_APILAYER_KEY}
-    ports:
-      - "80:80"
-      - ${APP_CLIENT_PORT}:${APP_CLIENT_PORT}
-    volumes:
-      - ./packages/client/src:/home/app/src
-    depends_on:
-      - expense-buddy-server
-    command: yarn start
-
-  expense-buddy-server:
-    container_name: expense-buddy-server
-    build: ./packages/server
     expose:
-      - ${APP_SERVER_PORT}
-    environment:
-      - API_HOST=${API_HOST}
-      - APP_SERVER_PORT=${APP_SERVER_PORT}
-      - DATABASE_HOST=mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server?replicaSet=rs0
-      - REDIS_URL=redis://expenseBuddyRedis:6379
-      # Email Configuration
-      - SMTP_HOST=${SMTP_HOST}
-      - SMTP_PORT=${SMTP_PORT}
-      - SMTP_SECURE=${SMTP_SECURE}
-      - SMTP_USER=${SMTP_USER}
-      - SMTP_PASS=${SMTP_PASS}
-      - FROM_EMAIL=${FROM_EMAIL}
-      - CLIENT_URL=${CLIENT_URL}
-      - APP_NAME=${APP_NAME}
-      # JWT Configuration
-      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
-      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
-      - JWT_EMAIL_SECRET=${JWT_EMAIL_SECRET}
-      - TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME}
-      - TELEGRAM_BOT_SECRET=${TELEGRAM_BOT_SECRET}
-      - TELEGRAM_LINK_TTL_SECONDS=${TELEGRAM_LINK_TTL_SECONDS}
-    ports:
-      - ${APP_SERVER_PORT}:${APP_SERVER_PORT}
-    depends_on:
-      mongo:
-        condition: service_healthy
-      redis:
-        condition: service_started
+      - ${APP_CLIENT_PORT}
+    ports: !override
+      - ${APP_CLIENT_PORT}:${APP_CLIENT_PORT}
+    volumes: !override
+      - ./packages/client/src:/home/app/src
+
+  server:
+    build:
+      target: dev
     volumes:
       - ./packages/server/src:/home/app/src
 
   expense-buddy-telegram-bot:
-    container_name: expense-buddy-telegram-bot
-    build: ./packages/telegram-bot
-    depends_on:
-      - expense-buddy-server
-    environment:
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
-      - TELEGRAM_BOT_SECRET=${TELEGRAM_BOT_SECRET}
-      - TELEGRAM_API_BASE_URL=http://expense-buddy-server:${APP_SERVER_PORT}
     volumes:
       - ./packages/telegram-bot/src:/home/app/src
-    restart: unless-stopped
 
   mongo:
-    container_name: expenseBuddyMongoDB
-    image: mongo:4.2
-    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
-    # Initiates the single-node replica set on first start and reports healthy
-    # only once this node is PRIMARY, so dependents wait for transactions to work.
-    # The 4.2 shell returns {ok: 0, code: 94} from rs.status() before initiation, it does not throw.
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          mongo --quiet --port ${DATABASE_PORT} --eval
-          "var s = rs.status();
-          if (s.ok !== 1) {
-          if (s.code === 94) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'expenseBuddyMongoDB:${DATABASE_PORT}'}]}); }
-          quit(1); }
-          quit(s.myState === 1 ? 0 : 1);"
-      interval: 5s
-      timeout: 10s
-      retries: 12
-      start_period: 10s
     ports:
-      - ${DATABASE_PORT}:${DATABASE_PORT}
-    volumes:
-      - mongo:/data/${MONGO_DB:-db}
+      - 127.0.0.1:${DATABASE_PORT}:${DATABASE_PORT}
 
   redis:
-    container_name: expenseBuddyRedis
-    image: redis:7-alpine
     ports:
-      - "6379:6379"
-    volumes:
-      - redis:/data
-    command: redis-server --appendonly yes
-
-  expense-buddy-backup:
-    container_name: expense-buddy-backup
-    build: ./packages/backup
-    depends_on:
-      mongo:
-        condition: service_healthy
-    environment:
-      - MONGO_URI=mongodb://expenseBuddyMongoDB:${DATABASE_PORT}/server?replicaSet=rs0
-      - BACKUP_SCHEDULE=${BACKUP_SCHEDULE:-}
-      - BACKUP_DRIVE_FOLDER=${BACKUP_DRIVE_FOLDER:-}
-      - BACKUP_DRIVE_FOLDER_ID=${BACKUP_DRIVE_FOLDER_ID:-}
-      - BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY:-}
-      - BACKUP_RETENTION=${BACKUP_RETENTION:-}
-      - GOOGLE_CREDENTIALS_PATH=/run/secrets/backup/credentials.json
-      - BACKUP_SAFETY_DUMP_DIR=/usr/src/app/safety-dumps
-    volumes:
-      - ./packages/backup/secrets:/run/secrets/backup:ro
-      - ./packages/backup/safety-dumps:/usr/src/app/safety-dumps
+      - 127.0.0.1:6379:6379
 
   nginx-proxy:
     container_name: expense-buddy-proxy
@@ -132,10 +46,6 @@ services:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - expense-buddy-client
-      - expense-buddy-server
+      - server
     networks:
-      - default
-
-volumes:
-  mongo:
-  redis:
+      - app_network

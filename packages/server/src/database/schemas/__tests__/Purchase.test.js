@@ -213,7 +213,7 @@ describe("Purchase Schema", () => {
 
     const purchases = await Purchase.find({
       date: { $gte: startDate, $lte: endDate },
-    });
+    }).setOptions({ skipTenantScope: true });
 
     expect(purchases).toHaveLength(2);
   });
@@ -229,9 +229,12 @@ describe("Purchase Schema", () => {
       date: new Date(),
     });
 
-    const populatedPurchase = await Purchase.findById(purchase._id).populate(
-      "itemId"
-    );
+    const populatedPurchase = await Purchase.findById(purchase._id)
+      .setOptions({ skipTenantScope: true })
+      .populate({
+        path: "itemId",
+        options: { skipTenantScope: true },
+      });
 
     expect(populatedPurchase.itemId.name).toBe(testItem.name);
     expect(populatedPurchase.itemId.category).toBe(testItem.category);
@@ -269,7 +272,9 @@ describe("Purchase Schema", () => {
 
     await Purchase.create(purchases);
 
-    const sortedPurchases = await Purchase.find({}).sort({ date: 1 });
+    const sortedPurchases = await Purchase.find({})
+      .setOptions({ skipTenantScope: true })
+      .sort({ date: 1 });
 
     for (let i = 1; i < sortedPurchases.length; i++) {
       expect(sortedPurchases[i].date.getTime()).toBeGreaterThanOrEqual(

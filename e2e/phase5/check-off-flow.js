@@ -1,5 +1,7 @@
 async page => {
-  const base = "http://localhost:3000";
+  // The session cookie is Strict, so the app must be opened through the nginx proxy, which
+  // serves the client and /graphql from one origin.
+  const base = (typeof process !== "undefined" && process.env.APP_URL) || "http://localhost:8080";
   const assert = (cond, msg) => {
     if (!cond) throw new Error("ASSERT FAILED: " + msg);
   };
@@ -29,6 +31,16 @@ async page => {
     throw new Error(`ASSERT FAILED: quantity is ${last}, expected ${expected}`);
   };
 
+  // Navigating right after a click would cancel the mutation the click started, so wait for its answer.
+  const tickLine = async () => {
+    await Promise.all([
+      page.waitForResponse(
+        res => res.url().includes("/graphql") && (res.request().postData() || "").includes("UpdateShoppingListItems")
+      ),
+      page.locator("label", { hasText: "Milk" }).first().click(),
+    ]);
+  };
+
   const before = await quantity();
   assert(before < 5, `Milk must be below its min threshold 5, is ${before}`);
 
@@ -38,7 +50,6 @@ async page => {
   await page.getByRole("button", { name: "Create" }).click();
   await page.waitForURL(/shopping-lists\/[a-f0-9]{24}$/);
   const listUrl = page.url();
-  const listId = listUrl.split("/").pop();
 
   await page.getByRole("button", { name: "Fill from low stock" }).click();
   await page.getByRole("button", { name: "Populate" }).click();
@@ -47,33 +58,23 @@ async page => {
   const lineQty = Number((lineText.match(/·\s*(\d+(?:\.\d+)?)\s*L/) || [])[1]);
   assert(lineQty > 0, "populated line has no quantity: " + lineText);
 
-  await page.locator("label", { hasText: "Milk" }).first().click();
+  await tickLine();
   const afterCheck = await quantityBecomes(before + lineQty);
 
   await page.goto(listUrl);
-  await page.locator("label", { hasText: "Milk" }).first().click();
+  await tickLine();
   const afterUncheck = await quantityBecomes(before);
 
-  const archived = await page.evaluate(async id => {
-    const res = await fetch("http://localhost:8000/graphql", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: "Bearer " + localStorage.getItem("accessToken"),
-      },
-      body: JSON.stringify({
-        query:
-          "mutation($i: UpdateShoppingListInput!){ updateShoppingList(input:$i){ isArchived } }",
-        variables: { i: { id, isArchived: true } },
-      }),
-    });
-    return (await res.json()).data.updateShoppingList.isArchived;
-  }, listId);
-  assert(archived === true, "list was not archived");
-
+  // The access token lives in memory only, so the list is archived with the page's own button.
   await page.goto(listUrl);
-  await page.locator("label", { hasText: "Milk" }).first().click();
-  await page.getByText("Shopping list is archived").first().waitFor({ timeout: 10000 });
+  await page.getByRole("button", { name: "Archive" }).click();
+  await page.getByRole("button", { name: "Restore" }).waitFor({ timeout: 10000 });
+
+  // An archived list is read-only in the page: it shows the notice and its line cannot be ticked.
+  await page.goto(listUrl);
+  await page.getByText("This list is archived and read-only").first().waitFor({ timeout: 10000 });
+  const lineDisabled = await page.locator('input[type="checkbox"]').first().isDisabled();
+  assert(lineDisabled, "the line of an archived list can still be ticked");
   const afterArchivedAttempt = await quantityBecomes(before);
 
   return JSON.stringify({
@@ -81,7 +82,7 @@ async page => {
     lineQty,
     afterCheck,
     afterUncheck,
-    archivedErrorShown: true,
+    archivedLineDisabled: true,
     afterArchivedAttempt,
   });
 }

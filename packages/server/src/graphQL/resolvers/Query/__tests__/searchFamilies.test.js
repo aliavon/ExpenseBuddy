@@ -8,13 +8,13 @@ jest.mock("../../../../database/schemas", () => ({
   Family: {
     find: jest.fn().mockReturnValue({
       populate: jest.fn().mockReturnValue({
-        limit: jest.fn()
-      })
-    })
+        limit: jest.fn(),
+      }),
+    }),
   },
   User: {
-    countDocuments: jest.fn()
-  }
+    countDocuments: jest.fn(),
+  },
 }));
 
 describe("searchFamilies resolver", () => {
@@ -26,14 +26,14 @@ describe("searchFamilies resolver", () => {
   beforeEach(() => {
     // Clear all mocks
     jest.clearAllMocks();
-    
+
     // Mock console.error
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 
     mockUser = {
       _id: "user123",
       firstName: "John",
-      lastName: "Doe"
+      lastName: "Doe",
     };
 
     mockFamilies = [
@@ -45,27 +45,27 @@ describe("searchFamilies resolver", () => {
         ownerId: {
           _id: "owner123",
           firstName: "John",
-          lastName: "Smith"
-        }
+          lastName: "Smith",
+        },
       },
       {
         _id: "family124",
-        name: "Johnson Family", 
+        name: "Johnson Family",
         description: "Another great family",
         isActive: true,
         ownerId: {
           _id: "owner124",
           firstName: "Jane",
-          lastName: "Johnson"
-        }
-      }
+          lastName: "Johnson",
+        },
+      },
     ];
 
     mockContext = {
       auth: {
         isAuthenticated: true,
-        user: mockUser
-      }
+        user: mockUser,
+      },
     };
 
     // Setup default mock behavior
@@ -81,7 +81,7 @@ describe("searchFamilies resolver", () => {
   describe("authentication checks", () => {
     it("should throw error when auth is missing", async () => {
       const context = {};
-      
+
       await expect(
         searchFamilies(null, { searchTerm: "test" }, context)
       ).rejects.toThrow("Authentication required");
@@ -91,10 +91,10 @@ describe("searchFamilies resolver", () => {
       const context = {
         auth: {
           isAuthenticated: false,
-          user: mockUser
-        }
+          user: mockUser,
+        },
       };
-      
+
       await expect(
         searchFamilies(null, { searchTerm: "test" }, context)
       ).rejects.toThrow("Authentication required");
@@ -104,10 +104,10 @@ describe("searchFamilies resolver", () => {
       const context = {
         auth: {
           isAuthenticated: true,
-          user: null
-        }
+          user: null,
+        },
       };
-      
+
       await expect(
         searchFamilies(null, { searchTerm: "test" }, context)
       ).rejects.toThrow("Authentication required");
@@ -117,8 +117,8 @@ describe("searchFamilies resolver", () => {
   describe("successful search", () => {
     it("should search families successfully", async () => {
       const result = await searchFamilies(
-        null, 
-        { searchTerm: "Smith" }, 
+        null,
+        { searchTerm: "Smith" },
         mockContext
       );
 
@@ -131,8 +131,8 @@ describe("searchFamilies resolver", () => {
         owner: {
           _id: "owner123",
           firstName: "John",
-          lastName: "Smith"
-        }
+          lastName: "Smith",
+        },
       });
     });
 
@@ -141,7 +141,7 @@ describe("searchFamilies resolver", () => {
 
       expect(Family.find).toHaveBeenCalledWith({
         name: { $regex: "test", $options: "i" },
-        isActive: true
+        isActive: true,
       });
     });
 
@@ -149,7 +149,7 @@ describe("searchFamilies resolver", () => {
       await searchFamilies(null, { searchTerm: "test" }, mockContext);
 
       expect(Family.find().populate).toHaveBeenCalledWith(
-        "ownerId", 
+        "ownerId",
         "firstName lastName"
       );
     });
@@ -166,11 +166,11 @@ describe("searchFamilies resolver", () => {
       expect(User.countDocuments).toHaveBeenCalledTimes(2);
       expect(User.countDocuments).toHaveBeenCalledWith({
         familyId: "family123",
-        isActive: true
+        isActive: true,
       });
       expect(User.countDocuments).toHaveBeenCalledWith({
         familyId: "family124",
-        isActive: true
+        isActive: true,
       });
     });
 
@@ -208,7 +208,7 @@ describe("searchFamilies resolver", () => {
 
       expect(Family.find).toHaveBeenCalledWith({
         name: { $regex: "", $options: "i" },
-        isActive: true
+        isActive: true,
       });
     });
 
@@ -217,8 +217,8 @@ describe("searchFamilies resolver", () => {
       await searchFamilies(null, { searchTerm: specialTerm }, mockContext);
 
       expect(Family.find).toHaveBeenCalledWith({
-        name: { $regex: specialTerm, $options: "i" },
-        isActive: true
+        name: { $regex: "test\\.family\\+name\\*", $options: "i" },
+        isActive: true,
       });
     });
 
@@ -227,7 +227,7 @@ describe("searchFamilies resolver", () => {
 
       expect(Family.find).toHaveBeenCalledWith({
         name: { $regex: "SMITH", $options: "i" },
-        isActive: true
+        isActive: true,
       });
     });
   });
@@ -260,7 +260,7 @@ describe("searchFamilies resolver", () => {
     it("should handle null description", async () => {
       const familyWithNullDesc = {
         ...mockFamilies[0],
-        description: null
+        description: null,
       };
       Family.find().populate().limit.mockResolvedValue([familyWithNullDesc]);
 
@@ -275,10 +275,12 @@ describe("searchFamilies resolver", () => {
 
     it("should handle undefined description", async () => {
       const familyWithUndefinedDesc = {
-        ...mockFamilies[0]
+        ...mockFamilies[0],
       };
       delete familyWithUndefinedDesc.description;
-      Family.find().populate().limit.mockResolvedValue([familyWithUndefinedDesc]);
+      Family.find()
+        .populate()
+        .limit.mockResolvedValue([familyWithUndefinedDesc]);
 
       const result = await searchFamilies(
         null,
@@ -347,7 +349,7 @@ describe("searchFamilies resolver", () => {
     it("should handle family with null ownerId", async () => {
       const familyWithNullOwner = {
         ...mockFamilies[0],
-        ownerId: null
+        ownerId: null,
       };
       Family.find().populate().limit.mockResolvedValue([familyWithNullOwner]);
 
@@ -372,23 +374,20 @@ describe("searchFamilies resolver", () => {
       expect(result[0].memberCount).toBe(0);
     });
 
-    it("should handle very long search terms", async () => {
-      const longTerm = "a".repeat(1000);
-      
-      await searchFamilies(null, { searchTerm: longTerm }, mockContext);
-
-      expect(Family.find).toHaveBeenCalledWith({
-        name: { $regex: longTerm, $options: "i" },
-        isActive: true
-      });
+    it("should reject search terms over the length cap", async () => {
+      Family.find.mockClear();
+      await expect(
+        searchFamilies(null, { searchTerm: "a".repeat(101) }, mockContext)
+      ).rejects.toMatchObject({ extensions: { code: "VALIDATION_ERROR" } });
+      expect(Family.find).not.toHaveBeenCalled();
     });
 
     it("should handle families with ObjectId _id", async () => {
       const familyWithObjectId = {
         ...mockFamilies[0],
         _id: {
-          toString: () => "family123"
-        }
+          toString: () => "family123",
+        },
       };
       Family.find().populate().limit.mockResolvedValue([familyWithObjectId]);
 

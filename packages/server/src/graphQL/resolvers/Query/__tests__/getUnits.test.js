@@ -1,13 +1,16 @@
+const mongoose = require("mongoose");
 const getUnits = require("../getUnits");
 const { Purchase } = require("../../../../database/schemas");
 
 describe("getUnits resolver", () => {
+  let context;
+
   beforeEach(async () => {
-    await Purchase.deleteMany({});
+    context = global.createMockContext();
+    await Purchase.deleteMany({}, { skipTenantScope: true });
   });
 
   it("should return empty array when no purchases exist", async () => {
-    const context = global.createMockContext();
     const result = await getUnits(null, {}, context);
 
     expect(result).toEqual([]);
@@ -23,6 +26,7 @@ describe("getUnits resolver", () => {
     await Purchase.create([
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 1,
         unit: "kg",
         price: 10,
@@ -30,6 +34,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 2,
         unit: "lbs",
         price: 15,
@@ -37,6 +42,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 3,
         unit: "kg", // duplicate
         price: 20,
@@ -44,7 +50,6 @@ describe("getUnits resolver", () => {
       },
     ]);
 
-    const context = global.createMockContext();
     const result = await getUnits(null, {}, context);
 
     expect(result).toHaveLength(2);
@@ -63,6 +68,7 @@ describe("getUnits resolver", () => {
     await Purchase.create([
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 1,
         unit: "kg",
         price: 10,
@@ -70,6 +76,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 4,
         unit: "lbs",
         price: 25,
@@ -81,6 +88,7 @@ describe("getUnits resolver", () => {
     await Purchase.collection.insertMany([
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 2,
         unit: "", // empty
         price: 15,
@@ -88,6 +96,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 3,
         unit: "   ", // whitespace only
         price: 20,
@@ -95,7 +104,6 @@ describe("getUnits resolver", () => {
       },
     ]);
 
-    const context = global.createMockContext();
     const result = await getUnits(null, {}, context);
 
     expect(result).toHaveLength(2);
@@ -108,10 +116,12 @@ describe("getUnits resolver", () => {
   it("should filter out null units", async () => {
     const itemId = global.createMockId();
 
-    // Create purchase with null unit directly in database
+    // Create purchase with null unit directly in database; the raw driver does not cast
+    const familyId = new mongoose.Types.ObjectId(context.auth.user.familyId);
     await Purchase.collection.insertMany([
       {
         itemId,
+        familyId,
         quantity: 1,
         unit: null,
         price: 10,
@@ -119,6 +129,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId,
         quantity: 2,
         unit: "kg",
         price: 15,
@@ -126,7 +137,6 @@ describe("getUnits resolver", () => {
       },
     ]);
 
-    const context = global.createMockContext();
     const result = await getUnits(null, {}, context);
 
     expect(result).toHaveLength(1);
@@ -140,6 +150,7 @@ describe("getUnits resolver", () => {
 
     const purchases = units.map((unit, index) => ({
       itemId,
+      familyId: context.auth.user.familyId,
       quantity: index + 1,
       unit,
       price: (index + 1) * 10,
@@ -148,7 +159,6 @@ describe("getUnits resolver", () => {
 
     await Purchase.create(purchases);
 
-    const context = global.createMockContext();
     const result = await getUnits(null, {}, context);
 
     expect(result).toHaveLength(8);
@@ -163,6 +173,7 @@ describe("getUnits resolver", () => {
     await Purchase.create([
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 1,
         unit: "m²",
         price: 10,
@@ -170,6 +181,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 2,
         unit: "m³",
         price: 15,
@@ -177,6 +189,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 3,
         unit: "°C",
         price: 20,
@@ -184,7 +197,6 @@ describe("getUnits resolver", () => {
       },
     ]);
 
-    const context = global.createMockContext();
     const result = await getUnits(null, {}, context);
 
     expect(result).toHaveLength(3);
@@ -194,8 +206,6 @@ describe("getUnits resolver", () => {
   });
 
   it("should handle database errors gracefully", async () => {
-    const context = global.createMockContext();
-
     // Mock Purchase.distinct to throw an error
     const originalDistinct = Purchase.distinct;
     Purchase.distinct = jest
@@ -214,6 +224,7 @@ describe("getUnits resolver", () => {
     await Purchase.create([
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 1,
         unit: "z-unit",
         price: 10,
@@ -221,6 +232,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 2,
         unit: "a-unit",
         price: 15,
@@ -228,6 +240,7 @@ describe("getUnits resolver", () => {
       },
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 3,
         unit: "m-unit",
         price: 20,
@@ -235,7 +248,6 @@ describe("getUnits resolver", () => {
       },
     ]);
 
-    const context = global.createMockContext();
     const result1 = await getUnits(null, {}, context);
     const result2 = await getUnits(null, {}, context);
 

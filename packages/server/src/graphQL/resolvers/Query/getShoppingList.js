@@ -10,12 +10,10 @@ module.exports = async (_, { id }, context) => {
   const auth = requireFamily(context);
   const famOid = new mongoose.Types.ObjectId(auth.user.familyId);
 
-  const list = await ShoppingList.findById(id);
+  // another family's list is indistinguishable from a missing one
+  const list = await ShoppingList.findOne({ _id: id, familyId: famOid });
   if (!list) {
     return null;
-  }
-  if (!list.familyId || list.familyId.toString() !== famOid.toString()) {
-    throw new Error("Shopping list does not belong to this family");
   }
 
   logger.info(

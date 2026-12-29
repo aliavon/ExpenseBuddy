@@ -111,20 +111,20 @@ const userResolvers = {
 // Family-related queries
 const familyResolvers = {
   searchFamilies: withErrorHandling(searchFamilies, {
-    errorCode: "SEARCH_FAMILIES_FAILED",
-    errorMessage: "Failed to search families",
+    defaultErrorCode: "SEARCH_FAMILIES_FAILED",
+    defaultErrorMessage: "Failed to search families",
   }),
   myJoinRequests: withErrorHandling(myJoinRequests, {
-    errorCode: "GET_FAMILY_REQUESTS_FAILED",
-    errorMessage: "Failed to fetch family join requests",
+    defaultErrorCode: "GET_FAMILY_REQUESTS_FAILED",
+    defaultErrorMessage: "Failed to fetch family join requests",
   }),
   incomingJoinRequests: withErrorHandling(incomingJoinRequests, {
-    errorCode: "GET_FAMILY_REQUESTS_FAILED",
-    errorMessage: "Failed to fetch incoming family join requests",
+    defaultErrorCode: "GET_FAMILY_REQUESTS_FAILED",
+    defaultErrorMessage: "Failed to fetch incoming family join requests",
   }),
   familyMembers: withErrorHandling(familyMembers, {
-    errorCode: "GET_FAMILY_MEMBERS_FAILED",
-    errorMessage: "Failed to fetch family members",
+    defaultErrorCode: "GET_FAMILY_MEMBERS_FAILED",
+    defaultErrorMessage: "Failed to fetch family members",
   }),
 };
 

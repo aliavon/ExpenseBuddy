@@ -1,11 +1,11 @@
 const { sendVerificationEmailResolver } = require("../sendVerificationEmail");
-const { generateAccessToken } = require("../../../../auth/jwtUtils");
+const { generateVerificationToken } = require("../../../../auth/jwtUtils");
 const { sendVerificationEmail } = require("../../../../auth/emailService");
 const { User } = require("../../../../database/schemas");
 
 // Mock external dependencies
 jest.mock("../../../../auth/jwtUtils", () => ({
-  generateAccessToken: jest.fn(),
+  generateVerificationToken: jest.fn(),
 }));
 
 jest.mock("../../../../auth/emailService", () => ({
@@ -43,7 +43,7 @@ describe("sendVerificationEmail resolver", () => {
       const mockExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h from now
 
       User.findOne.mockResolvedValue(mockUser);
-      generateAccessToken.mockReturnValue(mockToken);
+      generateVerificationToken.mockReturnValue(mockToken);
       User.findByIdAndUpdate.mockResolvedValue({
         ...mockUser,
         emailVerificationToken: mockToken,
@@ -58,11 +58,10 @@ describe("sendVerificationEmail resolver", () => {
         email: email.toLowerCase(),
         isActive: true,
       });
-      expect(generateAccessToken).toHaveBeenCalledWith(
+      expect(generateVerificationToken).toHaveBeenCalledWith(
         expect.objectContaining({
           userId: mockUser._id,
           email: mockUser.email,
-          type: "email_verification",
         })
       );
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
@@ -95,7 +94,7 @@ describe("sendVerificationEmail resolver", () => {
       const result = await sendVerificationEmailResolver(null, { email });
 
       expect(result).toBe(true);
-      expect(generateAccessToken).not.toHaveBeenCalled();
+      expect(generateVerificationToken).not.toHaveBeenCalled();
       expect(User.findByIdAndUpdate).not.toHaveBeenCalled();
       expect(sendVerificationEmail).not.toHaveBeenCalled();
     });
@@ -111,7 +110,7 @@ describe("sendVerificationEmail resolver", () => {
       };
 
       User.findOne.mockResolvedValue(mockUser);
-      generateAccessToken.mockReturnValue("token");
+      generateVerificationToken.mockReturnValue("token");
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
       sendVerificationEmail.mockResolvedValue(true);
 
@@ -139,7 +138,7 @@ describe("sendVerificationEmail resolver", () => {
         email: email.toLowerCase(),
         isActive: true,
       });
-      expect(generateAccessToken).not.toHaveBeenCalled();
+      expect(generateVerificationToken).not.toHaveBeenCalled();
       expect(sendVerificationEmail).not.toHaveBeenCalled();
     });
 
@@ -166,7 +165,7 @@ describe("sendVerificationEmail resolver", () => {
       };
 
       User.findOne.mockResolvedValue(mockUser);
-      generateAccessToken.mockReturnValue("token");
+      generateVerificationToken.mockReturnValue("token");
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
       sendVerificationEmail.mockRejectedValue(new Error("Email service down"));
 
@@ -188,7 +187,7 @@ describe("sendVerificationEmail resolver", () => {
       };
 
       User.findOne.mockResolvedValue(mockUser);
-      generateAccessToken.mockReturnValue("token");
+      generateVerificationToken.mockReturnValue("token");
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
       sendVerificationEmail.mockRejectedValue(new Error("Timeout"));
 
@@ -208,7 +207,7 @@ describe("sendVerificationEmail resolver", () => {
         sendVerificationEmailResolver(null, { email })
       ).rejects.toThrow("Failed to send verification email");
 
-      expect(generateAccessToken).not.toHaveBeenCalled();
+      expect(generateVerificationToken).not.toHaveBeenCalled();
       expect(sendVerificationEmail).not.toHaveBeenCalled();
     });
 
@@ -223,7 +222,7 @@ describe("sendVerificationEmail resolver", () => {
       };
 
       User.findOne.mockResolvedValue(mockUser);
-      generateAccessToken.mockReturnValue("token");
+      generateVerificationToken.mockReturnValue("token");
       User.findByIdAndUpdate.mockRejectedValue(
         new Error("Database update error")
       );
@@ -248,16 +247,15 @@ describe("sendVerificationEmail resolver", () => {
       };
 
       User.findOne.mockResolvedValue(mockUser);
-      generateAccessToken.mockReturnValue("generated-token");
+      generateVerificationToken.mockReturnValue("generated-token");
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
       sendVerificationEmail.mockResolvedValue(true);
 
       await sendVerificationEmailResolver(null, { email });
 
-      expect(generateAccessToken).toHaveBeenCalledWith({
+      expect(generateVerificationToken).toHaveBeenCalledWith({
         userId: mockUser._id,
         email: mockUser.email,
-        type: "email_verification",
       });
     });
 
@@ -274,7 +272,7 @@ describe("sendVerificationEmail resolver", () => {
       const timeBefore = Date.now();
 
       User.findOne.mockResolvedValue(mockUser);
-      generateAccessToken.mockReturnValue("token");
+      generateVerificationToken.mockReturnValue("token");
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
       sendVerificationEmail.mockResolvedValue(true);
 

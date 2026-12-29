@@ -1,8 +1,8 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const fs = require("fs").promises;
 const path = require("path");
-const { mongooseConfig } = require("../src/config");
+const { mongooseConfig, DATABASE_URL } = require("../src/config");
 
 // Import schemas
 const {
@@ -15,9 +15,33 @@ const {
 
 // Configuration
 const BATCH_SIZE = 100; // Process large collections in batches
-const BCRYPT_ROUNDS = 12;
-const DEFAULT_PASSWORD = "temp123"; // Users will need to reset
-const CHECKPOINT_DIR = path.join(__dirname, "checkpoints");
+const CHECKPOINT_DIR =
+  process.env.MIGRATION_CHECKPOINT_DIR || path.join(__dirname, "checkpoints");
+
+// Never written to a checkpoint file; a rollback leaves the stored values alone
+const SECRET_USER_FIELDS = [
+  "password",
+  "passwordResetToken",
+  "passwordResetExpires",
+  "emailVerificationToken",
+  "emailVerificationExpires",
+];
+// The only user fields this migration writes, so the only ones a rollback has to undo
+const MIGRATED_USER_FIELDS = [
+  "email",
+  "familyId",
+  "roleInFamily",
+  "isEmailVerified",
+  "lastLoginAt",
+  "mustResetPassword",
+];
+const UNSCOPED = { skipTenantScope: true };
+
+// A password nobody is told: the user sets their own through a password reset. The User
+// pre-save hook hashes it.
+function randomPassword() {
+  return crypto.randomBytes(32).toString("base64url");
+}
 
 /**
  * Create default USD currency if it doesn't exist
@@ -109,18 +133,13 @@ async function migrateUsers(familyId) {
         // Generate temporary email
         const tempEmail = `user${user._id}@temp-expensebuddy.com`;
 
-        // Hash default password
-        const hashedPassword = await bcrypt.hash(
-          DEFAULT_PASSWORD,
-          BCRYPT_ROUNDS
-        );
-
         // First user becomes OWNER, others are MEMBERs
         const roleInFamily = index === 0 ? "OWNER" : "MEMBER";
 
         // Update user with auth fields
         user.email = tempEmail;
-        user.password = hashedPassword;
+        user.password = randomPassword(); // a different one per user
+        user.mustResetPassword = true;
         user.familyId = familyId;
         user.roleInFamily = roleInFamily;
         user.isEmailVerified = false;
@@ -183,13 +202,15 @@ async function migrateFamilyIncomes(familyId) {
       // Find records without familyId (always start from beginning since records get updated)
       batch = await FamilyIncome.find({
         $or: [{ familyId: { $exists: false } }, { familyId: null }],
-      }).limit(BATCH_SIZE);
+      })
+        .setOptions(UNSCOPED)
+        .limit(BATCH_SIZE);
 
       if (batch.length === 0) break;
 
       totalRecords = await FamilyIncome.countDocuments({
         $or: [{ familyId: { $exists: false } }, { familyId: null }],
-      });
+      }).setOptions(UNSCOPED);
 
       console.log(
         `📦 Processing FamilyIncome batch: ${migrated + 1}-${
@@ -202,7 +223,7 @@ async function migrateFamilyIncomes(familyId) {
       const updateResult = await FamilyIncome.updateMany(
         { _id: { $in: batchIds } },
         { $set: { familyId: familyId } }
-      );
+      ).setOptions(UNSCOPED);
 
       migrated += updateResult.modifiedCount;
       batchesProcessed++;
@@ -238,13 +259,15 @@ async function migratePurchases(familyId, defaultCreatedByUserId) {
       // Find records without familyId (always start from beginning since records get updated)
       batch = await Purchase.find({
         $or: [{ familyId: { $exists: false } }, { familyId: null }],
-      }).limit(BATCH_SIZE);
+      })
+        .setOptions(UNSCOPED)
+        .limit(BATCH_SIZE);
 
       if (batch.length === 0) break;
 
       totalRecords = await Purchase.countDocuments({
         $or: [{ familyId: { $exists: false } }, { familyId: null }],
-      });
+      }).setOptions(UNSCOPED);
 
       console.log(
         `📦 Processing Purchase batch: ${migrated + 1}-${
@@ -262,7 +285,7 @@ async function migratePurchases(familyId, defaultCreatedByUserId) {
             createdByUserId: defaultCreatedByUserId,
           },
         }
-      );
+      ).setOptions(UNSCOPED);
 
       migrated += updateResult.modifiedCount;
       batchesProcessed++;
@@ -409,7 +432,7 @@ async function verifyDataIntegrity() {
     // Check 4: All FamilyIncome records should have familyId
     const familyIncomesWithoutFamily = await FamilyIncome.countDocuments({
       $or: [{ familyId: { $exists: false } }, { familyId: null }],
-    });
+    }).setOptions(UNSCOPED);
     validations.familyIncomesLinked = familyIncomesWithoutFamily === 0;
     if (familyIncomesWithoutFamily > 0) {
       errors.push(`Found FamilyIncome records without familyId`);
@@ -418,10 +441,10 @@ async function verifyDataIntegrity() {
     // Check 5: All Purchase records should have familyId and createdByUserId
     const purchasesWithoutFamily = await Purchase.countDocuments({
       $or: [{ familyId: { $exists: false } }, { familyId: null }],
-    });
+    }).setOptions(UNSCOPED);
     const purchasesWithoutCreator = await Purchase.countDocuments({
       $or: [{ createdByUserId: { $exists: false } }, { createdByUserId: null }],
-    });
+    }).setOptions(UNSCOPED);
     validations.purchasesLinked =
       purchasesWithoutFamily === 0 && purchasesWithoutCreator === 0;
     if (purchasesWithoutFamily > 0) {
@@ -477,13 +500,27 @@ async function createCheckpoint() {
     // Save current state of all collections
     console.log("📦 Backing up collections...");
 
-    checkpointData.collections.users = await User.find({}).lean();
+    // Users are saved without their secrets; which secrets each user had is kept by name
+    // only, so a rollback can leave the stored values in place
+    const users = await User.find({})
+      .select(SECRET_USER_FIELDS.map((field) => `+${field}`).join(" "))
+      .lean();
+    checkpointData.secretsPresent = {};
+    checkpointData.collections.users = users.map((user) => {
+      const present = SECRET_USER_FIELDS.filter((f) => user[f] !== undefined);
+      if (present.length) checkpointData.secretsPresent[user._id] = present;
+      const copy = { ...user };
+      for (const field of SECRET_USER_FIELDS) delete copy[field];
+      return copy;
+    });
     checkpointData.collections.families = await Family.find({}).lean();
     checkpointData.collections.currencies = await Currency.find({}).lean();
-    checkpointData.collections.purchases = await Purchase.find({}).lean();
-    checkpointData.collections.familyIncomes = await FamilyIncome.find(
-      {}
-    ).lean();
+    checkpointData.collections.purchases = await Purchase.find({})
+      .setOptions(UNSCOPED)
+      .lean();
+    checkpointData.collections.familyIncomes = await FamilyIncome.find({})
+      .setOptions(UNSCOPED)
+      .lean();
 
     console.log(`📊 Checkpoint created:`);
     console.log(`  - Users: ${checkpointData.collections.users.length}`);
@@ -503,7 +540,14 @@ async function createCheckpoint() {
       CHECKPOINT_DIR,
       `checkpoint-${timestamp}.json`
     );
-    await fs.writeFile(checkpointFile, JSON.stringify(checkpointData, null, 2));
+    // owner-only: the file holds every user's name and address
+    await fs.writeFile(
+      checkpointFile,
+      JSON.stringify(checkpointData, null, 2),
+      {
+        mode: 0o600,
+      }
+    );
 
     console.log(`✅ Checkpoint saved to: ${checkpointFile}`);
 
@@ -523,50 +567,53 @@ async function restoreFromCheckpoint(checkpointData) {
   try {
     const errors = [];
 
-    // Clear current collections
-    console.log("🗑️  Clearing current collections...");
-    await User.deleteMany({});
+    // Users are put back one by one: only the fields the migration wrote are undone and
+    // the stored secrets stay as they are, so no password is lost or invented
+    console.log("📥 Restoring users...");
+    const before = checkpointData.collections.users;
+    await User.deleteMany({ _id: { $nin: before.map((u) => u._id) } });
+    for (const user of before) {
+      const { _id, ...fields } = user;
+      const unset = {};
+      for (const field of MIGRATED_USER_FIELDS) {
+        if (!(field in fields)) unset[field] = "";
+      }
+      for (const field of SECRET_USER_FIELDS) {
+        if (!(checkpointData.secretsPresent[_id] || []).includes(field)) {
+          unset[field] = "";
+        }
+      }
+      await User.collection.updateOne(
+        { _id },
+        {
+          $set: fields,
+          ...(Object.keys(unset).length ? { $unset: unset } : {}),
+        }
+      );
+    }
+    console.log(`✅ Restored ${before.length} users`);
+
+    // The other collections are replaced as they were. The raw driver is used because the
+    // saved rows may lack a familyId, which the schema no longer accepts.
     await Family.deleteMany({});
     await Currency.deleteMany({});
-    await Purchase.deleteMany({});
-    await FamilyIncome.deleteMany({});
+    await Purchase.deleteMany({}).setOptions(UNSCOPED);
+    await FamilyIncome.deleteMany({}).setOptions(UNSCOPED);
 
-    // Restore each collection
-    console.log("📥 Restoring collections...");
-
-    if (checkpointData.collections.users.length > 0) {
-      await User.insertMany(checkpointData.collections.users);
-      console.log(
-        `✅ Restored ${checkpointData.collections.users.length} users`
-      );
-    }
-
-    if (checkpointData.collections.families.length > 0) {
-      await Family.insertMany(checkpointData.collections.families);
-      console.log(
-        `✅ Restored ${checkpointData.collections.families.length} families`
-      );
-    }
-
-    if (checkpointData.collections.currencies.length > 0) {
-      await Currency.insertMany(checkpointData.collections.currencies);
-      console.log(
-        `✅ Restored ${checkpointData.collections.currencies.length} currencies`
-      );
-    }
-
-    if (checkpointData.collections.purchases.length > 0) {
-      await Purchase.insertMany(checkpointData.collections.purchases);
-      console.log(
-        `✅ Restored ${checkpointData.collections.purchases.length} purchases`
-      );
-    }
-
-    if (checkpointData.collections.familyIncomes.length > 0) {
-      await FamilyIncome.insertMany(checkpointData.collections.familyIncomes);
-      console.log(
-        `✅ Restored ${checkpointData.collections.familyIncomes.length} family incomes`
-      );
+    for (const [Model, rows, label] of [
+      [Family, checkpointData.collections.families, "families"],
+      [Currency, checkpointData.collections.currencies, "currencies"],
+      [Purchase, checkpointData.collections.purchases, "purchases"],
+      [
+        FamilyIncome,
+        checkpointData.collections.familyIncomes,
+        "family incomes",
+      ],
+    ]) {
+      if (rows.length > 0) {
+        await Model.collection.insertMany(rows);
+        console.log(`✅ Restored ${rows.length} ${label}`);
+      }
     }
 
     console.log("✅ Database restoration complete");
@@ -618,7 +665,6 @@ async function runMigration() {
 
   // Connect to MongoDB
   console.log("🔌 Connecting to MongoDB...");
-  const DATABASE_URL = "mongodb://localhost:27017/server";
   await mongoose.connect(DATABASE_URL, mongooseConfig);
   console.log("✅ Connected to MongoDB");
 
@@ -676,9 +722,18 @@ async function runMigration() {
     console.log(`💰 Default currency: ${defaultCurrency.code}`);
     console.log(`👨‍👩‍👧‍👦 Legacy family created: ${legacyFamily.name}`);
     console.log("");
-    console.log("⚠️  IMPORTANT: All users now have temporary passwords!");
-    console.log("   Default password: 'temp123'");
-    console.log("   Users will need to reset their passwords on first login.");
+    console.log(
+      "⚠️  IMPORTANT: every migrated user has a random password nobody knows."
+    );
+    console.log(
+      "   They cannot log in until they reset it (mustResetPassword)."
+    );
+    console.log(
+      "   Their email is a placeholder (user<id>@temp-expensebuddy.com):"
+    );
+    console.log(
+      "   set a real address for each user before they can receive a reset link."
+    );
     console.log("");
   } catch (error) {
     console.error("\n❌ Migration failed:", error);

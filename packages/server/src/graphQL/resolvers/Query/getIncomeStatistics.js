@@ -81,7 +81,7 @@ const getIncomeStatistics = async (_, { dateFrom, dateTo }, context) => {
       ? await User.findById(topContributor[0]._id).lean()
       : null,
     topIncomeType: topType[0]
-      ? await IncomeType.findById(topType[0]._id).lean()
+      ? await IncomeType.findOne({ _id: topType[0]._id, familyId }).lean()
       : null,
   };
 

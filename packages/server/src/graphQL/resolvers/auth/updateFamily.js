@@ -1,4 +1,5 @@
 const { GraphQLError } = require("graphql");
+const { FAMILY_ROLES, hasFamilyRole } = require("../../../auth/familyRole");
 const { Family, Currency } = require("../../../database/schemas");
 const { withValidationCurried, updateFamilySchema } = require("../validation");
 const { withErrorHandlingCurried } = require("../error-handling");
@@ -36,7 +37,7 @@ async function updateFamily(parent, args, context) {
     }
 
     // Check if user is the owner of the family
-    if (family.ownerId.toString() !== user._id.toString()) {
+    if (!hasFamilyRole(user, family._id, FAMILY_ROLES.OWNER)) {
       throw new GraphQLError("Only family owner can update family settings", {
         extensions: { code: ERROR_CODES.UNAUTHENTICATED },
       });
@@ -91,8 +92,8 @@ async function updateFamily(parent, args, context) {
 
 // Export wrapped function as default
 const wrappedUpdateFamily = withErrorHandlingCurried({
-  errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
-  errorMessage: "Failed to update family",
+  defaultErrorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+  defaultErrorMessage: "Failed to update family",
 })(withValidationCurried(updateFamilySchema)(updateFamily));
 
 module.exports = wrappedUpdateFamily;

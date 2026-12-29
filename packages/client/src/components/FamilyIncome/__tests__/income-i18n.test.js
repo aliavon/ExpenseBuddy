@@ -94,3 +94,14 @@ describe('income translation', () => {
     expect(screen.getByPlaceholderText('Wybierz zakres dat')).toBeInTheDocument();
   });
 });
+
+// The server refuses a periodicity outside this list (packages/server/src/constants/familyIncomeEnums.js)
+const SERVER_PERIODICITIES = ['ONE_TIME', 'DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
+
+describe('income periodicity labels', () => {
+  it.each(['en', 'pl'])('has a label for exactly the values the server accepts in %s', async language => {
+    const labels = i18n.getResourceBundle(language, 'translation').income.periodicity;
+
+    expect(Object.keys(labels).sort()).toEqual([...SERVER_PERIODICITIES].sort());
+  });
+});

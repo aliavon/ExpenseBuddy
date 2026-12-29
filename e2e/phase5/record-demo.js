@@ -29,7 +29,7 @@ function findChromium() {
     .find(fs.existsSync);
 }
 
-const BASE = "http://localhost:3000";
+const BASE = process.env.APP_URL || "http://localhost:8080";
 const outDir = path.resolve(process.argv[2] || path.join(__dirname, "demo-video"));
 
 (async () => {

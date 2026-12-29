@@ -6,8 +6,8 @@ const mongoose = require("mongoose");
 
 describe("deleteIncomeTypes mutation", () => {
   beforeEach(async () => {
-    await IncomeType.deleteMany({});
-    await FamilyIncome.deleteMany({});
+    await IncomeType.deleteMany({}, { skipTenantScope: true });
+    await FamilyIncome.deleteMany({}, { skipTenantScope: true });
     incomeTypeCounter = 0; // Reset counter for each test
   });
 
@@ -65,7 +65,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual([incomeType._id]);
 
     // Verify deletion
-    const deletedIncomeType = await IncomeType.findById(incomeType._id);
+    const deletedIncomeType = await IncomeType.findById(
+      incomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(deletedIncomeType).toBeNull();
 
     expect(context.logger.info).toHaveBeenLastCalledWith(
@@ -95,7 +97,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual(ids);
 
     // Verify all were deleted
-    const remainingIncomeTypes = await IncomeType.find({ _id: { $in: ids } });
+    const remainingIncomeTypes = await IncomeType.find({
+      _id: { $in: ids },
+    }).setOptions({ skipTenantScope: true });
     expect(remainingIncomeTypes).toHaveLength(0);
 
     expect(context.logger.info).toHaveBeenLastCalledWith(
@@ -136,7 +140,9 @@ describe("deleteIncomeTypes mutation", () => {
     ).rejects.toThrow(GraphQLError);
 
     // Verify income type still exists
-    const existingIncomeType = await IncomeType.findById(incomeType._id);
+    const existingIncomeType = await IncomeType.findById(
+      incomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(existingIncomeType).not.toBeNull();
   });
 
@@ -171,7 +177,7 @@ describe("deleteIncomeTypes mutation", () => {
 
     const remainingIncomeTypes = await IncomeType.find({
       _id: { $in: [incomeType1._id, incomeType2._id] },
-    });
+    }).setOptions({ skipTenantScope: true });
     expect(remainingIncomeTypes).toHaveLength(0);
   });
 
@@ -187,7 +193,9 @@ describe("deleteIncomeTypes mutation", () => {
     ).rejects.toThrow(GraphQLError);
 
     // Verify income type still exists
-    const existingIncomeType = await IncomeType.findById(incomeType._id);
+    const existingIncomeType = await IncomeType.findById(
+      incomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(existingIncomeType).not.toBeNull();
   });
 
@@ -206,8 +214,12 @@ describe("deleteIncomeTypes mutation", () => {
     ).rejects.toThrow(GraphQLError);
 
     // Verify both income types still exist (transaction-like behavior)
-    const existingIncomeType1 = await IncomeType.findById(incomeType1._id);
-    const existingIncomeType2 = await IncomeType.findById(incomeType2._id);
+    const existingIncomeType1 = await IncomeType.findById(
+      incomeType1._id
+    ).setOptions({ skipTenantScope: true });
+    const existingIncomeType2 = await IncomeType.findById(
+      incomeType2._id
+    ).setOptions({ skipTenantScope: true });
     expect(existingIncomeType1).not.toBeNull();
     expect(existingIncomeType2).not.toBeNull();
   });
@@ -248,7 +260,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual([existingIncomeType._id, nonExistentId]);
 
     // Verify existing income type was deleted
-    const deletedIncomeType = await IncomeType.findById(existingIncomeType._id);
+    const deletedIncomeType = await IncomeType.findById(
+      existingIncomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(deletedIncomeType).toBeNull();
 
     expect(context.logger.info).toHaveBeenLastCalledWith(
@@ -291,7 +305,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual(ids);
 
     // Verify all were deleted
-    const remainingIncomeTypes = await IncomeType.find({ _id: { $in: ids } });
+    const remainingIncomeTypes = await IncomeType.find({
+      _id: { $in: ids },
+    }).setOptions({ skipTenantScope: true });
     expect(remainingIncomeTypes).toHaveLength(0);
 
     expect(context.logger.info).toHaveBeenLastCalledWith(
@@ -316,7 +332,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual(ids); // Returns all IDs including duplicates
 
     // Verify income type was deleted
-    const deletedIncomeType = await IncomeType.findById(incomeType._id);
+    const deletedIncomeType = await IncomeType.findById(
+      incomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(deletedIncomeType).toBeNull();
 
     expect(context.logger.info).toHaveBeenLastCalledWith(
@@ -346,11 +364,15 @@ describe("deleteIncomeTypes mutation", () => {
     await deleteIncomeTypes(null, { ids: [incomeTypeToDelete._id] }, context);
 
     // Verify correct income type was deleted
-    const deletedIncomeType = await IncomeType.findById(incomeTypeToDelete._id);
+    const deletedIncomeType = await IncomeType.findById(
+      incomeTypeToDelete._id
+    ).setOptions({ skipTenantScope: true });
     expect(deletedIncomeType).toBeNull();
 
     // Verify other income type still exists
-    const keptIncomeType = await IncomeType.findById(incomeTypeToKeep._id);
+    const keptIncomeType = await IncomeType.findById(
+      incomeTypeToKeep._id
+    ).setOptions({ skipTenantScope: true });
     expect(keptIncomeType).not.toBeNull();
     expect(keptIncomeType.name).toBe("To Keep");
   });
@@ -421,7 +443,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual([incomeType._id.toString()]);
 
     // Verify deletion
-    const deletedIncomeType = await IncomeType.findById(incomeType._id);
+    const deletedIncomeType = await IncomeType.findById(
+      incomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(deletedIncomeType).toBeNull();
   });
 
@@ -439,7 +463,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual([originalId]);
 
     // Verify the income type no longer exists
-    const deletedIncomeType = await IncomeType.findById(originalId);
+    const deletedIncomeType = await IncomeType.findById(originalId).setOptions({
+      skipTenantScope: true,
+    });
     expect(deletedIncomeType).toBeNull();
   });
 
@@ -462,7 +488,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual([incomeType._id]);
 
     // Verify deletion
-    const deletedIncomeType = await IncomeType.findById(incomeType._id);
+    const deletedIncomeType = await IncomeType.findById(
+      incomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(deletedIncomeType).toBeNull();
   });
 
@@ -485,7 +513,9 @@ describe("deleteIncomeTypes mutation", () => {
     expect(result).toEqual([incomeType._id]);
 
     // Verify deletion
-    const deletedIncomeType = await IncomeType.findById(incomeType._id);
+    const deletedIncomeType = await IncomeType.findById(
+      incomeType._id
+    ).setOptions({ skipTenantScope: true });
     expect(deletedIncomeType).toBeNull();
   });
 });

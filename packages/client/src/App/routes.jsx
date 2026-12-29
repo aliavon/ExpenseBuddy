@@ -1,24 +1,27 @@
-import React, { useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Block } from 'baseui/block';
 
-import AddPurchasesComponent from '../components/AddPurchasesComponent';
-import ViewPurchasesComponent from '../components/ViewPurchasesComponent';
-import FamilyIncome from '../components/FamilyIncome';
-import LoginPage from '../pages/auth/LoginPage';
-import RegisterPage from '../pages/auth/RegisterPage';
-import RequestPasswordResetPage from '../pages/auth/RequestPasswordResetPage';
-import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
-import VerifyEmailPage from '../pages/auth/VerifyEmailPage';
-import ConfirmEmailChangePage from '../pages/auth/ConfirmEmailChangePage';
-import FamilySetupPage from '../pages/family/FamilySetupPage';
-import FamilyDashboard from '../pages/family/FamilyDashboard';
-import InventoryPage from '../pages/inventory/InventoryPage';
-import ShoppingListsPage from '../pages/shoppingLists/ShoppingListsPage';
-import ShoppingListDetailPage from '../pages/shoppingLists/ShoppingListDetailPage';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import routes from '../constants/routes';
 import { useAuth } from '../contexts/AuthContext';
+
+// each page is its own chunk, fetched when its route opens
+const AddPurchasesComponent = lazy(() => import('../components/AddPurchasesComponent'));
+const ViewPurchasesComponent = lazy(() => import('../components/ViewPurchasesComponent'));
+const FamilyIncome = lazy(() => import('../components/FamilyIncome'));
+const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'));
+const RequestPasswordResetPage = lazy(() => import('../pages/auth/RequestPasswordResetPage'));
+const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('../pages/auth/VerifyEmailPage'));
+const ConfirmEmailChangePage = lazy(() => import('../pages/auth/ConfirmEmailChangePage'));
+const FamilyInvitationPage = lazy(() => import('../pages/auth/FamilyInvitationPage'));
+const FamilySetupPage = lazy(() => import('../pages/family/FamilySetupPage'));
+const FamilyDashboard = lazy(() => import('../pages/family/FamilyDashboard'));
+const InventoryPage = lazy(() => import('../pages/inventory/InventoryPage'));
+const ShoppingListsPage = lazy(() => import('../pages/shoppingLists/ShoppingListsPage'));
+const ShoppingListDetailPage = lazy(() => import('../pages/shoppingLists/ShoppingListDetailPage'));
 
 const RootRoutes = () => {
   const { isAuthenticated, user } = useAuth();
@@ -49,131 +52,137 @@ const RootRoutes = () => {
       minWidth="0"
       overrides={{ Block: { style: { boxSizing: 'border-box', overflowX: 'auto', flex: '1 1 auto', minHeight: 0 } } }}
     >
-      <Routes>
-        {/* Public routes - Auth */}
-        <Route
-          path="/login"
-          element={<LoginPage />}
-        />
-        <Route
-          path="/auth/login"
-          element={<LoginPage />}
-        />
-        <Route
-          path="/auth/register"
-          element={<RegisterPage />}
-        />
-        <Route
-          path="/auth/request-reset"
-          element={<RequestPasswordResetPage />}
-        />
-        <Route
-          path="/auth/reset/:token"
-          element={<ResetPasswordPage />}
-        />
-        <Route
-          path="/auth/verify-email"
-          element={<VerifyEmailPage />}
-        />
-        <Route
-          path="/auth/confirm-email-change"
-          element={<ConfirmEmailChangePage />}
-        />
-        {/* Family Setup - protected but for users without family */}
-        <Route
-          path="/family-setup"
-          element={(
-            <ProtectedRoute>
-              <FamilySetupPage />
-            </ProtectedRoute>
-          )}
-        />
+      <Suspense fallback={null}>
+        <Routes>
+          {/* Public routes - Auth */}
+          <Route
+            path={routes.login}
+            element={<LoginPage />}
+          />
+          <Route
+            path={routes.authLogin}
+            element={<LoginPage />}
+          />
+          <Route
+            path={routes.register}
+            element={<RegisterPage />}
+          />
+          <Route
+            path={routes.requestReset}
+            element={<RequestPasswordResetPage />}
+          />
+          <Route
+            path={routes.resetPassword}
+            element={<ResetPasswordPage />}
+          />
+          <Route
+            path={routes.verifyEmail}
+            element={<VerifyEmailPage />}
+          />
+          <Route
+            path={routes.confirmEmailChange}
+            element={<ConfirmEmailChangePage />}
+          />
+          <Route
+            path={routes.familyInvitation}
+            element={<FamilyInvitationPage />}
+          />
+          {/* Family Setup - protected but for users without family */}
+          <Route
+            path="/family-setup"
+            element={(
+              <ProtectedRoute>
+                <FamilySetupPage />
+              </ProtectedRoute>
+            )}
+          />
 
-        {/* Protected routes */}
-        <Route
-          path="/add"
-          element={(
-            <ProtectedRoute>
-              <AddPurchasesComponent />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path="/view"
-          element={(
-            <ProtectedRoute>
-              <ViewPurchasesComponent />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path="/income"
-          element={(
-            <ProtectedRoute>
-              <FamilyIncome />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path="/family"
-          element={(
-            <ProtectedRoute>
-              <FamilyDashboard />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path={routes.inventory}
-          element={(
-            <ProtectedRoute>
-              <InventoryPage />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path={routes.shoppingLists}
-          element={(
-            <ProtectedRoute>
-              <ShoppingListsPage />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path={routes.shoppingListDetail}
-          element={(
-            <ProtectedRoute>
-              <ShoppingListDetailPage />
-            </ProtectedRoute>
-          )}
-        />
+          {/* Protected routes */}
+          <Route
+            path="/add"
+            element={(
+              <ProtectedRoute>
+                <AddPurchasesComponent />
+              </ProtectedRoute>
+            )}
+          />
+          <Route
+            path="/view"
+            element={(
+              <ProtectedRoute>
+                <ViewPurchasesComponent />
+              </ProtectedRoute>
+            )}
+          />
+          <Route
+            path="/income"
+            element={(
+              <ProtectedRoute>
+                <FamilyIncome />
+              </ProtectedRoute>
+            )}
+          />
+          <Route
+            path="/family"
+            element={(
+              <ProtectedRoute>
+                <FamilyDashboard />
+              </ProtectedRoute>
+            )}
+          />
+          <Route
+            path={routes.inventory}
+            element={(
+              <ProtectedRoute>
+                <InventoryPage />
+              </ProtectedRoute>
+            )}
+          />
+          <Route
+            path={routes.shoppingLists}
+            element={(
+              <ProtectedRoute>
+                <ShoppingListsPage />
+              </ProtectedRoute>
+            )}
+          />
+          <Route
+            path={routes.shoppingListDetail}
+            element={(
+              <ProtectedRoute>
+                <ShoppingListDetailPage />
+              </ProtectedRoute>
+            )}
+          />
 
-        {/* Default redirect */}
-        <Route
-          path="/"
-          element={
-            isAuthenticated ? (
-              <Navigate
-                to="/add"
-                replace
-              />
-            ) : (
-              <Navigate
-                to="/login"
-                replace
-              />
-            )
-          }
-        />
+          {/* Default redirect */}
+          <Route
+            path="/"
+            element={
+              isAuthenticated ? (
+                <Navigate
+                  to="/add"
+                  replace
+                />
+              ) : (
+                <Navigate
+                  to="/login"
+                  replace
+                />
+              )
+            }
+          />
 
-        {/* Catch all - redirect to home */}
-        <Route
-          path="*"
-          element={<Navigate
-            to="/"
-            replace
-          />}
-        />
-      </Routes>
+          {/* Catch all - redirect to home */}
+          <Route
+            path="*"
+            element={<Navigate
+              to="/"
+              replace
+            />}
+          />
+        </Routes>
+      </Suspense>
     </Block>
   );
 };

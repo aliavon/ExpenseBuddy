@@ -17,6 +17,20 @@ jest.mock("../../../../database/schemas", () => ({
   },
 }));
 
+const selectResolves = (value) =>
+  User.findById.mockReturnValue({
+    select: jest.fn().mockResolvedValue(value),
+  });
+
+const issuedUser = (token, overrides = {}) => ({
+  _id: "user-id",
+  email: "john@example.com",
+  isActive: true,
+  passwordResetToken: token,
+  passwordResetExpires: new Date(Date.now() + 60 * 60 * 1000),
+  ...overrides,
+});
+
 describe("resetPassword resolver", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -36,12 +50,14 @@ describe("resetPassword resolver", () => {
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
+        passwordResetToken: token,
+        passwordResetExpires: new Date(Date.now() + 60 * 60 * 1000),
       };
 
       const hashedPassword = "hashed-new-password";
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
-      User.findById.mockResolvedValue(mockUser);
+      selectResolves(mockUser);
       bcrypt.hash = jest.fn().mockResolvedValue(hashedPassword);
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
 
@@ -54,8 +70,14 @@ describe("resetPassword resolver", () => {
       expect(User.findById).toHaveBeenCalledWith("user-id");
       expect(bcrypt.hash).toHaveBeenCalledWith(newPassword, 12);
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith("user-id", {
-        password: hashedPassword,
-        updatedAt: expect.any(Date),
+        $set: {
+          password: hashedPassword,
+          mustResetPassword: false,
+          isEmailVerified: true,
+          updatedAt: expect.any(Date),
+        },
+        $unset: { passwordResetToken: "", passwordResetExpires: "" },
+        $inc: { tokenVersion: 1 },
       });
     });
   });
@@ -137,7 +159,7 @@ describe("resetPassword resolver", () => {
       };
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
-      User.findById.mockResolvedValue(null);
+      selectResolves(null);
 
       await expect(
         resetPasswordResolver(null, { input: { token, newPassword } })
@@ -162,11 +184,55 @@ describe("resetPassword resolver", () => {
       };
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
-      User.findById.mockResolvedValue(mockUser);
+      selectResolves(mockUser);
 
       await expect(
         resetPasswordResolver(null, { input: { token, newPassword } })
       ).rejects.toThrow("Invalid or expired reset token");
+    });
+  });
+
+  describe("single use", () => {
+    const decoded = {
+      userId: "user-id",
+      email: "john@example.com",
+      type: "password_reset",
+    };
+    const attempt = (token = "valid-token") =>
+      resetPasswordResolver(null, {
+        input: { token, newPassword: "NewPassword123!" },
+      });
+
+    beforeEach(() => {
+      verifyPasswordResetToken.mockReturnValue(decoded);
+      bcrypt.hash = jest.fn().mockResolvedValue("hashed");
+      User.findByIdAndUpdate.mockResolvedValue({});
+    });
+
+    it("rejects a link that is not the one stored on the user (superseded or already used)", async () => {
+      selectResolves(issuedUser("a-newer-token"));
+
+      await expect(attempt()).rejects.toThrow("Invalid or expired reset token");
+      expect(bcrypt.hash).not.toHaveBeenCalled();
+      expect(User.findByIdAndUpdate).not.toHaveBeenCalled();
+    });
+
+    it("rejects when no token is stored (cleared after the first use)", async () => {
+      selectResolves(issuedUser(undefined));
+
+      await expect(attempt()).rejects.toThrow("Invalid or expired reset token");
+      expect(User.findByIdAndUpdate).not.toHaveBeenCalled();
+    });
+
+    it("rejects when the stored expiry has passed", async () => {
+      selectResolves(
+        issuedUser("valid-token", {
+          passwordResetExpires: new Date(Date.now() - 1000),
+        })
+      );
+
+      await expect(attempt()).rejects.toThrow("Invalid or expired reset token");
+      expect(User.findByIdAndUpdate).not.toHaveBeenCalled();
     });
   });
 
@@ -184,10 +250,12 @@ describe("resetPassword resolver", () => {
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
+        passwordResetToken: token,
+        passwordResetExpires: new Date(Date.now() + 60 * 60 * 1000),
       };
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
-      User.findById.mockResolvedValue(mockUser);
+      selectResolves(mockUser);
       bcrypt.hash = jest.fn().mockRejectedValue(new Error("Hashing failed"));
 
       await expect(
@@ -209,7 +277,11 @@ describe("resetPassword resolver", () => {
       };
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
-      User.findById.mockRejectedValue(new Error("Database connection error"));
+      User.findById.mockReturnValue({
+        select: jest
+          .fn()
+          .mockRejectedValue(new Error("Database connection error")),
+      });
 
       await expect(
         resetPasswordResolver(null, { input: { token, newPassword } })
@@ -231,12 +303,14 @@ describe("resetPassword resolver", () => {
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
+        passwordResetToken: token,
+        passwordResetExpires: new Date(Date.now() + 60 * 60 * 1000),
       };
 
       const hashedPassword = "hashed-password";
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
-      User.findById.mockResolvedValue(mockUser);
+      selectResolves(mockUser);
       bcrypt.hash = jest.fn().mockResolvedValue(hashedPassword);
       User.findByIdAndUpdate.mockRejectedValue(
         new Error("Database update error")
@@ -262,12 +336,14 @@ describe("resetPassword resolver", () => {
         _id: "user-id",
         email: "john@example.com",
         isActive: true,
+        passwordResetToken: token,
+        passwordResetExpires: new Date(Date.now() + 60 * 60 * 1000),
       };
 
       const hashedPassword = "hashed-password";
 
       verifyPasswordResetToken.mockReturnValue(mockDecodedToken);
-      User.findById.mockResolvedValue(mockUser);
+      selectResolves(mockUser);
       bcrypt.hash = jest.fn().mockResolvedValue(hashedPassword);
       User.findByIdAndUpdate.mockResolvedValue(mockUser);
 
@@ -276,8 +352,12 @@ describe("resetPassword resolver", () => {
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         "user-id",
         expect.objectContaining({
-          password: hashedPassword,
-          updatedAt: expect.any(Date),
+          $set: {
+            password: hashedPassword,
+            mustResetPassword: false,
+            isEmailVerified: true,
+            updatedAt: expect.any(Date),
+          },
         })
       );
     });

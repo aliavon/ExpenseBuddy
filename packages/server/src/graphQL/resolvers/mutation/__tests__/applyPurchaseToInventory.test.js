@@ -12,10 +12,10 @@ const {
 
 describe("applyPurchaseToInventory resolver", () => {
   beforeEach(async () => {
-    await Purchase.deleteMany({});
-    await Item.deleteMany({});
-    await InventoryStock.deleteMany({});
-    await InventoryMovement.deleteMany({});
+    await Purchase.deleteMany({}, { skipTenantScope: true });
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryStock.deleteMany({}, { skipTenantScope: true });
+    await InventoryMovement.deleteMany({}, { skipTenantScope: true });
   });
 
   it("creates stock and PURCHASE movement from an existing purchase", async () => {
@@ -48,7 +48,7 @@ describe("applyPurchaseToInventory resolver", () => {
     const movement = await InventoryMovement.findOne({
       purchaseId: purchase._id,
       reason: INVENTORY_MOVEMENT_REASON.PURCHASE,
-    });
+    }).setOptions({ skipTenantScope: true });
     expect(movement).not.toBeNull();
     expect(movement.delta).toBe(2);
   });
@@ -88,7 +88,7 @@ describe("applyPurchaseToInventory resolver", () => {
     const movements = await InventoryMovement.countDocuments({
       purchaseId: purchase._id,
       reason: INVENTORY_MOVEMENT_REASON.PURCHASE,
-    });
+    }).setOptions({ skipTenantScope: true });
     expect(movements).toBe(1);
   });
 

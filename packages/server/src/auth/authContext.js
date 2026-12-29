@@ -1,5 +1,6 @@
 const { verifyAccessToken, extractTokenFromHeader } = require("./jwtUtils");
 const { isTokenBlacklisted } = require("./redisClient");
+const authConfig = require("./authConfig");
 const { User, Family } = require("../database/schemas");
 
 /**
@@ -41,10 +42,10 @@ async function enhanceContextWithAuth(params, baseContext) {
   }
 
   try {
-    // Extract and verify token
+    // Extract and verify token: the signature is checked before Redis is asked
     const token = extractTokenFromHeader(authHeader);
+    const payload = verifyAccessToken(token);
 
-    // Check if token is blacklisted (skip if Redis not available)
     try {
       const blacklisted = await isTokenBlacklisted(token);
       if (blacklisted) {
@@ -52,20 +53,23 @@ async function enhanceContextWithAuth(params, baseContext) {
         return { ...baseContext, auth: authContext };
       }
     } catch (redisError) {
-      // Check if this is a blacklist error vs Redis connection error
       if (redisError.message === "Token has been revoked") {
         authContext.error = "Token has been revoked";
+        return { ...baseContext, auth: authContext };
+      }
+      if (authConfig.revocationFailMode === "closed") {
+        console.error(
+          "Revocation list unavailable, rejecting the token:",
+          redisError.message
+        );
+        authContext.error = "Token revocation check unavailable";
         return { ...baseContext, auth: authContext };
       }
       console.warn(
         "Redis blacklist check failed, continuing without blacklist check:",
         redisError.message
       );
-      // Continue without blacklist check if Redis is not available
     }
-
-    // Verify token
-    const payload = verifyAccessToken(token);
 
     if (!payload.userId) {
       throw new Error("Invalid token payload: missing userId");
@@ -81,20 +85,19 @@ async function enhanceContextWithAuth(params, baseContext) {
       throw new Error("User account is deactivated");
     }
 
-    authContext.isAuthenticated = true;
-    // a lean document has no `id` virtual; resolvers read auth.user.id and
-    // new ObjectId(undefined) silently yields a random id
-    authContext.user = { ...user, id: user._id.toString() };
-    authContext.token = token;
-
-    // Load family if user has one
-    if (user.familyId) {
-      const family = await Family.findById(user.familyId).lean();
-      if (family && family.isActive) {
-        authContext.family = family;
-        authContext.permissions = calculatePermissions(user.roleInFamily);
-      }
+    if ((payload.tokenVersion || 0) !== (user.tokenVersion || 0)) {
+      throw new Error("Session has been invalidated");
     }
+
+    if (user.mustResetPassword) {
+      throw new Error("Password reset required");
+    }
+
+    const family = user.familyId
+      ? await Family.findById(user.familyId).lean()
+      : null;
+    authContext = buildAuthContext(user, family);
+    authContext.token = token;
   } catch (error) {
     console.warn("Auth context error:", error.message);
     // Return unauthenticated context on any auth error
@@ -114,6 +117,26 @@ async function enhanceContextWithAuth(params, baseContext) {
   }
 
   return { ...baseContext, auth: authContext };
+}
+
+/**
+ * The authenticated auth context for a loaded user and their family. The test context uses the
+ * same function, so a test sees the shape a request gets.
+ */
+function buildAuthContext(user, family) {
+  const authContext = {
+    isAuthenticated: true,
+    // a lean document has no `id` virtual; resolvers read auth.user.id and
+    // new ObjectId(undefined) silently yields a random id
+    user: { ...user, id: user._id.toString() },
+    family: null,
+    permissions: calculatePermissions(null),
+  };
+  if (family && family.isActive) {
+    authContext.family = family;
+    authContext.permissions = calculatePermissions(user.roleInFamily);
+  }
+  return authContext;
 }
 
 /**
@@ -293,6 +316,7 @@ function getOptionalAuth(context) {
 module.exports = {
   // Main context enhancer
   enhanceContextWithAuth,
+  buildAuthContext,
 
   // Permission calculation
   calculatePermissions,

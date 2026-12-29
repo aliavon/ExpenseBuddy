@@ -1,12 +1,17 @@
 const { GraphQLError } = require("graphql");
 
 class TelegramLinkError extends Error {
-  constructor(code, message, { httpStatus = 400, consumeToken = false } = {}) {
+  constructor(
+    code,
+    message,
+    { httpStatus = 400, consumeToken = false, retryAfterSeconds = null } = {}
+  ) {
     super(message);
     this.name = "TelegramLinkError";
     this.code = code;
     this.httpStatus = httpStatus;
     this.consumeToken = consumeToken;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 

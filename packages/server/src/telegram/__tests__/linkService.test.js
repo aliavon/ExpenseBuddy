@@ -96,7 +96,9 @@ describe("linkService", () => {
           email: "anna@example.com",
         })
       ).toBe("Анна");
-      expect(displayNameFor({ email: "anna@example.com" })).toBe("пользователю");
+      expect(displayNameFor({ email: "anna@example.com" })).toBe(
+        "пользователю"
+      );
     });
   });
 

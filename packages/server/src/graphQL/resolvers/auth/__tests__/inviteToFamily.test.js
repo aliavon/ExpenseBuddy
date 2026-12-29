@@ -1,6 +1,6 @@
 const { inviteToFamilyResolver } = require("../inviteToFamily");
 const { sendFamilyInvitationEmail } = require("../../../../auth/emailService");
-const { generateAccessToken } = require("../../../../auth/jwtUtils");
+const { generateInvitationToken } = require("../../../../auth/jwtUtils");
 const { Family, User } = require("../../../../database/schemas");
 
 // Mock external dependencies
@@ -9,7 +9,7 @@ jest.mock("../../../../auth/emailService", () => ({
 }));
 
 jest.mock("../../../../auth/jwtUtils", () => ({
-  generateAccessToken: jest.fn(),
+  generateInvitationToken: jest.fn(),
 }));
 
 jest.mock("../../../../database/schemas", () => ({
@@ -38,6 +38,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -57,7 +58,7 @@ describe("inviteToFamily resolver", () => {
 
       Family.findById.mockResolvedValue(mockFamily);
       User.findOne.mockResolvedValue(null); // Email not registered
-      generateAccessToken.mockReturnValue(mockToken);
+      generateInvitationToken.mockReturnValue(mockToken);
       sendFamilyInvitationEmail.mockResolvedValue(true);
 
       const result = await inviteToFamilyResolver(null, { input }, mockContext);
@@ -68,13 +69,12 @@ describe("inviteToFamily resolver", () => {
         email: "newmember@example.com",
         isActive: true,
       });
-      expect(generateAccessToken).toHaveBeenCalledWith({
+      expect(generateInvitationToken).toHaveBeenCalledWith({
         inviteeEmail: input.email,
         familyId: mockFamily._id,
         familyName: mockFamily.name,
         role: input.role,
         invitedBy: mockUser._id,
-        type: "family_invitation",
       });
       expect(sendFamilyInvitationEmail).toHaveBeenCalledWith(
         input.email,
@@ -113,7 +113,7 @@ describe("inviteToFamily resolver", () => {
 
       Family.findById.mockResolvedValue(mockFamily);
       User.findOne.mockResolvedValue(null);
-      generateAccessToken.mockReturnValue("token");
+      generateInvitationToken.mockReturnValue("token");
       sendFamilyInvitationEmail.mockResolvedValue(true);
 
       const result = await inviteToFamilyResolver(null, { input }, mockContext);
@@ -138,6 +138,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -155,7 +156,7 @@ describe("inviteToFamily resolver", () => {
 
       Family.findById.mockResolvedValue(mockFamily);
       User.findOne.mockResolvedValue(null);
-      generateAccessToken.mockReturnValue("token");
+      generateInvitationToken.mockReturnValue("token");
       sendFamilyInvitationEmail.mockResolvedValue(true);
 
       await inviteToFamilyResolver(null, { input }, mockContext);
@@ -164,7 +165,7 @@ describe("inviteToFamily resolver", () => {
         email: "newmember@example.com", // Should be normalized to lowercase
         isActive: true,
       });
-      expect(generateAccessToken).toHaveBeenCalledWith(
+      expect(generateInvitationToken).toHaveBeenCalledWith(
         expect.objectContaining({
           inviteeEmail: "newmember@example.com", // Normalized email
         })
@@ -346,6 +347,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockContext = {
@@ -374,6 +376,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -391,7 +394,7 @@ describe("inviteToFamily resolver", () => {
 
       Family.findById.mockResolvedValue(mockFamily);
       User.findOne.mockResolvedValue(null);
-      generateAccessToken.mockReturnValue("token");
+      generateInvitationToken.mockReturnValue("token");
       sendFamilyInvitationEmail.mockRejectedValue(
         new Error("Email service down")
       );
@@ -415,6 +418,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockContext = {
@@ -442,6 +446,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -464,7 +469,7 @@ describe("inviteToFamily resolver", () => {
         inviteToFamilyResolver(null, { input }, mockContext)
       ).rejects.toThrow("Failed to send family invitation");
 
-      expect(generateAccessToken).not.toHaveBeenCalled();
+      expect(generateInvitationToken).not.toHaveBeenCalled();
     });
   });
 
@@ -480,6 +485,7 @@ describe("inviteToFamily resolver", () => {
         _id: "owner-id",
         email: "owner@example.com",
         familyId: "family-id",
+        roleInFamily: "OWNER",
       };
 
       const mockFamily = {
@@ -497,18 +503,17 @@ describe("inviteToFamily resolver", () => {
 
       Family.findById.mockResolvedValue(mockFamily);
       User.findOne.mockResolvedValue(null);
-      generateAccessToken.mockReturnValue("generated-token");
+      generateInvitationToken.mockReturnValue("generated-token");
       sendFamilyInvitationEmail.mockResolvedValue(true);
 
       await inviteToFamilyResolver(null, { input }, mockContext);
 
-      expect(generateAccessToken).toHaveBeenCalledWith({
+      expect(generateInvitationToken).toHaveBeenCalledWith({
         inviteeEmail: input.email,
         familyId: mockFamily._id,
         familyName: mockFamily.name,
         role: input.role,
         invitedBy: mockUser._id,
-        type: "family_invitation",
       });
     });
   });

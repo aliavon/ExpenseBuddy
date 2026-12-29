@@ -4,10 +4,13 @@ const { formatHome } = require("./format");
 const { homeKeyboard } = require("./keyboards");
 const { createSessionStore } = require("./sessionStore");
 const { loadHome, handleCallback, handleText } = require("./conversation");
+const { privateChatOnly } = require("./privateChatOnly");
 
 function createBot({ token, api, sessions = createSessionStore() }) {
   const bot = new Bot(token);
   const inFlight = new Set();
+
+  bot.use(privateChatOnly());
 
   async function replyScreen(ctx, screen, { edit = false } = {}) {
     if (!screen) {

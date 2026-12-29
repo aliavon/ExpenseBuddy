@@ -1,7 +1,5 @@
 const { GraphQLError } = require("graphql");
-const {
-  requestTelegramLinkResolver,
-} = require("../requestTelegramLink");
+const { requestTelegramLinkResolver } = require("../requestTelegramLink");
 const { cancelTelegramLinkResolver } = require("../cancelTelegramLink");
 const { unlinkTelegramResolver } = require("../unlinkTelegram");
 const ERROR_CODES = require("../../../../constants/errorCodes");
@@ -35,7 +33,11 @@ describe("telegram auth resolvers", () => {
   describe("requestTelegramLink", () => {
     it("requires authentication", async () => {
       await expect(
-        requestTelegramLinkResolver(null, {}, { auth: { isAuthenticated: false } })
+        requestTelegramLinkResolver(
+          null,
+          {},
+          { auth: { isAuthenticated: false } }
+        )
       ).rejects.toMatchObject({
         extensions: { code: ERROR_CODES.UNAUTHENTICATED },
       });
@@ -98,9 +100,7 @@ describe("telegram auth resolvers", () => {
 
   describe("unlinkTelegram", () => {
     it("requires authentication", async () => {
-      await expect(
-        unlinkTelegramResolver(null, {}, {})
-      ).rejects.toMatchObject({
+      await expect(unlinkTelegramResolver(null, {}, {})).rejects.toMatchObject({
         extensions: { code: ERROR_CODES.UNAUTHENTICATED },
       });
     });

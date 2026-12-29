@@ -8,8 +8,10 @@ export default function useFetchAll(urls = [], options) {
 
   const [getData] = useLazyFetch();
 
-  // Memoize URLs to prevent unnecessary re-renders
-  const memoizedUrls = useMemo(() => urls, [JSON.stringify(urls)]);
+  // Memoize URLs by value, so a new array with the same URLs does not refetch
+  const urlsKey = JSON.stringify(urls);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const memoizedUrls = useMemo(() => urls, [urlsKey]);
 
   useEffect(() => {
     // Reset data when URLs change

@@ -1,6 +1,5 @@
 const FamilyResolver = require("../Family");
 const { User } = require("../../../database/schemas");
-const userLoader = require("../../../loaders/userLoader");
 
 // Mock database schemas
 jest.mock("../../../database/schemas", () => ({
@@ -11,10 +10,9 @@ jest.mock("../../../database/schemas", () => ({
   },
 }));
 
-// Mock userLoader
-jest.mock("../../../loaders/userLoader", () => ({
-  load: jest.fn(),
-}));
+// The shape the server puts in context.loaders: a loader instance, not the factory module
+const userLoader = { load: jest.fn() };
+const context = { loaders: { userLoader } };
 
 describe("Family type resolver", () => {
   let mockUserQuery;
@@ -104,7 +102,7 @@ describe("Family type resolver", () => {
 
       userLoader.load.mockResolvedValue(mockOwner);
 
-      const result = await FamilyResolver.owner(family);
+      const result = await FamilyResolver.owner(family, {}, context);
 
       expect(userLoader.load).toHaveBeenCalledWith("owner-id");
       expect(result).toEqual(mockOwner);
@@ -117,7 +115,7 @@ describe("Family type resolver", () => {
         ownerId: null,
       };
 
-      const result = await FamilyResolver.owner(family);
+      const result = await FamilyResolver.owner(family, {}, context);
 
       expect(userLoader.load).not.toHaveBeenCalled();
       expect(result).toBeNull();
@@ -130,7 +128,7 @@ describe("Family type resolver", () => {
         // ownerId is undefined
       };
 
-      const result = await FamilyResolver.owner(family);
+      const result = await FamilyResolver.owner(family, {}, context);
 
       expect(userLoader.load).not.toHaveBeenCalled();
       expect(result).toBeNull();
@@ -146,7 +144,7 @@ describe("Family type resolver", () => {
       userLoader.load.mockRejectedValue(new Error("User not found"));
       const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation();
 
-      const result = await FamilyResolver.owner(family);
+      const result = await FamilyResolver.owner(family, {}, context);
 
       expect(userLoader.load).toHaveBeenCalledWith("owner-id");
       expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -156,6 +154,18 @@ describe("Family type resolver", () => {
       expect(result).toBeNull();
 
       consoleErrorSpy.mockRestore();
+    });
+
+    it("should load by _id when ownerId is already a populated user", async () => {
+      const family = {
+        _id: "family-id",
+        ownerId: { _id: "owner-id", firstName: "Pop" },
+      };
+      userLoader.load.mockResolvedValue({ _id: "owner-id" });
+
+      await FamilyResolver.owner(family, {}, context);
+
+      expect(userLoader.load).toHaveBeenCalledWith("owner-id");
     });
 
     it("should convert ObjectId ownerId to string", async () => {
@@ -173,10 +183,42 @@ describe("Family type resolver", () => {
 
       userLoader.load.mockResolvedValue(mockOwner);
 
-      const result = await FamilyResolver.owner(family);
+      const result = await FamilyResolver.owner(family, {}, context);
 
       expect(userLoader.load).toHaveBeenCalledWith("owner-object-id");
       expect(result).toEqual(mockOwner);
+    });
+  });
+
+  describe("currency resolver", () => {
+    const currencyLoader = { load: jest.fn() };
+    const withLoader = { loaders: { currencyLoader } };
+
+    beforeEach(() => currencyLoader.load.mockReset());
+
+    it("loads the currency the family stores by id", async () => {
+      currencyLoader.load.mockResolvedValue({ code: "PLN" });
+      const result = await FamilyResolver.currency(
+        { currency: "abc" },
+        {},
+        withLoader
+      );
+      expect(currencyLoader.load).toHaveBeenCalledWith("abc");
+      expect(result).toEqual({ code: "PLN" });
+    });
+
+    it("returns an already populated currency without another lookup", async () => {
+      const populated = { _id: "abc", code: "EUR" };
+      await expect(
+        FamilyResolver.currency({ currency: populated }, {}, withLoader)
+      ).resolves.toBe(populated);
+      expect(currencyLoader.load).not.toHaveBeenCalled();
+    });
+
+    it("returns null for a family without a currency", async () => {
+      await expect(
+        FamilyResolver.currency({}, {}, withLoader)
+      ).resolves.toBeNull();
     });
   });
 
@@ -410,7 +452,7 @@ describe("Family type resolver", () => {
   });
 
   describe("context and args handling", () => {
-    it("should work without context or args parameters", async () => {
+    it("should work without args", async () => {
       const family = {
         _id: "family-id",
         name: "Test Family",
@@ -425,7 +467,7 @@ describe("Family type resolver", () => {
 
       userLoader.load.mockResolvedValue(mockOwner);
 
-      const result = await FamilyResolver.owner(family, null, null);
+      const result = await FamilyResolver.owner(family, null, context);
 
       expect(result).toEqual(mockOwner);
     });

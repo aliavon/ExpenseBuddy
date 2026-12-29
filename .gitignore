@@ -63,3 +63,12 @@ node_modules/
 /.ai/**/help.db
 packages/backup/safety-dumps/
 packages/backup/secrets/
+
+# migration checkpoints hold user data
+packages/server/scripts/checkpoints/
+e2e/phase8/screenshots/
+certs/
+
+# OCR assets copied from node_modules by scripts/copy-ocr-assets.js
+packages/client/public/ocr/
+packages/client/build/

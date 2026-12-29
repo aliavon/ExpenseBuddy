@@ -1,6 +1,7 @@
 const { GraphQLError } = require("graphql");
 const { Family, User } = require("../../../database/schemas");
 const ERROR_CODES = require("../../../constants/errorCodes");
+const { toLiteralPattern } = require("../../../utils/searchTerm");
 
 /**
  * Search families by name for users looking to join
@@ -14,12 +15,12 @@ async function searchFamilies(parent, args, context) {
       extensions: { code: ERROR_CODES.UNAUTHENTICATED },
     });
   }
-  const { searchTerm } = args;
+  const pattern = toLiteralPattern(args.searchTerm);
 
   try {
     // Search for active families by name (case insensitive)
     const families = await Family.find({
-      name: { $regex: searchTerm, $options: "i" },
+      name: { $regex: pattern, $options: "i" },
       isActive: true,
     })
       .populate("ownerId", "firstName lastName")

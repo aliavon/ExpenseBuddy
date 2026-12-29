@@ -1,5 +1,6 @@
 const { requireFamily } = require("../../../auth");
 const mongoose = require("mongoose");
+const { toLiteralPattern } = require("../../../utils/searchTerm");
 
 module.exports = async (_, { search }, context) => {
   const {
@@ -40,7 +41,7 @@ module.exports = async (_, { search }, context) => {
   if (search && search.trim() !== "") {
     pipeline.push({
       $match: {
-        fullName: { $regex: search, $options: "i" },
+        fullName: { $regex: toLiteralPattern(search), $options: "i" },
       },
     });
   }

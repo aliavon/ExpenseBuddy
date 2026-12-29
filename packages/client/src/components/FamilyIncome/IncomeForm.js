@@ -64,12 +64,13 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
   const contributors = membersData?.familyMembers || [];
   const currencies = currenciesData?.getCurrencies || [];
 
-  // The ids are the enum values sent to the server; only the labels are translated
+  // The ids are the server's PERIODICITY values (a value it does not know is rejected); only the
+  // labels are translated
   const periodicities = [
     'ONE_TIME',
+    'DAILY',
     'WEEKLY',
     'MONTHLY',
-    'QUARTERLY',
     'YEARLY',
   ].map(id => ({
     id,

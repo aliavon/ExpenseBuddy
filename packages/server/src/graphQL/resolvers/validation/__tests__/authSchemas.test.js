@@ -183,33 +183,27 @@ describe("Authentication Validation Schemas", () => {
 
   describe("refreshTokenSchema", () => {
     it("should validate valid refresh token input", () => {
-      const validInput = {
-        input: {
-          refreshToken: "valid.jwt.token",
-        },
-      };
-      const { error } = refreshTokenSchema.validate(validInput);
+      const { error } = refreshTokenSchema.validate({
+        token: "valid.jwt.token",
+      });
       expect(error).toBeUndefined();
     });
 
-    it("should reject missing refreshToken", () => {
-      const input = {
-        input: {},
-      };
-      const { error } = refreshTokenSchema.validate(input);
-      expect(error).toBeDefined();
-      expect(error.details[0].path).toEqual(["input", "refreshToken"]);
+    it("should accept a missing token: the refresh cookie is used then", () => {
+      const { error } = refreshTokenSchema.validate({});
+      expect(error).toBeUndefined();
     });
 
-    it("should reject empty refreshToken", () => {
-      const input = {
-        input: {
-          refreshToken: "",
-        },
-      };
-      const { error } = refreshTokenSchema.validate(input);
+    it("should reject a token that is not a string", () => {
+      const { error } = refreshTokenSchema.validate({ token: 42 });
       expect(error).toBeDefined();
-      expect(error.details[0].message).toBe('"refreshToken" cannot be empty');
+      expect(error.details[0].path).toEqual(["token"]);
+    });
+
+    it("should reject empty token", () => {
+      const { error } = refreshTokenSchema.validate({ token: "" });
+      expect(error).toBeDefined();
+      expect(error.details[0].message).toBe('"token" cannot be empty');
     });
   });
 
@@ -290,6 +284,26 @@ describe("Authentication Validation Schemas", () => {
   });
 
   describe("createFamilySchema", () => {
+    it("accepts the input without a currency, as the setup form sends it", () => {
+      const { error } = createFamilySchema.validate({
+        input: { name: "Smith Family", description: "" },
+      });
+      expect(error).toBeUndefined();
+    });
+
+    it("accepts a currencyId that is an ObjectId and rejects one that is not", () => {
+      expect(
+        createFamilySchema.validate({
+          input: { name: "Smith", currencyId: "507f1f77bcf86cd799439011" },
+        }).error
+      ).toBeUndefined();
+      expect(
+        createFamilySchema.validate({
+          input: { name: "Smith", currencyId: "usd" },
+        }).error
+      ).toBeDefined();
+    });
+
     it("should validate valid create family input", () => {
       const validInput = {
         input: {
@@ -374,30 +388,20 @@ describe("Authentication Validation Schemas", () => {
 
   describe("joinFamilyByCodeSchema", () => {
     it("should validate valid join family input", () => {
-      const validInput = {
-        input: {
-          inviteCode: "ABCDEF1234567890",
-        },
-      };
+      const validInput = { inviteCode: "ABCDEF1234567890" };
       const { error } = joinFamilyByCodeSchema.validate(validInput);
       expect(error).toBeUndefined();
     });
 
     it("should reject missing inviteCode", () => {
-      const input = {
-        input: {},
-      };
+      const input = {};
       const { error } = joinFamilyByCodeSchema.validate(input);
       expect(error).toBeDefined();
-      expect(error.details[0].path).toEqual(["input", "inviteCode"]);
+      expect(error.details[0].path).toEqual(["inviteCode"]);
     });
 
     it("should reject short inviteCode", () => {
-      const input = {
-        input: {
-          inviteCode: "ABC123",
-        },
-      };
+      const input = { inviteCode: "ABC123" };
       const { error } = joinFamilyByCodeSchema.validate(input);
       expect(error).toBeDefined();
       expect(error.details[0].message).toBe(
@@ -406,11 +410,7 @@ describe("Authentication Validation Schemas", () => {
     });
 
     it("should reject lowercase inviteCode", () => {
-      const input = {
-        input: {
-          inviteCode: "abcdef1234567890",
-        },
-      };
+      const input = { inviteCode: "abcdef1234567890" };
       const { error } = joinFamilyByCodeSchema.validate(input);
       expect(error).toBeDefined();
       expect(error.details[0].message).toBe(
@@ -424,12 +424,10 @@ describe("Authentication Validation Schemas", () => {
       const inputWrapperSchemas = [
         registerSchema,
         loginSchema,
-        refreshTokenSchema,
         resetPasswordSchema,
         changePasswordSchema,
         createFamilySchema,
         updateFamilySchema,
-        joinFamilyByCodeSchema,
       ];
 
       inputWrapperSchemas.forEach((schema) => {
@@ -456,12 +454,10 @@ describe("Authentication Validation Schemas", () => {
       const inputWrapperSchemas = [
         registerSchema,
         loginSchema,
-        refreshTokenSchema,
         resetPasswordSchema,
         changePasswordSchema,
         createFamilySchema,
         updateFamilySchema,
-        joinFamilyByCodeSchema,
       ];
 
       inputWrapperSchemas.forEach((schema) => {

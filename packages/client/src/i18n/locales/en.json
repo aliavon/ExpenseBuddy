@@ -44,7 +44,7 @@
       "emailPlaceholder": "Enter your email",
       "password": "Password",
       "passwordPlaceholder": "Enter password",
-      "passwordPlaceholderMin6": "Enter your password (min 6 characters)",
+      "passwordPlaceholderMin8": "Enter your password (min 8 characters)",
       "confirmPassword": "Confirm Password",
       "confirmPasswordPlaceholder": "Confirm your password",
       "firstName": "First Name",
@@ -76,6 +76,13 @@
       "button": "Sign In",
       "buttonLoading": "Signing In...",
       "invalidCredentials": "Invalid email or password",
+      "passwordResetRequired": "This account needs a new password. Use \"Forgot your password?\" to set one.",
+      "tooManyAttempts": "Too many attempts. Try again in a few minutes.",
+      "loginFailed": "Could not sign in. Check your connection and try again.",
+      "emailNotVerified": "Your email address is not verified yet. Open the link in the activation email, or request a new one.",
+      "resend": "Resend verification email",
+      "resendSent": "Verification email sent. Check your inbox, including the spam folder.",
+      "resendFailed": "Could not send the email. Try again in a few minutes.",
       "forgot": "Forgot your password?",
       "noAccount": "Don't have an account?",
       "createAccount": "Create Account"
@@ -129,6 +136,27 @@
       "expiredToast": "Verification link is invalid or expired. Please request a new verification email.",
       "missingToken": "Invalid verification link. Missing token."
     },
+    "familyInvitation": {
+      "title": "Family invitation",
+      "working": "Joining the family...",
+      "successTitle": "You joined the family",
+      "successText": "Welcome! Taking you to your family.",
+      "signInTitle": "Sign in to accept the invitation",
+      "signInText": "Sign in with the email address the invitation was sent to, then open the link from the email again.",
+      "signIn": "Go to Sign In",
+      "failTitle": "The invitation could not be accepted",
+      "missingToken": "This invitation link is incomplete. Open the link from the email again.",
+      "toast": "You joined the family!",
+      "backToFamily": "Go to the app",
+      "errors": {
+        "TOKEN_EXPIRED": "This invitation has expired. Ask the family for a new one.",
+        "INVALID_TOKEN": "This invitation link is not valid. Ask the family for a new one.",
+        "FORBIDDEN": "This invitation was sent to a different email address. Sign in with the invited address.",
+        "ALREADY_IN_FAMILY": "You are already a member of a family.",
+        "FAMILY_NOT_FOUND": "This family no longer exists.",
+        "generic": "Something went wrong. Try again later."
+      }
+    },
     "confirmEmailChange": {
       "loadingTitle": "Confirming Email Change",
       "loadingText": "Please wait while we process your email change request...",
@@ -168,6 +196,7 @@
       "inventoryHint": "Add to inventory: posts this line to family stock for that item. Unit must match the stock unit or the server rejects the line.",
       "parsed": "File loaded and parsed in {{seconds}} seconds",
       "saved": "Purchases saved successfully!",
+      "itemNotFound": "Could not find or create the item \"{{name}}\" in category \"{{category}}\". Nothing was saved.",
       "categoriesPopulated": "Categories populated!",
       "categoriesPopulatedCount": "{{found}} Categories populated!",
       "remove": "Remove row"
@@ -246,9 +275,9 @@
     },
     "periodicity": {
       "ONE_TIME": "One-time",
+      "DAILY": "Daily",
       "WEEKLY": "Weekly",
       "MONTHLY": "Monthly",
-      "QUARTERLY": "Quarterly",
       "YEARLY": "Yearly"
     },
     "add": {

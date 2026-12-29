@@ -1,14 +1,13 @@
 const getInventoryMovements = require("../getInventoryMovements");
+const { Item, InventoryMovement } = require("../../../../database/schemas");
 const {
-  Item,
-  InventoryMovement,
-} = require("../../../../database/schemas");
-const { INVENTORY_MOVEMENT_REASON } = require("../../../../constants/inventoryEnums");
+  INVENTORY_MOVEMENT_REASON,
+} = require("../../../../constants/inventoryEnums");
 
 describe("getInventoryMovements resolver", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
-    await InventoryMovement.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryMovement.deleteMany({}, { skipTenantScope: true });
   });
 
   it("returns movements for family ordered by createdAt desc by default", async () => {

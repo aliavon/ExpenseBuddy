@@ -1,11 +1,14 @@
 const createIncomeTypeLoader = require("../incomeTypeLoader");
+const mongoose = require("mongoose");
 const IncomeType = require("../../database/schemas/IncomeType");
+
+const familyId = new mongoose.Types.ObjectId();
 
 describe("incomeTypeLoader", () => {
   let incomeTypeLoader;
 
   beforeEach(() => {
-    incomeTypeLoader = createIncomeTypeLoader();
+    incomeTypeLoader = createIncomeTypeLoader(familyId);
   });
 
   it("should create a DataLoader instance", () => {
@@ -16,6 +19,7 @@ describe("incomeTypeLoader", () => {
 
   it("should load single income type by id", async () => {
     const incomeType = await IncomeType.create({
+      familyId,
       name: "Salary",
       description: "Monthly salary income",
     });
@@ -27,9 +31,9 @@ describe("incomeTypeLoader", () => {
 
   it("should load multiple income types in batch", async () => {
     const incomeTypes = await IncomeType.create([
-      { name: "Salary", description: "Monthly salary" },
-      { name: "Freelance", description: "Freelance projects" },
-      { name: "Investment", description: "Investment returns" },
+      { familyId, name: "Salary", description: "Monthly salary" },
+      { familyId, name: "Freelance", description: "Freelance projects" },
+      { familyId, name: "Investment", description: "Investment returns" },
     ]);
 
     const ids = incomeTypes.map((it) => it._id);
@@ -49,6 +53,7 @@ describe("incomeTypeLoader", () => {
 
   it("should handle mixed existing and non-existing income types", async () => {
     const incomeType = await IncomeType.create({
+      familyId,
       name: "Salary",
       description: "Monthly salary income",
     });
@@ -72,5 +77,28 @@ describe("incomeTypeLoader", () => {
       "Database error"
     );
     spy.mockRestore();
+  });
+
+  it("returns null for another family's income type", async () => {
+    const incomeType = await IncomeType.create({
+      familyId,
+      name: "Private",
+      description: "Only for the first family",
+    });
+    const otherFamilyLoader = createIncomeTypeLoader(
+      new mongoose.Types.ObjectId()
+    );
+
+    expect(await otherFamilyLoader.load(incomeType._id)).toBeNull();
+  });
+
+  it("returns null for every id when it has no family", async () => {
+    const incomeType = await IncomeType.create({
+      familyId,
+      name: "Salary",
+      description: "Monthly salary",
+    });
+
+    expect(await createIncomeTypeLoader().load(incomeType._id)).toBeNull();
   });
 });

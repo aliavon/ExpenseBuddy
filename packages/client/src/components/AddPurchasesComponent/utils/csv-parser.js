@@ -30,33 +30,40 @@ function parseCSV(csvString) {
   return rows;
 }
 
+// an unreadable date becomes today, as in the receipt parsers
+const toIsoDate = (value, fallback) => {
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? fallback : parsed.toISOString().split('T')[0];
+};
+
 const defaultCsvParse = file => {
   const rows = parseCSV(file);
   const emptyItem = getEmptyPurchase();
 
-  return rows.slice(1).map(row => {
-    const [
-      name,
-      quantity,
-      unit,
-      price,
-      category,
-      discount,
-      date,
-      note,
-    ] = row;
-    return {
-      name,
-      quantity: parseFloat(quantity.replace(',', '.')),
-      unit,
-      price: parseFloat(price.replace(',', '.')),
-      category: category || emptyItem.category,
-      discount: parseFloat(discount.replace(',', '.')) || emptyItem.discount,
-      date: new Date(date).toISOString()
-        .split('T')[0],
-      note: note || emptyItem.note,
-    };
-  });
+  // a line with fewer than name, quantity, unit and price is not a purchase
+  return rows.slice(1).filter(row => row.length >= 4)
+    .map(row => {
+      const [
+        name,
+        quantity,
+        unit,
+        price,
+        category,
+        discount = '',
+        date,
+        note,
+      ] = row;
+      return {
+        name,
+        quantity: parseFloat(quantity.replace(',', '.')),
+        unit,
+        price: parseFloat(price.replace(',', '.')),
+        category: category || emptyItem.category,
+        discount: parseFloat(discount.replace(',', '.')) || emptyItem.discount,
+        date: toIsoDate(date, emptyItem.date),
+        note: note || emptyItem.note,
+      };
+    });
 };
 
 export default defaultCsvParse;

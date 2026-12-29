@@ -1,17 +1,20 @@
 const createItemLoader = require("../itemLoader");
+const mongoose = require("mongoose");
 const Item = require("../../database/schemas/Item");
+
+const familyId = new mongoose.Types.ObjectId();
 
 describe("itemLoader", () => {
   let itemLoader;
   let testItems;
 
   beforeEach(async () => {
-    itemLoader = createItemLoader();
+    itemLoader = createItemLoader(familyId);
 
     testItems = await Item.create([
-      { name: "Apple", category: "Fruits" },
-      { name: "Bread", category: "Bakery" },
-      { name: "Milk", category: "Dairy" },
+      { familyId, name: "Apple", category: "Fruits" },
+      { familyId, name: "Bread", category: "Bakery" },
+      { familyId, name: "Milk", category: "Dairy" },
     ]);
   });
 
@@ -95,7 +98,9 @@ describe("itemLoader", () => {
   it("should clear cache when cleared", async () => {
     // Enable caching for this test
     const cachedLoader = new (require("dataloader"))(async (ids) => {
-      const items = await Item.find({ _id: { $in: ids } });
+      const items = await Item.find({ _id: { $in: ids } }).setOptions({
+        skipTenantScope: true,
+      });
       const itemMap = {};
       items.forEach((item) => {
         itemMap[item._id.toString()] = item;
@@ -113,7 +118,10 @@ describe("itemLoader", () => {
     cachedLoader.clear(itemId);
 
     // Update the item in database
-    await Item.findByIdAndUpdate(itemId, { name: "Green Apple" });
+    await Item.findByIdAndUpdate(itemId, {
+      familyId,
+      name: "Green Apple",
+    }).setOptions({ skipTenantScope: true });
 
     // Load again should fetch fresh data
     const result2 = await cachedLoader.load(itemId);
@@ -151,5 +159,23 @@ describe("itemLoader", () => {
       "Apple",
       "Bread",
     ]);
+  });
+
+  it("returns null for another family's item", async () => {
+    const otherFamilyLoader = createItemLoader(new mongoose.Types.ObjectId());
+
+    const result = await otherFamilyLoader.load(testItems[0]._id.toString());
+
+    expect(result).toBeNull();
+  });
+
+  it("returns null for every id when it has no family", async () => {
+    const anonymousLoader = createItemLoader(undefined);
+
+    const results = await anonymousLoader.loadMany(
+      testItems.map((item) => item._id.toString())
+    );
+
+    expect(results).toEqual([null, null, null]);
   });
 });

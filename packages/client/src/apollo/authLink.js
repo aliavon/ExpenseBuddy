@@ -4,13 +4,14 @@ import { from } from '@apollo/client';
 import { toaster } from 'baseui/toast';
 
 import i18n from '../i18n';
+import routes, { authPaths } from '../constants/routes';
+import { getAccessToken, clearAccessToken } from './tokenStore';
 
 /**
  * Auth context function for JWT token addition
  */
 export const authContextFn = (_, { headers }) => {
-  // Get token from localStorage
-  const token = localStorage.getItem('accessToken');
+  const token = getAccessToken();
 
   return {
     headers: {
@@ -46,11 +47,9 @@ export const getGlobalLogout = () => globalLogoutFn;
 export const handleAuthError = () => {
   console.log('Handling authentication error...');
 
-  // Clear tokens from localStorage
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
+  clearAccessToken();
 
-  // Call global logout function if available (cleaner than direct localStorage)
+  // Call global logout function if available
   if (globalLogoutFn) {
     try {
       globalLogoutFn();
@@ -62,20 +61,12 @@ export const handleAuthError = () => {
 
   // Redirect to login if not already there
   const currentPath = window.location.pathname;
-  const authPaths = [
-    '/login',
-    '/register',
-    '/auth/reset-password',
-    '/auth/verify-email',
-    '/auth/confirm-email-change',
-  ];
-
   if (!authPaths.some(path => currentPath.startsWith(path))) {
     console.log('Redirecting to login...');
 
     // Add delay to allow toast to show
     setTimeout(() => {
-      window.location.href = '/login';
+      window.location.href = routes.login;
     }, 1000);
   }
 };
@@ -89,6 +80,7 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
     'Login',
     'Register',
     'Logout',
+    'RefreshToken',
     'Me',
   ];
   if (skipOperations.includes(operation.operationName)) {

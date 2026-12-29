@@ -7,7 +7,9 @@ module.exports = `
   # AuthPayload is returned by authentication mutations (login, register, refreshToken)
   type AuthPayload {
     accessToken: String!
-    refreshToken: String!
+    # null when the server delivered the refresh token as an httpOnly cookie, which it does for
+    # every request that comes through the HTTP server
+    refreshToken: String
     user: User!
   }
 
@@ -119,10 +121,10 @@ module.exports = `
     login(input: LoginInput!): AuthPayload!
     
     # Refresh access token using refresh token
-    refreshToken(token: String!): AuthPayload!
+    refreshToken(token: String): AuthPayload!
     
-    # Logout current user (blacklists tokens)
-    logout: Boolean!
+    # Logout current user: blacklists the access token and, when given, the refresh token
+    logout(refreshToken: String): Boolean!
     
     # Email verification
     sendVerificationEmail(email: String!): Boolean!
@@ -141,6 +143,10 @@ module.exports = `
     createFamily(input: CreateFamilyInput!): Family!
     updateFamily(input: UpdateFamilyInput!): Family!
     joinFamilyByCode(inviteCode: String!): Family!
+
+    # Accepts the invitation token from the email sent by inviteToFamily; the signed-in user must
+    # have the invited email address and no family
+    acceptFamilyInvitation(token: String!): Family!
     leaveFamilyIfNotOwner: Boolean!
     
     # Family invitations (JWT-based)
@@ -703,7 +709,7 @@ module.exports = `
   input CreateFamilyInput {
     name: String!
     description: String
-    currencyId: ID!
+    currencyId: ID            # Defaults to DEFAULT_CURRENCY_CODE (PLN) when omitted
     timezone: String
   }
 

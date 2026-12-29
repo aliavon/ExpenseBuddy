@@ -82,7 +82,9 @@ describe("internalHandler", () => {
 
     expect(res.writeHead).toHaveBeenCalledWith(
       405,
-      expect.objectContaining({ "Content-Type": "application/json; charset=utf-8" })
+      expect.objectContaining({
+        "Content-Type": "application/json; charset=utf-8",
+      })
     );
     expect(parsedBody(res).error.code).toBe("METHOD_NOT_ALLOWED");
     expect(previewLink).not.toHaveBeenCalled();

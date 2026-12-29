@@ -226,7 +226,11 @@ describe("shoppingListService", () => {
 
     it("can still be deleted", async () => {
       await expect(deleteList({ familyId, id: list._id })).resolves.toBe(true);
-      expect(await ShoppingList.countDocuments({ _id: list._id })).toBe(0);
+      expect(
+        await ShoppingList.countDocuments({ _id: list._id }).setOptions({
+          skipTenantScope: true,
+        })
+      ).toBe(0);
       expect(
         await ShoppingListItem.countDocuments({ shoppingListId: list._id })
       ).toBe(0);
@@ -263,6 +267,100 @@ describe("shoppingListService", () => {
       ).toBe(0);
     });
 
+    it("addItems rejects a row without a name instead of storing the text 'undefined'", async () => {
+      const list = await createList({ familyId, userId, name: "Batch" });
+
+      await expect(
+        addItems({
+          familyId,
+          items: [
+            {
+              shoppingListId: list._id,
+              nameSnapshot: "Bread",
+              quantity: 1,
+              unit: "pcs",
+            },
+            { shoppingListId: list._id, quantity: 1, unit: "pcs" },
+          ],
+        })
+      ).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR });
+
+      expect(
+        await ShoppingListItem.countDocuments({ shoppingListId: list._id })
+      ).toBe(0);
+      await expect(
+        addItems({
+          familyId,
+          items: [
+            {
+              shoppingListId: list._id,
+              nameSnapshot: "   ",
+              quantity: 1,
+              unit: "pcs",
+            },
+          ],
+        })
+      ).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION_ERROR });
+    });
+
+    it("deleteItems treats a repeated id as one line", async () => {
+      const list = await createList({ familyId, userId, name: "Dup" });
+      const [line, other] = await addItems({
+        familyId,
+        items: [
+          {
+            shoppingListId: list._id,
+            nameSnapshot: "A",
+            quantity: 1,
+            unit: "pcs",
+          },
+          {
+            shoppingListId: list._id,
+            nameSnapshot: "B",
+            quantity: 1,
+            unit: "pcs",
+          },
+        ],
+      });
+
+      await expect(
+        deleteItems({ familyId, ids: [line._id, line._id.toString()] })
+      ).resolves.toBe(true);
+
+      const left = await ShoppingListItem.find({ shoppingListId: list._id });
+      expect(left.map((l) => l._id.toString())).toEqual([other._id.toString()]);
+    });
+
+    it("deleteList keeps the lines when removing the list fails", async () => {
+      const list = await createList({ familyId, userId, name: "Doomed" });
+      await addItems({
+        familyId,
+        items: [
+          {
+            shoppingListId: list._id,
+            nameSnapshot: "A",
+            quantity: 1,
+            unit: "pcs",
+          },
+        ],
+      });
+      const spy = jest
+        .spyOn(ShoppingList, "deleteOne")
+        .mockRejectedValueOnce(new Error("disk full"));
+
+      await expect(deleteList({ familyId, id: list._id })).rejects.toThrow(
+        "disk full"
+      );
+      spy.mockRestore();
+
+      expect(
+        await ShoppingListItem.countDocuments({ shoppingListId: list._id })
+      ).toBe(1);
+      expect(
+        await ShoppingList.countDocuments({ _id: list._id, familyId })
+      ).toBe(1);
+    });
+
     it("signals missing and foreign resources with codes", async () => {
       const list = await createList({ familyId, userId, name: "Mine" });
       const missing = new (require("mongoose").Types.ObjectId)();
@@ -294,7 +392,9 @@ describe("shoppingListService", () => {
     const checkoutMovements = () =>
       InventoryMovement.find({
         reason: INVENTORY_MOVEMENT_REASON.LIST_CHECKOUT,
-      }).sort({ createdAt: 1, _id: 1 });
+      })
+        .setOptions({ skipTenantScope: true })
+        .sort({ createdAt: 1, _id: 1 });
     const setChecked = (checked, id = line._id) =>
       updateItems({ familyId, userId, updates: [{ id, checked }] });
 

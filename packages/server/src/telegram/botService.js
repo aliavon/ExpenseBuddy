@@ -3,6 +3,7 @@ const { Purchase, Item, FamilyIncome } = require("../database/schemas");
 const ERROR_CODES = require("../constants/errorCodes");
 const { TelegramLinkError } = require("./errors");
 const { resolveActor, requireFamilyActor } = require("./actor");
+const { createPurchases } = require("../services/purchaseService");
 const { snapshotRanges, dayRange } = require("./dateRanges");
 
 const PAGE_SIZE = 6;
@@ -65,10 +66,20 @@ async function getSummary({ chatId }) {
   const recentDocs = await Purchase.find({ familyId: actor.familyId })
     .sort({ date: -1 })
     .limit(5)
-    .populate("itemId");
+    .lean();
+  // populate() would run Item.find without the family filter, which the tenant scope refuses
+  const recentItems = await Item.find({
+    _id: { $in: recentDocs.map((purchase) => purchase.itemId) },
+    familyId: actor.familyId,
+  })
+    .select("name")
+    .lean();
+  const nameById = new Map(
+    recentItems.map((item) => [String(item._id), item.name])
+  );
 
   const recent = recentDocs.map((purchase) => ({
-    name: purchase.itemId?.name || "Unknown",
+    name: nameById.get(String(purchase.itemId)) || "Unknown",
     quantity: purchase.quantity,
     unit: purchase.unit,
     price: roundMoney(purchase.price),
@@ -190,8 +201,9 @@ async function getItemsPage({ chatId, category, page = 0 }) {
 
 async function getUnits({ chatId }) {
   const actor = requireFamilyActor(await resolveActor(chatId));
-  const units = (await Purchase.distinct("unit", { familyId: actor.familyId }))
-    .filter((unit) => unit && String(unit).trim() !== "");
+  const units = (
+    await Purchase.distinct("unit", { familyId: actor.familyId })
+  ).filter((unit) => unit && String(unit).trim() !== "");
   const unique = [
     ...new Set([
       ...FALLBACK_UNITS,
@@ -263,11 +275,9 @@ async function createPurchase({
 }) {
   const actor = requireFamilyActor(await resolveActor(chatId));
   if (!mongoose.Types.ObjectId.isValid(itemId)) {
-    throw new TelegramLinkError(
-      ERROR_CODES.VALIDATION_ERROR,
-      "Invalid item",
-      { httpStatus: 400 }
-    );
+    throw new TelegramLinkError(ERROR_CODES.VALIDATION_ERROR, "Invalid item", {
+      httpStatus: 400,
+    });
   }
   const qty = Number(quantity);
   const total = Number(price);
@@ -285,24 +295,33 @@ async function createPurchase({
     familyId: actor.familyId,
   });
   if (!item) {
-    throw new TelegramLinkError(
-      ERROR_CODES.ITEM_NOT_FOUND,
-      "Item not found",
-      { httpStatus: 404 }
-    );
+    throw new TelegramLinkError(ERROR_CODES.ITEM_NOT_FOUND, "Item not found", {
+      httpStatus: 404,
+    });
   }
 
   const purchaseDate = parseIsoDate(date, actor.timeZone);
-  const created = await Purchase.create({
-    itemId: item._id,
-    quantity: qty,
-    unit: trimmedUnit,
-    price: roundMoney(total),
-    discount: 0,
-    date: purchaseDate,
-    note: String(note || "").trim(),
+  // A purchase from chat is stock coming in, like a purchase from the app with "add to
+  // inventory" ticked.
+  const {
+    purchases: [created],
+    outcomes: [outcome],
+  } = await createPurchases({
     familyId: actor.familyId,
-    createdByUserId: actor.user._id,
+    userId: actor.user._id,
+    onInventoryError: "collect",
+    purchases: [
+      {
+        itemId: item._id,
+        quantity: qty,
+        unit: trimmedUnit,
+        price: roundMoney(total),
+        discount: 0,
+        date: purchaseDate,
+        note: String(note || "").trim(),
+        applyToInventory: true,
+      },
+    ],
   });
 
   return {
@@ -314,6 +333,8 @@ async function createPurchase({
     price: created.price,
     date,
     note: created.note,
+    inventoryApplied: outcome.applied,
+    ...(outcome.error ? { inventoryError: outcome.error.message } : {}),
   };
 }
 

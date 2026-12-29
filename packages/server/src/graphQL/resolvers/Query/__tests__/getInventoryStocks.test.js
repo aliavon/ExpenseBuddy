@@ -1,13 +1,10 @@
 const getInventoryStocks = require("../getInventoryStocks");
-const {
-  Item,
-  InventoryStock,
-} = require("../../../../database/schemas");
+const { Item, InventoryStock } = require("../../../../database/schemas");
 
 describe("getInventoryStocks resolver", () => {
   beforeEach(async () => {
-    await Item.deleteMany({});
-    await InventoryStock.deleteMany({});
+    await Item.deleteMany({}, { skipTenantScope: true });
+    await InventoryStock.deleteMany({}, { skipTenantScope: true });
   });
 
   it("returns paginated stocks for family", async () => {

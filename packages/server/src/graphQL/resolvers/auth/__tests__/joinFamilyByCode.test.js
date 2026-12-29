@@ -27,6 +27,7 @@ describe("joinFamilyByCode resolver", () => {
       };
 
       const mockFamily = {
+        isInviteCodeValid: () => true,
         _id: "family-id",
         name: "Smith Family",
         description: "Our happy family",
@@ -64,7 +65,7 @@ describe("joinFamilyByCode resolver", () => {
       });
       expect(User.findByIdAndUpdate).toHaveBeenCalledWith(
         mockUser._id,
-        { familyId: mockFamily._id },
+        { familyId: mockFamily._id, roleInFamily: "MEMBER" },
         { new: true }
       );
     });
@@ -80,6 +81,7 @@ describe("joinFamilyByCode resolver", () => {
       };
 
       const mockFamily = {
+        isInviteCodeValid: () => true,
         _id: "family-id",
         name: "Smith Family",
         ownerId: "owner-id", // Added missing ownerId
@@ -225,6 +227,7 @@ describe("joinFamilyByCode resolver", () => {
       };
 
       const mockFamily = {
+        isInviteCodeValid: () => true,
         _id: "family-id",
         name: "Smith Family",
         ownerId: "owner-id", // Same as user
@@ -283,6 +286,7 @@ describe("joinFamilyByCode resolver", () => {
       };
 
       const mockFamily = {
+        isInviteCodeValid: () => true,
         _id: "family-id",
         name: "Smith Family",
         ownerId: "owner-id",
@@ -316,6 +320,7 @@ describe("joinFamilyByCode resolver", () => {
       };
 
       const mockFamily = {
+        isInviteCodeValid: () => true,
         _id: "family-id",
         name: "Smith Family",
         ownerId: "owner-id",
@@ -350,6 +355,7 @@ describe("joinFamilyByCode resolver", () => {
       };
 
       const mockFamily = {
+        isInviteCodeValid: () => true,
         _id: "family-id",
         name: "Smith Family",
         ownerId: "owner-id",

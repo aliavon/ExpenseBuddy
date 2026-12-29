@@ -12,9 +12,9 @@ describe("getIncomeStatistics resolver", () => {
   let user1, user2, type1, type2;
 
   beforeEach(async () => {
-    await FamilyIncome.deleteMany({});
+    await FamilyIncome.deleteMany({}, { skipTenantScope: true });
     await User.deleteMany({});
-    await IncomeType.deleteMany({});
+    await IncomeType.deleteMany({}, { skipTenantScope: true });
 
     context = global.createMockContext();
     familyId = new mongoose.Types.ObjectId(context.auth.user.familyId);

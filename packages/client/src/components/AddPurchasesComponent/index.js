@@ -88,14 +88,15 @@ const AddPurchasesComponent = () => {
       }
       setIsFileParsing(false);
     };
+    // the uploader destructures the resolved value; parsing errors are reported by the toaster
+    return {};
   };
 
   const handleSave = async () => {
-    try {
-      await savePurchases({ purchases });
+    // the rows are cleared only after a save that went through
+    const saved = await savePurchases({ purchases });
+    if (saved) {
       setPurchases([getEmptyPurchase()]);
-    } catch (error) {
-      console.error('Error saving purchases:', error);
     }
   };
 

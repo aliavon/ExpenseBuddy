@@ -3,7 +3,7 @@ const { Purchase } = require("../../../../database/schemas");
 
 describe("getPurchases resolver", () => {
   beforeEach(async () => {
-    await Purchase.deleteMany({});
+    await Purchase.deleteMany({}, { skipTenantScope: true });
   });
 
   it("should return empty array when no purchases exist in date range", async () => {
@@ -255,9 +255,11 @@ describe("getPurchases resolver", () => {
   it("should handle reversed date range", async () => {
     const itemId = global.createMockId();
 
+    const context = global.createMockContext();
     await Purchase.create([
       {
         itemId,
+        familyId: context.auth.user.familyId,
         quantity: 1,
         unit: "kg",
         price: 10,
@@ -265,7 +267,6 @@ describe("getPurchases resolver", () => {
       },
     ]);
 
-    const context = global.createMockContext();
     const result = await getPurchases(
       null,
       {
@@ -313,14 +314,43 @@ describe("getPurchases resolver", () => {
     expect(result[0]).toHaveProperty("date");
   });
 
+  it("refuses a range that matches more purchases than the cap", async () => {
+    const context = global.createMockContext();
+    const originalFind = Purchase.find;
+    const rows = Array.from({ length: 20001 }, () => ({ itemId: "x" }));
+    const chain = {
+      sort: () => chain,
+      limit: () => chain,
+      lean: async () => rows,
+    };
+    Purchase.find = jest.fn().mockReturnValue(chain);
+
+    try {
+      await expect(
+        getPurchases(
+          null,
+          { from: "2024-01-01T00:00:00.000Z", to: "2024-12-31T23:59:59.999Z" },
+          context
+        )
+      ).rejects.toMatchObject({ code: "PURCHASE_RANGE_TOO_LARGE" });
+    } finally {
+      Purchase.find = originalFind;
+    }
+  });
+
   it("should handle database errors gracefully", async () => {
     const context = global.createMockContext();
 
     // Mock Purchase.find to throw an error
     const originalFind = Purchase.find;
-    Purchase.find = jest
-      .fn()
-      .mockRejectedValue(new Error("Database connection failed"));
+    const failing = Promise.reject(new Error("Database connection failed"));
+    failing.catch(() => {});
+    const chain = {
+      sort: () => chain,
+      limit: () => chain,
+      lean: () => failing,
+    };
+    Purchase.find = jest.fn().mockReturnValue(chain);
 
     await expect(
       getPurchases(

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Block } from 'baseui/block';
-import { Button, SIZE } from 'baseui/button';
 import {
   StatefulDataTable,
   StringColumn,

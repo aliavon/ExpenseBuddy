@@ -156,6 +156,7 @@ describe("conversation", () => {
       price: 8,
       date: "2026-08-20",
       note: "",
+      step: "confirm",
     });
     const api = {
       createPurchase: async (payload) => {
@@ -175,5 +176,146 @@ describe("conversation", () => {
     assert.ok(texts.includes("📂 Change category"));
     assert.ok(texts.includes("🔄 Start over"));
     assert.ok(texts.includes("🏠 Menu"));
+  });
+});
+
+describe("confirming a purchase", () => {
+  function readyDraft(sessions) {
+    sessions.set(11, {
+      itemId: "item1",
+      itemName: "Bread",
+      category: "Food",
+      quantity: 2,
+      unit: "pcs",
+      price: 8,
+      date: "2026-08-20",
+      note: "",
+      step: "confirm",
+      awaiting: null,
+    });
+  }
+
+  function countingApi() {
+    const created = [];
+    return {
+      created,
+      createPurchase: async (payload) => {
+        created.push(payload);
+        return {
+          ok: true,
+          data: { itemName: "Bread", quantity: 2, unit: "pcs", price: 8 },
+        };
+      },
+    };
+  }
+
+  it("pressing Create twice creates one purchase", async () => {
+    const sessions = createSessionStore();
+    readyDraft(sessions);
+    const api = countingApi();
+
+    const first = await handleCallback("ok", { api, sessions, chatId: 11 });
+    const second = await handleCallback("ok", { api, sessions, chatId: 11 });
+
+    assert.equal(api.created.length, 1);
+    assert.match(first.text, /Added Bread/);
+    assert.doesNotMatch(second.text, /Added Bread/);
+  });
+
+  it("two Create presses in flight at once create one purchase", async () => {
+    const sessions = createSessionStore();
+    readyDraft(sessions);
+    const api = countingApi();
+    const slow = api.createPurchase;
+    api.createPurchase = async (payload) => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return slow(payload);
+    };
+
+    await Promise.all([
+      handleCallback("ok", { api, sessions, chatId: 11 }),
+      handleCallback("ok", { api, sessions, chatId: 11 }),
+    ]);
+
+    assert.equal(api.created.length, 1);
+  });
+
+  it("Create outside the confirm step creates nothing", async () => {
+    for (const step of ["date", "category", "item", "qty", "done", null]) {
+      const sessions = createSessionStore();
+      readyDraft(sessions);
+      sessions.get(11).step = step;
+      const api = countingApi();
+
+      await handleCallback("ok", { api, sessions, chatId: 11 });
+
+      assert.equal(api.created.length, 0, `step ${step}`);
+    }
+  });
+
+  it("Create with no session creates nothing", async () => {
+    const api = countingApi();
+
+    await handleCallback("ok", { api, sessions: createSessionStore(), chatId: 11 });
+
+    assert.equal(api.created.length, 0);
+  });
+
+  it("clears the draft after success but keeps the day and category for Same day", async () => {
+    const sessions = createSessionStore();
+    readyDraft(sessions);
+
+    await handleCallback("ok", { api: countingApi(), sessions, chatId: 11 });
+
+    const session = sessions.get(11);
+    assert.equal(session.itemId, null);
+    assert.equal(session.quantity, null);
+    assert.equal(session.price, null);
+    assert.equal(session.category, "Food");
+    assert.equal(session.date, "2026-08-20");
+  });
+
+  it("tells the user when the purchase was saved but stock was not updated", async () => {
+    const sessions = createSessionStore();
+    readyDraft(sessions);
+    const api = {
+      createPurchase: async () => ({
+        ok: true,
+        data: {
+          itemName: "Bread",
+          quantity: 2,
+          unit: "pcs",
+          price: 8,
+          inventoryApplied: false,
+          inventoryError: "Unit does not match the stock unit",
+        },
+      }),
+    };
+
+    const result = await handleCallback("ok", { api, sessions, chatId: 11 });
+
+    assert.match(result.text, /Added Bread/);
+    assert.match(result.text, /Stock was not updated: Unit does not match/);
+  });
+
+  it("a failed create leaves the draft on the confirm step so Create can be retried", async () => {
+    const sessions = createSessionStore();
+    readyDraft(sessions);
+    let calls = 0;
+    const api = {
+      createPurchase: async () => {
+        calls += 1;
+        return calls === 1
+          ? { ok: false, error: { message: "server down" } }
+          : { ok: true, data: { itemName: "Bread", quantity: 2, unit: "pcs", price: 8 } };
+      },
+    };
+
+    const failed = await handleCallback("ok", { api, sessions, chatId: 11 });
+    const retried = await handleCallback("ok", { api, sessions, chatId: 11 });
+
+    assert.equal(failed.text, "server down");
+    assert.match(retried.text, /Added Bread/);
+    assert.equal(calls, 2);
   });
 });

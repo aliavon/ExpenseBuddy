@@ -8,7 +8,7 @@ describe("getIncomeByContributor resolver", () => {
   let user1, user2, user3;
 
   beforeEach(async () => {
-    await FamilyIncome.deleteMany({});
+    await FamilyIncome.deleteMany({}, { skipTenantScope: true });
     await User.deleteMany({});
 
     context = global.createMockContext();
