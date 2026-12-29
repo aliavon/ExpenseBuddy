@@ -14,7 +14,7 @@ jest.mock('baseui/toast', () => ({
 }));
 
 const input = {
-  firstName: 'Ann', lastName: 'Kowalska', middleName: '', email: 'ann@example.com', password: 'secret1',
+  firstName: 'Ann', lastName: 'Kowalska', middleName: '', email: 'ann@example.com', password: 'secret-123',
 };
 const registerMock = result => ({ request: { query: REGISTER_MUTATION, variables: { input } }, ...result });
 
@@ -29,7 +29,7 @@ const fillForm = () => {
   fillField('auth.fields.firstNamePlaceholder', 'firstName', input.firstName);
   fillField('auth.fields.lastNamePlaceholder', 'lastName', input.lastName);
   fillField('auth.fields.emailPlaceholder', 'email', input.email);
-  fillField('auth.fields.passwordPlaceholderMin6', 'password', input.password);
+  fillField('auth.fields.passwordPlaceholderMin8', 'password', input.password);
   fillField('auth.fields.confirmPasswordPlaceholder', 'confirmPassword', input.password);
   fireEvent.click(screen.getByRole('button', { name: t('auth.register.button') }));
 };
@@ -56,10 +56,19 @@ describe('RegisterPage', () => {
     expect(await screen.findByText(t('auth.validation.firstNameRequired'))).toBeInTheDocument();
     expect(screen.getByText(t('auth.validation.emailRequired'))).toBeInTheDocument();
 
-    fillField('auth.fields.passwordPlaceholderMin6', 'password', 'secret1');
-    fillField('auth.fields.confirmPasswordPlaceholder', 'confirmPassword', 'secret2');
+    fillField('auth.fields.passwordPlaceholderMin8', 'password', 'secret-123');
+    fillField('auth.fields.confirmPasswordPlaceholder', 'confirmPassword', 'secret-456');
     fireEvent.click(screen.getByRole('button', { name: t('auth.register.button') }));
     expect(await screen.findByText(t('auth.validation.passwordsMustMatch'))).toBeInTheDocument();
+  });
+
+  it('refuses a password shorter than the server accepts', async () => {
+    renderPage();
+
+    fillField('auth.fields.passwordPlaceholderMin8', 'password', 'short-7');
+    fireEvent.click(screen.getByRole('button', { name: t('auth.register.button') }));
+
+    expect(await screen.findByText('Minimum 8 characters')).toBeInTheDocument();
   });
 
   it('registers, shows the server message and goes to the login page', async () => {

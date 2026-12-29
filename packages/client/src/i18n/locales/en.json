@@ -44,7 +44,7 @@
       "emailPlaceholder": "Enter your email",
       "password": "Password",
       "passwordPlaceholder": "Enter password",
-      "passwordPlaceholderMin6": "Enter your password (min 6 characters)",
+      "passwordPlaceholderMin8": "Enter your password (min 8 characters)",
       "confirmPassword": "Confirm Password",
       "confirmPasswordPlaceholder": "Confirm your password",
       "firstName": "First Name",
@@ -250,9 +250,9 @@
     },
     "periodicity": {
       "ONE_TIME": "One-time",
+      "DAILY": "Daily",
       "WEEKLY": "Weekly",
       "MONTHLY": "Monthly",
-      "QUARTERLY": "Quarterly",
       "YEARLY": "Yearly"
     },
     "add": {

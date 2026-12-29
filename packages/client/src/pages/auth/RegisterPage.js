@@ -14,6 +14,9 @@ import { toaster } from 'baseui/toast';
 import { REGISTER_MUTATION } from '../../gql/auth';
 import LanguageSelect from '../../components/profile/LanguageSelect';
 
+// the server refuses a shorter password
+const MIN_PASSWORD_LENGTH = 8;
+
 const buildValidationSchema = t => Yup.object({
   firstName: Yup.string()
     .required(t('auth.validation.firstNameRequired'))
@@ -26,7 +29,7 @@ const buildValidationSchema = t => Yup.object({
     .email(t('auth.validation.emailInvalid'))
     .required(t('auth.validation.emailRequired')),
   password: Yup.string()
-    .min(6, t('auth.validation.passwordMin', { min: 6 }))
+    .min(MIN_PASSWORD_LENGTH, t('auth.validation.passwordMin', { min: MIN_PASSWORD_LENGTH }))
     .required(t('auth.validation.passwordRequired')),
   confirmPassword: Yup.string()
     .oneOf([Yup.ref('password'), null], t('auth.validation.passwordsMustMatch'))
@@ -223,7 +226,7 @@ const RegisterPage = () => {
                     <Input
                       name="password"
                       type="password"
-                      placeholder={t('auth.fields.passwordPlaceholderMin6')}
+                      placeholder={t('auth.fields.passwordPlaceholderMin8')}
                       value={values.password}
                       onChange={handleChange}
                       onBlur={handleBlur}

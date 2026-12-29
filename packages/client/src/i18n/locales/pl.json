@@ -44,7 +44,7 @@
       "emailPlaceholder": "Wpisz swój adres e-mail",
       "password": "Hasło",
       "passwordPlaceholder": "Wpisz hasło",
-      "passwordPlaceholderMin6": "Wpisz hasło (min. 6 znaków)",
+      "passwordPlaceholderMin8": "Wpisz hasło (min. 8 znaków)",
       "confirmPassword": "Potwierdź hasło",
       "confirmPasswordPlaceholder": "Potwierdź swoje hasło",
       "firstName": "Imię",
@@ -250,9 +250,9 @@
     },
     "periodicity": {
       "ONE_TIME": "Jednorazowo",
+      "DAILY": "Codziennie",
       "WEEKLY": "Co tydzień",
       "MONTHLY": "Co miesiąc",
-      "QUARTERLY": "Co kwartał",
       "YEARLY": "Co rok"
     },
     "add": {
