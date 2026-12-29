@@ -37,12 +37,10 @@ node_modules/
 /.ai/**/temp/
 /.ai/**/logs/
 /.ai/**/docker/
-/.ai/chronicle/*
+/.ai/chronicle/
 /.ai/**/orchestrator/
 /.ai/state/*
 !/.ai/state/analyst-state.md
-!/.ai/chronicle/digests/
-!/.ai/chronicle/digests/**
 /.ai/**/chronicle.pid
 /.ai/**/chronicle.lock
 /.ai/**/watch.pid
