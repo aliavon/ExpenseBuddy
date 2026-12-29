@@ -12,7 +12,13 @@ import { ACCEPT_FAMILY_INVITATION_MUTATION } from '../../gql/family';
 import { useAuth } from '../../contexts/AuthContext';
 import routes from '../../constants/routes';
 
-const KNOWN_ERRORS = ['TOKEN_EXPIRED', 'INVALID_TOKEN', 'FORBIDDEN', 'ALREADY_IN_FAMILY', 'FAMILY_NOT_FOUND'];
+const KNOWN_ERRORS = [
+  'TOKEN_EXPIRED',
+  'INVALID_TOKEN',
+  'FORBIDDEN',
+  'ALREADY_IN_FAMILY',
+  'FAMILY_NOT_FOUND',
+];
 
 const FamilyInvitationPage = () => {
   const { t } = useTranslation();
