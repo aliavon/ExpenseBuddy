@@ -1,4 +1,3 @@
-// Widths in px: mobile < TABLET_MIN, tablet < DESKTOP_MIN, desktop >= DESKTOP_MIN
 export const TABLET_MIN = 600;
 export const DESKTOP_MIN = 1024;
 

@@ -90,7 +90,6 @@ describe('PersonalSettingsButtons', () => {
       />
     );
 
-    // Click edit profile button
     const editButton = screen.getByText('✏️ Edit Personal Information');
     fireEvent.click(editButton);
 
@@ -138,7 +137,6 @@ describe('PersonalSettingsButtons', () => {
       />
     );
 
-    // Should still render buttons
     expect(screen.getByText('✏️ Edit Personal Information')).toBeInTheDocument();
     expect(screen.getByText('🔒 Change Password')).toBeInTheDocument();
     expect(screen.getByText('📧 Change Email Address')).toBeInTheDocument();
@@ -155,7 +153,6 @@ describe('PersonalSettingsButtons', () => {
 
     const editButton = screen.getByText('✏️ Edit Personal Information');
     
-    // Should not crash when clicking
     expect(() => fireEvent.click(editButton)).not.toThrow();
   });
 
@@ -190,7 +187,6 @@ describe('PersonalSettingsButtons', () => {
       />
     );
 
-    // Click all buttons
     fireEvent.click(screen.getByText('✏️ Edit Personal Information'));
     fireEvent.click(screen.getByText('🔒 Change Password'));
     fireEvent.click(screen.getByText('📧 Change Email Address'));
@@ -203,7 +199,6 @@ describe('PersonalSettingsButtons', () => {
   it('renders with correct structure', () => {
     renderWithI18n(<PersonalSettingsButtons {...defaultProps} />);
 
-    // Check that title and buttons are properly structured
     const title = screen.getByText('Personal Settings');
     const buttons = screen.getAllByRole('button');
     

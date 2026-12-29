@@ -28,13 +28,10 @@ describe('FamilyIncomeFilters', () => {
     it('renders with correct structure', () => {
       const { container } = renderWithI18n(<FamilyIncomeFilters onFilterChange={mockOnFilterChange} />);
       
-      // Check Block components exist
       expect(container.querySelector('[data-baseweb="block"]')).toBeInTheDocument();
       
-      // Check Datepicker exists
       expect(container.querySelector('[data-baseweb="input"]')).toBeInTheDocument();
       
-      // Check Button exists
       expect(container.querySelector('[data-baseweb="button"]')).toBeInTheDocument();
     });
   });
@@ -71,7 +68,6 @@ describe('FamilyIncomeFilters', () => {
     it('handles partial initialFilters', () => {
       const initialFilters = {
         dateFrom: '2023-01-01T00:00:00.000Z',
-        // dateTo is missing
       };
 
       expect(() => {
@@ -343,11 +339,9 @@ describe('FamilyIncomeFilters', () => {
       const dateFrom = new Date(calledWith.dateFrom);
       const dateTo = new Date(calledWith.dateTo);
 
-      // Fallback logic sets start date to Jan 1 of current year
       expect(dateFrom.getDate()).toBe(1);
       expect(dateFrom.getMonth()).toBe(0);
       
-      // dateTo should be today
       expect(dateTo.getDate()).toBe(new Date().getDate());
     });
   });
@@ -422,7 +416,6 @@ describe('FamilyIncomeFilters', () => {
     });
 
     it('achieves 100% branch coverage for dateFrom and dateTo checks', () => {
-      // Test with both dates present
       const withDates = {
         dateFrom: '2023-01-01T00:00:00.000Z',
         dateTo: '2023-12-31T23:59:59.999Z',
@@ -435,7 +428,6 @@ describe('FamilyIncomeFilters', () => {
         />
       );
 
-      // Test without dates (fallback path)
       rerender(
         <FamilyIncomeFilters 
           initialFilters={{}}
@@ -443,7 +435,6 @@ describe('FamilyIncomeFilters', () => {
         />
       );
 
-      // Test with null
       rerender(
         <FamilyIncomeFilters 
           initialFilters={null}

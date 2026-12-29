@@ -56,7 +56,6 @@ const EditPurchase = ({ initialData, onClose }) => {
       <LabelLarge paddingBottom="10px">{t('purchases.view.editPurchase.title')}</LabelLarge>
       <LabelLarge paddingBottom="10px">{formData.item.name}</LabelLarge>
 
-      {/* Quantity */}
       <Input
         value={formData.quantity}
         type="number"
@@ -64,14 +63,12 @@ const EditPurchase = ({ initialData, onClose }) => {
         placeholder={t('purchases.view.editPurchase.quantity')}
       />
 
-      {/* Unit */}
       <Input
         value={formData.unit}
         onChange={e => handleChange('unit', e.target.value)}
         placeholder={t('purchases.view.editPurchase.unit')}
       />
 
-      {/* Price */}
       <Input
         value={formData.price}
         type="number"
@@ -79,14 +76,12 @@ const EditPurchase = ({ initialData, onClose }) => {
         placeholder={t('purchases.view.editPurchase.price')}
       />
 
-      {/* Category */}
       <Input
         value={formData.item.category}
         placeholder={t('purchases.view.editPurchase.category')}
         disabled
       />
 
-      {/* Discount */}
       <Input
         value={formData.discount}
         type="number"
@@ -94,14 +89,12 @@ const EditPurchase = ({ initialData, onClose }) => {
         placeholder={t('purchases.view.editPurchase.discount')}
       />
 
-      {/* Date */}
       <DatePicker
         {...datePickerFormat}
         value={new Date(parseInt(formData.date, 10))}
         onChange={({ date }) => handleChange('date', date.getTime().toString())}
       />
 
-      {/* Note */}
       <Textarea
         value={formData.note}
         onChange={e => handleChange('note', e.target.value)}

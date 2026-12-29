@@ -25,7 +25,7 @@ const FamilyInvitationPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isAuthenticated, refetchUser } = useAuth();
-  const [status, setStatus] = useState('loading'); // loading, success, error
+  const [status, setStatus] = useState('loading');
   const [errorKey, setErrorKey] = useState('generic');
   const token = searchParams.get('token');
   // the effect runs again when the session finishes loading; the token must be spent only once

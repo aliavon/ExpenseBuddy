@@ -8,7 +8,6 @@ export const indexItems = items =>
     return map;
   }, new Map());
 
-// The distinct name+category pairs of the rows that have no item yet
 export const missingItems = (purchases, itemsByKey) => {
   const missing = new Map();
   purchases.forEach(({ name, category }) => {

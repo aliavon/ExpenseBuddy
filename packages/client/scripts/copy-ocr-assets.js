@@ -7,7 +7,6 @@ const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'public', 'ocr');
 const modules = path.join(root, 'node_modules');
 
-// only the LSTM cores: the app asks for the LSTM engine, and the browser picks the SIMD one when it can
 const files = [
   ['tesseract.js/dist/worker.min.js', 'worker.min.js'],
   ['tesseract.js-core/tesseract-core-lstm.wasm.js', 'tesseract-core-lstm.wasm.js'],

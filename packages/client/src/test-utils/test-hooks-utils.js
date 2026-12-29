@@ -1,4 +1,3 @@
-// Mock fetch for HTTP hooks
 export const mockFetch = (response, options = {}) => {
   const mockResponse = {
     ok: true,
@@ -16,10 +15,8 @@ export const mockFetchError = error => {
   return global.fetch;
 };
 
-// Helper to wait for async operations in tests
 export const waitForAsync = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
 
-// Helper for testing error states
 export const expectErrorState = (state, errorMessage) => {
   expect(state.loading).toBe(false);
   expect(state.error).toBeDefined();
@@ -28,14 +25,12 @@ export const expectErrorState = (state, errorMessage) => {
   }
 };
 
-// Helper for testing fetch hooks
 export const expectFetchResponse = (state, expectedData) => {
   expect(state.loading).toBe(false);
   expect(state.error).toBeNull();
   expect(state.data).toEqual(expectedData);
 };
 
-// Test constants
 export const TEST_CONSTANTS = {
   CURRENCIES: [
     'USD',
@@ -59,7 +54,6 @@ export const TEST_CONSTANTS = {
   TEST_URLS: ['https://api.test.com/data', 'https://api.test.com/users'],
 };
 
-// Error messages
 export const ERROR_MESSAGES = {
   NETWORK_ERROR: 'Network connection failed',
   VALIDATION_ERROR: 'Validation failed',

@@ -7,7 +7,6 @@ const DISCOUNT_NAMES = [
   'Rabat grupowy',
 ];
 
-// "1 * 7.99 7.99 C" or "1,474kg x 3.99 5.88 C"
 const ITEM_PRICE_RE = /([0-9]{1,2}(?:[,.][0-9]{1,3})?k?g?)\s*[x*]\s*([0-9]{1,3}[,.][0-9]{1,2})\s+([0-9]{1,3}[,.][0-9]{1,2})/;
 
 const lidlParse = async file => {
@@ -40,7 +39,6 @@ const lidlParse = async file => {
     .split('\n')
     .map(line => line.trim())
     .filter(Boolean)
-    // skip date header line
     .filter((line, i) => !(i === 0 && line === fullMatch));
 
   const parsedData = [];
@@ -79,7 +77,6 @@ const lidlParse = async file => {
     const [nameCandidate] = parts;
     const [lastPart] = parts.slice(-1);
 
-    // Discount line: "Lidl Plus kupon             -9,00"
     const isDiscountName = DISCOUNT_NAMES.includes(nameCandidate);
     const isNegativeAmount = parts.length >= 2
       && !ITEM_PRICE_RE.test(lastPart)
@@ -91,7 +88,6 @@ const lidlParse = async file => {
       return;
     }
 
-    // Price somewhere on the line (own line, or leftover name + price)
     const pricePart = parts.find(part => ITEM_PRICE_RE.test(part)) || (
       ITEM_PRICE_RE.test(line) ? line : null
     );
@@ -117,7 +113,6 @@ const lidlParse = async file => {
       return;
     }
 
-    // Name-only line (new receipt style)
     pendingName = pendingName ? `${pendingName} ${line}` : line;
   });
 

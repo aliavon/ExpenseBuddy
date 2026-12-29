@@ -32,7 +32,6 @@ describe('UserProfileHeader', () => {
   it('shows correct avatar initials', () => {
     renderWithI18n(<UserProfileHeader {...defaultProps} />);
 
-    // Check that avatar exists with correct aria-label
     expect(screen.getByLabelText('JD')).toBeInTheDocument();
   });
 
@@ -139,7 +138,6 @@ describe('UserProfileHeader', () => {
 
     renderWithI18n(<UserProfileHeader {...defaultProps} user={userWithoutEmail} />);
 
-    // Should not crash
     expect(screen.getByText('Logout')).toBeInTheDocument();
   });
 });

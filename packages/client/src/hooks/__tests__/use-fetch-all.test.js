@@ -8,7 +8,6 @@ import {
   ERROR_MESSAGES 
 } from '../../test-utils/test-hooks-utils';
 
-// Mock the useLazyFetch hook
 jest.mock('../use-lazy-fetch');
 
 describe('useFetchAll', () => {
@@ -51,7 +50,6 @@ describe('useFetchAll', () => {
 
     const { result } = renderHook(() => useFetchAll(testUrls));
 
-    // Initially loading should be true
     expect(result.current.loading).toBe(true);
 
     await waitFor(() => {
@@ -96,7 +94,6 @@ describe('useFetchAll', () => {
   it('should handle empty URLs array', async () => {
     const { result } = renderHook(() => useFetchAll([]));
 
-    // Should not be loading since there are no URLs to fetch
     expect(result.current.loading).toBe(false);
     expect(result.current.data).toEqual([]);
     expect(mockGetData).not.toHaveBeenCalled();
@@ -117,7 +114,6 @@ describe('useFetchAll', () => {
     expect(mockGetData).toHaveBeenCalledTimes(1);
     expect(result.current.data).toHaveLength(1);
 
-    // Clear the array and change URLs
     mockGetData.mockClear();
     mockGetData.mockResolvedValue(testData2);
     
@@ -144,13 +140,11 @@ describe('useFetchAll', () => {
       expect(result.current.data).toHaveLength(1);
     });
 
-    // Change to different URLs
     mockGetData.mockClear();
     mockGetData.mockResolvedValue(testData2);
     
     rerender({ urls: [testUrls[1]] });
 
-    // Data should be reset and start fresh
     expect(result.current.loading).toBe(true);
 
     await waitFor(() => {
@@ -206,7 +200,6 @@ describe('useFetchAll', () => {
     expect(result.current.loading).toBe(true);
     expect(result.current.data).toEqual([]);
 
-    // Resolve the promise
     resolvePromise(testData1);
 
     await waitFor(() => {
@@ -234,7 +227,6 @@ describe('useFetchAll', () => {
     expect(result.current.loading).toBe(true);
     expect(result.current.data).toEqual([]);
 
-    // Resolve first request
     resolveFirst(testData1);
 
     await waitFor(() => {
@@ -244,7 +236,6 @@ describe('useFetchAll', () => {
     expect(result.current.loading).toBe(true);
     expect(result.current.data).toContainEqual(testData1);
 
-    // Resolve second request
     resolveSecond(testData2);
 
     await waitFor(() => {
@@ -300,10 +291,8 @@ describe('useFetchAll', () => {
   });
 
   it('should handle unexpected errors in hook execution - lines 55-57', async () => {
-    // Spy on console.error to verify error logging
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     
-    // Mock Promise.allSettled to throw an error
     const originalPromiseAllSettled = Promise.allSettled;
     Promise.allSettled = jest.fn().mockImplementation(() => {
       throw new Error('Promise.allSettled error');
@@ -317,18 +306,15 @@ describe('useFetchAll', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    // Should handle error and reset state (lines 55-57)
     expect(consoleErrorSpy).toHaveBeenCalledWith('Error in useFetchAll:', expect.any(Error));
     expect(result.current.data).toEqual([]);
     expect(result.current.loading).toBe(false);
 
-    // Restore original Promise.allSettled
     Promise.allSettled = originalPromiseAllSettled;
     consoleErrorSpy.mockRestore();
   });
 
   it('should handle default parameter value when urls is undefined - line 5', () => {
-    // Test the default parameter urls = [] when no urls provided
     const { result } = renderHook(() => useFetchAll(undefined));
 
     expect(result.current.data).toEqual([]);
@@ -336,9 +322,7 @@ describe('useFetchAll', () => {
     expect(mockGetData).not.toHaveBeenCalled();
   });
 
-
   it('should handle no parameters (default parameter fallback) - line 5', () => {
-    // Test calling useFetchAll() with no parameters at all
     const { result } = renderHook(() => useFetchAll());
 
     expect(result.current.data).toEqual([]);

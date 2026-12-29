@@ -10,8 +10,6 @@ import { toaster } from 'baseui/toast';
 import { Button, SIZE } from 'baseui/button';
 import { Drawer } from 'baseui/drawer';
 import { useTranslation } from 'react-i18next';
-// import {TableBuilder, TableBuilderColumn} from 'baseui/table-semantic';
-// todo: refactor to use TableBuilder
 
 import useFormat from '../../hooks/use-format';
 import useBreakpoint from '../../hooks/use-breakpoint';
@@ -206,7 +204,7 @@ export default function Table({ data }) {
           <StatefulDataTable
             onSelectionChange={() => {}}
             initialSortDirection="DESC"
-            initialSortIndex={6} // Date index
+            initialSortIndex={6}
             controlRef={ref}
             batchActions={batchActions}
             rowActions={rowActions}

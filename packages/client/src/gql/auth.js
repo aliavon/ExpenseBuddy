@@ -1,13 +1,11 @@
 import { gql } from '@apollo/client';
 
-// Request password reset mutation
 export const REQUEST_PASSWORD_RESET = gql`
   mutation RequestPasswordReset($email: String!) {
     requestPasswordReset(email: $email)
   }
 `;
 
-// Reset password mutation
 export const RESET_PASSWORD = gql`
   mutation ResetPassword($input: ResetPasswordInput!) {
     resetPassword(input: $input)
@@ -35,7 +33,6 @@ export const VERIFY_EMAIL_MUTATION = gql`
   }
 `;
 
-// Update user profile mutation
 export const UPDATE_PROFILE_MUTATION = gql`
   mutation UpdateUser($user: UpdateUserInput!) {
     updateUser(user: $user) {
@@ -51,7 +48,6 @@ export const UPDATE_PROFILE_MUTATION = gql`
   }
 `;
 
-// Persist only the language preference
 export const UPDATE_LANGUAGE_MUTATION = gql`
   mutation UpdateUserLanguage($user: UpdateUserInput!) {
     updateUser(user: $user) {
@@ -61,21 +57,18 @@ export const UPDATE_LANGUAGE_MUTATION = gql`
   }
 `;
 
-// Change password mutation
 export const CHANGE_PASSWORD_MUTATION = gql`
   mutation ChangePassword($input: ChangePasswordInput!) {
     changePassword(input: $input)
   }
 `;
 
-// Request email change mutation
 export const REQUEST_EMAIL_CHANGE_MUTATION = gql`
   mutation RequestEmailChange($input: RequestEmailChangeInput!) {
     requestEmailChange(input: $input)
   }
 `;
 
-// Confirm email change mutation
 export const CONFIRM_EMAIL_CHANGE_MUTATION = gql`
   mutation ConfirmEmailChange($token: String!) {
     confirmEmailChange(token: $token)

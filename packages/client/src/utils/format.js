@@ -26,7 +26,6 @@ const toDate = value => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-// Bad input and bad currency codes yield '' so a broken value never crashes a render.
 export const formatNumber = (value, options = {}, language) => {
   const number = toNumber(value);
   if (number === null) {

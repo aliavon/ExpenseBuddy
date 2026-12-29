@@ -65,7 +65,6 @@ describe('FamilyIncome MockData', () => {
     it('should contain specific test data values', () => {
       const records = mockFamilyIncomeData.getFamilyIncomeRecords.items;
       
-      // First record
       expect(records[0].id).toBe('1');
       expect(records[0].amount).toBe(75000);
       expect(records[0].note).toBe('Main salary');
@@ -215,7 +214,6 @@ describe('FamilyIncome MockData', () => {
     it('should use spread operator correctly', () => {
       const result = filterAndSortMockData();
       
-      // Should contain all properties from original except pagination
       expect(result.getFamilyIncomeRecords.items).toEqual(
         mockFamilyIncomeData.getFamilyIncomeRecords.items
       );

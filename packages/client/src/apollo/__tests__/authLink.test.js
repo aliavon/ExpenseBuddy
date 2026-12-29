@@ -1,4 +1,3 @@
-// Mock window.location
 const mockLocation = {
   pathname: '/dashboard',
   href: ''
@@ -7,22 +6,18 @@ Object.defineProperty(global, 'window', {
   value: { location: mockLocation }
 });
 
-// Mock console
 global.console = {
   error: jest.fn(),
   warn: jest.fn(),
   log: jest.fn()
 };
 
-// Mock setTimeout
 global.setTimeout = jest.fn((fn) => fn());
 
-// Mock navigator
 global.navigator = {
   onLine: true
 };
 
-// Mock baseui/toast
 jest.mock('baseui/toast', () => ({
   toaster: {
     negative: jest.fn(),
@@ -265,7 +260,6 @@ describe('authLink', () => {
       
       handleAuthError();
       
-      // Get the setTimeout callback and execute it
       const setTimeoutCallback = global.setTimeout.mock.calls[0][0];
       setTimeoutCallback();
       
@@ -296,7 +290,7 @@ describe('authLink', () => {
         'Authentication required. Please log in again.',
         { autoHideDuration: 6000 }
       );
-      expect(mockLogout).toHaveBeenCalled(); // handleAuthError called
+      expect(mockLogout).toHaveBeenCalled();
     });
 
     it('should handle FORBIDDEN error', () => {
@@ -320,9 +314,7 @@ describe('authLink', () => {
       );
     });
 
-    // Test all GraphQL error types
     it('should handle all GraphQL error types', () => {
-      // VALIDATION_ERROR
       errorHandlerFn({ 
         graphQLErrors: [{
           message: 'Invalid email format',
@@ -332,7 +324,6 @@ describe('authLink', () => {
       });
       expect(console.warn).toHaveBeenCalledWith('Validation error:', 'Invalid email format');
       
-      // RATE_LIMITED
       errorHandlerFn({ 
         graphQLErrors: [{
           message: 'Too many requests',
@@ -346,7 +337,6 @@ describe('authLink', () => {
         { autoHideDuration: 6000 }
       );
       
-      // EMAIL_CHANGE_REQUEST_FAILED
       errorHandlerFn({ 
         graphQLErrors: [{
           message: 'Email change failed',
@@ -356,7 +346,6 @@ describe('authLink', () => {
       });
       expect(console.warn).toHaveBeenCalledWith('Authentication operation failed:', 'Email change failed');
       
-      // EMAIL_CHANGE_CONFIRMATION_FAILED with null message (covers line 140)
       errorHandlerFn({ 
         graphQLErrors: [{
           message: null,
@@ -369,7 +358,6 @@ describe('authLink', () => {
         { autoHideDuration: 6000 }
       );
       
-      // FAMILY_OPERATION_FAILED
       errorHandlerFn({ 
         graphQLErrors: [{
           message: 'Failed to add family member',
@@ -379,7 +367,6 @@ describe('authLink', () => {
       });
       expect(console.warn).toHaveBeenCalledWith('Family operation failed:', 'Failed to add family member');
       
-      // INTERNAL_SERVER_ERROR
       errorHandlerFn({ 
         graphQLErrors: [{
           message: 'Database error',
@@ -391,7 +378,6 @@ describe('authLink', () => {
     });
 
     it('should handle default case and message filtering', () => {
-      // Normal unknown error
       errorHandlerFn({ 
         graphQLErrors: [{
           message: 'Unknown error occurred',
@@ -402,7 +388,6 @@ describe('authLink', () => {
       expect(console.warn).toHaveBeenCalledWith('Unhandled GraphQL error:', 'Unknown error occurred');
       expect(toaster.negative).toHaveBeenCalledWith('Unknown error occurred', { autoHideDuration: 4000 });
       
-      // Long message truncation
       toaster.negative.mockClear();
       const longMessage = 'A'.repeat(150);
       errorHandlerFn({ 
@@ -414,7 +399,6 @@ describe('authLink', () => {
       });
       expect(toaster.negative).toHaveBeenCalledWith('An error occurred. Please try again.', { autoHideDuration: 4000 });
       
-      // Skip toast for duplicate errors
       toaster.negative.mockClear();
       errorHandlerFn({ 
         graphQLErrors: [{
@@ -425,7 +409,6 @@ describe('authLink', () => {
       });
       expect(toaster.negative).not.toHaveBeenCalled();
       
-      // Skip toast for not found errors
       errorHandlerFn({ 
         graphQLErrors: [{
           message: 'User not found in database',
@@ -437,7 +420,6 @@ describe('authLink', () => {
     });
 
     it('should handle null/empty messages and multiple errors', () => {
-      // Null message with fallback
       errorHandlerFn({ 
         graphQLErrors: [{
           message: null,
@@ -447,7 +429,6 @@ describe('authLink', () => {
       });
       expect(toaster.negative).toHaveBeenCalledWith('Family operation failed. Please try again.', { autoHideDuration: 5000 });
       
-      // Multiple errors
       errorHandlerFn({ 
         graphQLErrors: [
           { message: 'First error', extensions: { code: 'VALIDATION_ERROR' } },
@@ -464,28 +445,24 @@ describe('authLink', () => {
     it('should skip error handling for auth operations', () => {
       const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
       
-      // Test Login
       errorHandlerFn({ 
         graphQLErrors: [{ message: 'Some error', extensions: { code: 'SOME_ERROR' } }],
         operation: { operationName: 'Login' }
       });
       expect(consoleLogSpy).toHaveBeenCalledWith('Skipping global error handler for Login operation');
       
-      // Test Register
       errorHandlerFn({ 
         graphQLErrors: [{ message: 'Some error', extensions: { code: 'SOME_ERROR' } }],
         operation: { operationName: 'Register' }
       });
       expect(consoleLogSpy).toHaveBeenCalledWith('Skipping global error handler for Register operation');
       
-      // Test Logout
       errorHandlerFn({ 
         graphQLErrors: [{ message: 'Some error', extensions: { code: 'SOME_ERROR' } }],
         operation: { operationName: 'Logout' }
       });
       expect(consoleLogSpy).toHaveBeenCalledWith('Skipping global error handler for Logout operation');
       
-      // Test Me
       errorHandlerFn({ 
         graphQLErrors: [{ message: 'Some error', extensions: { code: 'SOME_ERROR' } }],
         operation: { operationName: 'Me' }
@@ -502,22 +479,18 @@ describe('authLink', () => {
       setGlobalLogout(mockLogout);
       const mockOperation = { operationName: 'TestOperation' };
       
-      // 401 network error
       errorHandlerFn({ networkError: { statusCode: 401 }, operation: mockOperation });
       expect(console.warn).toHaveBeenCalledWith('Network authentication error (401)');
       expect(toaster.negative).toHaveBeenCalledWith('Session expired. Please log in again.', { autoHideDuration: 6000 });
       expect(mockLogout).toHaveBeenCalled();
       
-      // 403 network error
       errorHandlerFn({ networkError: { statusCode: 403 }, operation: mockOperation });
       expect(console.warn).toHaveBeenCalledWith('Network authorization error (403)');
       
-      // 500+ server errors
       errorHandlerFn({ networkError: { statusCode: 502 }, operation: mockOperation });
       expect(console.error).toHaveBeenCalledWith('Server error:', { statusCode: 502 });
       expect(toaster.negative).toHaveBeenCalledWith('Server error (502). Please try again later.', { autoHideDuration: 6000 });
       
-      // NetworkError
       errorHandlerFn({ networkError: { name: 'NetworkError' }, operation: mockOperation });
       expect(console.error).toHaveBeenCalledWith('Network connectivity error');
       expect(toaster.warning).toHaveBeenCalledWith(
@@ -525,7 +498,6 @@ describe('authLink', () => {
         { autoHideDuration: 8000 }
       );
       
-      // Generic network error
       errorHandlerFn({ networkError: { statusCode: 400 }, operation: mockOperation });
       expect(console.error).toHaveBeenCalledWith('Unhandled network error:', { statusCode: 400 });
       expect(toaster.negative).toHaveBeenCalledWith('Connection error. Please try again.', { autoHideDuration: 4000 });
@@ -533,17 +505,13 @@ describe('authLink', () => {
 
     it('should handle offline status and no errors cases', () => {
       const mockOperation = { operationName: 'TestOperation' };
-      // Test with navigator.onLine = false
       Object.defineProperty(global.navigator, 'onLine', { value: false, configurable: true });
       errorHandlerFn({ networkError: { statusCode: 400 }, operation: mockOperation });
       expect(console.error).toHaveBeenCalledWith('Network connectivity error');
       
-      // Reset navigator.onLine
       Object.defineProperty(global.navigator, 'onLine', { value: true, configurable: true });
       
-      // No errors case
       errorHandlerFn({ operation: { operationName: 'TestOp' } });
-      // Should not crash or throw
     });
   });
 });

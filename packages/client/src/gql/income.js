@@ -1,9 +1,5 @@
 import { gql } from '@apollo/client';
 
-// ============================================
-// QUERIES
-// ============================================
-
 export const GET_FAMILY_INCOME_RECORDS_QUERY = gql`
   query GetFamilyIncomeRecords(
     $filters: FamilyIncomeFiltersInput
@@ -68,10 +64,6 @@ export const GET_CURRENCIES_QUERY = gql`
   }
 `;
 
-// ============================================
-// MUTATIONS
-// ============================================
-
 export const CREATE_FAMILY_INCOME_MUTATION = gql`
   mutation CreateFamilyIncomes($familyIncomes: [FamilyIncomeInput!]!) {
     createFamilyIncomes(familyIncomes: $familyIncomes) {
@@ -127,10 +119,6 @@ export const DELETE_FAMILY_INCOME_MUTATION = gql`
     deleteFamilyIncomes(ids: $ids)
   }
 `;
-
-// ============================================
-// ANALYTICS QUERIES
-// ============================================
 
 export const GET_INCOME_STATISTICS_QUERY = gql`
   query GetIncomeStatistics($dateFrom: String!, $dateTo: String!) {
@@ -189,4 +177,3 @@ export const GET_INCOME_TRENDS_QUERY = gql`
     }
   }
 `;
-

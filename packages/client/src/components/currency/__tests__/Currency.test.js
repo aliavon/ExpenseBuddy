@@ -4,7 +4,6 @@ import {Block} from 'baseui/block';
 import i18n from '../../../i18n';
 import Currency from '../index';
 
-// Mock baseui Block component
 jest.mock('baseui/block', () => ({
   Block: jest.fn(({children, color}) => (
     <div testid="currency-block" data-color={color}>

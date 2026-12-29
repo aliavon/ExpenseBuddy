@@ -10,7 +10,6 @@ import {
   ERROR_MESSAGES 
 } from '../../test-utils/test-hooks-utils';
 
-// Mock the useLazyFetch hook
 jest.mock('../use-lazy-fetch');
 
 describe('useFetch', () => {
@@ -108,7 +107,6 @@ describe('useFetch', () => {
     const newOptions = { method: 'POST' };
     rerender({ options: newOptions });
 
-    // Should not refetch since dependency array only includes url
     expect(mockGetData).toHaveBeenCalledTimes(1);
   });
 
@@ -165,7 +163,6 @@ describe('useFetch', () => {
     
     renderHook(() => useFetch(testUrl, options));
 
-    // Should override the existing signal with new one
     expect(mockGetData).toHaveBeenCalledWith(testUrl, expect.objectContaining({
       signal: expect.any(AbortSignal),
     }));
@@ -182,7 +179,6 @@ describe('useFetch', () => {
 
     rerender();
     
-    // Since URL didn't change, getData shouldn't be called again
     expect(mockGetData).toHaveBeenCalledTimes(1);
   });
 

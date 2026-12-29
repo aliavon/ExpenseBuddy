@@ -13,12 +13,10 @@ const FamilyIncomeFilters = ({ initialFilters, onFilterChange }) => {
   const { t } = useTranslation();
   const isMobile = useBreakpoint() === BREAKPOINT.MOBILE;
   const datePickerFormat = useDatePickerFormat({ range: true });
-  // Initialize from parent's filters
   const [dateRange, setDateRange] = useState(() => {
     if (initialFilters?.dateFrom && initialFilters?.dateTo) {
       return [new Date(initialFilters.dateFrom), new Date(initialFilters.dateTo)];
     }
-    // Fallback (should not happen if parent provides defaults)
     const startDate = new Date();
     startDate.setDate(1);
     startDate.setMonth(0);

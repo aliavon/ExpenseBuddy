@@ -5,7 +5,6 @@ import renderWithI18n from '../../../test-utils/render-with-i18n';
 import ProtectedRoute from '../ProtectedRoute';
 import { useAuth } from '../../../contexts/AuthContext';
 
-// Mock dependencies
 jest.mock('../../../contexts/AuthContext');
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
@@ -19,7 +18,6 @@ jest.mock('react-router-dom', () => ({
   }),
 }));
 
-// Mock BaseUI components
 jest.mock('baseui/block', () => ({
   Block: ({ children, ...props }) => (
     <div data-testid="block" {...props}>
@@ -87,7 +85,6 @@ describe('ProtectedRoute', () => {
         </MemoryRouter>
       );
 
-      // Test that loading components are rendered
       expect(screen.getByText('Loading spinner')).toBeInTheDocument();
       expect(screen.getByText('Loading...')).toBeInTheDocument();
     });
@@ -213,7 +210,7 @@ describe('ProtectedRoute', () => {
 
     it('handles user without roleInFamily property', () => {
       mockUseAuth.mockReturnValue({
-        user: { id: '1' }, // no roleInFamily
+        user: { id: '1' },
         isAuthenticated: true,
         isLoading: false,
       });
@@ -233,7 +230,7 @@ describe('ProtectedRoute', () => {
     it('handles null user with required role', () => {
       mockUseAuth.mockReturnValue({
         user: null,
-        isAuthenticated: true, // edge case: authenticated but no user
+        isAuthenticated: true,
         isLoading: false,
       });
 

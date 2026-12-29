@@ -2,7 +2,6 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import Plus from '../plus';
 
-// Mock BaseUI Icon component
 jest.mock('baseui/icon', () => {
   const mockReact = require('react');
   return {
@@ -20,7 +19,6 @@ jest.mock('baseui/icon', () => {
   };
 });
 
-// Mock overrides
 jest.mock('../overrides', () => ({
   SvgOverrides: {
     Svg: {
@@ -37,7 +35,6 @@ describe('Plus Icon Component', () => {
     it('covers default props - title and size', () => {
       render(<Plus />);
       
-      // Component should render
       const { container } = render(<Plus />);
       expect(container.firstChild).toBeTruthy();
     });
@@ -97,7 +94,6 @@ describe('Plus Icon Component', () => {
       const ref = React.createRef();
       render(<Plus ref={ref} />);
       
-      // Ref should be assigned
       expect(ref.current).toBeTruthy();
     });
 
@@ -178,37 +174,26 @@ describe('Plus Icon Component', () => {
 
   describe('Prop Destructuring', () => {
     it('destructures all prop variations correctly', () => {
-      // Test line 7: const { title = 'Plus', size = 24, color, ...restProps } = props;
-      
-      // No props
       expect(() => render(<Plus />)).not.toThrow();
       
-      // Only title
       expect(() => render(<Plus title="Test" />)).not.toThrow();
       
-      // Only size  
       expect(() => render(<Plus size="32" />)).not.toThrow();
       
-      // Only color
       expect(() => render(<Plus color="green" />)).not.toThrow();
       
-      // Title and size
       expect(() => render(<Plus title="Test" size="32" />)).not.toThrow();
       
-      // All props
       expect(() => render(<Plus title="Test" size="32" color="green" />)).not.toThrow();
       
-      // With rest props
       expect(() => render(<Plus className="test" id="test-id" />)).not.toThrow();
       
-      // Mixed props
       expect(() => render(<Plus title="Mixed" className="test" onClick={() => {}} />)).not.toThrow();
     });
   });
 
   describe('Icon Component Props', () => {
     it('passes all props to Icon component', () => {
-      // Test lines 10-16: Icon component with all props
       expect(() => {
         render(
           <Plus 
@@ -226,10 +211,8 @@ describe('Plus Icon Component', () => {
 
   describe('Return Statement Coverage', () => {
     it('covers the return statement and JSX structure', () => {
-      // Test lines 9-24: return statement with Icon and path
       const { container } = render(<Plus />);
       
-      // Should have Icon (svg) and path
       expect(container.querySelector('svg')).toBeTruthy();
       expect(container.querySelector('path')).toBeTruthy();
     });
@@ -237,12 +220,11 @@ describe('Plus Icon Component', () => {
 
   describe('Export Coverage', () => {
     it('covers React.forwardRef export', () => {
-      // Test line 27: export default React.forwardRef(Plus);
       const ref = React.createRef();
       render(<Plus ref={ref} />);
       
       expect(ref.current).toBeTruthy();
-      expect(typeof Plus).toBe('object'); // forwardRef returns an object
+      expect(typeof Plus).toBe('object');
     });
   });
 });

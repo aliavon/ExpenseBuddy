@@ -160,7 +160,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangePasswordModal {...propsWithMismatchedPasswords} />);
       
-      // Should show "Passwords do not match" when new password and confirm password are different
       expect(screen.getByText('Passwords do not match')).toBeInTheDocument();
     });
 
@@ -176,7 +175,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangePasswordModal {...propsWithMatchedPasswords} />);
       
-      // Should NOT show "Passwords do not match" when passwords match
       expect(screen.queryByText('Passwords do not match')).not.toBeInTheDocument();
     });
 
@@ -192,7 +190,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangePasswordModal {...propsWithEmptyPasswords} />);
       
-      // Should NOT show "Passwords do not match" when fields are empty
       expect(screen.queryByText('Passwords do not match')).not.toBeInTheDocument();
     });
 
@@ -204,7 +201,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangePasswordModal {...loadingProps} />);
       
-      // Should show "Changing..." when loading
       expect(screen.getByText('Changing...')).toBeInTheDocument();
     });
 
@@ -216,7 +212,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangePasswordModal {...normalProps} />);
       
-      // Should show "Change Password" button when not loading
       expect(screen.getByRole('button', { name: 'Change Password' })).toBeInTheDocument();
     });
 
@@ -225,14 +220,13 @@ describe('Profile Modals', () => {
         ...defaultProps,
         passwordData: {
           currentPassword: 'current',
-          newPassword: '1234567', // 7 characters - less than 8
+          newPassword: '1234567',
           confirmPassword: '1234567'
         }
       };
       
       renderWithI18n(<ChangePasswordModal {...propsWithShortPassword} />);
       
-      // Should show "Password must be at least 8 characters long" when password is too short
       expect(screen.getByText('Password must be at least 8 characters long')).toBeInTheDocument();
     });
 
@@ -241,14 +235,13 @@ describe('Profile Modals', () => {
         ...defaultProps,
         passwordData: {
           currentPassword: 'current',
-          newPassword: '12345678', // exactly 8 characters
+          newPassword: '12345678',
           confirmPassword: '12345678'
         }
       };
       
       renderWithI18n(<ChangePasswordModal {...propsWithValidPassword} />);
       
-      // Should NOT show length warning when password is 8+ characters
       expect(screen.queryByText('Password must be at least 8 characters long')).not.toBeInTheDocument();
     });
   });
@@ -316,7 +309,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangeEmailModal {...propsWithVerifiedEmail} />);
       
-      // Should show "✓ Verified" for verified email
       expect(screen.getByText(/✓ Verified/)).toBeInTheDocument();
     });
 
@@ -331,7 +323,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangeEmailModal {...propsWithUnverifiedEmail} />);
       
-      // Should show "⚠️ Not verified" for unverified email
       expect(screen.getByText(/⚠️ Not verified/)).toBeInTheDocument();
     });
 
@@ -343,7 +334,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangeEmailModal {...loadingProps} />);
       
-      // Should show "Processing..." when loading
       expect(screen.getByText('Processing...')).toBeInTheDocument();
     });
 
@@ -355,7 +345,6 @@ describe('Profile Modals', () => {
       
       renderWithI18n(<ChangeEmailModal {...normalProps} />);
       
-      // Should show "Change Email" when not loading
       expect(screen.getByText('Change Email')).toBeInTheDocument();
     });
   });
@@ -400,7 +389,6 @@ describe('Profile Modals', () => {
     });
   });
 
-  // Test modal close functionality
   describe('Modal Close Behavior', () => {
     it('all modals call onClose when close button is clicked', () => {
       const onClose = jest.fn();
@@ -415,7 +403,6 @@ describe('Profile Modals', () => {
       modals.forEach((modal, index) => {
         const { unmount } = renderWithI18n(modal);
         
-        // Wait for modal to render
         const closeButton = screen.getByLabelText('Close');
         fireEvent.click(closeButton);
         
@@ -426,7 +413,6 @@ describe('Profile Modals', () => {
     });
   });
 
-  // Test loading states
   describe('Loading States', () => {
     it('disables buttons when loading', () => {
       const loadingProps = { loading: true };

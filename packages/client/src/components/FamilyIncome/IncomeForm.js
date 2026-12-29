@@ -52,7 +52,6 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
 
   const [errors, setErrors] = useState({});
 
-  // Fetch options
   const { data: typesData, refetch: refetchTypes } = useQuery(GET_INCOME_TYPES_QUERY);
   const { data: membersData } = useQuery(FAMILY_MEMBERS_QUERY);
   const { data: currenciesData, refetch: refetchCurrencies } = useQuery(GET_CURRENCIES_QUERY);
@@ -108,21 +107,19 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
       let { currencyId } = values;
       let { typeId } = values;
 
-      // Check if currency needs to be created (not a valid ObjectId)
       if (currencyId && !currencyId.match(/^[0-9a-fA-F]{24}$/)) {
         const result = await handleCreateCurrency(currencyId);
         if (!result) {
           return;
-        } // Creation failed
+        }
         currencyId = result.id;
       }
 
-      // Check if income type needs to be created (not a valid ObjectId)
       if (typeId && !typeId.match(/^[0-9a-fA-F]{24}$/)) {
         const result = await handleCreateIncomeType(typeId);
         if (!result) {
           return;
-        } // Creation failed
+        }
         typeId = result.id;
       }
 
@@ -158,7 +155,6 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
 
   const handleCreateCurrency = async newLabel => {
     try {
-      // Parse input like "USD ($)" or just "USD"
       const matches = newLabel.match(/^([A-Z]{3})\s*\(([^)]+)\)$/);
       const code = matches ? matches[1] : newLabel.toUpperCase().substring(0, 3);
       const symbol = matches ? matches[2] : '$';
@@ -225,7 +221,6 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
             }
             onChange={({ value, type: eventType }) => {
               if (eventType === 'create') {
-                // Store the label as currencyId - will be created on submit
                 setValues({ ...values, currencyId: value[0].label });
               } else if (value.length > 0) {
                 setValues({ ...values, currencyId: value[0].id });
@@ -256,7 +251,6 @@ const IncomeForm = ({ initialValues, onSubmit, loading }) => {
             }
             onChange={({ value, type: eventType }) => {
               if (eventType === 'create') {
-                // Store the label as typeId - will be created on submit
                 setValues({ ...values, typeId: value[0].label });
               } else if (value.length > 0) {
                 setValues({ ...values, typeId: value[0].id });

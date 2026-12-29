@@ -5,9 +5,8 @@ import useFeed from './use-feed';
 
 export { useMoneyBundles, useMoneySummary, useBundleTypesOptions, useFeed };
 
-// Helper function to verify all exports are available (for testing coverage)
 export const verifyQueryHookExports = () => ({
-  totalHooks: 4, // useMoneyBundles, useMoneySummary, useBundleTypesOptions, useFeed
+  totalHooks: 4,
   hooksAvailable: [
     'useMoneyBundles',
     'useMoneySummary',

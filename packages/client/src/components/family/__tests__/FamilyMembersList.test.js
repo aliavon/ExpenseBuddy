@@ -59,16 +59,14 @@ describe('FamilyMembersList', () => {
     renderWithI18n(<FamilyMembersList {...defaultProps} members={[]} />);
 
     expect(screen.getByText('Family Members (0)')).toBeInTheDocument();
-    // No members to render, so just check the count is correct
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
   });
 
   it('shows remove button only for owners and excludes owner member', () => {
     renderWithI18n(<FamilyMembersList {...defaultProps} isOwner={true} />);
 
-    // Should have remove buttons for non-owners only
     const removeButtons = screen.getAllByText('Remove');
-    expect(removeButtons).toHaveLength(2); // Jane and Bob, but not John (owner)
+    expect(removeButtons).toHaveLength(2);
   });
 
   it('does not show remove button for non-owners', () => {
@@ -89,10 +87,10 @@ describe('FamilyMembersList', () => {
     );
 
     const removeButtons = screen.getAllByText('Remove');
-    fireEvent.click(removeButtons[0]); // Click first remove button (Jane)
+    fireEvent.click(removeButtons[0]);
 
     expect(mockOnRemoveMember).toHaveBeenCalledTimes(1);
-    expect(mockOnRemoveMember).toHaveBeenCalledWith(mockMembers[1]); // Jane
+    expect(mockOnRemoveMember).toHaveBeenCalledWith(mockMembers[1]);
   });
 
   it('displays correct role badges', () => {

@@ -16,7 +16,7 @@ const ConfirmEmailChangePage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const [status, setStatus] = useState('loading'); // loading, success, error
+  const [status, setStatus] = useState('loading');
   const [errorMessage, setErrorMessage] = useState('');
   const [isMissingToken, setIsMissingToken] = useState(false);
 
@@ -25,15 +25,12 @@ const ConfirmEmailChangePage = () => {
       setStatus('success');
       toaster.positive(t('auth.confirmEmailChange.successToast'));
 
-      // Logout user to clear old authentication with previous email
       try {
         await logout();
       } catch (error) {
         console.warn('Logout error during email change:', error);
-        // Continue anyway - user will be redirected to login
       }
 
-      // Redirect to login after a delay
       setTimeout(() => {
         navigate('/login');
       }, 2000);
@@ -55,7 +52,6 @@ const ConfirmEmailChangePage = () => {
       return;
     }
 
-    // Automatically confirm email change
     confirmEmailChange({
       variables: { token },
     });

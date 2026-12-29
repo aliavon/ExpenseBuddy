@@ -123,7 +123,6 @@ describe('RemoveMemberModal', () => {
     renderWithI18n(<RemoveMemberModal {...defaultProps} memberToRemove={null} />);
 
     expect(screen.getByText('Confirm Member Removal')).toBeInTheDocument();
-    // Should not crash even with null member
   });
 
   it('handles undefined member gracefully', () => {

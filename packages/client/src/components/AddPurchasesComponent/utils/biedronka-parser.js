@@ -3,7 +3,6 @@ import { recognizeText } from '../../../utils/ocr';
 const biedronkaParse = async file => {
   const text = await recognizeText(file);
 
-  // parse Date
   let [date] = new Date().toISOString()
     .split('T');
   const match = text.match(/\b(\d{2})\.(\d{2})\.(\d{4})\b/);
@@ -24,13 +23,11 @@ const biedronkaParse = async file => {
 
   let parsedData = [];
 
-  // collect rows data
   for (let index = 0; index < rows.length; index++) {
     const row = rows[index];
     if (row.length === 5) {
       let name, quantity, price, unit = 'pcs', discount = 0;
       [name, , quantity, , price] = row;
-      // handle luz products
       if (name.includes('Luz') || name.includes('luz')){
         unit = 'g';
       }
@@ -51,8 +48,6 @@ const biedronkaParse = async file => {
       });
     }
 
-    // handle discount calc
-    // a discount with no item above it has nothing to apply to
     if (row.length === 2 && row[0] === 'Rabat' && parsedData.length > 0) {
       let prevPrice = parsedData.at(-1).price;
       let discountPrice = parseFloat(row[1].replace(',', '.'));

@@ -96,13 +96,11 @@ describe('useLazyFetch', () => {
       fetchFunction(testUrl);
     });
 
-    // Check loading state
     const [, loadingState] = result.current;
     expect(loadingState.loading).toBe(true);
     expect(loadingState.error).toBeNull();
     expect(loadingState.data).toBeNull();
 
-    // Resolve the fetch
     await act(async () => {
       resolveFetch({
         json: () => Promise.resolve(testData),
@@ -165,7 +163,6 @@ describe('useLazyFetch', () => {
     const { result } = renderHook(() => useLazyFetch());
     const [fetchFunction] = result.current;
 
-    // First fetch with error
     await act(async () => {
       await fetchFunction(testUrl);
     });
@@ -173,7 +170,6 @@ describe('useLazyFetch', () => {
     let [, state] = result.current;
     expect(state.error).toBeDefined();
 
-    // Second fetch successful
     mockFetch(testData);
     await act(async () => {
       await fetchFunction(testUrl);
@@ -191,7 +187,6 @@ describe('useLazyFetch', () => {
     const { result } = renderHook(() => useLazyFetch());
     const [fetchFunction] = result.current;
 
-    // First fetch
     mockFetch(firstData);
     await act(async () => {
       await fetchFunction(testUrl);
@@ -200,7 +195,6 @@ describe('useLazyFetch', () => {
     let [, state] = result.current;
     expect(state.data).toEqual(firstData);
 
-    // Second fetch
     mockFetch(secondData);
     await act(async () => {
       await fetchFunction(testUrl);

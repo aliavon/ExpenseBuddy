@@ -5,7 +5,6 @@ import {MockedProvider} from '@apollo/client/testing';
 import CategorySelect from '../category-select';
 import {GET_CATEGORIES} from '../../../gql';
 
-// Mock baseui Select component
 jest.mock('baseui/select', () => ({
   Select: jest.fn(({
     options,
@@ -256,7 +255,6 @@ describe('CategorySelect Component', () => {
       const {Select} = require('baseui/select');
       const lastCall = Select.mock.calls[Select.mock.calls.length - 1][0];
       
-      // Simulate selecting Food option
       lastCall.onChange({option: {id: 'Food', label: 'Food'}});
 
       expect(mockOnChange).toHaveBeenCalledWith('Food');
@@ -406,7 +404,6 @@ describe('CategorySelect Component', () => {
         expect(select).toHaveAttribute('data-loading', 'false');
       });
 
-      // Should only have the default "Select..." option
       const options = screen.getByTestId('category-select').querySelectorAll('option');
       expect(options).toHaveLength(1);
     });
@@ -434,7 +431,6 @@ describe('CategorySelect Component', () => {
         expect(select).toHaveAttribute('data-loading', 'false');
       });
 
-      // Should only have the default "Select..." option
       const options = screen.getByTestId('category-select').querySelectorAll('option');
       expect(options).toHaveLength(1);
     });

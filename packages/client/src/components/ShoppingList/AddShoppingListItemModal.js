@@ -35,7 +35,6 @@ const AddShoppingListItemModal = ({
   const [nameSnapshot, setNameSnapshot] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [unit, setUnit] = useState('pcs');
-  // Only the id is kept so the selected label follows the language
   const [priorityId, setPriorityId] = useState(SHOPPING_LIST_PRIORITY.MEDIUM);
   const [itemSelection, setItemSelection] = useState([]);
 

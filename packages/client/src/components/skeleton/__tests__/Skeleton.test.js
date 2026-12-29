@@ -3,7 +3,6 @@ import {render, screen} from '@testing-library/react';
 import {Skeleton} from '../skeleton';
 import {VIEW} from '../constants';
 
-// Mock baseui skeleton and styletron
 jest.mock('baseui/skeleton', () => ({
   Skeleton: jest.fn(({animation, overrides, rows, width, height}) => (
     <div
@@ -36,7 +35,6 @@ jest.mock('baseui', () => ({
   ]),
 }));
 
-// Mock lodash startCase
 jest.mock('lodash', () => ({
   startCase: jest.fn((str) => str.charAt(0).toUpperCase() + str.slice(1)),
 }));
@@ -285,7 +283,6 @@ describe('Skeleton Component', () => {
       const calls = MockSkeleton.mock.calls;
       const overrides = calls[calls.length - 1][0].overrides;
       
-      // Execute the Root style override function to test the grid view logic
       const rootOverride = overrides.Root.style({
         $theme: {
           sizing: {
@@ -308,7 +305,6 @@ describe('Skeleton Component', () => {
       const calls = MockSkeleton.mock.calls;
       const overrides = calls[calls.length - 1][0].overrides;
       
-      // Execute the Root style override function to test the column view logic
       const rootOverride = overrides.Root.style({
         $theme: {
           sizing: {
@@ -330,7 +326,6 @@ describe('Skeleton Component', () => {
       const calls = MockSkeleton.mock.calls;
       const overrides = calls[calls.length - 1][0].overrides;
       
-      // Execute the Root style override function to test the row view logic
       const rootOverride = overrides.Root.style({
         $theme: {
           sizing: {
@@ -357,7 +352,6 @@ describe('Skeleton Component', () => {
       const calls = MockSkeleton.mock.calls;
       const overrides = calls[calls.length - 1][0].overrides;
       
-      // Execute the Row style override function
       const rowOverride = overrides.Row.style({
         $theme: {
           sizing: {
@@ -390,7 +384,6 @@ describe('Skeleton Component', () => {
       const calls = MockSkeleton.mock.calls;
       const overrides = calls[calls.length - 1][0].overrides;
       
-      // Execute the Row style override function with grid view
       const rowOverride = overrides.Row.style({
         $theme: {
           sizing: {
@@ -403,7 +396,6 @@ describe('Skeleton Component', () => {
       
       expect(rowOverride.height).toBe('16px');
       expect(rowOverride.borderRadius).toBe('8px');
-      // With grid view, width should not be set in row override
       expect(rowOverride.width).toBeUndefined();
     });
 
@@ -414,7 +406,6 @@ describe('Skeleton Component', () => {
       const calls = MockSkeleton.mock.calls;
       const overrides = calls[calls.length - 1][0].overrides;
       
-      // Execute the Root style override function with items
       const rootOverride = overrides.Root.style({
         $theme: {
           sizing: {
@@ -423,18 +414,16 @@ describe('Skeleton Component', () => {
         },
       });
       
-      // When items are present, borderRadius should not be set in root
       expect(rootOverride.borderRadius).toBeUndefined();
     });
 
     it('executes rowStyleOverride without itemHeight - line 31', () => {
       const {Skeleton: MockSkeleton} = require('baseui/skeleton');
-      render(<Skeleton radius="scale200" />); // No itemHeight provided
+      render(<Skeleton radius="scale200" />);
       
       const calls = MockSkeleton.mock.calls;
       const overrides = calls[calls.length - 1][0].overrides;
       
-      // Execute the Row style override function without itemHeight
       const rowOverride = overrides.Row.style({
         $theme: {
           sizing: {
@@ -443,7 +432,6 @@ describe('Skeleton Component', () => {
         },
       });
       
-      // When itemHeight is not provided, height should not be set
       expect(rowOverride.height).toBeUndefined();
       expect(rowOverride.borderRadius).toBe('8px');
       expect(rowOverride.marginBottom).toBe('0px');
@@ -454,23 +442,20 @@ describe('Skeleton Component', () => {
     it('executes rootStyleOverride with grid view and no itemWidth (fallback to 1fr) - line 57', () => {
       const {Skeleton: MockSkeleton} = require('baseui/skeleton');
       
-      // Mock useStyletron to return a sizing object that doesn't have the itemWidth scale
       jest.mocked(require('baseui').useStyletron).mockReturnValue([
         null,
         {
           sizing: {
             scale200: '8px',
-            // No scale for itemWidth, so getScale will return the itemWidth value as-is or undefined
           },
         },
       ]);
       
-      render(<Skeleton view={VIEW.grid} gap="scale200" />); // No itemWidth provided, should use '1fr' fallback
+      render(<Skeleton view={VIEW.grid} gap="scale200" />);
       
       const calls = MockSkeleton.mock.calls;
       const overrides = calls[calls.length - 1][0].overrides;
       
-      // Execute the Root style override function with grid view and no itemWidth
       const rootOverride = overrides.Root.style({
         $theme: {
           sizing: {

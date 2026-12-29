@@ -43,28 +43,25 @@ const FamilySetupPage = () => {
   const findFamilySchema = useMemo(() => buildFindFamilySchema(t), [t]);
   const navigate = useNavigate();
   const { user, refetchUser } = useAuth();
-  const [setupOption, setSetupOption] = useState('create'); // 'create' | 'find'
+  const [setupOption, setSetupOption] = useState('create');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
-  // Fetch user's join requests
   const { data: joinRequestsData, loading: joinRequestsLoading, refetch: refetchJoinRequests } = useQuery(MY_JOIN_REQUESTS_QUERY, {
-    fetchPolicy: 'cache-and-network', // Always fetch fresh data
-    errorPolicy: 'all', // Don't fail silently
+    fetchPolicy: 'cache-and-network',
+    errorPolicy: 'all',
     onError: error => {
       console.error('Failed to fetch join requests:', error);
-      // Don't show error to user unless it's critical
     },
   });
 
   const joinRequests = joinRequestsData?.myJoinRequests || [];
 
-  // TODO: Replace with actual mutations when implemented
   const [createFamily] = useMutation(CREATE_FAMILY_MUTATION, {
     onCompleted: async () => {
       toaster.positive(t('family.setup.created'));
-      await refetchUser(); // Refresh user data to get familyId
+      await refetchUser();
       navigate('/add');
     },
     onError: error => {
@@ -88,7 +85,7 @@ const FamilySetupPage = () => {
   const [requestJoinFamily] = useMutation(REQUEST_JOIN_FAMILY_MUTATION, {
     onCompleted: () => {
       toaster.positive(t('family.setup.joinSent'));
-      refetchJoinRequests(); // Refresh the join requests list
+      refetchJoinRequests();
     },
     onError: error => {
       console.error('Request join family error:', error);
@@ -157,7 +154,6 @@ const FamilySetupPage = () => {
         boxShadow="0 4px 6px rgba(0, 0, 0, 0.1)"
         padding="scale800"
       >
-        {/* Header */}
         <Block textAlign="center" marginBottom="scale800">
           <HeadingXLarge marginBottom="scale400">
             {t('family.setup.title')}
@@ -167,7 +163,6 @@ const FamilySetupPage = () => {
           </ParagraphMedium>
         </Block>
 
-        {/* Show user's join requests if any */}
         {joinRequests.length > 0 && (
           <Block marginBottom="scale800">
             <LabelMedium marginBottom="scale400">{t('family.setup.yourRequests')}</LabelMedium>
@@ -237,15 +232,14 @@ const FamilySetupPage = () => {
           </Block>
         )}
 
-        {/* Setup Option Selection */}
         <Block marginBottom="scale800">
           <LabelMedium marginBottom="scale400">{t('family.setup.chooseOption')}</LabelMedium>
           <RadioGroup
             value={setupOption}
             onChange={e => {
               setSetupOption(e.target.value);
-              setSearchResults([]); // Clear search results when switching
-              setHasSearched(false); // Reset search state
+              setSearchResults([]);
+              setHasSearched(false);
             }}
           >
             <Radio value="create">
@@ -257,7 +251,6 @@ const FamilySetupPage = () => {
           </RadioGroup>
         </Block>
 
-        {/* Create Family Form */}
         {setupOption === 'create' && (
           <Block>
             <HeadingMedium marginBottom="scale600">{t('family.setup.createTitle')}</HeadingMedium>
@@ -326,7 +319,6 @@ const FamilySetupPage = () => {
           </Block>
         )}
 
-        {/* Find Family Form */}
         {setupOption === 'find' && (
           <Block>
             <HeadingMedium marginBottom="scale600">{t('family.setup.findTitle')}</HeadingMedium>
@@ -376,7 +368,6 @@ const FamilySetupPage = () => {
               )}
             </Formik>
 
-            {/* Search Results */}
             {isSearching && (
               <Block textAlign="center" paddingTop="scale600">
                 <Spinner size={SIZE.medium} />

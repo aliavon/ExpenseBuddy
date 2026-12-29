@@ -5,18 +5,15 @@ import SideNav from '../index';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 
-// Mock react-router-dom
 jest.mock('react-router-dom', () => ({
   useLocation: jest.fn(),
   useNavigate: jest.fn(),
 }));
 
-// Mock AuthContext
 jest.mock('../../../contexts/AuthContext', () => ({
   useAuth: jest.fn(),
 }));
 
-// Mock BaseUI components
 jest.mock('baseui/side-navigation', () => ({
   Navigation: jest.fn(({ items, activeItemId, onChange }) => (
     <div testid="navigation">
@@ -77,11 +74,10 @@ jest.mock('baseui/toast', () => ({
   },
 }));
 
-// Mock UserProfile component  
 let mockUserProfileOnLogout = null;
 jest.mock('../../profile/UserProfile', () =>
   jest.fn(({ isOpen, onClose, onLogout }) => {
-    mockUserProfileOnLogout = onLogout; // Capture the logout callback from SideNav
+    mockUserProfileOnLogout = onLogout;
     return isOpen ? (
       <div testid="user-profile">
         <button testid="profile-logout-btn" onClick={onLogout}>
@@ -181,7 +177,6 @@ describe('SideNav Component', () => {
     
     const mockEvent = { preventDefault: jest.fn() };
     
-    // Get the onChange function from Navigation mock
     const Navigation = require('baseui/side-navigation').Navigation;
     const lastCall = Navigation.mock.calls[Navigation.mock.calls.length - 1];
     const onChange = lastCall[0].onChange;
@@ -222,11 +217,9 @@ describe('SideNav Component', () => {
     
     render(<SideNav />);
     
-    // Find and click the user info block (with user name)
     const userBlock = screen.getByText('John Doe').closest('[testid="block"]');
     fireEvent.click(userBlock);
     
-    // Check that UserProfile was called with isOpen=true
     const lastCall = UserProfile.mock.calls[UserProfile.mock.calls.length - 1];
     expect(lastCall[0].isOpen).toBe(true);
   });
@@ -236,11 +229,9 @@ describe('SideNav Component', () => {
     
     render(<SideNav />);
     
-    // Open profile first
     const userBlock = screen.getByText('John Doe').closest('[testid="block"]');
     fireEvent.click(userBlock);
     
-    // Get the onClose function and call it
     const lastCall = UserProfile.mock.calls[UserProfile.mock.calls.length - 1];
     const onClose = lastCall[0].onClose;
     onClose();
@@ -257,16 +248,13 @@ describe('SideNav Component', () => {
     
     render(<SideNav />);
     
-    // Open user profile to trigger UserProfile render with onLogout prop
     const userBlock = screen.getByText('John Doe').closest('[testid="block"]');
     fireEvent.click(userBlock);
     
-    // Get the onLogout function that was passed to UserProfile
     const UserProfile = require('../../profile/UserProfile');
     const lastCall = UserProfile.mock.calls[UserProfile.mock.calls.length - 1];
     const onLogout = lastCall[0].onLogout;
     
-    // Call the onLogout function directly (this is SideNav's handleLogout)
     await onLogout();
     
     await waitFor(() => {
@@ -279,20 +267,17 @@ describe('SideNav Component', () => {
   it('handles logout error through UserProfile onLogout prop', async () => {
     const logoutError = new Error('Logout failed');
     mockLogout.mockRejectedValue(logoutError);
-    console.error = jest.fn(); // Mock console.error
+    console.error = jest.fn();
     
     render(<SideNav />);
     
-    // Open user profile
     const userBlock = screen.getByText('John Doe').closest('[testid="block"]');
     fireEvent.click(userBlock);
     
-    // Get the onLogout function that was passed to UserProfile
     const UserProfile = require('../../profile/UserProfile');
     const lastCall = UserProfile.mock.calls[UserProfile.mock.calls.length - 1];
     const onLogout = lastCall[0].onLogout;
     
-    // Call the onLogout function which should handle the error
     await onLogout();
     
     await waitFor(() => {
@@ -301,7 +286,6 @@ describe('SideNav Component', () => {
       expect(toaster.negative).toHaveBeenCalledWith('Logout error');
     });
   });
-
 
   it('renders user with different role', () => {
     mockUseAuth.mockReturnValue({
@@ -322,9 +306,8 @@ describe('SideNav Component', () => {
     
     render(<SideNav />);
     
-    // Should render empty string for role
     const roleElements = screen.getAllByTestId('paragraph-small');
-    expect(roleElements).toHaveLength(3); // "In Family", "", settings icon
+    expect(roleElements).toHaveLength(3);
   });
 
   it('renders settings icon', () => {
@@ -332,6 +315,5 @@ describe('SideNav Component', () => {
     
     expect(screen.getByText('⚙️')).toBeInTheDocument();
   });
-
 
 });

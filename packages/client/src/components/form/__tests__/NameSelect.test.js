@@ -5,7 +5,6 @@ import {MockedProvider} from '@apollo/client/testing';
 import NameSelect from '../name-select';
 import {GET_ITEMS_BY_CATEGORY_QUERY} from '../../../gql';
 
-// Mock baseui Select component
 jest.mock('baseui/select', () => ({
   Select: jest.fn(({
     options,
@@ -289,7 +288,6 @@ describe('NameSelect Component', () => {
       const {Select} = require('baseui/select');
       const lastCall = Select.mock.calls[Select.mock.calls.length - 1][0];
       
-      // Simulate selecting an option
       lastCall.onChange({option: {id: 'apple', label: 'Apple'}});
 
       expect(mockOnChange).toHaveBeenCalledWith('Apple');
@@ -310,7 +308,6 @@ describe('NameSelect Component', () => {
       const {Select} = require('baseui/select');
       const lastCall = Select.mock.calls[Select.mock.calls.length - 1][0];
       
-      // Simulate clearing selection
       lastCall.onChange({});
 
       expect(mockOnChange).toHaveBeenCalledWith(undefined);

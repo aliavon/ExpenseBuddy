@@ -167,15 +167,12 @@ describe('useBundleTypesOptions', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    // Initial data
     expect(result.current.typesOptions).toEqual(mockTypesData.types);
 
-    // Refetch
     await act(async () => {
       await result.current.refetch();
     });
 
-    // Should still work (though with mocked data it won't actually change)
     expect(typeof result.current.refetch).toBe('function');
   });
 
@@ -192,7 +189,6 @@ describe('useBundleTypesOptions', () => {
 
     rerender();
 
-    // Should maintain reference stability when data hasn't changed
     expect(result.current.typesOptions).not.toBe(mockTypesData.types);
     expect(result.current.typesOptions).toEqual(mockTypesData.types);
   });

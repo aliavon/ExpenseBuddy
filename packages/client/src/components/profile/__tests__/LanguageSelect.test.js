@@ -19,7 +19,6 @@ jest.mock('baseui/toast', () => ({
   toaster: { positive: jest.fn(), negative: jest.fn(), info: jest.fn() },
 }));
 
-// A native select keeps the interaction simple; the real baseui Select needs a popover.
 jest.mock('baseui/select', () => ({
   Select: ({ options, value, onChange, 'aria-label': ariaLabel }) => (
     <select

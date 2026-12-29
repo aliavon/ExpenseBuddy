@@ -14,7 +14,6 @@ import {
   UPDATE_FAMILY_MUTATION,
 } from '../../gql/family';
 
-// Import components
 import {
   FamilyInfoCard,
   FamilyMembersList,
@@ -37,9 +36,6 @@ const FamilyDashboard = () => {
   const isOwner = user?.roleInFamily === 'OWNER';
   const isAdmin = user?.roleInFamily === 'ADMIN' || isOwner;
 
-  // Note: Family info will be loaded separately in future updates
-
-  // Fetch family members
   const { data: membersData, loading: membersLoading, refetch: refetchMembers } = useQuery(FAMILY_MEMBERS_QUERY, {
     fetchPolicy: 'cache-and-network',
     errorPolicy: 'all',
@@ -49,7 +45,6 @@ const FamilyDashboard = () => {
     },
   });
 
-  // Fetch incoming join requests (only for owners/admins)
   const { data: requestsData, loading: requestsLoading, refetch: refetchRequests } = useQuery(INCOMING_JOIN_REQUESTS_QUERY, {
     skip: !isAdmin,
     fetchPolicy: 'cache-and-network',
@@ -60,7 +55,6 @@ const FamilyDashboard = () => {
     },
   });
 
-  // Remove family member mutation
   const [removeFamilyMember, { loading: removeLoading }] = useMutation(REMOVE_FAMILY_MEMBER_MUTATION, {
     onCompleted: () => {
       toaster.positive(t('family.dashboard.memberRemoved'), {});
@@ -73,7 +67,6 @@ const FamilyDashboard = () => {
     },
   });
 
-  // Respond to join request mutation
   const [respondToJoinRequest, { loading: respondLoading }] = useMutation(RESPOND_TO_JOIN_REQUEST_MUTATION, {
     onCompleted: () => {
       toaster.positive(t('family.dashboard.responseSent'), {});
@@ -86,7 +79,6 @@ const FamilyDashboard = () => {
     },
   });
 
-  // Update family mutation
   const [updateFamily, { loading: updateLoading }] = useMutation(UPDATE_FAMILY_MUTATION, {
     onCompleted: () => {
       toaster.positive(t('family.dashboard.familyUpdated'), {});
@@ -99,7 +91,6 @@ const FamilyDashboard = () => {
     },
   });
 
-  // Handlers
   const handleRemoveMember = async () => {
     try {
       await removeFamilyMember({
@@ -167,7 +158,6 @@ const FamilyDashboard = () => {
       overrides={{ Block: { style: { boxSizing: 'border-box', width: '100%', minWidth: 0 } } }}
     >
       <Block maxWidth="1200px" margin="0 auto">
-        {/* Header */}
         <Block marginBottom="scale800">
           <HeadingLarge marginBottom="scale400">
             {t('family.dashboard.title')}
@@ -177,13 +167,11 @@ const FamilyDashboard = () => {
           </ParagraphSmall>
         </Block>
 
-        {/* Family Information Card */}
         <FamilyInfoCard
           user={user}
           members={members}
           isOwner={isOwner}
           onEditClick={() => {
-            // Initialize edit form with current family data
             setEditedFamilyInfo({
               name: user?.family?.name || '',
               description: user?.family?.description || '',
@@ -192,7 +180,6 @@ const FamilyDashboard = () => {
           }}
         />
 
-        {/* Family Members List */}
         <FamilyMembersList
           members={members}
           loading={membersLoading}
@@ -200,7 +187,6 @@ const FamilyDashboard = () => {
           onRemoveMember={setMemberToRemove}
         />
 
-        {/* Join Requests Section (Only for ADMIN/OWNER) */}
         {isAdmin && (
           <JoinRequestsSection
             requests={requests}
@@ -213,7 +199,6 @@ const FamilyDashboard = () => {
         )}
       </Block>
 
-      {/* Remove Member Confirmation Modal */}
       <RemoveMemberModal
         isOpen={!!memberToRemove}
         onClose={() => setMemberToRemove(null)}
@@ -222,7 +207,6 @@ const FamilyDashboard = () => {
         loading={removeLoading}
       />
 
-      {/* Family Edit Modal */}
       <EditFamilyModal
         isOpen={familyEditMode}
         onClose={() => setFamilyEditMode(false)}

@@ -11,7 +11,6 @@ import {
 import '../i18n';
 import useLanguage from '../hooks/use-language';
 
-// GraphQL queries and mutations
 const ME_QUERY = gql`
   query Me {
     me {
@@ -53,7 +52,6 @@ const LOGIN_MUTATION = gql`
   }
 `;
 
-// The refresh token is an httpOnly cookie: it is neither sent nor returned in the body.
 const REFRESH_MUTATION = gql`
   mutation RefreshToken {
     refreshToken {
@@ -68,7 +66,6 @@ const LOGOUT_MUTATION = gql`
   }
 `;
 
-// Create context
 const AuthContext = createContext({
   user: null,
   family: null,
@@ -79,7 +76,6 @@ const AuthContext = createContext({
   error: null,
 });
 
-// Hook to use context
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -88,7 +84,6 @@ export const useAuth = () => {
   return context;
 };
 
-// Seconds-since-epoch expiry of an access token, or null when it cannot be read
 const tokenExpiry = token => {
   try {
     return jwtDecode(token).exp || null;
@@ -98,11 +93,9 @@ const tokenExpiry = token => {
   }
 };
 
-// A new access token is requested this long before the current one runs out
 const REFRESH_AHEAD_MS = 60 * 1000;
 const MIN_REFRESH_DELAY_MS = 5 * 1000;
 
-// Auth Provider component
 export const AuthProvider = ({ children }) => {
   const [isRestoring, setIsRestoring] = useState(true);
   const [error, setError] = useState(null);
@@ -118,7 +111,6 @@ export const AuthProvider = ({ children }) => {
     setHasValidToken(true);
   };
 
-  // Query to get current user (only if there's a valid token)
   const { data: userData, loading: userLoading, refetch: refetchUser } = useQuery(ME_QUERY, {
     skip: !hasValidToken,
     errorPolicy: 'all',
@@ -127,17 +119,14 @@ export const AuthProvider = ({ children }) => {
     },
     onError: error => {
       setError(error.message);
-      // If authentication error, clear tokens
       if (error.graphQLErrors?.some(e => e.extensions?.code === 'UNAUTHENTICATED')) {
         handleLogout();
       }
     },
   });
 
-  // Get user from query data directly (reactive!)
   const user = userData?.me || null;
 
-  // The stored language wins over the browser's saved choice once the user is known
   const { setLanguage } = useLanguage();
   // A ref keeps the effect from re-running when setLanguage changes identity: it would re-apply the
   // server language over a choice the user has just made, before the saved value comes back
@@ -149,21 +138,17 @@ export const AuthProvider = ({ children }) => {
     }
   }, [user?.id, user?.language]);
 
-  // Login mutation
   const [loginMutation] = useMutation(LOGIN_MUTATION, {
     onCompleted: data => {
       applyAccessToken(data.login.accessToken);
       setError(null);
 
-      // Show success toast after login mutation completes
       toaster.positive('Successfully logged in!');
     },
     onError: error => {
       console.error('Login error:', error);
       setError(error.message);
 
-      // Show error toast immediately when mutation fails
-      // Check error code first, then fallback to message
       const errorCode = error.graphQLErrors?.[0]?.extensions?.code;
       const errorMessage = error.message || error.graphQLErrors?.[0]?.message;
 
@@ -177,14 +162,12 @@ export const AuthProvider = ({ children }) => {
     },
   });
 
-  // Logout mutation
   const [logoutMutation] = useMutation(LOGOUT_MUTATION, {
     onCompleted: () => {
       handleLogout();
     },
     onError: error => {
       console.error('Logout error:', error);
-      // Clear local data even if server logout failed
       handleLogout();
     },
   });
@@ -202,19 +185,16 @@ export const AuthProvider = ({ children }) => {
     applyAccessToken(token);
   };
 
-  // Login function - supports both traditional login and post-registration login
   const login = async (email, password, preAuthData = null) => {
     try {
       setError(null);
 
-      // Drop any session before attempting login, so ME_QUERY does not run with a stale token
       if (!preAuthData) {
         clearAccessToken();
         setHasValidToken(false);
       }
 
       if (preAuthData) {
-        // Post-registration login with pre-authenticated data
         applyAccessToken(preAuthData.accessToken);
         setIsRestoring(false);
 
@@ -235,7 +215,6 @@ export const AuthProvider = ({ children }) => {
           throw result?.errors || new Error('Login failed');
         }
 
-        // ME_QUERY will automatically run when onCompleted sets hasValidToken to true
         return true;
       }
     } catch (error) {
@@ -244,11 +223,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Logout function
   const handleLogout = () => {
     clearAccessToken();
 
-    // Clear state (user will be null automatically when hasValidToken is false)
     setHasValidToken(false);
     setAccessExpiry(null);
     setError(null);
@@ -274,7 +251,6 @@ export const AuthProvider = ({ children }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Ask for the next access token shortly before this one expires
   const refreshSessionRef = useRef(refreshSession);
   refreshSessionRef.current = refreshSession;
   useEffect(() => {
@@ -291,13 +267,10 @@ export const AuthProvider = ({ children }) => {
 
   const isLoading = isRestoring || (hasValidToken && userLoading);
 
-  // Register logout function with errorLink for automatic logout on auth errors
   useEffect(() => {
-    // Pass handleLogout instead of logout to avoid mutation calls during error handling
     setGlobalLogout(handleLogout);
     console.log('Registered logout function with Apollo errorLink');
 
-    // Cleanup on unmount
     return () => {
       setGlobalLogout(null);
     };
@@ -305,8 +278,8 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     user,
-    family: null, // Family info will be loaded separately when needed
-    isAuthenticated: hasValidToken && (!!user || userLoading), // Authenticated if token valid and (user loaded OR loading)
+    family: null,
+    isAuthenticated: hasValidToken && (!!user || userLoading),
     isLoading,
     login,
     logout,

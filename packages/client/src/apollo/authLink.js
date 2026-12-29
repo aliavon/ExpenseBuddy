@@ -7,24 +7,17 @@ import i18n from '../i18n';
 import routes, { authPaths } from '../constants/routes';
 import { getAccessToken, clearAccessToken } from './tokenStore';
 
-/**
- * Auth context function for JWT token addition
- */
 export const authContextFn = (_, { headers }) => {
   const token = getAccessToken();
 
   return {
     headers: {
       ...headers,
-      // Add Authorization header if token exists
       ...(token && { authorization: `Bearer ${token}` }),
     },
   };
 };
 
-/**
- * Auth Link for automatic JWT token addition
- */
 const authLink = setContext(authContextFn);
 
 /**
@@ -33,17 +26,12 @@ const authLink = setContext(authContextFn);
  */
 let globalLogoutFn = null;
 
-// Export function to set logout callback
 export const setGlobalLogout = logoutFn => {
   globalLogoutFn = logoutFn;
 };
 
-// Export function to get current logout callback (for testing)
 export const getGlobalLogout = () => globalLogoutFn;
 
-/**
- * Handle authentication errors by clearing tokens and redirecting
- */
 export const handleAuthError = () => {
   console.log('Handling authentication error...');
 
@@ -59,23 +47,17 @@ export const handleAuthError = () => {
     }
   }
 
-  // Redirect to login if not already there
   const currentPath = window.location.pathname;
   if (!authPaths.some(path => currentPath.startsWith(path))) {
     console.log('Redirecting to login...');
 
-    // Add delay to allow toast to show
     setTimeout(() => {
       window.location.href = routes.login;
     }, 1000);
   }
 };
 
-/**
- * Error handler function for GraphQL and network errors
- */
 export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forward }) => {
-  // Skip error handling for auth operations and Me query - they handle their own errors
   const skipOperations = [
     'Login',
     'Register',
@@ -88,14 +70,12 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
     return;
   }
 
-  // Handle GraphQL errors
   if (graphQLErrors) {
     graphQLErrors.forEach(({ message, locations, path, extensions }) => {
       console.error(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}, Operation: ${operation.operationName}`
       );
 
-      // Handle different error types
       switch (extensions?.code) {
       case 'UNAUTHENTICATED':
         console.warn('Authentication error - user needs to login');
@@ -116,7 +96,6 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
           { autoHideDuration: 5000 }
         );
 
-        // Don't logout for forbidden errors, just show error
         break;
 
       case 'VALIDATION_ERROR':
@@ -167,10 +146,8 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         break;
 
       default:
-        // Generic error handling for unknown error codes
         console.warn('Unhandled GraphQL error:', message);
 
-        // Only show toast for non-trivial errors
         if (message && !message.includes('duplicate') && !message.includes('not found')) {
           toaster.negative(
             message.length > 100 ? i18n.t('errors.link.genericError') : message,
@@ -182,11 +159,9 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
     });
   }
 
-  // Handle network errors
   if (networkError) {
     console.error('[Network error]:', networkError);
 
-    // Handle specific HTTP status codes
     if (networkError.statusCode === 401) {
       console.warn('Network authentication error (401)');
 
@@ -218,7 +193,6 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
         { autoHideDuration: 8000 }
       );
     } else {
-      // Generic network error
       console.error('Unhandled network error:', networkError);
 
       toaster.negative(
@@ -229,12 +203,8 @@ export const errorHandlerFn = ({ graphQLErrors, networkError, operation, _forwar
   }
 };
 
-/**
- * Error Link for comprehensive GraphQL error handling
- */
 const errorLink = onError(errorHandlerFn);
 
-// Combine links
 const combinedAuthLink = from([errorLink, authLink]);
 
 export default combinedAuthLink;

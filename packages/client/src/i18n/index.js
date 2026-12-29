@@ -19,7 +19,6 @@ const readStoredLanguage = () => {
   }
 };
 
-// Saved choice first, then the browser language ("pl-PL" matches "pl"), then English.
 export const detectLanguage = () => {
   const stored = readStoredLanguage();
   if (isSupportedLanguage(stored)) {

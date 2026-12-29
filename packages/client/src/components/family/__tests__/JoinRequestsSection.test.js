@@ -262,13 +262,11 @@ describe('JoinRequestsSection', () => {
     // This test covers the optional chaining and fallback logic in line 26
     expect(screen.getByText('Join Requests (2)')).toBeInTheDocument();
     
-    // Check that component renders without crashing with null/undefined names
     expect(screen.getByText(/test-null@email\.com/)).toBeInTheDocument();
     expect(screen.getByText(/test-undefined@email\.com/)).toBeInTheDocument();
   });
 
   it('covers the || [] fallback with undefined requests - line 51', () => {
-    // Test with undefined (falsy) requests to cover the || [] fallback
     renderWithI18n(<JoinRequestsSection {...defaultProps} requests={undefined} />);
 
     expect(screen.getByText('Join Requests (0)')).toBeInTheDocument();
@@ -276,7 +274,6 @@ describe('JoinRequestsSection', () => {
   });
 
   it('covers the || [] fallback with false requests - line 51', () => {
-    // Test with false (falsy) requests to cover the || [] fallback
     renderWithI18n(<JoinRequestsSection {...defaultProps} requests={false} />);
 
     expect(screen.getByText('Join Requests (0)')).toBeInTheDocument();

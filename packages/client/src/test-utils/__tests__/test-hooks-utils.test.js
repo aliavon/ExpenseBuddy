@@ -14,14 +14,14 @@ describe('test-hooks-utils', () => {
       const start = Date.now();
       await waitForAsync(50);
       const elapsed = Date.now() - start;
-      expect(elapsed).toBeGreaterThanOrEqual(45); // Allow some margin for timing
+      expect(elapsed).toBeGreaterThanOrEqual(45);
     });
 
     it('should wait for 0ms by default', async () => {
       const start = Date.now();
       await waitForAsync();
       const elapsed = Date.now() - start;
-      expect(elapsed).toBeLessThan(50); // Should be very quick
+      expect(elapsed).toBeLessThan(50);
     });
   });
 
@@ -32,7 +32,6 @@ describe('test-hooks-utils', () => {
         error: new Error('Some error')
       };
 
-      // This should cover lines 24-25 but not 26-27
       expectErrorState(state);
     });
 
@@ -42,7 +41,6 @@ describe('test-hooks-utils', () => {
         error: new Error('Test error message')
       };
 
-      // This should cover lines 24-27 including the conditional
       expectErrorState(state, 'Test error message');
     });
 
@@ -52,7 +50,6 @@ describe('test-hooks-utils', () => {
         error: new Error('Some error')
       };
 
-      // This should cover the condition but not execute lines 26-27
       expectErrorState(state, null);
       expectErrorState(state, '');
       expectErrorState(state, undefined);
@@ -102,10 +99,8 @@ describe('test-hooks-utils', () => {
       
       mockFetch(testResponse);
       
-      // Call the mocked fetch to get the response
       const mockResponse = await global.fetch('test-url');
       
-      // Call json() method to cover line 6
       const jsonResult = await mockResponse.json();
       expect(jsonResult).toEqual(testResponse);
     });
@@ -136,7 +131,6 @@ describe('test-hooks-utils', () => {
       };
       const expectedData = { result: 'success' };
 
-      // This should cover lines 33-35
       expectFetchResponse(state, expectedData);
     });
   });

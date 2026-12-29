@@ -165,7 +165,6 @@ describe('ShoppingListDetailPage', () => {
         },
       },
     ];
-    // The app's real error link sits in front of the mocked server
     const link = from([authLink, new MockLink(mocks, false)]);
     toaster.negative.mockClear();
 

@@ -5,7 +5,6 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useTranslation } from 'react-i18next';
 import { Block } from 'baseui/block';
-// Card replaced with styled Block
 import { FormControl } from 'baseui/form-control';
 import { Input } from 'baseui/input';
 import { Button, SIZE, KIND } from 'baseui/button';
@@ -35,14 +34,12 @@ const LoginPage = () => {
   const [resendState, setResendState] = useState('idle');
   const [sendVerification] = useMutation(SEND_VERIFICATION_EMAIL_MUTATION);
 
-  // Redirect authenticated users
   useEffect(() => {
     if (isAuthenticated && !authLoading) {
       navigate('/add', { replace: true });
     }
   }, [isAuthenticated, authLoading, navigate]);
 
-  // Don't show login form if user is authenticated or being redirected
   if (isAuthenticated || authLoading) {
     return null;
   }
@@ -69,7 +66,6 @@ const LoginPage = () => {
       // Don't show success toast immediately - wait for full auth completion
       // Success handling moved to AuthContext
 
-      // Redirect to main page
       navigate('/add');
     } catch (error) {
       console.error('Login failed:', error);
@@ -118,7 +114,6 @@ const LoginPage = () => {
             <LanguageSelect />
           </Block>
 
-          {/* Header */}
           <Block
             marginBottom="scale800"
             textAlign="center"
@@ -131,7 +126,6 @@ const LoginPage = () => {
             </ParagraphMedium>
           </Block>
 
-          {/* Form */}
           <Formik
             initialValues={{
               email: '',

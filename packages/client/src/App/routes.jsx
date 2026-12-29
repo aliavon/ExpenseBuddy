@@ -28,10 +28,8 @@ const RootRoutes = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Programmatic redirect for users without familyId
   useEffect(() => {
     if (isAuthenticated && user && (!user.familyId || user.familyId === null)) {
-      // Only redirect if we're not already on auth or family-setup pages
       const currentPath = location.pathname;
       if (!currentPath.startsWith('/auth') && currentPath !== '/family-setup') {
         navigate('/family-setup', { replace: true });
@@ -54,7 +52,6 @@ const RootRoutes = () => {
     >
       <Suspense fallback={null}>
         <Routes>
-          {/* Public routes - Auth */}
           <Route
             path={routes.login}
             element={<LoginPage />}
@@ -87,7 +84,6 @@ const RootRoutes = () => {
             path={routes.familyInvitation}
             element={<FamilyInvitationPage />}
           />
-          {/* Family Setup - protected but for users without family */}
           <Route
             path="/family-setup"
             element={(
@@ -97,7 +93,6 @@ const RootRoutes = () => {
             )}
           />
 
-          {/* Protected routes */}
           <Route
             path="/add"
             element={(
@@ -155,7 +150,6 @@ const RootRoutes = () => {
             )}
           />
 
-          {/* Default redirect */}
           <Route
             path="/"
             element={
@@ -173,7 +167,6 @@ const RootRoutes = () => {
             }
           />
 
-          {/* Catch all - redirect to home */}
           <Route
             path="*"
             element={<Navigate

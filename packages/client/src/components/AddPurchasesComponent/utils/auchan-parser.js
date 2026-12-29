@@ -3,7 +3,6 @@ import { recognizeText } from '../../../utils/ocr';
 const auchanParse = async file => {
   const text = await recognizeText(file);
 
-  // parse Date
   let [date] = new Date().toISOString()
     .split('T');
   const match = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
@@ -23,7 +22,6 @@ const auchanParse = async file => {
   let [, ...rows] = croppedText.split('\n').map(row => row.split(/ {2,}/g));
   let parsedDataMap = {};
 
-  // collect rows data
   for (let index = 0; index < rows.length; index++) {
     const row = rows[index];
     if (row.length === 2) {

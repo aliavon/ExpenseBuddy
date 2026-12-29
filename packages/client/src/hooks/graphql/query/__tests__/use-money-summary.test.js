@@ -167,15 +167,12 @@ describe('useMoneySummary', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    // Initial data
     expect(result.current.summary).toEqual(mockMoneySummaryData.summary);
 
-    // Refetch
     await act(async () => {
       await result.current.refetch();
     });
 
-    // Should still work (though with mocked data it won't actually change)
     expect(typeof result.current.refetch).toBe('function');
   });
 
@@ -192,7 +189,6 @@ describe('useMoneySummary', () => {
 
     rerender();
 
-    // Should maintain reference stability when data hasn't changed
     expect(result.current.summary).not.toBe(mockMoneySummaryData.summary);
     expect(result.current.summary).toEqual(mockMoneySummaryData.summary);
   });

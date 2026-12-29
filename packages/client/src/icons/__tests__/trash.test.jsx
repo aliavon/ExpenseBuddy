@@ -2,7 +2,6 @@ import React from 'react';
 import { render } from '@testing-library/react';
 import Trash from '../trash';
 
-// Mock BaseUI Icon component
 jest.mock('baseui/icon', () => {
   const mockReact = require('react');
   return {
@@ -20,7 +19,6 @@ jest.mock('baseui/icon', () => {
   };
 });
 
-// Mock overrides
 jest.mock('../overrides', () => ({
   SvgOverrides: {
     Svg: {
@@ -173,7 +171,6 @@ describe('Trash Icon Component - 100% Coverage', () => {
       );
       expect(container.firstChild).toBeTruthy();
       
-      // Verify Icon component receives props
       const svg = container.querySelector('svg');
       expect(svg).toBeTruthy();
     });
@@ -214,12 +211,10 @@ describe('Trash Icon Component - 100% Coverage', () => {
 
   describe('Function Component', () => {
     it('covers function definition', () => {
-      // Test function Trash(props, ref)
-      expect(typeof Trash).toBe('object'); // forwardRef component
+      expect(typeof Trash).toBe('object');
     });
 
     it('covers export statement', () => {
-      // Test export default React.forwardRef(Trash)
       const ref = React.createRef();
       render(<Trash ref={ref} />);
       expect(ref.current).toBeTruthy();

@@ -11,7 +11,6 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UPDATE_PROFILE_MUTATION, CHANGE_PASSWORD_MUTATION, REQUEST_EMAIL_CHANGE_MUTATION } from '../../gql/auth';
 
-// Import components
 import UserProfileHeader from './UserProfileHeader';
 import FamilyInfoSection from './FamilyInfoSection';
 import PersonalSettingsButtons from './PersonalSettingsButtons';
@@ -27,14 +26,12 @@ const UserProfile = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
-  // GraphQL mutations
   const [updateProfile, { loading: updateProfileLoading }] = useMutation(UPDATE_PROFILE_MUTATION, {
-    refetchQueries: ['Me'], // Refetch ME_QUERY to update user data everywhere (now reactive!)
-    awaitRefetchQueries: true, // Wait for refetch to complete
+    refetchQueries: ['Me'],
+    awaitRefetchQueries: true,
     onCompleted: data => {
       toaster.positive(t('profile.toasts.updated'));
       setShowEditProfile(false);
-      // Reset form with updated data
       setEditedProfile({
         firstName: data.updateUser.firstName || '',
         lastName: data.updateUser.lastName || '',
@@ -51,7 +48,6 @@ const UserProfile = ({ isOpen, onClose }) => {
     onCompleted: () => {
       toaster.positive(t('profile.toasts.passwordChanged'));
       setShowChangePassword(false);
-      // Reset form
       setPasswordForm({
         currentPassword: '',
         newPassword: '',
@@ -68,7 +64,6 @@ const UserProfile = ({ isOpen, onClose }) => {
     onCompleted: () => {
       toaster.positive(t('profile.toasts.emailRequested'));
       setShowChangeEmail(false);
-      // Reset form
       setEmailForm({
         newEmail: '',
         currentPassword: '',
@@ -80,13 +75,11 @@ const UserProfile = ({ isOpen, onClose }) => {
     },
   });
 
-  // Modal states
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [showChangeEmail, setShowChangeEmail] = useState(false);
 
-  // Form states
   const [editedProfile, setEditedProfile] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -104,7 +97,6 @@ const UserProfile = ({ isOpen, onClose }) => {
     currentPassword: '',
   });
 
-  // Handlers
   const handleLogout = async () => {
     try {
       await logout();
@@ -131,7 +123,6 @@ const UserProfile = ({ isOpen, onClose }) => {
         },
       });
     } catch (error) {
-      // Error is handled in onError callback
       console.error('Profile update error:', error);
     }
   };
@@ -147,20 +138,17 @@ const UserProfile = ({ isOpen, onClose }) => {
         },
       });
     } catch (error) {
-      // Error is handled in onError callback
       console.error('Password change error:', error);
     }
   };
 
   const handleChangeEmail = async () => {
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(emailForm.newEmail)) {
       toaster.negative(t('profile.toasts.invalidEmail'));
       return;
     }
 
-    // Check if new email is different from current
     if (emailForm.newEmail.toLowerCase() === user?.email?.toLowerCase()) {
       toaster.negative(t('profile.toasts.sameEmail'));
       return;
@@ -181,7 +169,6 @@ const UserProfile = ({ isOpen, onClose }) => {
         },
       });
     } catch (error) {
-      // Error is handled in onError callback
       console.error('Email change request error:', error);
     }
   };
@@ -232,13 +219,11 @@ const UserProfile = ({ isOpen, onClose }) => {
           height="100vh"
           overflow="auto"
         >
-          {/* Header with User Info */}
           <UserProfileHeader
             user={user}
             onLogoutClick={() => setShowLogoutConfirm(true)}
           />
 
-          {/* Family Info Section */}
           <FamilyInfoSection
             user={user}
             onDashboardClick={handleDashboardClick}
@@ -246,7 +231,6 @@ const UserProfile = ({ isOpen, onClose }) => {
 
           <StyledDivider />
 
-          {/* Personal Settings Buttons */}
           <PersonalSettingsButtons
             onEditProfileClick={() => setShowEditProfile(true)}
             onChangePasswordClick={() => setShowChangePassword(true)}
@@ -262,7 +246,6 @@ const UserProfile = ({ isOpen, onClose }) => {
         </Block>
       </Drawer>
 
-      {/* All Modals - Outside drawer for proper z-index */}
       <LogoutConfirmModal
         isOpen={showLogoutConfirm}
         onClose={() => setShowLogoutConfirm(false)}

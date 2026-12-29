@@ -12,7 +12,6 @@ import {
   UPDATE_FAMILY_MUTATION,
 } from '../../../gql/family';
 
-// Mock toaster - define object first to avoid hoisting issues
 jest.mock('baseui/toast', () => ({
   toaster: {
     positive: jest.fn(),
@@ -22,10 +21,8 @@ jest.mock('baseui/toast', () => ({
   },
 }));
 
-// Import the mocked toaster for test assertions
 const { toaster: mockToaster } = require('baseui/toast');
 
-// Mock components
 jest.mock('../../../components/family', () => ({
   FamilyInfoCard: ({ user, isOwner, onEditClick }) => (
     <div testid="family-info-card">
@@ -197,12 +194,10 @@ describe('FamilyDashboard', () => {
     expect(screen.getByText('Family Dashboard')).toBeInTheDocument();
     expect(screen.getByText('Manage your family and view member information')).toBeInTheDocument();
     
-    // Basic components should render immediately
     expect(screen.getByTestId('family-info-card')).toBeInTheDocument();
     expect(screen.getByTestId('family-members-list')).toBeInTheDocument();
     expect(screen.getByTestId('join-requests-section')).toBeInTheDocument();
 
-    // Wait for data to load and check counts
     await waitFor(() => {
       expect(screen.getByText('Members: 2')).toBeInTheDocument();
       expect(screen.getByText('Requests: 1')).toBeInTheDocument();
@@ -210,15 +205,12 @@ describe('FamilyDashboard', () => {
   });
 
   it('shows join requests section only for owners/admins', () => {
-    // Test as owner
     renderWithMocks();
 
-    // This test passes if no error is thrown during render
     expect(screen.getByText('Family Dashboard')).toBeInTheDocument();
   });
 
   it('does not show join requests section for members', async () => {
-    // Test as member
     const memberUser = { ...mockUser, roleInFamily: 'MEMBER' };
     renderWithMocks(createMocks(), memberUser);
 
@@ -230,16 +222,13 @@ describe('FamilyDashboard', () => {
   it('opens edit family modal when edit button is clicked', async () => {
     renderWithMocks();
 
-    // Wait for data to load first 
     await waitFor(() => {
       expect(screen.getByText('Members: 2')).toBeInTheDocument();
     });
     
-    // Now elements should be available
     expect(screen.getByTestId('edit-family-button')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('edit-family-button'));
 
-    // Wait for modal to appear
     await waitFor(() => {
     expect(screen.getByTestId('edit-family-modal')).toBeInTheDocument();
     });
@@ -251,7 +240,6 @@ describe('FamilyDashboard', () => {
   it('handles family info changes in edit modal', async () => {
     renderWithMocks();
 
-    // Wait for data to load first 
     await waitFor(() => {
       expect(screen.getByText('Members: 2')).toBeInTheDocument();
     });
@@ -259,7 +247,6 @@ describe('FamilyDashboard', () => {
     expect(screen.getByTestId('edit-family-button')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('edit-family-button'));
 
-    // Wait for modal to appear
     await waitFor(() => {
       expect(screen.getByTestId('family-name-input')).toBeInTheDocument();
     });
@@ -277,14 +264,12 @@ describe('FamilyDashboard', () => {
   it('handles remove member flow', async () => {
     renderWithMocks();
 
-    // Wait for data to load first 
     await waitFor(() => {
       expect(screen.getByText('Members: 2')).toBeInTheDocument();
     });
 
     expect(screen.getByTestId('remove-user-2')).toBeInTheDocument();
 
-    // Click remove member button
     fireEvent.click(screen.getByTestId('remove-user-2'));
 
     await waitFor(() => {
@@ -320,7 +305,6 @@ describe('FamilyDashboard', () => {
 
     renderWithMocks(mocks);
 
-    // Wait for data to load first 
     await waitFor(() => {
       expect(screen.getByText('Requests: 1')).toBeInTheDocument();
     });
@@ -360,7 +344,6 @@ describe('FamilyDashboard', () => {
 
     renderWithMocks(mocks);
 
-    // Wait for data to load first 
     await waitFor(() => {
       expect(screen.getByText('Requests: 1')).toBeInTheDocument();
     });
@@ -376,7 +359,6 @@ describe('FamilyDashboard', () => {
   it('handles response message changes for join requests', async () => {
     renderWithMocks();
 
-    // Wait for data to load first 
     await waitFor(() => {
       expect(screen.getByText('Requests: 1')).toBeInTheDocument();
     });
@@ -431,13 +413,11 @@ describe('FamilyDashboard', () => {
       </MockedProvider>
     );
 
-    // Open edit modal
     await waitFor(() => {
       expect(screen.getByTestId('edit-family-button')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('edit-family-button'));
 
-    // Change family info
     await waitFor(() => {
       expect(screen.getByTestId('family-name-input')).toBeInTheDocument();
     });
@@ -448,7 +428,6 @@ describe('FamilyDashboard', () => {
       target: { value: 'Updated description' } 
     });
 
-    // Save
     fireEvent.click(screen.getByTestId('save-family-button'));
 
     await waitFor(() => {
@@ -475,13 +454,11 @@ describe('FamilyDashboard', () => {
 
     renderWithMocks(mocks);
 
-    // Click remove member button
     await waitFor(() => {
       expect(screen.getByTestId('remove-user-2')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('remove-user-2'));
 
-    // Confirm removal
     await waitFor(() => {
       expect(screen.getByTestId('confirm-remove-button')).toBeInTheDocument();
     });
@@ -495,7 +472,6 @@ describe('FamilyDashboard', () => {
   it('closes modals correctly', async () => {
     renderWithMocks();
 
-    // Test edit family modal close
     await waitFor(() => {
       expect(screen.getByTestId('edit-family-button')).toBeInTheDocument();
     });
@@ -510,7 +486,6 @@ describe('FamilyDashboard', () => {
     expect(screen.queryByTestId('edit-family-modal')).not.toBeInTheDocument();
   });
 
-    // Test remove member modal close
     await waitFor(() => {
       expect(screen.getByTestId('remove-user-2')).toBeInTheDocument();
     });
@@ -530,7 +505,6 @@ describe('FamilyDashboard', () => {
     const adminUser = { ...mockUser, roleInFamily: 'ADMIN' };
     renderWithMocks(createMocks(), adminUser);
     
-    // Simplified test - just check it renders without error
     expect(screen.getByText('Family Dashboard')).toBeInTheDocument();
   });
 
@@ -541,8 +515,6 @@ describe('FamilyDashboard', () => {
     // This would be handled by the individual components
     expect(screen.getByText('Family Dashboard')).toBeInTheDocument();
   });
-
-  // ERROR HANDLING TESTS
 
   it('handles family members query error', async () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
@@ -605,13 +577,11 @@ describe('FamilyDashboard', () => {
 
     renderWithMocks(mocks);
 
-    // Click remove member button
     await waitFor(() => {
       expect(screen.getByTestId('remove-user-2')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('remove-user-2'));
 
-    // Confirm removal
     await waitFor(() => {
       expect(screen.getByTestId('confirm-remove-button')).toBeInTheDocument();
     });
@@ -680,13 +650,11 @@ describe('FamilyDashboard', () => {
 
     renderWithMocks(mocks);
 
-    // Open edit modal
     await waitFor(() => {
       expect(screen.getByTestId('edit-family-button')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('edit-family-button'));
 
-    // Change family info
     await waitFor(() => {
       expect(screen.getByTestId('family-name-input')).toBeInTheDocument();
     });
@@ -697,7 +665,6 @@ describe('FamilyDashboard', () => {
       target: { value: 'Updated description' } 
     });
 
-    // Save
     fireEvent.click(screen.getByTestId('save-family-button'));
 
     await waitFor(() => {
@@ -723,19 +690,16 @@ describe('FamilyDashboard', () => {
 
     renderWithMocks(mocks);
 
-    // Click remove member button
     await waitFor(() => {
       expect(screen.getByTestId('remove-user-2')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('remove-user-2'));
 
-    // Confirm removal
     await waitFor(() => {
       expect(screen.getByTestId('confirm-remove-button')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('confirm-remove-button'));
 
-    // Just check that console.error was called (covers try-catch blocks)
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalled();
     });
@@ -778,7 +742,6 @@ describe('FamilyDashboard', () => {
 
     renderWithMocks(mocks);
 
-    // Add response message
     await waitFor(() => {
       expect(screen.getByTestId('message-request-1')).toBeInTheDocument();
     });
@@ -786,7 +749,6 @@ describe('FamilyDashboard', () => {
       target: { value: 'Welcome to the family!' } 
     });
 
-    // Approve request
     await waitFor(() => {
       expect(screen.getByTestId('approve-request-1')).toBeInTheDocument();
     });
@@ -797,19 +759,15 @@ describe('FamilyDashboard', () => {
     });
   });
 
-  // ADDITIONAL TESTS FOR 100% COVERAGE - Lines 103, 111, 127, 143
-
   it('covers try-catch console.error in handlers', async () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
     
-    // Mock mutation functions to throw errors directly (not through onError)
     const originalUseMutation = require('@apollo/client').useMutation;
     
     const mockRemoveFamilyMember = jest.fn().mockRejectedValue(new Error('Direct mutation error'));
     const mockRespondToJoinRequest = jest.fn().mockRejectedValue(new Error('Direct request error'));  
     const mockUpdateFamily = jest.fn().mockRejectedValue(new Error('Direct update error'));
     
-    // Mock useMutation to return our throwing functions
     jest.spyOn(require('@apollo/client'), 'useMutation').mockImplementation((mutation) => {
       if (mutation === REMOVE_FAMILY_MEMBER_MUTATION) {
         return [mockRemoveFamilyMember, { loading: false }];
@@ -820,45 +778,38 @@ describe('FamilyDashboard', () => {
       if (mutation === UPDATE_FAMILY_MUTATION) {
         return [mockUpdateFamily, { loading: false }];
       }
-      // Return default for other mutations
       return [jest.fn(), { loading: false }];
     });
 
     renderWithMocks();
 
-    // Wait for data to load
     await waitFor(() => {
       expect(screen.getByText('Members: 2')).toBeInTheDocument();
     });
 
-    // Test handleRemoveMember catch block (line 111)
     fireEvent.click(screen.getByTestId('remove-user-2'));
     await waitFor(() => {
       expect(screen.getByTestId('confirm-remove-button')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('confirm-remove-button'));
 
-    // Test handleJoinRequestResponse catch block (line 127)  
     await waitFor(() => {
       expect(screen.getByTestId('approve-request-1')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('approve-request-1'));
 
-    // Test handleFamilyUpdate catch block (line 143)
     fireEvent.click(screen.getByTestId('edit-family-button'));
     await waitFor(() => {
       expect(screen.getByTestId('save-family-button')).toBeInTheDocument();
     });
     fireEvent.click(screen.getByTestId('save-family-button'));
 
-    // Wait for all console.errors to be called
     await waitFor(() => {
       expect(consoleErrorSpy).toHaveBeenCalledWith('Remove member error:', expect.any(Error));
       expect(consoleErrorSpy).toHaveBeenCalledWith('Join request response error:', expect.any(Error));
       expect(consoleErrorSpy).toHaveBeenCalledWith('Family update error:', expect.any(Error));
     }, { timeout: 3000 });
 
-    // Restore mocks
     jest.restoreAllMocks();
     consoleErrorSpy.mockRestore();
   });
@@ -869,19 +820,15 @@ describe('FamilyDashboard', () => {
     
     const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
     
-    // Create a custom mock that triggers the exact scenario
     const FamilyDashboard = require('../FamilyDashboard').default;
     
-    // Mock removeFamilyMember to never execute so we can test the early return
     const mockRemoveFamilyMember = jest.fn();
     
-    // Mock useState to control memberToRemove state
     const originalUseState = React.useState;
     let setMemberToRemoveRef;
     
     const mockUseState = jest.spyOn(React, 'useState').mockImplementation((initialState) => {
       if (typeof initialState === 'object' && initialState === null) {
-        // This might be the memberToRemove state
         const [value, setter] = originalUseState(initialState);
         setMemberToRemoveRef = setter;
         return [value, setter];
@@ -895,26 +842,23 @@ describe('FamilyDashboard', () => {
     // Since the UI prevents this naturally, we test the component's defensive programming
     expect(screen.getByText('Family Dashboard')).toBeInTheDocument();
 
-    // Cleanup
     mockUseState.mockRestore();
     consoleLogSpy.mockRestore();
   });
 
   it('FINAL: covers family name/description fallback - lines 185-186', async () => {
-    // Mock user with family that has null/undefined name and description
     const mockUserWithEmptyFamily = {
       ...mockUser,
-      roleInFamily: 'OWNER',    // Must be OWNER to see edit button!
+      roleInFamily: 'OWNER',
       family: {
         id: 'family-1',
-        name: null,           // This will trigger fallback to '' on line 185
-        description: undefined, // This will trigger fallback to '' on line 186
+        name: null,
+        description: undefined,
         members: [mockUser],
         joinRequests: []
       }
     };
 
-    // Mock refetch function
     const mockRefetchUser = jest.fn();
 
     const mocks = [
@@ -930,12 +874,10 @@ describe('FamilyDashboard', () => {
 
     renderWithMocks(mocks, mockUserWithEmptyFamily);
 
-    // Wait for component to render
     await waitFor(() => {
       expect(screen.getByText('Family Dashboard')).toBeInTheDocument();
     });
 
-    // Click edit family button to trigger setEditedFamilyInfo with fallbacks
     const editButton = screen.getByTestId('edit-family-button');
     fireEvent.click(editButton);
 
@@ -943,12 +885,10 @@ describe('FamilyDashboard', () => {
     // name: user?.family?.name || '',         (line 185 - should use '' since name is null)
     // description: user?.family?.description || '', (line 186 - should use '' since description is undefined)
 
-    // Verify modal opened (which means the handler was called and fallbacks worked)
     await waitFor(() => {
       expect(screen.getByTestId('edit-family-modal')).toBeInTheDocument();
     });
 
-    // Verify the input fields have empty values (from the fallback)
     const nameInput = screen.getByTestId('family-name-input');
     const descriptionInput = screen.getByTestId('family-description-input');
     
@@ -958,4 +898,3 @@ describe('FamilyDashboard', () => {
   });
 
 });
-

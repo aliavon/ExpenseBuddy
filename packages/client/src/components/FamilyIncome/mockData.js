@@ -137,7 +137,6 @@ export const mockFamilyIncomeData = {
   },
 };
 
-// Function for filtering and sorting data
 export const filterAndSortMockData = (_filters = {}, pagination = {}, _sort = {}) => ({
   getFamilyIncomeRecords: {
     ...mockFamilyIncomeData.getFamilyIncomeRecords,

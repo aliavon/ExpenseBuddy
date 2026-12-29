@@ -10,7 +10,6 @@ import { getBaseuiLocale } from '../../../i18n/baseui-locale';
 import ViewPurchasesComponent from '../index';
 import { buildColumns } from '../table-data';
 
-// Same document as the component's query, so the mock matches
 const GET_PURCHASES_BY_DATE = gql`
   query GetPurchasesByDate($startDate: String!, $endDate: String!) {
     purchasesByDate: getPurchases(from: $startDate, to: $endDate) {

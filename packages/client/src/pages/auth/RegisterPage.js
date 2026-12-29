@@ -76,7 +76,6 @@ const RegisterPage = () => {
     } catch (error) {
       console.error('Registration failed:', error);
 
-      // Set specific field errors for better UX
       if (error.message.includes('already exists')) {
         setFieldError('email', t('auth.register.fieldExists'));
       }
@@ -109,7 +108,6 @@ const RegisterPage = () => {
             <LanguageSelect />
           </Block>
 
-          {/* Header */}
           <Block
             marginBottom="scale800"
             textAlign="center"
@@ -122,7 +120,6 @@ const RegisterPage = () => {
             </ParagraphMedium>
           </Block>
 
-          {/* Form */}
           <Formik
             initialValues={{
               firstName: '',
@@ -145,7 +142,6 @@ const RegisterPage = () => {
               isSubmitting,
             }) => (
               <form onSubmit={formikSubmit}>
-                {/* Personal Information */}
                 <Block marginBottom="scale600">
                   <LabelMedium marginBottom="scale400">{t('auth.register.personalInfo')}</LabelMedium>
 
@@ -198,7 +194,6 @@ const RegisterPage = () => {
                   </FormControl>
                 </Block>
 
-                {/* Account Information */}
                 <Block marginBottom="scale600">
                   <LabelMedium marginBottom="scale400">{t('auth.register.accountInfo')}</LabelMedium>
 

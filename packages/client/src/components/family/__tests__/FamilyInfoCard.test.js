@@ -33,8 +33,8 @@ describe('FamilyInfoCard', () => {
 
     expect(screen.getByText('Test Family')).toBeInTheDocument();
     expect(screen.getByText('Test family description')).toBeInTheDocument();
-    expect(screen.getByText(/2.*members/)).toBeInTheDocument(); // Members count
-    expect(screen.getByText('1/1/2023')).toBeInTheDocument(); // Created date
+    expect(screen.getByText(/2.*members/)).toBeInTheDocument();
+    expect(screen.getByText('1/1/2023')).toBeInTheDocument();
   });
 
   it('shows default values when family info is missing', () => {
@@ -47,7 +47,7 @@ describe('FamilyInfoCard', () => {
 
     expect(screen.getByText('Your Family')).toBeInTheDocument();
     expect(screen.getByText('No description provided')).toBeInTheDocument();
-    expect(screen.getByText('Unknown')).toBeInTheDocument(); // Created date
+    expect(screen.getByText('Unknown')).toBeInTheDocument();
   });
 
   it('shows edit button only for owners', () => {
@@ -83,13 +83,13 @@ describe('FamilyInfoCard', () => {
   it('handles empty members array', () => {
     renderWithI18n(<FamilyInfoCard {...defaultProps} members={[]} />);
 
-    expect(screen.getByText(/0.*members/)).toBeInTheDocument(); // Members count
+    expect(screen.getByText(/0.*members/)).toBeInTheDocument();
   });
 
   it('handles undefined members', () => {
     renderWithI18n(<FamilyInfoCard {...defaultProps} members={undefined} />);
 
-    expect(screen.getByText(/0.*members/)).toBeInTheDocument(); // Members count
+    expect(screen.getByText(/0.*members/)).toBeInTheDocument();
   });
 
   it('formats date correctly', () => {

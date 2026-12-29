@@ -105,7 +105,6 @@ describe('useUpdateMoneyBundle', () => {
       try {
         await result.current.updateMoneyBundle(mockUpdateInput);
       } catch (error) {
-        // Expected to throw
       }
     });
 
@@ -126,7 +125,6 @@ describe('useUpdateMoneyBundle', () => {
       mutationPromise = result.current.updateMoneyBundle(mockUpdateInput);
     });
 
-    // Should be loading during mutation
     expect(result.current.loading).toBe(true);
     expect(result.current.error).toBeUndefined();
 
@@ -134,7 +132,6 @@ describe('useUpdateMoneyBundle', () => {
       await mutationPromise;
     });
 
-    // Should complete successfully
     expect(result.current.loading).toBe(false);
     expect(onCompleted).toHaveBeenCalled();
   });
@@ -273,7 +270,6 @@ describe('useUpdateMoneyBundle', () => {
       try {
         await result.current.updateMoneyBundle(mockUpdateInput);
       } catch (error) {
-        // Expected network error
       }
     });
 
@@ -293,7 +289,6 @@ describe('useUpdateMoneyBundle', () => {
 
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeUndefined();
-    // Should not throw even without callback
   });
 
   it('should handle zero amount update', async () => {
@@ -339,7 +334,7 @@ describe('useUpdateMoneyBundle', () => {
     const validationErrorMock = {
       request: {
         query: UPDATE_MONEY_BUNDLE_MUTATION,
-        variables: { id: '1', amount: -1000 }, // Invalid amount
+        variables: { id: '1', amount: -1000 },
       },
       error: new Error('Validation failed: Amount cannot be negative'),
     };
@@ -352,7 +347,6 @@ describe('useUpdateMoneyBundle', () => {
       try {
         await result.current.updateMoneyBundle({ id: '1', amount: -1000 });
       } catch (error) {
-        // Expected validation error
       }
     });
 
@@ -367,7 +361,7 @@ describe('useUpdateMoneyBundle', () => {
     const missingIdMock = {
       request: {
         query: UPDATE_MONEY_BUNDLE_MUTATION,
-        variables: { amount: 1000 }, // Missing required ID
+        variables: { amount: 1000 },
       },
       error: new Error('ID is required for update'),
     };
@@ -380,7 +374,6 @@ describe('useUpdateMoneyBundle', () => {
       try {
         await result.current.updateMoneyBundle({ amount: 1000 });
       } catch (error) {
-        // Expected validation error
       }
     });
 

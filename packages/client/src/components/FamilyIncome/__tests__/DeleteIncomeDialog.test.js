@@ -13,7 +13,6 @@ jest.mock('baseui/toast', () => ({
   },
 }));
 
-// Intl separates the currency code from the digits with a non-breaking space
 const plain = text => text.replace(/ /g, ' ').trim();
 
 describe('DeleteIncomeDialog', () => {
@@ -118,7 +117,7 @@ describe('DeleteIncomeDialog', () => {
     it('handles income without currency symbol', () => {
       const incomeWithoutSymbol = {
         ...mockIncome,
-        currency: { code: 'USD' }, // No symbol
+        currency: { code: 'USD' },
       };
 
       renderWithI18n(
@@ -316,7 +315,6 @@ describe('DeleteIncomeDialog', () => {
 
       fireEvent.click(deleteButton);
 
-      // Buttons should be disabled during mutation
       await waitFor(() => {
         expect(cancelButton).toBeDisabled();
       });
@@ -336,7 +334,6 @@ describe('DeleteIncomeDialog', () => {
         </MockedProvider>
       );
 
-      // Modal should exist but not be visible
       expect(container.querySelector('[role="dialog"]')).not.toBeInTheDocument();
 
       rerender(
@@ -350,7 +347,6 @@ describe('DeleteIncomeDialog', () => {
         </MockedProvider>
       );
 
-      // Now modal should be visible
       expect(screen.getByText('Delete Income?')).toBeInTheDocument();
     });
 
@@ -483,4 +479,3 @@ describe('DeleteIncomeDialog', () => {
     });
   });
 });
-

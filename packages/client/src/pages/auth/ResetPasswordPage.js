@@ -41,7 +41,6 @@ const ResetPasswordPage = () => {
   const [resetPassword] = useMutation(RESET_PASSWORD, {
     onCompleted: () => {
       toaster.positive(t('auth.resetPassword.success'));
-      // Redirect to login after success
       setTimeout(() => navigate('/auth/login'), 2000);
     },
     onError: error => {
@@ -67,7 +66,6 @@ const ResetPasswordPage = () => {
       });
     } catch (error) {
       console.error('Reset failed:', error);
-      // Error handling is done in onError callback
     } finally {
       setIsLoading(false);
       setSubmitting(false);
@@ -75,7 +73,7 @@ const ResetPasswordPage = () => {
   };
 
   if (!token) {
-    return null; // Will redirect in useEffect
+    return null;
   }
 
   return (

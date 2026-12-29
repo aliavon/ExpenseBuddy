@@ -122,7 +122,6 @@ describe('FamilyInfoSection', () => {
 
     renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithEmptyFamily} />);
 
-    // Should still render because family object exists (even if empty)
     expect(screen.getByText('Current Family')).toBeInTheDocument();
     expect(screen.getByText('Your role: Owner')).toBeInTheDocument();
   });
@@ -141,7 +140,6 @@ describe('FamilyInfoSection', () => {
   it('renders card structure correctly', () => {
     renderWithI18n(<FamilyInfoSection {...defaultProps} />);
 
-    // Check for main content
     expect(screen.getByText('Current Family')).toBeInTheDocument();
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });
@@ -167,7 +165,6 @@ describe('FamilyInfoSection', () => {
     renderWithI18n(<FamilyInfoSection {...defaultProps} user={userWithDifferentFamily} />);
 
     expect(screen.getByText('Your role: Member')).toBeInTheDocument();
-    // Family name is not shown in this component, only the role
   });
 
   it('preserves button functionality with different props', () => {

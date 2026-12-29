@@ -2,7 +2,6 @@ import React from 'react';
 import { render } from '@testing-library/react';
 import XMark from '../x-mark';
 
-// Mock BaseUI Icon component
 jest.mock('baseui/icon', () => {
   const mockReact = require('react');
   return {
@@ -20,7 +19,6 @@ jest.mock('baseui/icon', () => {
   };
 });
 
-// Mock overrides
 jest.mock('../overrides', () => ({
   SvgOverrides: {
     Svg: {
@@ -178,7 +176,6 @@ describe('XMark Icon Component - 100% Coverage', () => {
       );
       expect(container.firstChild).toBeTruthy();
       
-      // Verify Icon component receives props
       const svg = container.querySelector('svg');
       expect(svg).toBeTruthy();
     });
@@ -233,12 +230,10 @@ describe('XMark Icon Component - 100% Coverage', () => {
 
   describe('Function Component', () => {
     it('covers function definition', () => {
-      // Test function XMark(props, ref)
-      expect(typeof XMark).toBe('object'); // forwardRef component
+      expect(typeof XMark).toBe('object');
     });
 
     it('covers export statement', () => {
-      // Test export default React.forwardRef(XMark)
       const ref = React.createRef();
       render(<XMark ref={ref} />);
       expect(ref.current).toBeTruthy();

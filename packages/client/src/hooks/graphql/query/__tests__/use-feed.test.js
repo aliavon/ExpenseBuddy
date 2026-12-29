@@ -145,10 +145,8 @@ describe('useFeed', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    // Initial data loaded
     expect(result.current.feed).toEqual(mockFeedData.feed.feeds);
 
-    // Load more data
     await act(async () => {
       result.current.loadMore();
     });
@@ -157,7 +155,6 @@ describe('useFeed', () => {
       expect(result.current.feed).toHaveLength(3);
     });
 
-    // Should have combined data from both pages
     expect(result.current.feed[2].id).toBe('3');
   });
 
@@ -193,7 +190,6 @@ describe('useFeed', () => {
   });
 
   it('should handle fetchMore when fetchMoreResult is null - line 37', async () => {
-    // Mock the fetchMore call with null data - this should make fetchMoreResult falsy
     const mockFetchMoreNull = {
       request: {
         query: QUERY_FEED,
@@ -203,7 +199,7 @@ describe('useFeed', () => {
         },
       },
       result: {
-        data: null, // This should make fetchMoreResult null in updateQuery
+        data: null,
       },
     };
 
@@ -218,19 +214,15 @@ describe('useFeed', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    // Initial data loaded
     expect(result.current.feed).toEqual(mockFeedData.feed.feeds);
     const originalLength = result.current.feed.length;
 
-    // Call loadMore which should receive null data and trigger !fetchMoreResult (line 37)
     await act(async () => {
       result.current.loadMore();
     });
 
-    // Wait for the fetchMore operation
     await new Promise(resolve => setTimeout(resolve, 100));
 
-    // Feed should remain unchanged when fetchMoreResult is null (line 37: return prev)
     expect(result.current.feed.length).toBe(originalLength);
     expect(result.current.feed).toEqual(mockFeedData.feed.feeds);
   });

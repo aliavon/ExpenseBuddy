@@ -1,7 +1,6 @@
 import i18n from '../../i18n';
 import { formatDate, formatMoney, formatNumber } from '../format';
 
-// Intl separates groups and currency with non-breaking spaces
 const plain = text => text.replace(/[\u00a0\u202f]/g, ' ');
 
 describe('format utils', () => {

@@ -17,7 +17,6 @@ import IncomeByTypeChart from './charts/IncomeByTypeChart';
 import IncomeByContributorChart from './charts/IncomeByContributorChart';
 import { GET_FAMILY_INCOME_RECORDS_QUERY } from '../../gql/income';
 
-// Helper to get default date range (start of year to today)
 export const getDefaultDateRange = () => {
   const startDate = new Date();
   startDate.setDate(1);
@@ -28,10 +27,8 @@ export const getDefaultDateRange = () => {
 
 const FamilyIncomeDashboard = () => {
   const { t } = useTranslation();
-  // State for tabs
   const [activeTab, setActiveTab] = useState('0');
 
-  // State for filters - initialize with default dates
   const [filters, setFilters] = useState(() => {
     const [dateFrom, dateTo] = getDefaultDateRange();
     return {
@@ -40,16 +37,14 @@ const FamilyIncomeDashboard = () => {
     };
   });
 
-  // State for modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingIncome, setEditingIncome] = useState(null);
   const [deletingIncome, setDeletingIncome] = useState(null);
 
-  // GraphQL query - get all records, DataTable will handle pagination
   const { data, loading, error, refetch } = useQuery(GET_FAMILY_INCOME_RECORDS_QUERY, {
     variables: {
       filters,
-      pagination: { page: 1, limit: 1000 }, // Get all records
+      pagination: { page: 1, limit: 1000 },
       sort: { sortBy: 'date', sortOrder: 'desc' },
     },
     fetchPolicy: 'cache-and-network',
@@ -141,7 +136,6 @@ const FamilyIncomeDashboard = () => {
         </Tab>
       </Tabs>
 
-      {/* FAB button for adding income */}
       <Button
         onClick={() => setIsAddModalOpen(true)}
         shape={SHAPE.circle}
@@ -166,7 +160,6 @@ const FamilyIncomeDashboard = () => {
         <Plus />
       </Button>
 
-      {/* Modals */}
       <AddIncomeModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}

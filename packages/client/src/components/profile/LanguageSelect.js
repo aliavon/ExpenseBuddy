@@ -8,7 +8,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import useLanguage from '../../hooks/use-language';
 import { UPDATE_LANGUAGE_MUTATION } from '../../gql/auth';
 
-// Switches the UI language at once; a signed-in user's choice is also saved on the server.
 const LanguageSelect = () => {
   const { t } = useTranslation();
   const { language, setLanguage, supportedLanguages } = useLanguage();

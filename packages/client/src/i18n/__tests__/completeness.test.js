@@ -16,12 +16,10 @@ const flatten = (obj, prefix = '') =>
   );
 
 const toMap = obj => new Map(flatten(obj));
-// Languages have different plural forms (en: one/other, pl: one/few/many/other)
 const baseOf = key => key.replace(PLURAL_SUFFIX, '');
 const baseKeys = map => new Set([...map.keys()].map(baseOf));
 const placeholders = value => [...String(value).matchAll(/{{\s*([\w.]+)\s*}}|<(\w+)>/g)].map(m => m[1] || `<${m[2]}>`);
 
-// Placeholders per base key: the union over its plural forms
 const placeholderMap = map => {
   const result = new Map();
   map.forEach((value, key) => {
@@ -83,7 +81,6 @@ const sourceFiles = walk(SRC);
 const reactFiles = sourceFiles.filter(file => /from 'react'/.test(fs.readFileSync(file, 'utf8')));
 const rel = file => path.relative(SRC, file).replace(/\\/g, '/');
 
-// Keys used through t('...'), i18nKey="...", or constants such as titleKey: 'nav.x'
 export const extractKeys = source => {
   const keys = new Set();
   const literal = new RegExp(`['"\`]((?:${NAMESPACES.join('|')})\\.[\\w.]*[\\w.${'$'}{}]*)['"\`]`, 'g');
@@ -111,7 +108,6 @@ export const findJsxText = source => {
   return found;
 };
 
-// Parsers match literal receipt wording, and icons are not user text
 const JSX_TEXT_EXEMPT = [/^AddPurchasesComponent\/utils\//, /^icons\//, /^serviceWorker\.js$/, /^utils\/testErrorLink/, /^i18n\//];
 
 describe('locale resources are complete', () => {

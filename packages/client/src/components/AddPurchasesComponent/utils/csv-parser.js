@@ -10,11 +10,11 @@ function parseCSV(csvString) {
     let match;
 
     while ((match = regex.exec(line)) !== null) {
-      const value = match[1] ?? match[2] ?? match[3] ?? ''; // Match quoted or unquoted values
+      const value = match[1] ?? match[2] ?? match[3] ?? '';
       row.push(value);
 
       if (match.index === regex.lastIndex) {
-        regex.lastIndex++; // Avoid infinite loop
+        regex.lastIndex++;
       }
     }
 
@@ -24,7 +24,7 @@ function parseCSV(csvString) {
 
     if (row.length > 0) {
       rows.push(row);
-    } // Add non-empty rows
+    }
   }
 
   return rows;

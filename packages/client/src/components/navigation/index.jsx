@@ -75,7 +75,6 @@ const SideNav = () => {
       display="flex"
       flexDirection="column"
     >
-      {/* User info section - clickable */}
       <Block
         padding="scale600"
         borderBottom="1px solid"
@@ -123,7 +122,6 @@ const SideNav = () => {
 
       </Block>
 
-      {/* Navigation */}
       <Block flex="1" overrides={{ Block: { style: { overflowY: 'auto' } } }}>
         <Navigation
           items={items}
@@ -179,7 +177,6 @@ const SideNav = () => {
         </Block>
       )}
 
-      {/* User Profile Sidebar */}
       <UserProfile
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}

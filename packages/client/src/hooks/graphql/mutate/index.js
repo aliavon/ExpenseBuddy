@@ -4,8 +4,7 @@ import useUpdateMoneyBundle from './use-update-money-bundle';
 
 export { useCreateMoneyBundle, useUpdateMoneyBundle, useDeleteMoneyBundle };
 
-// Helper function to verify all exports are available (for testing coverage)
 export const verifyMutateHookExports = () => ({
-  totalHooks: 3, // useCreateMoneyBundle, useUpdateMoneyBundle, useDeleteMoneyBundle
+  totalHooks: 3,
   hooksAvailable: ['useCreateMoneyBundle', 'useUpdateMoneyBundle', 'useDeleteMoneyBundle'],
 });

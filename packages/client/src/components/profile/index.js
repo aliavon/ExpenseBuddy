@@ -1,4 +1,3 @@
-// Export all profile components
 export { default as UserProfileHeader } from './UserProfileHeader';
 export { default as FamilyInfoSection } from './FamilyInfoSection';
 export { default as PersonalSettingsButtons } from './PersonalSettingsButtons';

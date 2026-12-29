@@ -10,7 +10,6 @@ import useLanguage from '../../hooks/use-language';
 import i18n from '../../i18n';
 import { AuthProvider, useAuth } from '../AuthContext';
 
-// Define the same queries as in AuthContext
 const ME_QUERY = gql`
   query Me {
     me {
@@ -66,7 +65,6 @@ const REFRESH_MUTATION = gql`
   }
 `;
 
-// The provider asks the refresh cookie for a session when it mounts
 const sessionRestored = (accessToken = 'restored-access-token') => ({
   request: { query: REFRESH_MUTATION },
   result: { data: { refreshToken: { accessToken } } },
@@ -77,7 +75,6 @@ const noSession = {
   result: { errors: [{ message: 'Invalid refresh token', extensions: { code: 'INVALID_REFRESH_TOKEN' } }] },
 };
 
-// Mock dependencies
 jest.mock('baseui/toast');
 jest.mock('jwt-decode');
 jest.mock('../../apollo/authLink');
@@ -103,10 +100,8 @@ Object.defineProperty(window, 'localStorage', {
   value: mockLocalStorage,
 });
 
-// Keys written to localStorage so far (the language preference is stored there too)
 const storedKeys = () => mockLocalStorage.setItem.mock.calls.map(([key]) => key);
 
-// Simple test component
 const TestComponent = () => {
   const context = useAuth();
   const serializable = {
@@ -172,7 +167,6 @@ describe('AuthContext', () => {
 
     render(<TestComponentOutside />);
 
-    // Should render with default context values
     expect(screen.getByTestId('default-context')).toHaveTextContent('null');
   });
 
@@ -426,7 +420,6 @@ describe('AuthContext', () => {
         try {
           await login('test@example.com', 'password123');
         } catch (error) {
-          // Error handled in component
         }
       };
 
@@ -483,7 +476,6 @@ describe('AuthContext', () => {
           };
           await login('test@example.com', 'password123', preAuthData);
         } catch (error) {
-          // Error handled in component
         }
       };
 
@@ -509,7 +501,6 @@ describe('AuthContext', () => {
   });
 
   it('should handle login error', async () => {
-
     const LOGIN_ERROR_MOCK = {
       request: {
         query: LOGIN_MUTATION,
@@ -532,7 +523,6 @@ describe('AuthContext', () => {
           setLoginCalled(true);
           await login('test@example.com', 'wrongpassword');
         } catch (error) {
-          // Error handled
         }
       };
 
@@ -591,7 +581,6 @@ describe('AuthContext', () => {
         try {
           await logout();
         } catch (error) {
-          // Error handled in component
         }
       };
 
@@ -632,7 +621,6 @@ describe('AuthContext', () => {
         try {
           await logout();
         } catch (error) {
-          // Error handled in component
         }
       };
 
@@ -676,7 +664,6 @@ describe('AuthContext', () => {
 
     render(<TestComponentOutsideProvider />);
 
-    // Should render with default context values since context is created with defaults
     expect(screen.getByTestId('default-user')).toHaveTextContent('null');
     expect(screen.getByTestId('default-authenticated')).toHaveTextContent('false');
     expect(screen.getByTestId('default-loading')).toHaveTextContent('true');
@@ -733,7 +720,6 @@ describe('AuthContext', () => {
         try {
           await login('test@example.com', 'password123');
         } catch (error) {
-          // Error handled by onError
         }
       };
 
@@ -788,7 +774,6 @@ describe('AuthContext', () => {
         try {
           await login('test@example.com', 'password123');
         } catch (error) {
-          // Error handled by onError
         }
       };
 
@@ -834,7 +819,6 @@ describe('AuthContext', () => {
         try {
           await login('test@example.com', 'password123');
         } catch (error) {
-          // Error handled by onError
         }
       };
 
@@ -872,7 +856,7 @@ describe('AuthContext', () => {
       const { logout } = useAuth();
       
       const handleLogout = async () => {
-        await logout(); // This should not throw, but handle error internally
+        await logout();
       };
 
       return <button testid="logout-callback-error-btn" onClick={handleLogout}>Logout</button>;
@@ -901,7 +885,6 @@ describe('AuthContext', () => {
 
   it('should throw error when useAuth is called without AuthProvider - line 64', () => {
     jest.isolateModules(() => {
-      // Mock React's useContext to return null within this isolated module
       jest.doMock('react', () => {
         const actualReact = jest.requireActual('react');
         return {
@@ -910,10 +893,8 @@ describe('AuthContext', () => {
         };
       });
 
-      // Import useAuth in the isolated context
       const { useAuth } = require('../../contexts/AuthContext');
       
-      // Test that useAuth throws the expected error
       expect(() => useAuth()).toThrow('useAuth must be used within AuthProvider');
     });
   });
@@ -922,7 +903,6 @@ describe('AuthContext', () => {
     setAccessToken('valid-token');
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
-    // Mock a failing logout mutation
     const LOGOUT_MUTATION_ERROR_MOCK = {
       request: {
         query: LOGOUT_MUTATION,
@@ -954,9 +934,7 @@ describe('AuthContext', () => {
     logoutBtn.click();
 
     await waitFor(() => {
-      // Should log the error (line 217)
       expect(consoleSpy).toHaveBeenCalledWith('Logout error:', expect.any(Error));
-      // Should call handleLogout anyway (line 219) - clearing tokens
       expect(getAccessToken()).toBeNull();
     });
 
@@ -967,7 +945,6 @@ describe('AuthContext', () => {
     setAccessToken('valid-token');
     jwtDecode.mockReturnValue({ exp: Date.now() / 1000 + 3600 });
 
-    // Create a mock that throws a rejected promise that would reach catch block
     const COMPLEX_LOGOUT_ERROR_MOCK = {
       request: {
         query: LOGOUT_MUTATION,
@@ -982,7 +959,6 @@ describe('AuthContext', () => {
         try {
           await logout();
         } catch (error) {
-          // Component-level error handling
         }
       };
 
@@ -1003,7 +979,6 @@ describe('AuthContext', () => {
     fireEvent.click(complexLogoutBtn);
 
     await waitFor(() => {
-      // The exact catch block lines 217-219 should be covered
       expect(consoleSpy).toHaveBeenCalledWith('Logout error:', expect.any(Error));
       expect(getAccessToken()).toBeNull();
     }, { timeout: 3000 });
@@ -1018,7 +993,7 @@ describe('AuthContext', () => {
     const ME_QUERY_WITH_EMPTY_ME = {
       request: { query: ME_QUERY },
       result: {
-        data: { me: null }  // This will make data?.me falsy, not triggering setError(null)
+        data: { me: null }
       }
     };
 
@@ -1035,7 +1010,6 @@ describe('AuthContext', () => {
       </MockedProvider>
     );
 
-    // Wait for the query to complete with null me
     await waitFor(() => {
       expect(screen.getByText('User: null')).toBeInTheDocument();
     });
@@ -1051,7 +1025,7 @@ describe('AuthContext', () => {
         variables: { email: 'test@test.com', password: 'password' }
       },
       result: {
-        data: { login: null }  // This will make data?.login falsy
+        data: { login: null }
       }
     };
 
@@ -1073,10 +1047,8 @@ describe('AuthContext', () => {
       </MockedProvider>
     );
 
-    // Click login - this should call onCompleted with data.login = null
     fireEvent.click(screen.getByText('Login'));
 
-    // Wait for mutation to complete
     await waitFor(() => {
       // Since data?.login is falsy (null), the tokens should NOT be saved
       // and setHasValidToken should NOT be called (covering the false branch of line 120)

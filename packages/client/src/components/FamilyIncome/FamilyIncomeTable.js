@@ -32,13 +32,10 @@ const FamilyIncomeTable = ({ data, onEdit, onDelete }) => {
       align: 'left',
       formatValue: value => formatDate(value),
       mapDataToValue: data => {
-        // Handle both ISO string and timestamp
         const dateValue = data.date;
-        // If it's an ISO string, convert to timestamp
         if (typeof dateValue === 'string' && dateValue.includes('-')) {
           return new Date(dateValue).getTime();
         }
-        // If it's a timestamp string, convert to number
         return +dateValue;
       },
     }),

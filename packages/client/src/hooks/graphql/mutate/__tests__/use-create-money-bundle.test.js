@@ -98,7 +98,6 @@ describe('useCreateMoneyBundle', () => {
       try {
         await result.current.createMoneyBundle(mockCreateInput);
       } catch (error) {
-        // Expected to throw
       }
     });
 
@@ -119,7 +118,6 @@ describe('useCreateMoneyBundle', () => {
       mutationPromise = result.current.createMoneyBundle(mockCreateInput);
     });
 
-    // Should be loading during mutation
     expect(result.current.loading).toBe(true);
     expect(result.current.error).toBeUndefined();
 
@@ -127,7 +125,6 @@ describe('useCreateMoneyBundle', () => {
       await mutationPromise;
     });
 
-    // Should complete successfully
     expect(result.current.loading).toBe(false);
     expect(onCompleted).toHaveBeenCalled();
   });
@@ -230,7 +227,6 @@ describe('useCreateMoneyBundle', () => {
       try {
         await result.current.createMoneyBundle(mockCreateInput);
       } catch (error) {
-        // Expected network error
       }
     });
 
@@ -250,7 +246,6 @@ describe('useCreateMoneyBundle', () => {
 
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeUndefined();
-    // Should not throw even without callback
   });
 
   it('should handle large amounts', async () => {

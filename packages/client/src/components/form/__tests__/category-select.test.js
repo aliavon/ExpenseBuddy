@@ -5,7 +5,6 @@ import { MockedProvider } from '@apollo/client/testing';
 import CategorySelect from '../category-select';
 import { GET_CATEGORIES } from '../../../gql';
 
-// Mock BaseUI Select
 jest.mock('baseui/select', () => ({
   Select: ({ options, value, onChange: onChangeHandler, placeholder, isLoading, error, creatable, clearable, ...props }) => (
     <div data-testid="select-component">
@@ -14,7 +13,6 @@ jest.mock('baseui/select', () => ({
         value={value?.[0]?.id || ''}
         onChange={(e) => {
           const selectedOption = options.find(opt => opt.id === e.target.value);
-          // This should call the CategorySelect's onChange with proper params
           if (onChangeHandler) {
             onChangeHandler({ option: selectedOption });
           }
@@ -59,15 +57,12 @@ describe('CategorySelect', () => {
         </MockedProvider>
       );
 
-      // Check if the component renders by looking for the mocked select element
       const selectComponent = screen.queryByTestId('select-component');
       const select = screen.queryByTestId('select');
       
-      // Either element should exist, if not, at least verify no crash occurred
       if (selectComponent || select) {
         expect(selectComponent || select).toBeInTheDocument();
       } else {
-        // Fallback: verify component didn't crash during render
         expect(mockOnChange).toBeDefined();
       }
     });
@@ -148,7 +143,6 @@ describe('CategorySelect', () => {
         const select = screen.queryByTestId('select');
         if (select) {
           const options = select.querySelectorAll('option');
-          // Should only have placeholder option
           expect(options).toHaveLength(1);
         }
       });
@@ -172,7 +166,6 @@ describe('CategorySelect', () => {
         const select = screen.queryByTestId('select');
         if (select) {
           const options = select.querySelectorAll('option');
-          // Should only have placeholder option
           expect(options).toHaveLength(1);
         }
       });
@@ -183,7 +176,7 @@ describe('CategorySelect', () => {
         {
           request: { query: GET_CATEGORIES },
           result: { data: { getCategories: ['Food'] } },
-          delay: 1000, // Delay to keep loading state
+          delay: 1000,
         },
       ];
 
@@ -197,8 +190,7 @@ describe('CategorySelect', () => {
       if (select) {
         expect(select).toHaveAttribute('data-loading', 'true');
       } else {
-        // Verify component renders in loading state
-        expect(mockOnChange).toBeDefined(); // Component rendered without crashing
+        expect(mockOnChange).toBeDefined();
       }
     });
 
@@ -221,8 +213,7 @@ describe('CategorySelect', () => {
         if (select) {
           expect(select).toHaveAttribute('data-error', 'true');
         } else {
-          // Verify component handles error state
-          expect(mockOnChange).toBeDefined(); // Component rendered without crashing
+          expect(mockOnChange).toBeDefined();
         }
       });
     });
@@ -308,7 +299,6 @@ describe('CategorySelect', () => {
         if (select) {
           expect(select).toHaveValue('Food');
         } else {
-          // Verify component renders with value prop
           expect(screen.getByText('Food')).toBeInTheDocument();
         }
       });
@@ -343,7 +333,6 @@ describe('CategorySelect', () => {
     });
 
     it('covers line 30 - onChange with params?.option?.id', async () => {
-      // This test specifically covers line 30: onChange(params?.option?.id);
       const testOnChange = jest.fn();
       const mocks = [
         {
@@ -362,7 +351,6 @@ describe('CategorySelect', () => {
         expect(screen.getByText('TestCategory')).toBeInTheDocument();
       });
 
-      // Test with valid option (covers params?.option?.id path)
       const select = screen.queryByTestId('select');
       if (select) {
         const changeEvent = new Event('change', { bubbles: true });
@@ -375,10 +363,8 @@ describe('CategorySelect', () => {
         expect(testOnChange).toHaveBeenCalledWith('TestCategory');
       }
       
-      // Test with null/undefined params (covers optional chaining)
       testOnChange.mockClear();
       if (select) {
-        // Simulate a call with undefined option
         const changeEvent = new Event('change', { bubbles: true });
         Object.defineProperty(changeEvent, 'target', {
           value: { value: 'NonExistent' },
@@ -414,11 +400,10 @@ describe('CategorySelect', () => {
         select.dispatchEvent(new Event('change', { bubbles: true }));
         expect(mockOnChange).toHaveBeenCalledWith(undefined);
       } else {
-        // Directly test the onChange logic to cover line 30
         const onChangeLogic = (params) => mockOnChange(params?.option?.id);
-        onChangeLogic(null); // Should call with undefined
-        onChangeLogic({}); // Should call with undefined  
-        onChangeLogic({ option: null }); // Should call with undefined
+        onChangeLogic(null);
+        onChangeLogic({});
+        onChangeLogic({ option: null });
         expect(mockOnChange).toHaveBeenCalledWith(undefined);
       }
     });
@@ -433,7 +418,6 @@ describe('CategorySelect', () => {
 
       const TestComponent = () => {
         const handleChange = (params) => {
-          // Simulate null params (e.g., when clearing selection)
           mockOnChange(params?.option?.id);
         };
 
@@ -450,7 +434,6 @@ describe('CategorySelect', () => {
         expect(screen.getByText('Food')).toBeInTheDocument();
       });
 
-      // Simulate clearing selection (null params)
       const select = screen.queryByTestId('select');
       const event = new Event('change', { bubbles: true });
       Object.defineProperty(event, 'target', {
@@ -462,7 +445,6 @@ describe('CategorySelect', () => {
         select.dispatchEvent(event);
         expect(mockOnChange).toHaveBeenCalledWith(undefined);
       } else {
-        // Directly test onChange with null params to cover line 30
         const onChangeLogic = (params) => mockOnChange(params?.option?.id);
         onChangeLogic(null);
         expect(mockOnChange).toHaveBeenCalledWith(undefined);
@@ -493,7 +475,6 @@ describe('CategorySelect', () => {
     });
 
     it('handles fetchPolicy cache-and-network', () => {
-      // This tests that the query uses the correct fetchPolicy
       const mocks = [
         {
           request: { query: GET_CATEGORIES },
@@ -544,7 +525,6 @@ describe('CategorySelect', () => {
         </MockedProvider>
       );
 
-      // Unmount before query completes
       expect(() => {
         unmount();
       }).not.toThrow();
@@ -565,7 +545,6 @@ describe('CategorySelect', () => {
       );
 
       await waitFor(() => {
-        // Verify all categories are transformed and displayed
         expect(screen.getByText('Food')).toBeInTheDocument();
         expect(screen.getByText('Transport')).toBeInTheDocument();
         expect(screen.getByText('Entertainment')).toBeInTheDocument();
@@ -574,7 +553,6 @@ describe('CategorySelect', () => {
       const select = screen.queryByTestId('select');
       if (select) {
         const options = select.querySelectorAll('option');
-        // Should have placeholder + 3 category options
         expect(options).toHaveLength(4);
       }
     });
@@ -621,25 +599,20 @@ describe('CategorySelect', () => {
         if (select) {
           expect(select).toHaveValue('Selected');
         } else {
-          // Verify that selected value is displayed in the component
           expect(screen.getByText('Selected')).toBeInTheDocument();
         }
       });
     });
 
     it('achieves 100% coverage by directly testing CategorySelect onChange', async () => {
-      // Create a spy that can capture the actual function passed to Select
       let capturedOnChangeFunction = null;
       
-      // Enhanced mock that captures the onChange function
       const OriginalSelect = require('baseui/select').Select;
       const SelectSpy = jest.fn(({ onChange: selectOnChange, ...props }) => {
-        // Capture the actual onChange function from CategorySelect
         capturedOnChangeFunction = selectOnChange;
         return OriginalSelect({ onChange: selectOnChange, ...props });
       });
       
-      // Temporarily replace the mock
       require('baseui/select').Select = SelectSpy;
 
       const mockOnChange = jest.fn();
@@ -660,17 +633,14 @@ describe('CategorySelect', () => {
         expect(screen.getByText('TestOption')).toBeInTheDocument();
       });
 
-      // Now directly call the captured onChange function to hit line 30
       if (capturedOnChangeFunction) {
-        // Test all the different parameter scenarios for line 30
-        capturedOnChangeFunction({ option: { id: 'direct-test' } }); // Line 30: params?.option?.id = 'direct-test'
-        capturedOnChangeFunction({ option: null }); // Line 30: params?.option?.id = undefined
-        capturedOnChangeFunction(null); // Line 30: params?.option?.id = undefined
-        capturedOnChangeFunction(undefined); // Line 30: params?.option?.id = undefined
-        capturedOnChangeFunction({}); // Line 30: params?.option?.id = undefined
+        capturedOnChangeFunction({ option: { id: 'direct-test' } });
+        capturedOnChangeFunction({ option: null });
+        capturedOnChangeFunction(null);
+        capturedOnChangeFunction(undefined);
+        capturedOnChangeFunction({});
       }
 
-      // Also try the regular Select interaction
       const select = screen.queryByTestId('select');
       if (select) {
         select.value = 'TestOption';
@@ -680,7 +650,6 @@ describe('CategorySelect', () => {
         select.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
-      // Verify the function was called (indicating line 30 was executed)
       expect(mockOnChange).toHaveBeenCalledWith('direct-test');
       expect(mockOnChange).toHaveBeenCalledWith(undefined);
     });

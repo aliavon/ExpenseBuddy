@@ -92,7 +92,6 @@ describe('useDeleteMoneyBundle', () => {
       try {
         await result.current.deleteMoneyBundle('1');
       } catch (error) {
-        // Expected to throw
       }
     });
 
@@ -113,7 +112,6 @@ describe('useDeleteMoneyBundle', () => {
       mutationPromise = result.current.deleteMoneyBundle('1');
     });
 
-    // Should be loading during mutation
     expect(result.current.loading).toBe(true);
     expect(result.current.error).toBeUndefined();
 
@@ -121,7 +119,6 @@ describe('useDeleteMoneyBundle', () => {
       await mutationPromise;
     });
 
-    // Should complete successfully
     expect(result.current.loading).toBe(false);
     expect(onCompleted).toHaveBeenCalled();
   });
@@ -207,7 +204,6 @@ describe('useDeleteMoneyBundle', () => {
       try {
         await result.current.deleteMoneyBundle('1');
       } catch (error) {
-        // Expected network error
       }
     });
 
@@ -227,7 +223,6 @@ describe('useDeleteMoneyBundle', () => {
 
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeUndefined();
-    // Should not throw even without callback
   });
 
   it('should handle non-existent ID', async () => {
@@ -248,7 +243,6 @@ describe('useDeleteMoneyBundle', () => {
       try {
         await result.current.deleteMoneyBundle('non-existent');
       } catch (error) {
-        // Expected error
       }
     });
 
@@ -276,7 +270,6 @@ describe('useDeleteMoneyBundle', () => {
       try {
         await result.current.deleteMoneyBundle('1');
       } catch (error) {
-        // Expected permission error
       }
     });
 
@@ -304,7 +297,6 @@ describe('useDeleteMoneyBundle', () => {
       try {
         await result.current.deleteMoneyBundle('');
       } catch (error) {
-        // Expected validation error
       }
     });
 
@@ -331,7 +323,6 @@ describe('useDeleteMoneyBundle', () => {
       try {
         await result.current.deleteMoneyBundle('1');
       } catch (error) {
-        // Expected server error
       }
     });
 

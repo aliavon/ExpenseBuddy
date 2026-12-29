@@ -182,15 +182,12 @@ describe('useMoneyBundles', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    // Initial data
     expect(result.current.moneyBundles).toEqual(mockMoneyBundlesData.moneyBundles);
 
-    // Refetch
     await act(async () => {
       await result.current.refetch();
     });
 
-    // Should still work (though with mocked data it won't actually change)
     expect(typeof result.current.refetch).toBe('function');
   });
 
@@ -207,7 +204,6 @@ describe('useMoneyBundles', () => {
 
     rerender();
 
-    // Should maintain reference stability when data hasn't changed
     expect(result.current.moneyBundles).not.toBe(mockMoneyBundlesData.moneyBundles);
     expect(result.current.moneyBundles).toEqual(mockMoneyBundlesData.moneyBundles);
   });

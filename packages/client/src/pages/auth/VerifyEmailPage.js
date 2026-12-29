@@ -14,7 +14,7 @@ const VerifyEmailPage = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [verificationStatus, setVerificationStatus] = useState('verifying'); // verifying | success | error
+  const [verificationStatus, setVerificationStatus] = useState('verifying');
 
   const token = searchParams.get('token');
 
@@ -47,7 +47,6 @@ const VerifyEmailPage = () => {
       return;
     }
 
-    // Start verification process
     verifyEmail({
       variables: { token },
     });

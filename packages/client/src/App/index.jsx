@@ -8,7 +8,6 @@ import { BREAKPOINT } from '../constants/breakpoints';
 
 import Routes from './routes';
 
-// Import error link testing utilities in development
 if (process.env.NODE_ENV === 'development') {
   import('../utils/testErrorLink');
 }
@@ -24,7 +23,6 @@ const App = () => {
       width="100%"
       height="100vh"
     >
-      {/* Show navigation only for authenticated users with family */}
       {isAuthenticated && user?.familyId && <SideNav />}
       <Routes />
     </Block>

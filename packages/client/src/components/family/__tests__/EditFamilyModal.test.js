@@ -105,7 +105,7 @@ describe('EditFamilyModal', () => {
     const cancelButton = screen.getByText('Cancel');
     const saveButton = screen.getByRole('button', { name: /loading Save Changes/ });
     
-    expect(cancelButton).toBeDisabled(); // Cancel button gets disabled during loading
+    expect(cancelButton).toBeDisabled();
     expect(saveButton).toHaveAttribute('aria-busy', 'true');
   });
 
@@ -161,9 +161,7 @@ describe('EditFamilyModal', () => {
       />
     );
 
-    // Should not crash and should render form
     expect(screen.getByText('Edit Family Information')).toBeInTheDocument();
-    // Should have empty inputs
     expect(screen.getByPlaceholderText('Enter family name...')).toHaveValue('');
     expect(screen.getByPlaceholderText('Enter family description...')).toHaveValue('');
   });

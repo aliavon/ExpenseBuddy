@@ -21,7 +21,6 @@ import * as serviceWorker from './serviceWorker';
 
 const uploadLink = createGraphqlLink();
 
-// Combine auth link and upload link
 const link = from([authLink, uploadLink]);
 
 const cache = new InMemoryCache();

@@ -28,7 +28,6 @@ const RequestPasswordResetPage = () => {
   const [requestPasswordReset] = useMutation(REQUEST_PASSWORD_RESET, {
     onCompleted: () => {
       toaster.positive(t('auth.requestReset.sent'));
-      // Redirect back to login after success
       setTimeout(() => navigate('/auth/login'), 2000);
     },
     onError: error => {
@@ -45,7 +44,6 @@ const RequestPasswordResetPage = () => {
       });
     } catch (error) {
       console.error('Request failed:', error);
-      // Error handling is done in onError callback
     } finally {
       setIsLoading(false);
       setSubmitting(false);
