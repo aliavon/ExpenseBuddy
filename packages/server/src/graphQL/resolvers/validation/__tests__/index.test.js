@@ -59,6 +59,7 @@ describe("Validation index exports", () => {
       validationExports.populateShoppingListFromLowStockSchema
     ).toBeDefined();
     expect(validationExports.applyPurchaseToInventorySchema).toBeDefined();
+    expect(validationExports.acceptFamilyInvitationSchema).toBeDefined();
   });
 
   it("should export validation helpers", () => {
@@ -68,7 +69,7 @@ describe("Validation index exports", () => {
 
   it("should export the correct number of schemas", () => {
     const exportKeys = Object.keys(validationExports);
-    expect(exportKeys).toHaveLength(51);
+    expect(exportKeys).toHaveLength(52);
   });
 
   it("should have all exports as functions or objects", () => {
