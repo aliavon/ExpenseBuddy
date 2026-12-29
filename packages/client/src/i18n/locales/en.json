@@ -79,6 +79,10 @@
       "passwordResetRequired": "This account needs a new password. Use \"Forgot your password?\" to set one.",
       "tooManyAttempts": "Too many attempts. Try again in a few minutes.",
       "loginFailed": "Could not sign in. Check your connection and try again.",
+      "emailNotVerified": "Your email address is not verified yet. Open the link in the activation email, or request a new one.",
+      "resend": "Resend verification email",
+      "resendSent": "Verification email sent. Check your inbox, including the spam folder.",
+      "resendFailed": "Could not send the email. Try again in a few minutes.",
       "forgot": "Forgot your password?",
       "noAccount": "Don't have an account?",
       "createAccount": "Create Account"

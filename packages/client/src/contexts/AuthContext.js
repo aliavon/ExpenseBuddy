@@ -169,7 +169,7 @@ export const AuthProvider = ({ children }) => {
 
       if (errorCode === 'INVALID_CREDENTIALS' || errorMessage?.includes('Invalid email or password')) {
         toaster.negative('Invalid email or password');
-      } else if (errorMessage?.includes('not verified')) {
+      } else if (errorCode === 'EMAIL_NOT_VERIFIED') {
         toaster.info('Email verification required');
       } else {
         toaster.negative('Login error. Try again later.');

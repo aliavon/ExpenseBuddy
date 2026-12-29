@@ -49,9 +49,23 @@ const noSession = {
 
 const variables = { input: { email: 'ann@example.com', password: 'wrong-password' } };
 
-function renderLogin(mock) {
+const RESEND_MUTATION = gql`
+  mutation SendVerificationEmail($email: String!) {
+    sendVerificationEmail(email: $email)
+  }
+`;
+
+const unverified = {
+  request: { query: LOGIN_MUTATION, variables },
+  result: {
+    // a plain object keeps extensions.code; MockedProvider drops it from a GraphQLError instance
+    errors: [{ message: 'Email is not verified', extensions: { code: 'EMAIL_NOT_VERIFIED' } }],
+  },
+};
+
+function renderLogin(mock, ...extra) {
   return renderWithI18n(
-    <MockedProvider mocks={[noSession, mock]} addTypename={false}>
+    <MockedProvider mocks={[noSession, mock, ...extra]} addTypename={false}>
       <AuthProvider>
         <MemoryRouter initialEntries={['/login']}>
           <Routes>
@@ -126,5 +140,48 @@ describe('a failed login', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/reset/i);
     expect(screen.queryByText('ADD PAGE')).not.toBeInTheDocument();
+  });
+
+  it('explains that the email is not verified and resends the verification email on request', async () => {
+    const resend = jest.fn(() => ({ data: { sendVerificationEmail: true } }));
+    renderLogin(unverified, {
+      request: { query: RESEND_MUTATION, variables: { email: 'ann@example.com' } },
+      result: resend,
+    });
+
+    await submit();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not verified/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
+
+    expect(await screen.findByText(/Verification email sent/)).toBeInTheDocument();
+    expect(resend).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('ADD PAGE')).not.toBeInTheDocument();
+  });
+
+  it('shows a failure message when the resend request fails', async () => {
+    renderLogin(unverified, {
+      request: { query: RESEND_MUTATION, variables: { email: 'ann@example.com' } },
+      error: new Error('Failed to fetch'),
+    });
+
+    await submit();
+    fireEvent.click(await screen.findByRole('button', { name: 'Resend verification email' }));
+
+    expect(await screen.findByText(/Could not send the email/)).toBeInTheDocument();
+  });
+
+  it('does not offer a resend for other failures', async () => {
+    renderLogin({
+      request: { query: LOGIN_MUTATION, variables },
+      result: {
+        errors: [new GraphQLError('Invalid email or password', { extensions: { code: 'INVALID_CREDENTIALS' } })],
+      },
+    });
+
+    await submit();
+
+    await screen.findByRole('alert');
+    expect(screen.queryByRole('button', { name: 'Resend verification email' })).not.toBeInTheDocument();
   });
 });

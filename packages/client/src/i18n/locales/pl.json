@@ -79,6 +79,10 @@
       "passwordResetRequired": "To konto wymaga nowego hasła. Użyj opcji \"Nie pamiętasz hasła?\", aby je ustawić.",
       "tooManyAttempts": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
       "loginFailed": "Nie udało się zalogować. Sprawdź połączenie i spróbuj ponownie.",
+      "emailNotVerified": "Twój adres e-mail nie został jeszcze potwierdzony. Otwórz link z wiadomości aktywacyjnej lub poproś o nową.",
+      "resend": "Wyślij ponownie e-mail weryfikacyjny",
+      "resendSent": "E-mail weryfikacyjny został wysłany. Sprawdź skrzynkę, także folder ze spamem.",
+      "resendFailed": "Nie udało się wysłać wiadomości. Spróbuj ponownie za kilka minut.",
       "forgot": "Nie pamiętasz hasła?",
       "noAccount": "Nie masz konta?",
       "createAccount": "Utwórz konto"

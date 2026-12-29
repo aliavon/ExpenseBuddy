@@ -776,7 +776,9 @@ describe('AuthContext', () => {
           }
         }
       },
-      error: new Error('Email not verified')
+      result: {
+        errors: [{ message: 'Email is not verified', extensions: { code: 'EMAIL_NOT_VERIFIED' } }]
+      }
     };
 
     const TestLoginUnverifiedComponent = () => {
