@@ -1,0 +1,15 @@
+title = "ExpenseBuddy gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Installed dependencies and build output are not repository content; dependencies are covered
+# by the yarn audit runs listed in docs/security-audit.md.
+[allowlist]
+description = "installed dependencies and generated output"
+paths = [
+  '''(^|[/\\])node_modules[/\\]''',
+  '''(^|[/\\])build[/\\]''',
+  '''(^|[/\\])coverage[/\\]''',
+  '''(^|[/\\])public[/\\]ocr[/\\]''',
+]

@@ -1,0 +1,7 @@
+# Test fixtures that only look like keys: a fake family id and a fake JWT passed to a mocked call.
+68f3e7f326a6b45535fa78a9d20f1b617445e0bd:packages/server/src/graphQL/resolvers/auth/__tests__/requestJoinFamily.test.js:generic-api-key:185
+47bc62d599ff3ac7b5108a1270556b3e6a2b0a30:packages/server/src/auth/__tests__/redisClient.test.js:generic-api-key:131
+packages/server/src/graphQL/resolvers/auth/__tests__/requestJoinFamily.test.js:generic-api-key:185
+packages/server/src/auth/__tests__/redisClient.test.js:generic-api-key:228
+packages\server\src\graphQL\resolvers\auth\__tests__\requestJoinFamily.test.js:generic-api-key:185
+packages\server\src\auth\__tests__\redisClient.test.js:generic-api-key:228
