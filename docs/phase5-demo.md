@@ -13,7 +13,7 @@ Evidence: `.ai/verify/playwright-stand/INV5-08R/` (screenshots `01`-`08`, trace 
 | 4 | Tick the line | stock 2 -> 5; movement `LIST_CHECKOUT delta 3` (`03`, `04`) |
 | 5 | Inventory, Movements for Milk | latest entry "delta 3 -> 5, LIST_CHECKOUT" (`06-movements-after-check.png`) |
 | 6 | Untick the line | stock 5 -> 2; movement `LIST_CHECKOUT delta -3` (`07-line-unchecked.png`) |
-| 7 | Archive the list (GraphQL `updateShoppingList` from the page, the UI has no archive action) | `isArchived: true` |
+| 7 | Archive the list (GraphQL `updateShoppingList` from the page; the UI had no archive control at the time of this run, it has one on the list page now) | `isArchived: true` |
 | 8 | Tick the line of the archived list | toast "Shopping list is archived"; stock stays 2, no new movement (`08-archived-edit-rejected.png`) |
 
 Ledger after the run, from MongoDB: `LIST_CHECKOUT` deltas `[3, -3, 3, -3]` (the first pair comes from the API-level run described below).
@@ -29,7 +29,7 @@ A script logged in over GraphQL and ran the same sequence, adding a repeated `ch
 ## Found while running it
 
 - The first compose healthcheck never initiated the replica set: the 4.2 shell returns `{ok: 0, code: 94}` from `rs.status()` before initiation instead of throwing. Fixed in `docker-compose.yml` and `docker-compose.dev.yml`; the node is healthy about 10 s after start.
-- Archived-list rejection shows the toast twice for one click.
+- Archived-list rejection showed the toast twice for one click; fixed later, a client test now expects one message.
 - The browser console shows React "unknown prop" warnings from baseui; unrelated to this work.
 
 ## Not covered

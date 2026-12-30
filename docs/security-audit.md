@@ -52,8 +52,8 @@ and F10, every one with a decision or a reason above. Nothing high or critical i
 
 ## OWASP Top 10 walk
 
-The endpoint list was taken from the schema and the resolver folders, because `docs/api-contracts.md` describes the
-code of 2026-12-17 and predates Phase 8.
+The endpoint list was taken from the schema and the resolver folders, and `docs/api-contracts.md` is checked against them
+by `packages/server/scripts/check-api-docs.js`.
 
 | Category | Result |
 |---|---|
@@ -63,7 +63,7 @@ code of 2026-12-17 and predates Phase 8.
 | A04 Insecure design | Login and registration are rate limited per address and per email; the failed-secret counter protects the internal Telegram API; GraphQL query depth is capped (`GRAPHQL_MAX_DEPTH`, 10); the purchase query refuses ranges over 20,000 rows. Mass assignment is closed by the Joi allow-lists (the user update takes only names and language) and by the resolver overriding family, role and flags on create |
 | A05 Security misconfiguration | GraphiQL is off in production, resolver errors are wrapped so an unexpected one reaches the client as a generic internal error, nginx sends the security headers and a strict Content-Security-Policy (no external scripts since FIN8-32), the images and compose were hardened by FIN8-24, FIN8-25, FIN8-27 and FIN8-28. Open: containers of nginx and the dev stage still run as root (F4b); MongoDB 4.2 is end of life (F10) |
 | A06 Vulnerable and outdated components | The yarn audit rows above (F6 to F8) and F10 |
-| A07 Identification and authentication failures | Access tokens, refresh rotation with a Redis revocation list that fails closed in production, typed tokens, where a token of one kind is refused for every other purpose (`tokenKinds.test.js` covers the 5x5 matrix), the lifecycle test walks register to logout end to end. Login before email verification is allowed, by design |
+| A07 Identification and authentication failures | Access tokens, refresh rotation with a Redis revocation list that fails closed in production, typed tokens, where a token of one kind is refused for every other purpose (`tokenKinds.test.js` covers the 5x5 matrix), the lifecycle test walks register to logout end to end. Login and token refresh are refused with `EMAIL_NOT_VERIFIED` until the email address is verified |
 | A08 Software and data integrity failures | `yarn install --frozen-lockfile` in every image; backups are encrypted when `BACKUP_ENCRYPTION_KEY` is set and a restore decrypts, parses and validates the payload before it touches the database. No signed images or provenance checks |
 | A09 Logging and monitoring failures | pino structured logs with request context, failed internal-API secrets are logged and counted. Redaction of personal data in logs was not reviewed |
 | A10 Server-side request forgery | The server makes outbound calls only to the SMTP host, MongoDB, Redis and (backup) Google Drive, all configured by the operator; no endpoint fetches a URL given by a user. The nodemailer SSRF advisory (F6b) needs the `raw` option, which the code does not use |

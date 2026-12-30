@@ -1,6 +1,6 @@
 # Test coverage
 
-Measured on 2026-12-28 at the end of Phase 8 testing (FIN8-37). Every number below comes from the package's own
+Measured on 2026-12-30, on the code handed over at the end of Phase 8. The list of gaps below was taken on 2026-12-28. Every number below comes from the package's own
 `test:coverage` script. `e2e/phase8/checks/37-coverage.sh` runs all four and keeps each full report in a folder
 (`COVERAGE_OUT`, default a temporary one). No threshold gate was added; the server's own gate (80 % global in
 `packages/server/jest.config.js`) was already there and passes.
@@ -9,10 +9,10 @@ Measured on 2026-12-28 at the end of Phase 8 testing (FIN8-37). Every number bel
 
 | Package | Command (run in the package folder) | Tests | Statements | Branches | Functions | Lines |
 |---|---|---:|---:|---:|---:|---:|
-| server | `yarn test:coverage` (`jest --coverage`) | 2229 in 164 suites | 95.61 % | 87.48 % | 95.30 % | 95.62 % |
-| client | `yarn test:coverage` (`jest --coverage`) | 944 in 88 suites | 73.33 % | 68.81 % | 59.34 % | 73.60 % |
+| server | `yarn test:coverage` (`jest --coverage`) | 2250 in 165 suites | 95.64 % | 87.65 % | 95.34 % | 95.65 % |
+| client | `yarn test:coverage` (`jest --coverage`) | 960 in 89 suites | 73.84 % | 69.35 % | 59.63 % | 74.13 % |
 | telegram-bot | `yarn test:coverage` (`node --test --experimental-test-coverage`) | 112 | not reported | 87.21 % | 94.44 % | 94.76 % |
-| backup | `yarn test:coverage` (`node --test --experimental-test-coverage`) | 114 | not reported | 91.13 % | 97.06 % | 97.61 % |
+| backup | `yarn test:coverage` (`node --test --experimental-test-coverage`) | 114 | not reported | 91.13 % | 97.06 % | 97.59 % |
 
 Node's built-in coverage (Node 22 in the images, 24 on the machine that took these numbers) reports lines, branches
 and functions, not statements; for the bot and backup the line figure stands in for statements. It needs no new
